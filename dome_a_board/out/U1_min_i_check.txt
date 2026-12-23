@@ -1,0 +1,225 @@
+====================================================================================================
+layout_U1_min_i.json  (outline U1, variant i, band depth 93 mm (reduced scope))   board 174.0 x 93.0 = 21342 mm2  (outline U1: band 174 x 93.0 + 2 more rectangles)
+modules     PASS  29 modules, each module file placed once (one variant per group), none mirrored; DROPPED by the layout: b13_spares, conn_spare, ui_env
+depth       PASS  band depth 93.0; outline U1, 21342 mm2 (the outline file sets no depth limit: the depth is what is being looked for)
+inside      PASS  every box inside the board, 0.75 mm or more from the outline; every part body 1.0 mm or more
+overlap     PASS  no two boxes on the same side overlap (29 boxes)
+stretch     PASS  all 7 edge connectors with their mating face on a plug-capable edge stretch of the outline, inside it, with the plug room connectors.md asks, 1.0 mm or more between neighbours
+screws      PASS  13 screws PROPOSED by the board side (the outline file fixes none); no part courtyard in a 6.5 mm keep-out (top) or under a 7 mm post (underside). Moved: none. Standing in a module's routing room: H7 in charger, H9 in boost, P4 in pi, P5 in charger
+reach       PASS  furthest board point is 42.4 mm from a screw (limit 45)
+rests       PASS  2 rests: none under a solder joint or an underside part, none in a rail band; a rest or screw within 12 mm (my figure) of every edge connector
+pedestal    PASS  2 pedestal rectangle(s) Xb 30.7..45.7, Yb 61.9..75.7; Xb 121.5..136.5, Yb 62.5..76.3: both power inductors under one; no header, jumper or part counting over 9.0 mm inside
+lid blocks  PASS  3 lid blocks listed, each 6 x 6 mm or more, nothing over 1.2 mm under them, 3 mm from bosses and screw posts: charger: charger buck leg Q101 + Q102 12.8 x 6.1; charger: charger boost leg Q103 + Q104 11.4 x 6.1; boost: boost pair Q1203 + Q1204 6.2 x 11.3
+bosses      PASS  bosses at Xb 28.75..37.75 and 128.75..137.75; 13 parts under them, all within the boss height
+access      PASS  coin cell path on the board with no box, pad, top copper or part in it; humidity sensor at an edge, within 30 mm of the vent end and 25 mm or more from hot parts; USB-C vertical (lid off; PART CHANGE against the netlist)
+under       PASS  nothing under the board; nothing takes the Pi buck's bottom copper
+ground      PASS  star ground at (79.8, 17.6) by the battery minus pin; MCU 15 mm or more from both
+corridors   FAIL  required bus BAT_BANK_P2 is missing; required bus VLOAD_SL is missing; required lane 5V_AM is missing (+5V_PI to the AudioMoth port); required lane TS is missing (pack-A NTC line CHG_TS, header J101 at the hub to the charger); required lane P1_SENSE is missing (port 1 sense lines to the shared references / ADC and the MCU); required lane P2_SENSE is missing (port 2 sense lines to the shared references / ADC and the MCU); PV_CONN_P is 39 mm long for ports 19 mm apart (limit 1.5 x + 10, my figure); BANK_A1 rect 0 is 3.00 mm wide and carries 14.0 A (shared with BANK_A2): needs 7.5 mm (+7 more)
+returns     FAIL  2 required buses are not drawn (BAT_BANK_P2, VLOAD_SL ...): their returns cannot be tested; BATA (7.0 A) has no ground-return corridor; BATA2 (7.0 A) has no ground-return corridor; BAT_BANK_P1 (12.0 A) has no ground-return corridor; PORT2 (12.0 A) has no ground-return corridor; 5V_PI (5.0 A) has no ground-return corridor
+zones       PASS  hot blocks 3 mm or more apart; crystal / ADC parts 10 mm or more from switch-node parts; PV-voltage pads 3 mm or more from low-voltage connector pads (nearest: JP601 6.0 mm from Q1202; J301 6.6 mm from D1204; J401 8.8 mm from C401; J1001 11.1 mm from J201)
+flow        FAIL  chain 'PV to battery A' runs back 39 mm along Xb and 78 mm along Yb (limit 15 on each, my figure); chain 'battery A to dock R' runs back 34 mm along Xb and 37 mm along Yb (limit 15 on each, my figure); chain 'battery A to dock L' runs back 4 mm along Xb and 37 mm along Yb (limit 15 on each, my figure); chain 'battery A to Starlink': corridor(s) VLOAD_PI of VLOAD end 128 mm short of the boxes of bar and switch; chain 'battery A to Starlink' runs back 200 mm along Xb and 170 mm along Yb (limit 15 on each, my figure); chain 'battery A to the Pi' runs back 86 mm along Xb and 92 mm along Yb (limit 15 on each, my figure); chain 'PV to battery A2': no series path from PV_CONN_P to BATA2_P in the placed pad nets; chain 'battery A2 to dock R': no series path from BATA2_P to P1_PORT in the placed pad nets (+3 more)
+leads       PASS  7 lead headers within 40 mm of where their lead arrives (plug face for the NTC pairs). Exceptions: J1402 80 mm
+fields      FAIL  via field G_BATA_1 (GND): no pad or corridor of GND within 3 mm; via field G_BATA2_1 (GND): no pad or corridor of GND within 3 mm; via field G_BAT_BANK_P1_1 (GND): no pad or corridor of GND within 3 mm; via field G_5V_PI_0 (GND): no pad or corridor of GND within 3 mm; via field G_SL_OUT_0 (GND): no pad or corridor of GND within 3 mm; VLOAD_PI (bottom, 2.7 A) ends at Q602.5 on the top side (pad 22.9 mm2) and has no via field of 3 vias within 3 mm (CRITIC H5)
+under bus   PASS  no inner or bottom run under a foreign exposed pad or tab; no bus of 1 A or more under a FET, a controller (U with 8 pads or more) or a sensitive analogue pad; no inner-2 copper under the Pi buck
+quiet lanes PASS  4 sense / NTC / reference / bus / USB lanes 2 mm or more from every switch-node pad (AON_SW, CHG_SW1, CHG_SW2, MCU_VREG_LX, PI_SW, SL_L_IN, SL_SW) and not under an inductor body
+spacing     PASS  corridors of different nets 0.15 mm or more apart on each layer; all copper 0.5 mm or more from every screw hole (3.2 mm hole ASSUMED)
+shared nets FAIL  I2C_A_SCL (I2C bus): its lane (L_charger_mcu+L_bar_mcu+L_bar_mcu) does not reach shared, sht; I2C_A_SDA (I2C bus): its lane (L_charger_mcu+L_bar_mcu) does not reach shared, sht; 2 I2C buss without a lane: I2C_PI_SCL, I2C_PI_SDA; 2 charger control lines without a lane: CHG_REGN, CHG_TS2_IN; 16 sense / reference / NTC lines without a lane: CHG_TS, P1_NTC_ADC, P1_VBUF, P1_VDIV, P2_NTC_ADC, P2_VBUF, P2_VDIV, PORT1_ISENSE, PORT1_VSENSE, PORT2_ISENSE, PORT2_VSENSE, PS_VREF_1V25 (+4)
+channels    PASS  57 inter-module signal nets routed on the 2 mm channel grid at 0.15 / 0.15 mm; every cut (Xb every 20 mm, Yb every 10 mm) has more tracks than nets that must cross
+metal       FAIL  J1001.1 (MICROFIT_14) is a through-hole joint in the right rail band; its tail length is not on file; J1001.2 (MICROFIT_14) is a through-hole joint in the right rail band; its tail length is not on file; J1001.8 (MICROFIT_14) is a through-hole joint in the right rail band; its tail length is not on file; J1001.9 (MICROFIT_14) is a through-hole joint in the right rail band; its tail length is not on file
+posts       PASS  2 rests and 13 screw posts each 0.5 mm or more clear of every under-board module box (none)
+lid steps   PASS  3 FET pairs each under one stepped block: FETs wholly under the 2.0 mm step with a 0.5 to 1.5 mm pad, nothing under the 3.5 mm step taller than 3.0 mm, clear of pedestals, bosses and screw posts; inductor pedestals leave a 0.8 to 1.3 mm pad
+fill: top boxes 14707 mm2 = 68.9 % of the board; with top corridors (697 mm2) 72.2 %; underside boxes 0 mm2
+
+connector spans along the lower edge:
+  conn_pi        Xb  27.00 ..  53.16  footprint to Yb 18.17  band lower edge over the Pi
+  conn_dockR     Xb  54.16 ..  60.56  footprint to Yb 25.25  band lower edge over the Pi
+  conn_starlink  Xb  61.56 ..  72.72  footprint to Yb 20.67  band lower edge over the Pi
+  conn_battery   Xb  76.90 ..  87.16  footprint to Yb 25.25  band lower edge over the Pi
+  conn_battery2  Xb  88.16 ..  98.42  footprint to Yb 25.25  band lower edge over the Pi
+  conn_dockL     XMAX edge at Xb 174.0: Yb  13.60 ..  20.00, footprint Xb 148.75 .. 174.00  band left short end
+  conn_pv        XMIN edge at Xb 0.0: Yb   2.50 ..  17.31, footprint Xb 0.00 .. 25.25  band right short end
+parts counting over 5.0 mm (mega prompt 1.4; GH top entry = 7.3 mated + 5 wire):
+  F301   15.0 mm at Xb   88.8, Yb  33.0  (in1, top)
+  F321   15.0 mm at Xb  111.8, Yb  33.0  (in2, top)
+  J402    4.2 mm (counts 12.3) at Xb   45.7, Yb  28.9  (port1, top)
+  J101    4.2 mm (counts 12.3) at Xb  102.3, Yb   4.1  (ntc1, top)
+  J102    4.2 mm (counts 12.3) at Xb  102.3, Yb  10.9  (ntc2, top)
+  J432    4.2 mm (counts 12.3) at Xb  157.6, Yb  23.8  (port2, top)
+  J1701   4.2 mm (counts 12.3) at Xb  167.2, Yb  31.3  (button, top)
+  J1402   4.2 mm (counts 12.3) at Xb  168.3, Yb  -4.1  (audiomoth, top)
+  J1401   4.2 mm (counts 12.3) at Xb  183.8, Yb  -4.1  (audiomoth, top)
+  C101   12.0 mm at Xb    5.3, Yb  51.5  (charger, top)
+  C102   12.0 mm at Xb    5.3, Yb  64.1  (charger, top)
+  C103   12.0 mm at Xb    5.3, Yb  76.7  (charger, top)
+  C104   12.0 mm at Xb   14.4, Yb  51.5  (charger, top)
+  C105   12.0 mm at Xb   23.4, Yb  51.5  (charger, top)
+  C106   12.0 mm at Xb   32.4, Yb  51.5  (charger, top)
+  C107   12.0 mm at Xb   41.3, Yb  51.5  (charger, top)
+  C1234  12.0 mm at Xb  159.5, Yb  69.1  (boost, top)
+  C1235  12.0 mm at Xb  168.5, Yb  69.1  (boost, top)
+  J201   10.0 mm at Xb   14.1, Yb   9.9  (conn_pv, top)
+  J401   10.0 mm at Xb   57.4, Yb  14.1  (conn_dockR, top)
+  J301   10.0 mm at Xb   82.0, Yb  14.1  (conn_battery, top)
+  J321   10.0 mm at Xb   93.3, Yb  14.1  (conn_battery2, top)
+  J431   10.0 mm at Xb  159.9, Yb  16.8  (conn_dockL, top)
+  J1001   8.8 mm at Xb   40.1, Yb  11.3  (conn_pi, top)
+  J1201   8.8 mm at Xb   67.1, Yb   6.8  (conn_starlink, top)
+  JP1001  8.6 mm at Xb  -13.4, Yb  -4.0  (pisig, top)
+  JP601   8.6 mm at Xb  106.7, Yb  71.8  (bar, top)
+  C127    7.0 mm at Xb   50.2, Yb  52.0  (charger, top)
+  C137    7.0 mm at Xb   59.0, Yb  52.0  (charger, top)
+  C138    7.0 mm at Xb   70.7, Yb  58.6  (charger, top)
+  C128    7.0 mm at Xb   70.7, Yb  70.2  (charger, top)
+  C1213   7.0 mm at Xb  122.7, Yb  85.2  (boost, top)
+  J1801   6.8 mm at Xb  182.7, Yb -18.8  (usb, top)
+  L101    6.5 mm at Xb   38.2, Yb  68.8  (charger, top)
+  L1201   6.5 mm at Xb  129.0, Yb  69.4  (boost, top)
+lid blocks, second rule (3.5 mm above the board, parts up to 2.2 mm under them, 1.5 mm pad):
+lid blocks:
+  charger: charger buck leg Q101 + Q102 Xb  17.11.. 29.86, Yb 64.74..70.84  12.8 x 6.1 mm
+  charger: charger boost leg Q103 + Q104 Xb  47.73.. 59.18, Yb 64.74..70.84  11.4 x 6.1 mm
+  boost: boost pair Q1203 + Q1204    Xb 137.53..143.69, Yb 63.30..74.61  6.2 x 11.3 mm
+bus paths (drop and loss at the corridor's current over its narrowest width, 20 C, [calc]):
+  PV_CONN_P     top    need  3.1 mm, narrowest  3.25 mm, length   39.0 mm,  7.3 A:  5.90 mohm,  43.0 mV, 0.31 W
+  PV_NEG        top    need  3.1 mm, narrowest  3.25 mm, length   17.8 mm,  7.3 A:  2.68 mohm,  19.6 mV, 0.14 W
+  PV_POS        top    need  3.1 mm, narrowest  3.25 mm, length    7.2 mm,  7.3 A:  1.10 mohm,   8.0 mV, 0.06 W
+  BATA          top    need  2.9 mm, narrowest  3.00 mm, length    7.0 mm,  7.0 A:  1.15 mohm,   8.0 mV, 0.06 W
+  BATA2         top    need  2.9 mm, narrowest  3.00 mm, length   18.2 mm,  7.0 A:  2.99 mohm,  20.9 mV, 0.15 W
+  BANK_A1       top    need  2.9 mm, narrowest  3.00 mm, length    9.5 mm,  7.0 A:  1.56 mohm,  10.9 mV, 0.08 W
+  BANK_A2       top    need  2.9 mm, narrowest  3.00 mm, length   27.2 mm,  7.0 A:  4.46 mohm,  31.2 mV, 0.22 W
+  VBAT_SYS      top    need  3.5 mm, narrowest  3.50 mm, length   13.8 mm,  8.0 A:  1.93 mohm,  15.4 mV, 0.12 W
+  BAT_BANK_P1   bottom need  6.1 mm, narrowest  6.25 mm, length   34.2 mm, 12.0 A:  2.69 mohm,  32.3 mV, 0.39 W
+  BAT_BANK_P2_B bottom need  2.3 mm, narrowest  3.25 mm, length   51.0 mm,  6.0 A:  7.71 mohm,  46.3 mV, 0.28 W
+  PORT1         top    need  2.3 mm, narrowest  3.25 mm, length   32.5 mm,  6.0 A:  4.91 mohm,  29.5 mV, 0.18 W
+  PORT1_B       bottom need  2.3 mm, narrowest  3.25 mm, length   30.0 mm,  6.0 A:  4.54 mohm,  27.2 mV, 0.16 W
+  PORT2         top    need  6.1 mm, narrowest  6.25 mm, length    6.2 mm, 12.0 A:  0.49 mohm,   5.9 mV, 0.07 W
+  SL_VIN        top    need  3.2 mm, narrowest  3.25 mm, length    5.5 mm,  7.5 A:  0.83 mohm,   6.2 mV, 0.05 W
+  5V_PI         top    need  1.8 mm, narrowest  2.00 mm, length   46.0 mm,  5.0 A: 11.30 mohm,  56.5 mV, 0.28 W
+  SL_OUT        inner2 need  3.5 mm, narrowest  4.00 mm, length  169.5 mm,  2.2 A: 47.95 mohm, 105.5 mV, 0.23 W
+  VLOAD_PI      bottom need  0.8 mm, narrowest  1.00 mm, length  175.8 mm,  2.7 A: 86.37 mohm, 233.2 mV, 0.63 W
+  USB           bottom need  0.2 mm, narrowest  1.00 mm, length  103.8 mm,  0.1 A: 50.99 mohm,   2.5 mV, 0.00 W
+  AON_PV        inner2 need  0.2 mm, narrowest  0.50 mm, length  103.8 mm,  0.1 A: 234.80 mohm,  35.2 mV, 0.01 W
+  AON_BAT       inner2 need  0.2 mm, narrowest  0.50 mm, length  193.8 mm,  0.1 A: 438.49 mohm,  65.8 mV, 0.01 W
+  3V3_AON       inner2 need  0.2 mm, narrowest  0.50 mm, length  424.5 mm,  0.1 A: 960.71 mohm, 144.1 mV, 0.02 W
+  L_pisig_conn_pi bottom need  0.2 mm, narrowest  1.50 mm, length  138.0 mm,  0.0 A: 45.21 mohm,   0.9 mV, 0.00 W
+  L_charger_mcu bottom need  0.2 mm, narrowest  3.00 mm, length  260.5 mm,  0.0 A: 42.67 mohm,   0.9 mV, 0.00 W
+  L_bar_mcu     bottom need  0.2 mm, narrowest  0.75 mm, length  124.5 mm,  0.0 A: 81.58 mohm,   1.6 mV, 0.00 W
+  GND_PV_POS    bottom need  3.1 mm, narrowest  3.25 mm, length    6.8 mm,  7.3 A:  1.02 mohm,   7.5 mV, 0.05 W  return of PV_POS
+  GND_PV_CONN_P bottom need  3.1 mm, narrowest  3.25 mm, length   36.0 mm,  7.3 A:  5.44 mohm,  39.7 mV, 0.29 W  return of PV_CONN_P
+  GND_PV_NEG    inner1 need 18.3 mm, narrowest 18.50 mm, length   18.5 mm,  7.3 A:  1.13 mohm,   8.3 mV, 0.06 W  return of PV_NEG
+  GND_VBAT_SYS  bottom need  3.5 mm, narrowest  3.50 mm, length    3.5 mm,  8.0 A:  0.49 mohm,   3.9 mV, 0.03 W  return of VBAT_SYS
+  GND_BANK_A1   inner1 need 17.3 mm, narrowest 17.50 mm, length   17.5 mm,  7.0 A:  1.13 mohm,   7.9 mV, 0.06 W  return of BANK_A1
+  GND_BANK_A2   bottom need  2.9 mm, narrowest  3.00 mm, length   18.8 mm,  7.0 A:  3.07 mohm,  21.5 mV, 0.15 W  return of BANK_A2
+  GND_SL_VIN    bottom need  3.2 mm, narrowest  3.25 mm, length    5.2 mm,  7.5 A:  0.79 mohm,   6.0 mV, 0.04 W  return of SL_VIN
+  GND_BAT_BANK_P2 bottom need  6.1 mm, narrowest  6.25 mm, length   46.2 mm, 12.0 A:  3.64 mohm,  43.6 mV, 0.52 W  return of BAT_BANK_P2, BAT_BANK_P2_B
+  GND_PORT1     bottom need  6.1 mm, narrowest  6.25 mm, length   57.8 mm, 12.0 A:  4.54 mohm,  54.5 mV, 0.65 W  return of PORT1, PORT1_B
+  GND_SL_OUT    bottom need  0.6 mm, narrowest  0.75 mm, length  219.8 mm,  2.2 A: 143.99 mohm, 316.8 mV, 0.70 W  return of SL_OUT
+  GND_VLOAD_PI  bottom need  0.8 mm, narrowest  1.00 mm, length  188.2 mm,  2.7 A: 92.51 mohm, 249.8 mV, 0.67 W  return of VLOAD_PI
+power chains (derived, both axes):
+  PV to battery A: J201 > F201 > R101 > Q101 > L101 > D104 > R102 > JP101 > R501 > Q302 > Q301 > F301 > J301. Path 276 mm, straight 65 mm; runs back 39 mm along Xb, 78 mm along Yb. Buses: PV_CONN_P, PV_POS, VBAT_SYS, BANK_A1, BATA
+  battery A to dock R: J301 > F301 > Q301 > Q302 > R401 > Q401 > Q402 > J401. Path 156 mm, straight 22 mm; runs back 34 mm along Xb, 37 mm along Yb. Buses: BATA, BANK_A1, BAT_BANK_P1, PORT1_B
+  battery A to dock L: J301 > F301 > Q301 > Q302 > R431 > Q431 > Q432 > J431. Path 150 mm, straight 72 mm; runs back 4 mm along Xb, 37 mm along Yb. Buses: BATA, BANK_A1, BAT_BANK_P2_B, PORT2
+  battery A to Starlink: J301 > F301 > Q301 > Q302 > R501 > Q601 > Q602 > Q1201 > R1201 > Q1202 > R1212 > L1201 > Q1204 > JP1201 > J1201. Path 679 mm, straight 17 mm; runs back 200 mm along Xb, 170 mm along Yb. Buses: BATA, BANK_A1, VLOAD_PI, SL_VIN, SL_OUT
+  battery A to the Pi: J301 > F301 > Q301 > Q302 > R501 > Q601 > Q602 > U1001 > L1001 > JP1002 > Q1001 > J1001. Path 371 mm, straight 33 mm; runs back 86 mm along Xb, 92 mm along Yb. Buses: BATA, BANK_A1, VLOAD_PI, 5V_PI
+lead headers:
+  J101   pack-A NTC pair (with the battery leads) at Xb  102.3, Yb   4.1; lead arrives at (82, 0): 21 mm, limit 40
+  J102   pack-A2 NTC pair (with the second pack's leads; PROVISIONAL header) at Xb  102.3, Yb  10.9; lead arrives at (93, 0): 14 mm, limit 40
+  J1401  AudioMoth M8 lead                        at Xb  183.8, Yb  -4.1; lead arrives at (195, 27): 33 mm, limit 40
+  J1402  Pi-USB cable to the AudioMoth port       at Xb  168.3, Yb  -4.1; lead arrives at (110, 0): 58 mm, limit 80  EXCEPTION to 40: internal cable from the Pi's USB sockets (Xb 98.5 to 120 below the lower edge, envelope v3), not a field lead; 80 mm is the third round's figure
+  J1701  panel button lead                        at Xb  167.2, Yb  31.3; lead arrives at (195, 54): 36 mm, limit 40
+  J402   wing R NTC pair (with the dock R lead)   at Xb   45.7, Yb  28.9; lead arrives at (57, 0): 31 mm, limit 40
+  J432   wing L NTC pair (with the dock L lead)   at Xb  157.6, Yb  23.8; lead arrives at (174, 17): 18 mm, limit 40
+via fields (ASSUMPTION 1.0 A per 0.3 / 0.6 mm via until the plating figure is on file):
+  F01            BAT_BANK  12.0 A  Xb  93.75.. 97.75, Yb 61.50..64.50  12 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  BAT_BANK_P1, from end (bottom to the pad of D301)
+  F02            BAT_BANK  12.0 A  Xb  75.00.. 78.00, Yb 37.25..41.25  12 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  BAT_BANK_P1, to end (bottom to the pad of R401)
+  F03            BAT_BANK   6.0 A  Xb 140.25..143.25, Yb 49.25..51.25  6 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  BAT_BANK_P2_B, to end (bottom to the pad of R431)
+  F04            P1_PORT    6.0 A  Xb  47.50.. 48.50, Yb 36.75..42.75  6 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  PORT1_B, from end (bottom to the pad of R412)
+  F02            VLOAD      2.7 A  Xb  -7.00.. -4.00, Yb -17.00..-16.00  3 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  VLOAD_PI, to end (bottom to the pad of C1009)
+  F03            SL_OUT     2.2 A  Xb 164.50..165.50, Yb 87.75..90.75  3 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  SL_OUT, from end (inner2 to the pad of JP1201)
+  G_BATA_1       GND        7.0 A  Xb  76.50.. 78.50, Yb 29.75..33.75  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of BATA
+  G_BATA2_1      GND        7.0 A  Xb  99.50..101.50, Yb 31.25..35.25  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of BATA2
+  G_PV_POS_0     GND        7.3 A  Xb   9.00.. 13.00, Yb 37.00..39.00  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of PV_POS
+  G_PV_POS_1     GND        7.3 A  Xb   6.50.. 10.50, Yb 45.00..47.00  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of PV_POS
+  G_PV_CONN_P_0  GND        7.3 A  Xb  11.00.. 15.00, Yb -2.00.. 0.00  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of PV_CONN_P
+  G_PV_CONN_P_1  GND        7.3 A  Xb  19.50.. 21.50, Yb 17.00..21.00  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of PV_CONN_P
+  G_PV_NEG_0     GND        7.3 A  Xb  19.50.. 23.50, Yb 17.00..19.00  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of PV_NEG
+  G_PV_NEG_1     GND        7.3 A  Xb  18.00.. 22.00, Yb 33.00..35.00  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of PV_NEG
+  G_VBAT_SYS_0   GND        8.0 A  Xb  77.50.. 81.50, Yb 52.00..54.00  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of VBAT_SYS
+  G_VBAT_SYS_1   GND        8.0 A  Xb  77.50.. 81.50, Yb 52.75..54.75  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of VBAT_SYS
+  G_BANK_A1_0    GND        7.0 A  Xb  99.25..101.25, Yb 46.75..50.75  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of BANK_A1
+  G_BANK_A1_1    GND        7.0 A  Xb  99.25..100.25, Yb 59.75..66.75  7 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of BANK_A1
+  G_BANK_A2_0    GND        7.0 A  Xb 118.75..119.75, Yb 55.50..62.50  7 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of BANK_A2
+  G_BANK_A2_1    GND        7.0 A  Xb  99.25..100.25, Yb 59.75..66.75  7 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of BANK_A2
+  G_BAT_BANK_P1_0 GND       12.0 A  Xb  88.00.. 92.00, Yb 55.50..58.50  12 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of BAT_BANK_P1
+  G_BAT_BANK_P1_1 GND       12.0 A  Xb  75.50.. 78.50, Yb 33.00..37.00  12 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of BAT_BANK_P1
+  G_SL_VIN_0     GND        7.5 A  Xb 106.00..110.00, Yb 84.50..86.50  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of SL_VIN
+  G_SL_VIN_1     GND        7.5 A  Xb 112.50..116.50, Yb 81.00..83.00  8 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of SL_VIN
+  G_BAT_BANK_P2_0 GND       12.0 A  Xb  99.50..100.50, Yb 60.00..72.00  12 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of BAT_BANK_P2 + BAT_BANK_P2_B
+  G_BAT_BANK_P2_1 GND       12.0 A  Xb 141.00..145.00, Yb 56.50..59.50  12 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of BAT_BANK_P2 + BAT_BANK_P2_B
+  G_PORT1_0      GND       12.0 A  Xb  36.25.. 40.25, Yb 40.50..43.50  12 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of PORT1 + PORT1_B
+  G_PORT2_0      GND       12.0 A  Xb 141.50..145.50, Yb 13.50..16.50  12 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of PORT2
+  G_5V_PI_0      GND        5.0 A  Xb  23.50.. 24.50, Yb -7.50..-2.50  5 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of 5V_PI
+  G_SL_OUT_0     GND        2.2 A  Xb 167.50..170.50, Yb 87.25..88.25  3 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of SL_OUT
+  G_VLOAD_PI_0   GND        2.7 A  Xb  93.75.. 94.75, Yb 64.75..67.75  3 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of VLOAD_PI
+  G_VLOAD_PI_1   GND        2.7 A  Xb  -6.50.. -5.50, Yb -15.75..-12.75  3 vias of 0.3 / 0.6 mm at 1.0 mm pitch (1.0 A each)  ground end of the return of VLOAD_PI
+channel capacity at 0.15 mm track / 0.15 mm space (mega prompt 5.6), 2 mm grid; power strips, lanes, via fields, pads of through-hole parts, exposed pads and screw holes removed; inside a module box 50 % of the gaps between parts (MY figure):
+  83 nets join two or more modules (ground excluded): 29 have a corridor or lane, 20 must have a lane and have none, 57 go through the channel routing (57 routed, 0 not)
+  cut            nets that must cross   tracks that fit: top / inner 2 / bottom   crossings routed: top / inner 2 / bottom
+  Xb = 0          16                      34 /  125 /  151                            5 /   6 /   2
+  Xb = 20         23                     131 /  353 /  335                            1 /  12 /   8
+  Xb = 40         22                      21 /  228 /  194                            0 /  13 /   4
+  Xb = 60         24                      56 /  269 /  146                            1 /  10 /   4
+  Xb = 80         26                      49 /  182 /  125                            2 /  12 /   9
+  Xb = 100        30                      60 /  169 /  130                            1 /  14 /  10
+  Xb = 120        35                      29 /  172 /   66                            1 /   6 /   5
+  Xb = 140        26                     121 /  204 /  168                            6 /  13 /   5
+  Xb = 160        13                     120 /  426 /  240                            0 /  10 /   0
+  Xb = 180         3                      74 /  178 /  174                            0 /   2 /   0
+  Yb = -50        14                      97 /  252 /  239                            1 /   8 /   0
+  Yb = -40        14                     120 /  233 /  242                            1 /  12 /   0
+  Yb = -30        17                      88 /  241 /  140                            1 /  12 /   0
+  Yb = -20        22                      45 /  182 /  222                            1 /  11 /   4
+  Yb = -10        30                      71 /  173 /  203                            1 /  11 /   8
+  Yb = 0          32                      68 /   98 /  102                            3 /  17 /  12
+  Yb = 10         38                     106 /  384 /  299                            2 /  14 /   5
+  Yb = 20         37                     136 /  458 /  236                            4 /  16 /   3
+  Yb = 30         31                     149 /  435 /  395                            4 /  14 /   8
+  Yb = 40         19                     194 /  384 /  346                            3 /  11 /   3
+  Yb = 50         12                     111 /  446 /  293                            3 /   8 /   0
+  Yb = 60         12                     210 /  456 /  345                            3 /   7 /   0
+  Yb = 70         10                      58 /  356 /  453                            2 /   7 /   1
+  Yb = 80         10                     131 /  461 /  347                            2 /   4 /   0
+  Yb = 90          4                      99 /  423 /  409                            0 /   0 /   0
+  grid edges used to capacity: 294 (bottom Xb 3 Yb -10; bottom Xb 3 Yb -6; bottom Xb 3 Yb -4; bottom Xb 5 Yb 0; bottom Xb 5 Yb 2; bottom Xb 5 Yb 4; bottom Xb 5 Yb 6; bottom Xb 5 Yb 8; bottom Xb 5 Yb 10; bottom Xb 5 Yb 12; bottom Xb 5 Yb 14; bottom Xb 5 Yb 16 ...)
+  longest channel-routed nets: PS_VTH_LO 246 mm; PS_VTH_HI 244 mm; CHG_REGN 244 mm; CHG_TS 242 mm; PS_SUP_RST_N 238 mm; P2_NTC_ADC 234 mm; P2_VDIV 228 mm; PS_VREF_1V25 226 mm
+  humidity sensor: 6 mm from the vent; nearest power part Q431 25.6 mm; nearest bus of 5 A or more BAT_BANK_P2_B 26.2 mm
+stepped lid blocks and pedestals:
+  charger: charger buck leg Q101 + Q102 2.0 mm step Xb  17.11.. 29.87, Yb 64.73..70.84 =  78.0 mm2 (FETs 1.20 mm, pad 0.80 mm, tallest under it 1.20)
+                               3.5 mm step Xb  10.11.. 30.11, Yb 60.23..75.09 = 297.2 mm2 with the 2.0 mm step inside, 219.2 mm2 outside it (tallest under it 2.10 mm, pad 1.40 mm; 11 parts)
+  charger: charger boost leg Q103 + Q104 2.0 mm step Xb  47.73.. 59.19, Yb 64.73..70.84 =  70.0 mm2 (FETs 1.20 mm, pad 0.80 mm, tallest under it 1.20)
+                               3.5 mm step Xb  46.23.. 66.19, Yb 60.23..75.09 = 296.6 mm2 with the 2.0 mm step inside, 226.6 mm2 outside it (tallest under it 1.80 mm, pad 1.70 mm; 12 parts)
+  boost: boost pair Q1203 + Q1204 2.0 mm step Xb 137.53..143.69, Yb 63.30..74.62 =  69.7 mm2 (FETs 1.10 mm, pad 0.90 mm, tallest under it 1.10)
+                               3.5 mm step Xb 137.28..152.19, Yb 59.05..78.86 = 295.4 mm2 with the 2.0 mm step inside, 225.6 mm2 outside it (tallest under it 2.10 mm, pad 1.40 mm; 18 parts)
+  pedestal over L101: underside 7.5 mm above the board, inductor 6.5 mm, pad 1.0 mm
+  pedestal over L1201: underside 7.5 mm above the board, inductor 6.5 mm, pad 1.0 mm
+switch nodes found (power net on an inductor pad with at most one capacitor): AON_SW, CHG_SW1, CHG_SW2, MCU_VREG_LX, PI_SW, SL_L_IN, SL_SW
+distances (plan view):
+  MCU crystal      Y801  (top) to the nearest switch-node part L1201: 58.0 mm
+  MCU ADC supply   C817  (top) to the nearest switch-node part L1201: 47.2 mm
+  port ADC         U465  (top) to the nearest switch-node part L701: 13.9 mm
+  INA228           U501  (top) to the nearest switch-node part Q104: 23.5 mm
+  humidity sensor at Xb 172.0, Yb 57.5: 2.0 mm from the left end, 27.1 mm from the nearest hot part, 3.6 mm from the nearest bus (3V3_AON)
+  PV-voltage pad (Q1202, SL_HGATE) to low-voltage connector JP601 (bar): 6.0 mm
+  PV-voltage pad (D1204, SL_OUT) to low-voltage connector J301 (conn_battery): 6.6 mm
+  PV-voltage pad (C401, P1_VCAP) to low-voltage connector J401 (conn_dockR): 8.8 mm
+  PV-voltage pad (J201, PV_NEG) to low-voltage connector J1001 (conn_pi): 11.1 mm
+  PV-voltage pad (U401, P1_GATE) to low-voltage connector J402 (port1): 13.8 mm
+  PV-voltage pad (U431, P2_GATE) to low-voltage connector J432 (port2): 13.8 mm
+  PV-voltage pad (C431, P2_VCAP) to low-voltage connector J1701 (button): 15.3 mm
+  PV-voltage pad (U431, P2_GATE) to low-voltage connector J431 (conn_dockL): 17.8 mm
+  MCU package to the battery minus pin: 23.4 mm, to the star ground: 36.2 mm
+  charger FET group centre Xb 38.5, Yb 67.8: 98 mm from the Pi processor post at (62.5, -27.5)
+RESULT U1_min_i: FAIL (corridors, returns, flow, fields, shared nets, metal)
+====================================================================================================
+option  board        fill (boxes/+bus)  check  under the board                    longest bus
+U1_min_i 174 x 93.0    68.9 % /  72.2 %    FAIL   nothing                            3V3_AON 424 mm

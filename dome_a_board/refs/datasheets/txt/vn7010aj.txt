@@ -1,0 +1,2076 @@
+                                                                                       VN7010AJ
+
+    High-side driver with MultiSense analog feedback for automotive
+                                                        applications
+                                                                                    Datasheet - production data
+
+
+                                                              −    Loss of ground and loss of VCC
+                                                              −    Reverse battery with external
+                                                                   components
+                                                              −    Electrostatic discharge protection
+
+                                                         Applications
+                                                         •    All types of Automotive resistive, inductive
+Features                                                      and capacitive loads
+Max transient supply voltage         VCC       40 V      •    Specially intended for Automotive
+Operating voltage range              VCC     4 to 28 V        Headlamps
+Typ. on-state resistance (per Ch)    RON      10 mΩ
+                                                         Description
+Current limitation (typ)             ILIMH     91 A
+                                                         The device is a single channel high-side driver
+Standby current (max)                ISTBY    0.5 µA     manufactured using ST proprietary VIPower® M0-
+                                                         7 technology and housed in PowerSSO-16
+                                                         package. The device is designed to drive 12 V
+•     Automotive qualified
+                                                         automotive grounded loads through a 3 V and
+•     General
+                                                         5 V CMOS-compatible interface, providing
+      −    Single channel smart high-side driver         protection and diagnostics.
+           with MultiSense analog feedback
+      −    Very low standby current                      The device integrates advanced protective
+      −    Compatible with 3 V and 5 V CMOS              functions such as load current limitation, overload
+           outputs                                       active management by power limitation and
+•     MultiSense diagnostic functions                    overtemperature shutdown with configurable
+      −    Multiplexed analog feedback of: load          latch-off.
+           current with high precision proportional
+                                                         A FaultRST pin unlatches the output in case of
+           current mirror, VCC supply voltage and
+           TCHIP device temperature                      fault or disables the latch-off functionality.
+      −    Overload and short to ground (power           A dedicated multifunction multiplexed analog
+           limitation) indication                        output pin delivers sophisticated diagnostic
+      −    Thermal shutdown indication                   functions including high precision proportional
+      −    OFF-state open-load detection                 load current sense, supply voltage feedback and
+      −    Output short to VCC detection                 chip temperature sense, in addition to the
+      −    Sense enable/disable                          detection of overload and short circuit to ground,
+•     Protections                                        short to VCC and OFF-state open-load.
+      −    Undervoltage shutdown
+                                                         A sense enable pin allows OFF-state diagnosis to
+      −    Overvoltage clamp
+                                                         be disabled during the module low-power mode
+      −    Load current limitation                       as well as external sense resistor sharing among
+      −    Self limiting of fast thermal transients      similar devices.
+      −    Configurable latch-off on
+           overtemperature or power limitation
+           with dedicated fault reset pin
+
+
+May 2015                                     DocID027394 Rev 1                                            1/45
+This is information on a product in full production.                                                 www.st.com
+Contents                                                                                                       VN7010AJ
+
+
+Contents
+1      Block diagram and pin description ................................................ 5
+2      Electrical specification.................................................................... 7
+            2.1      Absolute maximum ratings ................................................................ 7
+            2.2      Thermal data ..................................................................................... 8
+            2.3      Main electrical characteristics ........................................................... 8
+            2.4      Waveforms ...................................................................................... 19
+            2.5      Electrical characteristics curves ...................................................... 21
+3      Protections..................................................................................... 25
+            3.1      Power limitation ............................................................................... 25
+            3.2      Thermal shutdown........................................................................... 25
+            3.3      Current limitation ............................................................................. 25
+            3.4      Negative voltage clamp ................................................................... 25
+4      Application information ................................................................ 26
+            4.1      GND protection network against reverse battery............................. 26
+                         4.1.1       Diode (DGND) in the ground line ..................................................... 27
+            4.2      Immunity against transient electrical disturbances .......................... 27
+            4.3      MCU I/Os protection........................................................................ 27
+            4.4      Multisense - analog current sense .................................................. 28
+                         4.4.1       Principle of Multisense signal generation ......................................... 29
+                         4.4.2       TCASE and VCC monitor ................................................................. 31
+                         4.4.3       Short to VCC and OFF-state open-load detection ........................... 32
+
+5      Maximum demagnetization energy (VCC = 16 V) ........................ 34
+6      Package and PCB thermal data .................................................... 35
+            6.1      PowerSSO-16 thermal data ............................................................ 35
+7      Package information ..................................................................... 38
+            7.1      PowerSSO-16 package information ................................................ 38
+            7.2      PowerSSO-16 packing information ................................................. 40
+            7.3      PowerSSO-16 marking information ................................................. 42
+8      Order codes ................................................................................... 43
+9      Revision history ............................................................................ 44
+
+
+2/45                                        DocID027394 Rev 1
+VN7010AJ                                                                                                                              List of tables
+List of tables
+Table 1: Pin functions ................................................................................................................................. 5
+Table 2: Suggested connections for unused and not connected pins ........................................................ 6
+Table 3: Absolute maximum ratings ........................................................................................................... 7
+Table 4: Thermal data ................................................................................................................................. 8
+Table 5: Power section ............................................................................................................................... 8
+Table 6: Switching....................................................................................................................................... 9
+Table 7: Logic inputs ................................................................................................................................. 10
+Table 8: Protections .................................................................................................................................. 11
+Table 9: MultiSense .................................................................................................................................. 11
+Table 10: Truth table ................................................................................................................................. 18
+Table 11: MultiSense multiplexer addressing ........................................................................................... 18
+Table 12: ISO 7637-2 - electrical transient conduction along supply line................................................. 27
+Table 13: MultiSense pin levels in off-state .............................................................................................. 31
+Table 14: PCB properties ......................................................................................................................... 35
+Table 15: Thermal parameters ................................................................................................................. 37
+Table 16: PowerSSO-16 mechanical data................................................................................................ 38
+Table 17: Reel dimensions ....................................................................................................................... 40
+Table 18: PowerSSO-16 carrier tape dimensions .................................................................................... 41
+Table 19: Device summary ....................................................................................................................... 43
+Table 20: Document revision history ........................................................................................................ 44
+
+
+
+
+                                                              DocID027394 Rev 1                                                                     3/45
+List of figures                                                                                                                        VN7010AJ
+List of figures
+Figure 1: Block diagram .............................................................................................................................. 5
+Figure 2: Configuration diagram (top view)................................................................................................. 6
+Figure 3: Current and voltage conventions ................................................................................................. 7
+Figure 4: IOUT/ISENSE versus IOUT....................................................................................................... 15
+Figure 5: Current sense accuracy versus IOUT ....................................................................................... 15
+Figure 6: Switching time and Pulse skew ................................................................................................. 16
+Figure 7: MultiSense timings (current sense mode) ................................................................................. 16
+Figure 8: Multisense timings (chip temperature and VCC sense mode) .................................................. 17
+Figure 9: TDSTKON.................................................................................................................................. 17
+Figure 10: Latch functionality - behavior in hard short circuit condition (TAMB << TTSD) ...................... 19
+Figure 11: Latch functionality - behavior in hard short circuit condition.................................................... 19
+Figure 12: Latch functionality - behavior in hard short circuit condition (autorestart mode + latch off) .... 20
+Figure 13: Standby mode activation ......................................................................................................... 20
+Figure 14: Standby state diagram ............................................................................................................. 21
+Figure 15: OFF-state output current ......................................................................................................... 21
+Figure 16: Standby current ....................................................................................................................... 21
+Figure 17: IGND(ON) vs. Iout ................................................................................................................... 22
+Figure 18: Logic Input high level voltage .................................................................................................. 22
+Figure 19: Logic Input low level voltage.................................................................................................... 22
+Figure 20: High level logic input current ................................................................................................... 22
+Figure 21: Low level logic input current .................................................................................................... 22
+Figure 22: Logic Input hysteresis voltage ................................................................................................. 22
+Figure 23: FaultRST Input clamp voltage ................................................................................................. 23
+Figure 24: Undervoltage shutdown ........................................................................................................... 23
+Figure 25: On-state resistance vs. Tcase ................................................................................................. 23
+Figure 26: On-state resistance vs. VCC ................................................................................................... 23
+Figure 27: Turn-on voltage slope .............................................................................................................. 23
+Figure 28: Turn-off voltage slope .............................................................................................................. 23
+Figure 29: Won vs. Tcase ......................................................................................................................... 24
+Figure 30: Woff vs. Tcase ......................................................................................................................... 24
+Figure 31: ILIMH vs. Tcase ....................................................................................................................... 24
+Figure 32: OFF-state open-load voltage detection threshold ................................................................... 24
+Figure 33: Vsense clamp vs. Tcase.......................................................................................................... 24
+Figure 34: Vsenseh vs. Tcase .................................................................................................................. 24
+Figure 35: Application diagram ................................................................................................................. 26
+Figure 36: Simplified internal structure ..................................................................................................... 26
+Figure 37: MultiSense and diagnostic – block diagram ............................................................................ 28
+Figure 38: MultiSense block diagram ....................................................................................................... 29
+Figure 39: Analogue HSD – open-load detection in off-state ................................................................... 30
+Figure 40: Open-load / short to VCC condition ......................................................................................... 31
+Figure 41: GND voltage shift .................................................................................................................... 32
+Figure 42: Maximum turn off current versus inductance .......................................................................... 34
+Figure 43: PowerSSO-16 on two-layers PCB (2s0p to JEDEC JESD 51-5) ............................................ 35
+Figure 44: PowerSSO-16 on four-layers PCB (2s2p to JEDEC JESD 51-7) ........................................... 35
+Figure 45: Rthj-amb vs PCB copper area in open box free air condition (one channel on) ..................... 36
+Figure 46: PowerSSO-16 thermal impedance junction ambient single pulse (one channel on) .............. 36
+Figure 47: Thermal fitting model of a double-channel HSD in PowerSSO-16.......................................... 37
+Figure 48: PowerSSO-16 package dimensions ........................................................................................ 38
+Figure 49: PowerSSO-16 reel 13" ............................................................................................................ 40
+Figure 50: PowerSSO-16 carrier tape ...................................................................................................... 41
+Figure 51: PowerSSO-16 schematic drawing of leader and trailer tape .................................................. 41
+Figure 52: PowerSSO-16 marking information ......................................................................................... 42
+
+
+
+4/45                                                         DocID027394 Rev 1
+VN7010AJ                                                                                                    Block diagram and pin description
+
+
+1          Block diagram and pin description
+                                                                    Figure 1: Block diagram
+                                                                                                                                      VCC
+
+
+
+
+                                               Internal supply
+                               VCC – GND
+                                 Clamp         Undervoltage
+                                                shut-down
+
+
+                                                                       Con trol & Diagnostic
+                                                                                                                    VCC – OUT
+               FaultRST                                                                                               Clamp
+
+
+
+                 INPUT                                                                   Gate Driver
+
+                    SEL1                          VCC                                                                             T
+                                                                                                                        VON
+                    SEL0                                                                                             Limitation
+                                                                                                    Current
+                                                                                                   Limitation
+                    SEn
+
+                                                                                    Power Limitation
+                                           T                                        Overtemperature
+              MultiSense         MUX                                                  Short to VCC
+                                                                                    Open-Load in OFF
+
+                                                                                                                Current
+                                                                                                                Sense
+                                                            Fault
+
+                    GND                                  VSENSEH
+                                                                                                                                              OUTPUT
+
+
+                                                                                                                                            GAPGCFT00328
+
+
+                                                                     Table 1: Pin functions
+             Name                                                                       Function
+              VCC          Battery connection.
+           OUTPUT Power outputs. All the pins must be connected together.
+                           Ground connection. Must be reverse battery protected by an external diode / resistor
+             GND
+                           network.
+                           Voltage controlled input pin with hysteresis, compatible with 3 V and 5 V CMOS outputs.
+            INPUT
+                           It controls output switch state.
+                           Multiplexed analog sense output pin; it delivers a current proportional to the selected
+           MultiSense
+                           diagnostic: load current, supply voltage or chip temperature.
+                           Active high compatible with 3 V and 5 V CMOS outputs pin; it enables the MultiSense
+              SEn
+                           diagnostic pin.
+                           Active high compatible with 3 V and 5 V CMOS outputs pin; they address the MultiSense
+             SEL0,1
+                           multiplexer.
+                           Active low compatible with 3 V and 5 V CMOS outputs pin; it unlatches the output in case
+           FaultRST
+                           of fault; If kept low, sets the outputs in auto-restart. mode
+
+
+
+
+                                                         DocID027394 Rev 1                                                                          5/45
+Block diagram and pin description                                                                VN7010AJ
+                                         Figure 2: Configuration diagram (top view)
+
+                                                       PowerSSO-16
+
+                                         INPUT0       1                16    OUTPU T
+                                        FaultRS T     2                15    OUTPU T
+                                              SEn     3                14    OUTPU T
+                                             GND      4                13    OUTPU T
+                                             SEL0     5                12    OUTPU T
+                                             SEL1     6                11    OUTPU T
+                                       MultiSense     7                10    OUTPU T
+                                              N.C.    8                 9    OUTPU T
+
+                                                                              TAB = V CC
+                                                                                                GAPGCFT00329
+
+
+
+
+                        Pins 9, 10, 11 and 12 are internally connected; Pins 13, 14, 15 and 16 are
+                        internally connected; All output pins must be connected together on PCB.
+
+
+                             Table 2: Suggested connections for unused and not connected pins
+
+             Connection /                                                                    SEn, SELx,
+                                   MultiSense        N.C.    Output             Input
+                 pin                                                                         FaultRST
+
+                 Floating          Not allowed       X (1)     X                 X               X
+                                  Through 1 kΩ                  Not         Through 15 kΩ   Through 15 kΩ
+               To ground                              X
+                                     resistor                allowed           resistor        resistor
+
+            Notes:
+            (1)X: do not care.
+
+
+
+
+6/45                                         DocID027394 Rev 1
+VN7010AJ                                                                                           Electrical specification
+
+
+2          Electrical specification
+                                                   Figure 3: Current and voltage conventions
+                                                                                             IS
+
+                                                                         VCC
+                                                                                                  VFn           VCC
+                                           I FR
+                                                                                   I OUT
+                                                      FaultRST
+                                           I SEn                        OUTPUT
+                                                      SE n                         I SENSE              VOUT
+                    VFR                    I SEL                      MultiSense
+                           VSEn                       SEL 0,1                                 VSENSE
+
+                                  VSEL
+                                           I IN
+                                                      INPUT
+                                         VIN
+
+                                                                     I GND
+
+
+                                                                                                                  GAPGCFT00330
+
+
+
+
+                          VFn = VOUTn - VCC during reverse battery condition.
+
+
+
+
+2.1        Absolute maximum ratings
+           Stressing the device above the rating listed in Table 3: "Absolute maximum ratings" may
+           cause permanent damage to the device. These are stress ratings only and operation of the
+           device at these or any other conditions above those indicated in the operating sections of
+           this specification is not implied. Exposure to the conditions in table below for extended
+           periods may affect device reliability.
+
+
+                                                      Table 3: Absolute maximum ratings
+           Symbol                                               Parameter                                      Value          Unit
+             VCC          DC supply voltage                                                                      38
+                                                                                                                               V
+            -VCC          Reverse DC supply voltage                                                              0.3
+                          Maximum transient supply voltage (ISO 16750-2:2010 Test B
+            VCCPK                                                                                                40            V
+                          clamped to 40 V; RL = 4 Ω)
+            VCCJS         Maximum jump start voltage for single pulse short circuit protection                   28            V
+            -IGND         DC reverse ground pin current                                                          200          mA
+            IOUT          OUTPUT DC output current                                                       Internally limited
+                                                                                                                               A
+            -IOUT         Reverse DC output current                                                              35
+             IIN          INPUT DC input current
+             ISEn         SEn DC input current
+                                                                                                               -1 to 10       mA
+             ISEL         SEL0,1 DC input current
+             IFR          FaultRST DC input current
+             VFR          FaultRST DC input voltage                                                              7.5           V
+
+
+
+                                                      DocID027394 Rev 1                                                       7/45
+Electrical specification                                                                                            VN7010AJ
+             Symbol                                   Parameter                                            Value           Unit
+                         MultiSense pin DC output current (VGND = VCC and VSENSE < 0 V)                        10
+              ISENSE                                                                                                        mA
+                         MultiSense pin DC output current in reverse (VCC < 0 V)                               -20
+                         Maximum switching energy (single pulse) (TDEMAG = 0.4 ms;
+              EMAX                                                                                            168           mJ
+                         Tjstart = 150 °C)
+                         Electrostatic discharge (JEDEC 22A-114F)
+                                                                                                           4000              V
+                         •    INPUT
+                                                                                                           2000              V
+                         •    MultiSense
+              VESD                                                                                         4000              V
+                         •    SEn, SEL0,1, FaultRST
+                                                                                                           4000              V
+                         •     OUTPUT
+                                                                                                           4000              V
+                         •     VCC
+              VESD       Charge device model (CDM-AEC-Q100-011)                                               750            V
+                Tj       Junction operating temperature                                                  -40 to 150
+                                                                                                                            °C
+               Tstg      Storage temperature                                                             -55 to 150
+
+
+
+2.2          Thermal data
+                                                         Table 4: Thermal data
+             Symbol                                      Parameter                                       Typ. value        Unit
+                                                                                            (1)
+              Rthj-board Thermal resistance junction-board (JEDEC JESD 51-5 / 51-8)                            3.9
+                                                                                      (2)
+              Rthj-amb   Thermal resistance junction-ambient (JEDEC JESD 51-5)                                  55         °C/W
+                                                                                      (1)
+              Rthj-amb   Thermal resistance junction-ambient (JEDEC JESD 51-7)                                 21.2
+
+             Notes:
+             (1)Device mounted on four-layers 2s2p PCB
+
+             (2)Device mounted on two-layers 2s0p PCB with 2 cm2 heatsink copper trace
+
+
+
+
+2.3          Main electrical characteristics
+             7 V < VCC < 18 V; -40°C < Tj < 150°C, unless otherwise specified.
+             All typical values refer to VCC = 13 V; Tj = 25°C, unless otherwise specified.
+
+
+                                                      Table 5: Power section
+             Symbol             Parameter                      Test conditions                    Min.   Typ.        Max. Unit
+                         Operating supply
+               VCC                                                                                 4     13           28     V
+                         voltage
+               VUSD      Undervoltage shutdown                                                                        4      V
+                         Undervoltage shutdown
+             VUSDReset                                                                                                5      V
+                         reset
+                         Undervoltage shutdown
+             VUSDhyst                                                                                    0.3                 V
+                         hysteresis
+                                                   IOUT = 5 A; Tj = 25°C                                 10
+               RON       On-state resistance       IOUT = 5 A; Tj = 150°C                                             20    mΩ
+                                                   IOUT = 5 A; VCC = 4 V; Tj = 25°C                                   15
+
+8/45                                           DocID027394 Rev 1
+VN7010AJ                                                                                         Electrical specification
+           Symbol                   Parameter                      Test conditions               Min.       Typ.      Max. Unit
+                                                        IS = 20 mA; 25°C < Tj < 150°C            41         46        52      V
+            Vclamp       Clamp voltage
+                                                        IS = 20 mA; Tj = -40°C                   38                           V
+                                                        VCC = 13 V;
+                                                        VIN = VOUT = VFR = VSEn = 0 V;                                0.5
+                                                        VSEL0,1 = 0 V; Tj = 25°C
+                                                   VCC = 13 V;
+                         Supply current in
+             ISTBY                                 VIN = VOUT = VFR = VSEn = 0 V;                                     0.5     µA
+                         standby at VCC = 13 V (1)
+                                                   VSEL0,1 = 0 V; Tj = 85°C (2)
+                                                        VCC = 13 V;
+                                                        VIN = VOUT = VFR = VSEn = 0 V;                                 3
+                                                        VSEL0,1 = 0 V; Tj = 125°C
+                                               VCC = 13 V;
+                         Standby mode blanking
+            tD_STBY                            VIN = 5 V; VSEn = VFR = VSEL0,1 = 0 V;            60         300       550     µs
+                         time
+                                               IOUT = 0 V
+                                                        VCC = 13 V;
+             IS(ON)      Supply current                 VSEn = VFR = VSEL0,1 = 0 V; VIN = 5 V;               3         5     mA
+                                                        IOUT = 0 A
+                         Control stage current
+                                                        VCC = 13 V; VSEn = 5 V;
+                         consumption in ON
+           IGND(ON)                                     VFR = VSEL0,1 = 0 V; VIN = 5 V;                                6     mA
+                         state. All channels
+                                                        IOUT = 5 A
+                         active.
+                                                        VIN = VOUT = 0 V; VCC = 13 V;
+                                                                                                  0         0.01      0.5
+                         Off-state output current       Tj = 25°C
+             IL(off)                                                                                                          µA
+                         at VCC = 13 V                  VIN = VOUT = 0 V; VCC = 13 V;
+                                                                                                  0                    3
+                                                        Tj = 125°C
+                         Output - VCC diode
+              VF                                        IOUT = -5 A; Tj = 150°C                                       0.7     V
+                         voltage
+
+           Notes:
+           (1)PowerMOS leakage included.
+
+           (2)Parameter specified by design; not subject to production test.
+
+
+
+
+                                                              Table 6: Switching
+           VCC = 13 V; -40°C < Tj < 150°C, unless otherwise specified
+              Symbol                                Parameter                     Test conditions Min. Typ. Max. Unit
+                td(on)(1)          Turn-on delay time at Tj = 25 °C                                   10         70   120
+                                                                                  RL = 2.6 Ω                                 µs
+                td(off)(1)         Turn-off delay time at Tj = 25 °C                                  10         40   100
+           (dVOUT/dt)on(1) Turn-on voltage slope at Tj = 25 °C                                        0.1     0.2      0.7
+                                                                                  RL = 2.6 Ω                                 V/µs
+                             (1)
+           (dVOUT/dt)off           Turn-off voltage slope at Tj = 25 °C                               0.1     0.3      0.7
+                 WON               Switching energy losses at turn-on (twon)      RL = 2.6 Ω          —       0.9 1.2(2) mJ
+                WOFF               Switching energy losses at turn-off (twoff)    RL = 2.6 Ω          —       0.6 0.8(2) mJ
+               tSKEW (1)           Differential Pulse skew (tPHL - tPLH)          RL = 2.6 Ω          -90     -40      10    µs
+
+           Notes:
+           (1)See Figure 6: "Switching time and Pulse skew".
+
+           (2)Parameter guaranteed by design and characterization; not subject to production test.
+
+
+
+
+                                                     DocID027394 Rev 1                                                       9/45
+Electrical specification                                                                        VN7010AJ
+
+
+                                                      Table 7: Logic inputs
+             7 V < VCC < 28 V; -40°C < Tj < 150°C
+              Symbol                  Parameter                Test conditions   Min.   Typ.   Max.   Unit
+             INPUT characteristics
+                  VIL      Input low level voltage                                             0.9     V
+                  IIL      Low level input current          VIN = 0.9 V           1                   µA
+                 VIH       Input high level voltage                              2.1                   V
+                  IIH      High level input current         VIN = 2.1 V                         10    µA
+                VI(hyst)   Input hysteresis voltage                              0.2                   V
+                                                            IIN = 1 mA           5.3           7.2
+                 VICL      Input clamp voltage                                                         V
+                                                            IIN = -1 mA                 -0.7
+
+              FaultRST characteristics
+
+                VFRL       Input low level voltage                                             0.9     V
+                 IFRL      Low level input current          VIN = 0.9 V           1                   µA
+                VFRH       Input high level voltage                              2.1                   V
+                 IFRH      High level input current         VIN = 2.1 V                         10    µA
+               VFR(hyst)   Input hysteresis voltage                              0.2                   V
+                                                            IIN = 1 mA           5.3           7.5
+                VFRCL      Input clamp voltage                                                         V
+                                                            IIN = -1 mA                 -0.7
+             SEL0,1 characteristics (7 V < VCC < 18 V)
+                VSELL      Input low level voltage                                             0.9     V
+                ISELL      Low level input current          VIN = 0.9 V           1                   µA
+                VSELH      Input high level voltage                              2.1                   V
+                ISELH      High level input current         VIN = 2.1 V                         10    µA
+              VSEL(hyst)   Input hysteresis voltage                              0.2                   V
+                                                            IIN = 1 mA           5.3           7.2
+               VSELCL      Input clamp voltage                                                         V
+                                                            IIN = -1 mA                 -0.7
+             SEn characteristics (7 V < VCC < 18 V)
+                VSEnL      Input low level voltage                                             0.9     V
+                ISEnL      Low level input current          VIN = 0.9 V           1                   µA
+                VSEnH      Input high level voltage                              2.1                   V
+                ISEnH      High level input current         VIN = 2.1 V                         10    µA
+              VSEn(hyst)   Input hysteresis voltage                              0.2                   V
+                                                            IIN = 1 mA           5.3           7.2
+               VSEnCL      Input clamp voltage                                                         V
+                                                            IIN = -1 mA                 -0.7
+
+
+
+
+10/45                                            DocID027394 Rev 1
+VN7010AJ                                                                                         Electrical specification
+                                                        Table 8: Protections
+           7 V < VCC < 18 V; -40°C < Tj < 150°C
+           Symbol             Parameter                    Test conditions               Min.         Typ.        Max.    Unit
+                                                    VCC = 13 V                            65            91
+             ILIMH      DC short circuit current                                                                  130
+                                                    4 V < VCC   < 18 V (1)
+                                                                                                                           A
+                        Short circuit current       VCC = 13 V;
+              ILIML                                                                                     30
+                        during thermal cycling      TR < Tj < TTSD
+             TTSD       Shutdown temperature                                             150            175       200
+                                            (1)
+              TR        Reset temperature                                              TRS + 1       TRS + 7
+                        Thermal reset of fault                                                                             °C
+              TRS                                   VFR = 0 V; VSEn = 5 V                135
+                        diagnostic indication
+                        Thermal hysteresis
+             THYST                                                                                       7
+                        (TTSD - TR)(1)
+            ΔTJ_SD      Dynamic temperature         Tj = -40°C; VCC = 13 V                              60                 K
+                                                    VFR = 5 V to 0 V; VSEn = 5 V;
+                        Fault reset time for
+           tLATCH_RST                               VIN = 5 V; VSEL0 = 0 V;                3            10         20      µs
+                        output unlatch(1)
+                                                    VSEL1 = 0 V
+                                                    IOUT = 2 A; L = 6 mH;
+                                                                                       VCC - 38                            V
+                        Turn-off output voltage     Tj = -40°C
+            VDEMAG
+                        clamp                       IOUT = 2 A; L = 6 mH;
+                                                                                       VCC - 41 VCC - 46 VCC - 52          V
+                                                    Tj = 25°C to 150°C
+                        Output voltage drop
+              VON                                   IOUT = 0.2 A                                        20                mV
+                        limitation
+
+           Notes:
+           (1)Parameter guaranteed by design and characterization; not subject to production test.
+
+
+
+
+                                                        Table 9: MultiSense
+           7 V < VCC < 18 V; -40°C < Tj < 150°C
+              Symbol              Parameter                        Test conditions               Min.        Typ. Max. Unit
+                                                       VSEn = 0 V; ISENSE = 1 mA                  -17              -12
+                            MultiSense clamp
+             VSENSE_CL                                                                                                     V
+                            voltage                    VSEn = 0 V; ISENSE = -1 mA                             7
+           CurrentSense characteristics
+                                                       IOUT = 0.9 A; VSENSE = 0.5 V;
+                 K0         IOUT/ISENSE                                                         3190 5210 7450
+                                                       VSEn = 5 V
+                            Current sense ratio        IOUT = 0.9 A; VSENSE = 0.5 V;
+             dK0/K0(1)(2)                                                                         -20              20      %
+                            drift                      VSEn = 5 V
+                                                       IOUT = 1.5 A; VSENSE = 4 V;
+                 K1         IOUT/ISENSE                                                         3530 4950 6560
+                                                       VSEn = 5 V
+                            Current sense ratio        IOUT = 1.5 A; VSENSE = 4 V;
+             dK1/K1(1)(2)                                                                         -15              15      %
+                            drift                      VSEn = 5 V
+                                                       IOUT = 6 A; VSENSE = 4 V;
+                 K2         IOUT/ISENSE                                                         3840 4720 5640
+                                                       VSEn = 5 V
+
+
+
+                                                  DocID027394 Rev 1                                                      11/45
+Electrical specification                                                                                    VN7010AJ
+             7 V < VCC < 18 V; -40°C < Tj < 150°C
+                Symbol              Parameter                    Test conditions               Min.   Typ. Max. Unit
+                              Current sense ratio       IOUT = 6 A; VSENSE = 4 V;
+               dK2/K2(1)(2)                                                                    -10           10   %
+                              drift                     VSEn = 5 V
+                                                        IOUT = 18 A; VSENSE = 4 V;
+                    K3        IOUT/ISENSE                                                      4260 4710 5140
+                                                        VSEn = 5 V
+                              Current sense ratio       IOUT = 18 A; VSENSE = 4 V;
+               dK3/K3(1)(2)                                                                     -5           5    %
+                              drift                     VSEn = 5 V
+                                                        MultiSense disabled: VSEn = 0 V         0           0.5
+                                                        MultiSense disabled:
+                                                                                               -0.5         0.5
+                                                        -1 V < VSENSE < 5 V(1)
+                                                        MultiSense enabled: VSEn = 5 V;
+                              MultiSense leakage        Channel ON; IOUT = 0 A;
+                 ISENSE0                                                                        0            2    µA
+                              current                   Diagnostic selected; VIN = 5 V;
+                                                        VSEL0 = 0 V; VSEL1 = 0 V; IOUT = 0 A
+                                                        MultiSense enabled: VSEn = 5 V;
+                                                        Channel OFF; Diagnostic selected:       0            2
+                                                        VIN = 0 V; VSEL0 = 0 V; VSEL1 = 0 V
+                                                  VIN = 5 V; VSEn = 5 V; VSEL0 = 0 V;
+                              Output Voltage for
+              VOUT_MSD(1)                         VSEL1 = 0 V; RSENSE = 2.7 kΩ;                        5          V
+                              MultiSense shutdown
+                                                  IOUT = 5 A
+                                                    VCC = 7 V; RSENSE = 2.7 kΩ;
+                              Multisense saturation VSEn = 5 V; VIN = 5 V; VSEL0 = 0 V;
+               VSENSE_SAT                                                                       5                 V
+                              voltage               VSEL1 = 0 V; IOUT = 18 A;
+                                                    Tj = 150°C
+                                                    VCC = 7 V; VSENSE = 4 V; VIN = 5 V;
+              ISENSE_SAT(1)   CS saturation current VSEn = 5 V; VSEL0 = 0 V;                    4                 mA
+                                                    VSEL1 = 0 V; Tj = 150°C
+                                                        VCC = 7 V; VSENSE = 4 V; VIN = 5 V;
+                              Output saturation
+               IOUT_SAT(1)                              VSEn = 5 V; VSEL0 = 0 V;               24                 A
+                              current
+                                                        VSEL1 = 0 V; Tj = 150°C
+             OFF-state diagnostic
+                              OFF-state open-load
+                                                        VIN = 0 V; VSEn = 5 V; VSEL0 = 0 V;
+                   VOL        voltage detection                                                 2      3     4    V
+                                                        VSEL1 = 0 V
+                              threshold
+                              OFF-state output sink VIN = 0 V; VOUT = VOL; Tj = -40°C to
+                  IL(off2)                                                               -100               -15   µA
+                              current               125°C
+                              OFF-state diagnostic
+                              delay time from falling VIN = 5 V to 0 V; VSEn = 5 V;
+                tDSTKON       edge of INPUT (see      VSEL0 = 0 V; VSEL1 = 0 V;                100    350   700   µs
+                              Figure 9:               IOUT = 0 A; VOUT = 4 V
+                              "TDSTKON")
+                              Settling time for valid
+                              OFF-state open load       VIN = 0 V; VFR = 0 V; VSEL0 = 0 V;
+                 tD_OL_V      diagnostic indication     VSEL1 = 0 V; VOUT = 4 V; VSEn = 0 V                  60   µs
+                              from rising edge of       to 5 V
+                              SEn
+                              OFF-state diagnostic
+                                                     VIN = 0 V; VSEn = 5 V; VSEL0 = 0 V;
+                 tD_VOL       delay time from rising                                                   5     30   µs
+                                                     VSEL1 = 0 V; VOUT = 0 V to 4 V
+                              edge of VOUT
+
+12/45                                           DocID027394 Rev 1
+VN7010AJ                                                                                  Electrical specification
+           7 V < VCC < 18 V; -40°C < Tj < 150°C
+              Symbol               Parameter                Test conditions              Min.    Typ. Max. Unit
+           Chip temperature analog feedback
+                                                   VSEn = 5 V; VSEL0 = 0 V;
+                                                   VSEL1 = 5 V; VIN = 0 V;               2.325 2.41 2.495          V
+                                                   RSENSE = 1 kΩ; Tj = -40°C
+                           MultiSense output       VSEn = 5 V; VSEL0 = 0 V;
+             VSENSE_TC     voltage proportional    VSEL1 = 5 V; VIN = 0 V;               1.985 2.07 2.155          V
+                           to chip temperature     RSENSE = 1 kΩ; Tj = 25°C
+                                                   VSEn = 5 V; VSEL0 = 0 V;
+                                                   VSEL1 = 5 V; VIN = 0 V;               1.435 1.52 1.605          V
+                                                   RSENSE = 1 kΩ; Tj = 125°C
+                           Temperature                                                                            mV/
+           dVSENSE_TC/dT                           Tj = -40°C to 150°C                           -5.5
+                           coefficient                                                                             K
+           Transfer function                       VSENSE_TC (T) = VSENSE_TC (T0) + dVSENSE_TC / dT * (T - T0)
+           VCC supply voltage analog feedback
+                           MultiSense output     VCC = 13 V; VSEn = 5 V;
+            VSENSE_VCC     voltage proportional  VSEL0 = 5 V; VSEL1 = 5 V; VIN = 0 V;    3.16    3.23    3.3       V
+                           to VCC supply voltage RSENSE = 1 kΩ
+           Transfer function (3)                   VSENSE_VCC = VCC / 4
+           Fault diagnostic feedback (see Table 10: "Truth table")
+                                                   VCC = 13 V; VIN = 0 V; VSEn = 5 V;
+                           MultiSense output
+                                                   VSEL0 = 0 V; VSEL1 = 0 V;
+              VSENSEH      voltage in fault                                                5             6.6       V
+                                                   IOUT = 0 A; VOUT = 4 V;
+                           condition
+                                                   RSENSE = 1 kΩ;
+                           MultiSense output
+              ISENSEH      current in fault        VCC = 13 V; VSENSE = 5 V                7      20     30       mA
+                           condition
+           MultiSense timings (current sense mode - see Figure 7: "MultiSense timings (current sense
+           mode)")(4)
+                           Current sense settling
+                                                  VIN = 5 V; VSEn = 0 V to 5 V;
+             tDSENSE1H     time from rising edge                                                         60       µs
+                                                  RSENSE = 1 kΩ; RL = 2.6 Ω
+                           of SEn
+                           Current sense disable
+                                                   VIN = 5 V; VSEn = 5 V to 0 V;
+             tDSENSE1L     delay time from falling                                                5      20       µs
+                                                   RSENSE = 1 kΩ; RL = 2.6 Ω
+                           edge of SEn
+                           Current sense settling
+                                                  VIN = 0 V to 5 V; VSEn = 5 V;
+             tDSENSE2H     time from rising edge                                                 100     250      µs
+                                                  RSENSE = 1 kΩ; RL = 2.6 Ω
+                           of INPUT
+                           Current sense settling
+                           time from rising edge VIN = 5 V; VSEn = 5 V;
+             ΔtDSENSE2H    of IOUT (dynamic       RSENSE = 1 kΩ; ISENSE = 90 % of                        100      µs
+                           response to a step     ISENSEMAX; RL = 2.6 Ω
+                           change of IOUT)
+                           Current sense turn-off
+                                                   VIN = 5 V to 0 V; VSEn = 5 V;
+             tDSENSE2L     delay time from falling                                                50     250      µs
+                                                   RSENSE = 1 kΩ; RL = 2.6 Ω
+                           edge of INPUT
+
+
+
+
+                                               DocID027394 Rev 1                                                 13/45
+Electrical specification                                                                                      VN7010AJ
+             7 V < VCC < 18 V; -40°C < Tj < 150°C
+                Symbol                   Parameter                      Test conditions            Min.   Typ. Max. Unit
+             MultiSense timings (chip temperature sense mode - see Figure 8: "Multisense timings (chip
+             temperature and VCC sense mode)" )(4)
+                                 VSENSE_TC settling time
+                                                         VSEn = 0 V to 5 V; VSEL0 = 0 V;
+                tDSENSE3H        from rising edge of                                                            60   µs
+                                                         VSEL1 = 5 V; RSENSE = 1 kΩ
+                                 SEn
+                                 VSENSE_TC disable
+                                                         VSEn = 5 V to 0 V; VSEL0 = 0 V;
+                tDSENSE3L        delay time from falling                                                        20   µs
+                                                         VSEL1 = 5 V; RSENSE = 1 kΩ
+                                 edge of SEn
+             MultiSense timings (VCC voltage sense mode - see Figure 8: "Multisense timings (chip
+             temperature and VCC sense mode)")(4)
+                                 VSENSE_VCC settling
+                                                             VSEn = 0 V to 5 V; VSEL0 = 5 V;
+                tDSENSE4H        time from rising edge                                                          60   µs
+                                                             VSEL1 = 5 V; RSENSE = 1 kΩ
+                                 of SEn
+                                 VSENSE_VCC disable
+                                                         VSEn = 5 V to 0 V; VSEL0 = 5 V;
+                tDSENSE4L        delay time from falling                                                        20   µs
+                                                         VSEL1 = 5 V; RSENSE = 1 kΩ
+                                 edge of SEn
+             MultiSense timings (Multiplexer transition times)(4)
+                                 MultiSense transition       VIN = 5 V; VSEn = 5 V; VSEL0 = 0 V;
+                tD_CStoTC        delay from current          VSEL1 = 0 V to 5 V; IOUT = 2.5 A;                  60   µs
+                                 sense to TC sense           RSENSE = 1 kΩ
+                                 MultiSense transition       VIN = 5 V; VSEn = 5 V; VSEL0 = 0 V;
+                tD_TCtoCS        delay from TC sense         VSEL1 = 5 V to 0 V; IOUT = 2.5 A;                  20   µs
+                                 to current sense            RSENSE = 1 kΩ
+                                 MultiSense transition       VIN = 5 V; VSEn = 5 V; VSEL0 = 5 V;
+                tD_CStoVCC       delay from current          VSEL1 = 0 V to 5 V; IOUT = 2.5A;                   60   µs
+                                 sense to VCC sense          RSENSE = 1 kΩ
+                                 MultiSense transition VIN = 5 V; VSEn = 5 V; VSEL0 = 5 V;
+                tD_VCCtoCS       delay from VCC sense VSEL1 = 5 V to 0 V; IOUT = 2.5 A;                         20   µs
+                                 to current sense      RSENSE = 1 kΩ
+                                 MultiSense transition       VCC = 13 V; Tj = 125°C; VSEn = 5 V;
+                tD_TCtoVCC       delay from TC sense         VSEL0 = 0 V to 5 V; VSEL1 = 5 V;                   20   µs
+                                 to VCC sense                RSENSE = 1 kΩ
+                                 MultiSense transition VCC = 13 V; Tj = 125°C; VSEn = 5 V;
+                tD_VCCtoTC       delay from VCC sense VSEL0 = 5 V to 0 V; VSEL1 = 5 V;                          20   µs
+                                 to TC sense           RSENSE = 1 kΩ
+
+             Notes:
+             (1)Parameter specified by design; not subject to production test.
+
+             (2)All values refer to V
+                                        CC = 13 V; Tj = 25°C, unless otherwise specified.
+             (3)V
+                    CC sensing and TC are referred to GND potential.
+             (4)Transition delay are measured up to +/- 10% of final conditions.
+
+
+
+
+14/45                                                 DocID027394 Rev 1
+VN7010AJ                                                                                                                   Electrical specification
+                                                         Figure 4: IOUT/ISENSE versus IOUT
+
+                      8000
+                      7500
+                                                                                                                                    Max
+                      7000
+                                                                                                                                    Min
+                      6500
+                      6000                                                                                                          Typ
+                      5500
+                      5000
+                      4500
+           K-factor
+                      4000
+                      3500
+                      3000
+                      2500
+                      2000
+                      1500
+                      1000
+                       500
+                         0
+                             0       1       2       3       4       5       6       7       8    9 10 11 12 13 14 15 16 17 18 19
+                                                                                                 IOUT [A]
+                                                                                                                                       GAPG0508131345CFT
+
+
+
+                                             Figure 5: Current sense accuracy versus IOUT
+
+                65
+                60
+                55
+                50
+                45
+                40
+                35                                                                                        Current sense uncalibrated precision
+              %
+                30                                                                                        Current sense calibrated precision
+                25
+                20
+                15
+                10
+                 5
+                 0
+                         0       1       2       3       4       5       6       7       8        9 10 11 12 13 14 15 16 17 18 19
+                                                                                                 IOUT [A]
+                                                                                                                                       GAPG0508131350CFT
+
+
+
+
+                                                             DocID027394 Rev 1                                                                      15/45
+Electrical specification                                                                                                          VN7010AJ
+                                               Figure 6: Switching time and Pulse skew
+
+
+                                              twon                                                 twoff
+                       VOUT
+
+
+
+                               Vcc
+
+                                                                      80% Vcc
+                                                                 ON             OFF
+
+                                                      dVOUT/dt                        dVOUT/dt
+
+                                                                      20% Vcc
+
+
+
+                                                                                                                    t
+
+
+
+                       INPUT
+
+                                 td(on)                                                  td(off)
+
+                                            tpLH                                                    tpHL
+
+
+
+
+                                                                                                                t
+
+                                                                                                                          GAPG2609141134CFT
+
+
+
+
+                                          Figure 7: MultiSense timings (current sense mode)
+
+
+               IN1
+                               High
+
+               SEn             Low
+
+                               High
+
+               SEL0            Low
+
+                               High
+
+               SEL1            Low
+
+
+
+
+               IOUT1
+
+
+               CURRENT SENSE
+
+
+                                            tDSENSE2H       tDSENSE1L                               tDSENSE1H       tDSENSE2L
+                                                                                                                                 GAPGCFT00318
+
+
+
+
+16/45                                                DocID027394 Rev 1
+VN7010AJ                                                                                       Electrical specification
+                    Figure 8: Multisense timings (chip temperature and VCC sense mode)
+
+                   High
+
+           SEn     Low
+
+                   High
+
+           SEL0    Low
+
+                   High
+
+           SEL1    Low
+
+
+
+           VCC
+                          VSENSE = VSENSE_VCC
+                                                                          VSENSE = VSENSE_TC
+
+           SENSE
+
+
+
+                                 tDSENSE4H          tDSENSE4L                      tDSENSE3H        tDSENSE3L
+
+                              VCC VOLTAGE SENSE MODE                    CHIP TEMPERATURE SENSE MODE
+                                                                                                             GAPGCFT00319
+
+
+
+
+                                                       Figure 9: TDSTKON
+
+                                                                                                         VINPU T
+
+
+
+
+                                                                                                         VOU T
+
+                                                    VOU T > VOL
+
+
+
+
+                                                                                                         MultiSense
+
+
+
+
+                                                                    TDSTKON
+                                                                                                         GAPG2609141140CFT
+
+
+
+
+                                                DocID027394 Rev 1                                                   17/45
+Electrical specification                                                                                            VN7010AJ
+                                                          Table 10: Truth table
+                  Mode                Conditions           INX FR SEn SELX OUTX MultiSense                       Comments
+                                                                                                             Low quiescent
+             Standby            All logic inputs low        L    L     L      L       L           Hi-Z       current
+                                                                                                             consumption
+                                                            L    X                    L          See (1)
+                                                                                                             Outputs configured
+                                Nominal load           H         L                    H          See (1)
+             Normal                                                    See (1)                                for auto-restart
+                                connected; Tj < 150 °C
+                                                                                                             Outputs configured
+                                                            H    H                    H          See (1)
+                                                                                                                for Latch-off
+                                                            L    X                    L          See (1)
+                                Overload or short to
+                                                                                                             Output cycles with
+                                GND causing:
+             Overload                                       H    L     See (1)        H          See (1)       temperature
+                                Tj > TTSD or
+                                ΔTj > ΔTj_SD                                                                    hysteresis
+                                                            H    H                    L          See (1)      Output latches-off
+                                                                                                               Re-start when
+                                                                                      L           Hi-Z
+             Undervoltage       VCC < VUSD (falling)        X    X     X     X                                 VCC > VUSD +
+                                                                                      L           Hi-Z
+                                                                                                               VUSDhyst (rising)
+
+             OFF-state          Short to VCC                L    X                    H          See (1)
+                                                                       See (1)
+             diagnostics        Open-load                   L    X                    H          See (1)       External pull-up
+             Negative output
+                             Inductive loads turn-off L          X     See (1)      <0V          See (1)
+             voltage
+
+             Notes:
+             (1)Refer to Table 11: "MultiSense multiplexer addressing"
+
+
+
+
+                                           Table 11: MultiSense multiplexer addressing
+                                                                                  MultiSense output
+             SEn SEL1 SEL0 MUX channel                                                      OFF-state diag.         Negative
+                                                       Normal mode         Overload                   (1)            output
+             L     X       X                                                              Hi-Z
+             H     L       L     Output                 ISENSE =            VSENSE =              VSENSE =
+                                                                                                                       Hi-Z
+             H     L       H     diagnostic             1/K * IOUT           VSENSEH              VSENSEH
+             H     H       L     TCHIP Sense                                      VSENSE = VSENSE_TC
+             H     H       H     VCC Sense                                       VSENSE = VSENSE_VCC
+
+             Notes:
+             (1)In case the output channel corresponding to the selected MUX channel is latched off while the relevant input is
+
+             low, Multisense pin delivers feedback according to OFF-State diagnostic. Example 1: FR = 1; IN = 0; OUT = L
+             (latched); MUX channel = channel 0 diagnostic; Mutisense = 0. Example 2: FR = 1; IN = 0; OUT = latched,
+             VOUT > VOL; MUX channel = channel 0 diagnostic; Mutisense = VSENSEH
+
+
+
+
+18/45                                            DocID027394 Rev 1
+VN7010AJ                                                                        Electrical specification
+2.4        Waveforms
+            Figure 10: Latch functionality - behavior in hard short circuit condition (TAMB << TTSD)
+
+
+
+
+                    Figure 11: Latch functionality - behavior in hard short circuit condition
+
+
+
+
+                                      DocID027394 Rev 1                                           19/45
+Electrical specification                                                                          VN7010AJ
+               Figure 12: Latch functionality - behavior in hard short circuit condition (autorestart mode +
+                                                          latch off)
+
+
+
+
+                                           Figure 13: Standby mode activation
+
+
+
+
+20/45                                      DocID027394 Rev 1
+VN7010AJ                                                                                                            Electrical specification
+                                                                   Figure 14: Standby state diagram
+
+
+
+
+2.5        Electrical characteristics curves
+               Figure 15: OFF-state output current                                                  Figure 16: Standby current
+              Iloff [nA]                                                                ISTBY [µA]
+              1600                                                                      1.8
+
+              1400                                                                      1.6
+                                                                                                                                  Vcc = 13V
+              1200                                                                      1.4
+                                       Off State
+                                       Vcc = 13V                                        1.2
+              1000
+                                       Vin = Vout = 0
+                                                                                         1
+                800
+                                                                                        0.8
+                600
+                                                                                        0.6
+                400
+                                                                                        0.4
+                200                                                                     0.2
+                   0                                                                     0
+                       -50   -25   0    25     50       75   100    125   150   175           -50   -25   0   25   50        75   100   125   150   175
+                                                 T [°C]                                                             T [°C]
+
+                                                                    GAPG0805131355CFT                                                     GAPG0805131358CFT
+
+
+
+
+                                                               DocID027394 Rev 1                                                                      21/45
+Electrical specification                                                                                                                                               VN7010AJ
+                              Figure 17: IGND(ON) vs. Iout                                            Figure 18: Logic Input high level voltage
+                  IGND(ON) [mA]                                                                          ViH, VFRH, VSELH, VSEnH [V]
+                  3.5                                                                                     2
+                                                                                                        1.8
+                  3.0
+                                                                                                        1.6
+                  2.5                                                                                   1.4
+                                                                Vcc = 13V
+                                                                Iout = 5A                               1.2
+                  2.0
+                                                                                                          1
+                  1.5
+                                                                                                        0.8
+
+                  1.0                                                                                   0.6
+                                                                                                        0.4
+                  0.5
+                                                                                                        0.2
+
+                  0.0                                                                                     0
+                        -50    -25   0     25    50        75      100      125      150   175                -50   -25   0      25     50        75     100   125      150   175
+
+                                                  T [°C]                                                                                  T [°C]
+
+                                                                              GAPG0805131359CFT                                                                  GAPG0805131409CFT
+
+
+
+
+                 Figure 19: Logic Input low level voltage                                             Figure 20: High level logic input current
+                  VilL VFRL, VSELL, VSEnL [V]                                                           IiH, IFRH, ISELH, ISEnH [µA]
+                   2                                                                                     4
+                  1.8                                                                                   3.5
+                  1.6
+                                                                                                         3
+                  1.4
+                  1.2                                                                                   2.5
+
+                   1                                                                                     2
+                  0.8                                                                                   1.5
+                  0.6
+                                                                                                         1
+                  0.4
+                  0.2                                                                                   0.5
+
+                   0                                                                                     0
+                        -50    -25   0     25    50        75     100       125     150    175                -50   -25   0      25     50     75        100   125     150    175
+
+                                                  T [°C]                                                                                 T [°C]
+
+                                                                                  GAPG0805131411CFT                                                              GAPG0805131413CFT
+
+
+
+
+                 Figure 21: Low level logic input current                                             Figure 22: Logic Input hysteresis voltage
+                  IiL, IFRL, ISELL, ISEnL [µA]                                                         Vi(hyst), VFR(hyst), VSEL(hyst), VSEn(hyst) [V]
+                   4                                                                                      1
+
+                  3.5                                                                                   0.9
+                                                                                                        0.8
+                   3
+                                                                                                        0.7
+                  2.5
+                                                                                                        0.6
+                   2                                                                                    0.5
+                                                                                                        0.4
+                  1.5
+                                                                                                        0.3
+                   1
+                                                                                                        0.2
+                  0.5                                                                                   0.1
+
+                   0                                                                                      0
+                        -50    -25   0     25    50        75      100      125      150   175                -50   -25   0      25     50        75     100   125      150   175
+
+                                                  T [°C]                                                                                  T [°C]
+
+                                                                                  GAPG0805131415CFT                                                                  GAPG0805131416CFT
+
+
+
+
+22/45                                                                DocID027394 Rev 1
+VN7010AJ                                                                                                                                               Electrical specification
+           Figure 23: FaultRST Input clamp voltage                                                      Figure 24: Undervoltage shutdown
+            VFRCL [V]                                                                                 VUSD [V]
+              8                                                                                         8
+
+              7                                                                                         7
+              6                                                     Iin = 1mA
+                                                                                                        6
+              5
+                                                                                                        5
+              4
+                                                                                                        4
+              3
+                                                                                                        3
+              2
+                                                                                                        2
+              1
+                                                                            Iin = -1mA
+              0                                                                                         1
+
+             -1                                                                                         0
+                  -50       -25       0       25     50       75      100      125       150   175          -50        -25     0        25        50         75      100      125      150   175
+
+                                                      T [°C]                                                                                       T [°C]
+                                                                                  GAPG0805131421CFT                                                                                GAPG0805131423CFT
+
+
+
+
+           Figure 25: On-state resistance vs. Tcase                                                   Figure 26: On-state resistance vs. VCC
+            Ron [mOhm]                                                                                Ron [mOhm]
+             50                                                                                        25
+             45
+             40                                                                                        20
+             35
+                                                                                                                                                                               T = 150 °C
+             30                     Iout = 5A                                                          15
+                                    Vcc = 13V                                                                                                                                  T = 125 °C
+             25
+             20                                                                                        10                                                                      T = 25 °C
+             15
+                                                                                                                                                                               T = -40 °C
+             10                                                                                         5
+              5
+              0                                                                                         0
+                  -50       -25       0       25     50       75      100      125       150   175          0           5          10        15         20         25         30       35     40
+                                                      T [°C]                                                                                       Vcc [V]
+                                                                                 GAPG0805131425CFT                                                                              GAPG0805131426CFT
+
+
+
+
+                   Figure 27: Turn-on voltage slope                                                          Figure 28: Turn-off voltage slope
+            (dVout/dt)On [V/µs]                                                                       (dVout/dt)Off [V/µs]
+                  1                                                                                          1
+               0.9                                                                                       0.9
+               0.8                                                                                       0.8
+                                                                    Vcc = 13V                                                                                      Vcc = 13V
+               0.7                                                  Rl = 2.6Ω                            0.7
+                                                                                                                                                                   Rl = 2.6Ω
+               0.6                                                                                       0.6
+               0.5                                                                                       0.5
+               0.4                                                                                       0.4
+               0.3                                                                                       0.3
+               0.2                                                                                       0.2
+
+               0.1                                                                                       0.1
+
+                  0                                                                                          0
+                      -50     -25         0     25    50       75      100      125      150   175               -50     -25       0     25        50         75        100    125     150   175
+
+                                                          T [°C]                                                                                       T [°C]
+                                                                                 GAPG0805131428CFT                                                                                 GAPG0805131430CFT
+
+
+
+
+                                                                         DocID027394 Rev 1                                                                                                     23/45
+Electrical specification                                                                                                                                          VN7010AJ
+                                Figure 29: Won vs. Tcase                                                             Figure 30: Woff vs. Tcase
+                 Won [mJ]                                                                           Woff [mJ]
+                  1.5                                                                                    1
+                  1.4
+                                                                                                     0.9
+                  1.3
+                  1.2                                                                                0.8
+                  1.1
+                                                                                                     0.7
+                    1
+                  0.9                                                                                0.6
+                  0.8
+                                                                                                     0.5
+                  0.7
+                  0.6                                                                                0.4
+                  0.5
+                                                                                                     0.3
+                  0.4
+                  0.3                                                                                0.2
+                  0.2
+                                                                                                     0.1
+                  0.1
+                    0                                                                                    0
+                        -50    -25       0    25   50        75      100      125   150   175                -50    -25       0    25    50    75   100   125      150   175
+                                                        T [°C]                                                                            T [°C]
+                                                                               GAPG0805131431CFT                                                                GAPG0805131433CFT
+
+
+
+
+                                                                                                   Figure 32: OFF-state open-load voltage
+                              Figure 31: ILIMH vs. Tcase
+                                                                                                             detection threshold
+                 Ilimh [A]
+                                                                                                    VOL [V]
+                 120
+                                                                                                    4
+                 115
+                                                                                                   3.5
+                 110
+                                                                                                    3
+                 105
+                                                                                                   2.5
+                 100
+                                Vcc = 13V                                                           2
+                  95
+                                                                                                   1.5
+                  90
+                                                                                                    1
+                  85
+                                                                                                   0.5
+                  80
+                       -50    -25    0       25    50        75     100     125     150   175
+                                                                                                    0
+                                                    T [°C]                                               -50       -25    0       25    50     75   100   125      150   175
+                                                                               GAPG0805131434CFT                                          T [°C]
+                                                                                                                                                            GAPG0805131435CFT
+
+
+
+
+                       Figure 33: Vsense clamp vs. Tcase                                                           Figure 34: Vsenseh vs. Tcase
+                  VSENSE_CL [V]                                                                     VSENSEH [V]
+                 10                                                                                 10
+                  9                                                                                  9
+                  8                                                                                  8
+                  7                                               Iin = 1mA                          7
+                  6
+                                                                                                     6
+                  5
+                                                                                                     5
+                  4
+                                                                                                     4
+                  3
+                                                                                                     3
+                  2
+                  1                                                                                  2
+                                                                           Iin = -1mA
+                  0                                                                                  1
+
+                  -1                                                                                 0
+                       -50    -25    0       25    50     75        100       125   150   175            -50       -25    0       25    50     75   100   125      150   175
+                                                     T [°C]                                                                               T [°C]
+                                                                              GAPG0805131447CFT                                                             GAPG0805131448CFT
+
+
+
+
+24/45                                                                     DocID027394 Rev 1
+VN7010AJ                                                                                    Protections
+
+
+3          Protections
+3.1        Power limitation
+           The basic working principle of this protection consists of an indirect measurement of the
+           junction temperature swing ΔTj through the direct measurement of the spatial temperature
+           gradient on the device surface in order to automatically shut off the output MOSFET as
+           soon as ΔTj exceeds the safety level of ΔTj_SD. According to the voltage level on the
+           FaultRST pin, the output MOSFET switches on and cycles with a thermal hysteresis
+           according to the maximum instantaneous power which can be handled (FaultRST = Low)
+           or remains off (FaultRST = High). The protection prevents fast thermal transient effects
+           and, consequently, reduces thermo-mechanical fatigue.
+
+3.2        Thermal shutdown
+           In case the junction temperature of the device exceeds the maximum allowed threshold
+           (typically 175°C), it automatically switches off and the diagnostic indication is triggered.
+           According to the voltage level on the FaultRST pin, the device switches on again as soon
+           as its junction temperature drops to TR (FaultRST = Low) or remains off (FaultRST = High).
+
+3.3        Current limitation
+           The device is equipped with an output current limiter in order to protect the silicon as well
+           as the other components of the system (e.g. bonding wires, wiring harness, connectors,
+           loads, etc.) from excessive current flow. Consequently, in case of short circuit, overload or
+           during load power-up, the output current is clamped to a safety level, ILIMH, by operating the
+           output power MOSFET in the active region.
+
+3.4        Negative voltage clamp
+           In case the device drives inductive load, the output voltage reaches a negative value during
+           turn off. A negative voltage clamp structure limits the maximum negative voltage to a
+           certain value, VDEMAG, allowing the inductor energy to be dissipated without damaging the
+           device.
+
+
+
+
+                                         DocID027394 Rev 1                                         25/45
+Application information                                                 VN7010AJ
+
+
+4           Application information
+                                 Figure 35: Application diagram
+
+
+
+
+4.1         GND protection network against reverse battery
+                             Figure 36: Simplified internal structure
+
+
+
+
+26/45                          DocID027394 Rev 1
+VN7010AJ                                                                                      Application information
+4.1.1      Diode (DGND) in the ground line
+           A resistor (typ. RGND = 4.7 kΩ) should be inserted in parallel to DGND if the device drives an
+           inductive load.
+           This small signal diode can be safely shared amongst several different HSDs. Also in this
+           case, the presence of the ground network produces a shift (≈600 mV) in the input threshold
+           and in the status output values if the microprocessor ground is not common to the device
+           ground. This shift does not vary if more than one HSD shares the same diode/resistor
+           network.
+
+4.2        Immunity against transient electrical disturbances
+           The immunity of the device against transient electrical emissions, conducted along the
+           supply lines and injected into the VCC pin, is tested in accordance with ISO7637-2:2011 (E)
+           and ISO 16750-2:2010.
+           The related function performance status classification is shown in Table 12: "ISO 7637-2 -
+           electrical transient conduction along supply line".
+           Test pulses are applied directly to DUT (Device Under Test) both in ON and OFF-state and
+           in accordance to ISO 7637-2:2011(E), chapter 4. The DUT is intended as the present
+           device only, without components and accessed through VCC and GND terminals.
+           Status II is defined in ISO 7637-1 Function Performance Status Classification (FPSC) as
+           follows: “The function does not perform as designed during the test but returns
+           automatically to normal operation after the test”.
+                         Table 12: ISO 7637-2 - electrical transient conduction along supply line
+                           Test pulse severity
+             Test                                       Minimum
+                           level with Status II                           Burst cycle / pulse      Pulse duration and
+             Pulse                                     number of
+                         functional performance                            repetition time           pulse generator
+            2011(E)                                   pulses or test
+                                 status                                                            internal impedance
+                                                          time
+                           Level          US(1)                              min         max
+                1            III         -112V           500 pulses         0,5 s                           2ms, 10Ω
+               2a            III          +55V           500 pulses         0,2 s        5s                 50µs, 2Ω
+               3a            IV          -220V               1h             90 ms      100 ms           0.1µs, 50Ω
+               3b            IV          +150V               1h             90 ms      100 ms           0.1µs, 50Ω
+              4 (2)          IV            -7V             1 pulse                                    100ms, 0.01Ω
+           Load dump according to ISO 16750-2:2010
+            Test B (3)                     40V             5 pulse          1 min                       400ms, 2Ω
+
+            Notes:
+            (1)U is the peak amplitude as defined for each test pulse in ISO 7637-2:2011(E), chapter 5.6.
+                S
+            (2)Test pulse from ISO 7637-2:2004(E).
+
+            (3)With 40 V external suppressor referred to ground (-40°C < T < 150°C).
+                                                                          j
+
+
+
+
+4.3        MCU I/Os protection
+           If a ground protection network is used and negative transients are present on the VCC line,
+           the control pins will be pulled negative. ST suggests to insert a resistor (Rprot) in line both to
+           prevent the microcontroller I/O pins to latch-up and to protect the HSD inputs.
+
+
+
+                                              DocID027394 Rev 1                                                        27/45
+Application information                                                                      VN7010AJ
+            The value of these resistors is a compromise between the leakage current of
+            microcontroller and the current required by the HSD I/Os (Input levels compatibility) with
+            the latch-up limit of microcontroller I/Os.
+
+            Equation
+            VCCpeak/Ilatchup ≤ Rprot ≤ (VOHµC - VIH - VGND) / IIHmax
+            Calculation example:
+            For VCCpeak = -150 V; Ilatchup ≥ 20 mA; VOHµC ≥ 4.5 V
+            7.5 kΩ ≤ Rprot ≤ 140 kΩ.
+            Recommended values: Rprot = 15 kΩ
+
+4.4         Multisense - analog current sense
+            Diagnostic information on device and load status are provided by an analog output pin
+            (MultiSense) delivering the following signals:
+            •    Current monitor: current mirror of channel output current
+            •    VCC monitor: voltage propotional to VCC
+            •    TCASE: voltage propotional to chip temperature
+            Those signals are routed through an analog multiplexer which is configured and controlled
+            by means of SELx and SEn pins, according to the address map in MultiSense multiplexer
+            addressing Table.
+                                   Figure 37: MultiSense and diagnostic – block diagram
+
+
+
+
+28/45                                         DocID027394 Rev 1
+VN7010AJ                                                                        Application information
+4.4.1      Principle of Multisense signal generation
+                                       Figure 38: MultiSense block diagram
+
+
+
+
+           Current monitor
+           When current mode is selected in the MultiSense, this output is capable to provide:
+           •    Current mirror proportional to the load current in normal operation, delivering current
+                proportional to the load according to known ratio named K
+           •    Diagnostics flag in fault conditions delivering fixed voltage VSENSEH
+           The current delivered by the current sense circuit, ISENSE, can be easily converted to a
+           voltage VSENSE by using an external sense resistor, RSENSE, allowing continuous load
+           monitoring and abnormal condition detection.
+
+           Normal operation (channel ON, no fault, SEn active)
+           While device is operating in normal conditions (no fault intervention), VSENSE calculation can
+           be done using simple equations
+           Current provided by MultiSense output: ISENSE = IOUT/K
+           Voltage on RSENSE: VSENSE = RSENSE · ISENSE = RSENSE · IOUT/K
+           Where:
+           •    VSENSE is voltage measurable on RSENSE resistor
+           •    ISENSE is current provided from MultiSense pin in current output mode
+
+                                         DocID027394 Rev 1                                            29/45
+Application information                                                                         VN7010AJ
+            •    IOUT is current flowing through output
+            •    K factor represents the ratio between PowerMOS cells and SenseMOS cells; its
+                 spread includes geometric factor spread, current sense amplifier offset and process
+                 parameters spread of overall circuitry specifying ratio between IOUT and ISENSE.
+
+            Failure flag indication
+            In case of power limitation/overtemperature, the fault is indicated by the MultiSense pin
+            which is switched to a “current limited” voltage source, VSENSEH.
+            In any case, the current sourced by the MultiSense in this condition is limited to ISENSEH.
+            The typical behavior in case of overload or hard short circuit is shown in Waveforms
+            section.
+                              Figure 39: Analogue HSD – open-load detection in off-state
+
+
+
+
+30/45                                     DocID027394 Rev 1
+VN7010AJ                                                                          Application information
+                                  Figure 40: Open-load / short to VCC condition
+
+
+
+
+                                   Table 13: MultiSense pin levels in off-state
+                   Condition                   Output                    MultiSense               SEn
+                                                                             Hi-Z                  L
+                                             VOUT > VOL
+                                                                           VSENSEH                 H
+                   Open-load
+                                                                             Hi-Z                  L
+                                             VOUT < VOL
+                                                                              0                    H
+                                                                             Hi-Z                  L
+                  Short to VCC               VOUT > VOL
+                                                                           VSENSEH                 H
+                                                                             Hi-Z                  L
+                    Nominal                  VOUT < VOL
+                                                                              0                    H
+
+
+
+4.4.2      TCASE and VCC monitor
+           In this case, MultiSense output operates in voltage mode and output level is referred to
+           device GND. Care must be taken in case a GND network protection is used, because of a
+           voltage shift is generated between device GND and the microcontroller input GND
+           reference.
+           Figure 41: "GND voltage shift" shows link between VMEASURED and real VSENSE signal.
+
+
+
+
+                                       DocID027394 Rev 1                                           31/45
+Application information                                                                       VN7010AJ
+                                              Figure 41: GND voltage shift
+
+
+
+
+            VCC monitor
+            Battery monitoring channel provides VSENSE = VCC / 4.
+
+            Case temperature monitor
+            Case temperature monitor is capable to provide information about the actual device
+            temperature. Since a diode is used for temperature sensing, the following equation
+            describes the link between temperature and output VSENSE level:
+            VSENSE_TC (T) = VSENSE_TC (T0) + dVSENSE_TC / dT * (T - T0)
+            where dVSENSE_TC / dT ~ typically -5.5 mV/K (for temperature range (-40 °C to 150 °C).
+
+4.4.3       Short to VCC and OFF-state open-load detection
+
+            Short to VCC
+            A short circuit between VCC and output is indicated by the relevant current sense pin set to
+            VSENSEH during the device off-state. Small or no current is delivered by the current sense
+            during the on-state depending on the nature of the short circuit.
+
+            OFF-state open-load with external circuitry
+            Detection of an open-load in off mode requires an external pull-up resistor RPU connecting
+            the output to a positive supply voltage VPU.
+            It is preferable VPU to be switched off during the module standby mode in order to avoid the
+            overall standby current consumption to increase in normal conditions, i.e. when load is
+            connected.
+            RPU must be selected in order to ensure VOUT > VOLmax in accordance with the following
+            equation:
+
+
+
+
+32/45                                      DocID027394 Rev 1
+VN7010AJ                                               Application information
+           Equation
+
+                                       VPU - 4
+                            RPU <
+                                    IL(off2)min @ 4V
+
+
+
+
+                      DocID027394 Rev 1                                 33/45
+Maximum demagnetization energy (VCC = 16 V)                                                         VN7010AJ
+
+
+5          Maximum demagnetization energy (VCC = 16 V)
+                                      Figure 42: Maximum turn off current versus inductance
+
+                                         VN7010AJ - Maximum turn off current versus inductance
+                        100
+
+
+
+
+                        10
+
+
+                    I (A)
+
+
+
+                            1
+                                        VN7010AJ - Single Pulse
+
+                                        Repetitive pulse Tjstart=100°C
+
+                                        Repetitive pulse Tjstart=125°C
+
+
+                        0.1
+                                0.1                1                         10        100            1000
+                                                                          L (mH)
+
+
+                                       VN7010AJ - Maximum turn off Energy versus Tdemag
+               10000
+
+
+                                      VN7010AJ - Single Pulse
+
+                                      Repetitive pulse Tjstart=100°C
+                   1000
+                                      Repetitive pulse Tjstart=125°C
+
+
+
+
+               E [mJ]   100
+
+
+
+
+                         10
+
+
+
+
+                            1
+                             0.01                  0.1                       1         10              100
+                                                                         Tdemag [ms]
+                                                                                                    GAPGCFT01216
+
+
+
+
+                            Values are generated with RL = 0 Ω.
+                            In case of repetitive pulses, Tjstart (at the beginning of each demagnetization) of
+                            every pulse must not exceed the temperature specified above for curves A and B.
+
+
+
+34/45                                              DocID027394 Rev 1
+VN7010AJ                                                                   Package and PCB thermal data
+
+
+6          Package and PCB thermal data
+6.1        PowerSSO-16 thermal data
+                       Figure 43: PowerSSO-16 on two-layers PCB (2s0p to JEDEC JESD 51-5)
+
+
+
+
+                       Figure 44: PowerSSO-16 on four-layers PCB (2s2p to JEDEC JESD 51-7)
+
+
+
+
+                                                Table 14: PCB properties
+                                      Dimension                                         Value
+           Board finish thickness                                                  1.6 mm +/- 10%
+           Board dimension                                                         77 mm x 86 mm
+           Board Material                                                                FR4
+           Copper thickness (top and bottom layers)                                   0.070 mm
+           Copper thickness (inner layers)                                            0.035 mm
+           Thermal vias separation                                                     1.2 mm
+           Thermal via diameter                                                  0.3 mm +/- 0.08 mm
+           Copper thickness on vias                                                   0.025 mm
+           Footprint dimension (top layer)                                        2.2 mm x 3.9 mm
+           Heatsink copper area dimension (bottom layer)                       Footprint, 2 cm2 or 8 cm2
+
+
+
+
+                                             DocID027394 Rev 1                                        35/45
+Package and PCB thermal data                                                                              VN7010AJ
+              Figure 45: Rthj-amb vs PCB copper area in open box free air condition (one channel on)
+
+                                                        RTHjamb
+                         90
+                                                                                         RTHjamb
+                         80
+
+                         70
+
+                         60
+
+                         50
+
+                         40
+
+                         30
+                               0             2          4               6               8           10
+                                                                                                      GAPGCFT01055
+
+
+            Figure 46: PowerSSO-16 thermal impedance junction ambient single pulse (one channel on)
+
+                             ZTH (°C/W)
+                      100
+
+
+
+
+                        10
+
+
+
+
+                         1
+
+                                                                                 Cu=foot print
+                                                                                 Cu=2 cm2
+                                                                                 Cu=8 cm2
+                                                                                 4 Layer
+                       0 .1
+                          0.0001     0.001       0.01   0.1         1       10              100    1000
+                                                           Time (s)
+                                                                                                     GAPGCFT01056
+
+
+
+           Equation: pulse calculation formula
+           ZTHδ = RTH · δ + ZTHtp (1 - δ)
+           where δ = tP/T
+
+
+
+
+36/45                                        DocID027394 Rev 1
+VN7010AJ                                                        Package and PCB thermal data
+           Figure 47: Thermal fitting model of a double-channel HSD in PowerSSO-16
+
+
+
+
+           The fitting model is a simplified thermal tool and is valid for transient evolutions
+           where the embedded protections (power limitation or thermal cycling during
+           thermal shutdown) are not triggered.
+
+                                   Table 15: Thermal parameters
+              Area/island (cm2)                   Footprint           2           8         4L
+                  R1 (°C/W)                          0.15
+                  R2 (°C/W)                          1.7
+                  R3 (°C/W)                           7               7           7          5
+                  R4 (°C/W)                           16              6           6          4
+                  R5 (°C/W)                           30              20         10          3
+                  R6 (°C/W)                           26              20         18          7
+                 C1 (W.s/°C)                        0.0015
+                 C2 (W.s/°C)                         0.02
+                 C3 (W.s/°C)                         0.1
+                 C4 (W.s/°C)                         0.2             0.3         0.3        0.4
+                 C5 (W.s/°C)                         0.4              1           1          4
+                 C6 (W.s/°C)                          3               5           7         18
+
+
+
+
+                                  DocID027394 Rev 1                                         37/45
+Package information                                                                        VN7010AJ
+
+
+7          Package information
+           In order to meet environmental requirements, ST offers these devices in different grades of
+           ECOPACK® packages, depending on their level of environmental compliance. ECOPACK®
+           specifications, grade definitions and product status are available at: www.st.com.
+           ECOPACK® is an ST trademark.
+
+7.1        PowerSSO-16 package information
+                                  Figure 48: PowerSSO-16 package dimensions
+
+
+
+
+                                     Table 16: PowerSSO-16 mechanical data
+                                                              Millimeters
+                  Symbol
+                                           Min.                   Typ.                  Max.
+                      Θ                     0°                                            8°
+                      Θ1                    0°
+                      Θ2                    5°                                           15°
+                      Θ3                    5°                                           15°
+                      A                                                                  1.70
+                      A1                   0.00                                          0.10
+                      A2                   1.10                                          1.60
+
+38/45                                   DocID027394 Rev 1
+VN7010AJ                                                Package information
+                                          Millimeters
+           Symbol
+                      Min.                   Typ.             Max.
+             b        0.20                                    0.30
+             b1       0.20                   0.25             0.28
+             c        0.19                                    0.25
+             c1       0.19                   0.20             0.23
+             D                             4.9 BSC
+            D1        3.60                                    4.20
+             e                             0.50 BSC
+             E                             6.00 BSC
+             E1                            3.90 BSC
+             E2       1.90                                    2.50
+             h        0.25                                    0.50
+             L        0.40                   0.60             0.85
+             L1                            1.00 REF
+             N                                16
+             R        0.07
+            R1        0.07
+             S        0.20
+                     Tolerance of form and position
+            aaa                              0.10
+            bbb                              0.10
+            ccc                              0.08
+            ddd                              0.08
+            eee                              0.10
+             fff                             0.10
+            ggg                              0.15
+
+
+
+
+                    DocID027394 Rev 1                                39/45
+Package information                                                             VN7010AJ
+7.2        PowerSSO-16 packing information
+                                          Figure 49: PowerSSO-16 reel 13"
+
+
+
+
+                                             Table 17: Reel dimensions
+           Description                                               Value(1)
+           Base quantity                                             2500
+           Bulk quantity                                             2500
+           A (max)                                                   330
+           B (min)                                                   1.5
+           C (+0.5, -0.2)                                            13
+           D (min)                                                   20.2
+           N                                                         100
+           W1 (+2 /-0)                                               12.4
+           W2 (max)                                                  18.4
+
+           Notes:
+           (1)All dimensions are in mm.
+
+
+
+
+40/45                                     DocID027394 Rev 1
+VN7010AJ                                                                                                                     Package information
+                                                           Figure 50: PowerSSO-16 carrier tape
+                                                                            P2                                    P0
+                                                                           2.0 ±0.1                               4.0 ±0.1
+
+                                                 1.55 ±0.05        X
+                                 0.30 ±0.05                                                                                           1.75 ±0.1
+
+
+
+
+                                                 1.6±0.1
+                                                                                                                                  F
+                                                                                                                                        W
+                                 B0
+
+
+                                                   R 0.5       Y                      Y
+                                                   Typical
+
+                                K1
+                                                                   X
+                                K0                                                    P1                               A0
+
+
+                SECTION X - X
+
+
+                                                                                           REF 0.6
+                                                                       REF 4.18
+
+
+
+
+                                                                                      REF 0.5
+
+                                                                   SECTION Y - Y
+                                                                                                                                      GAPG2204151242CFT
+
+
+                                                Table 18: PowerSSO-16 carrier tape dimensions
+           Description                                                                               Value(1)
+           A0                                                                                        6.50 ± 0.1
+           B0                                                                                        5.25 ± 0.1
+           K0                                                                                        2.10 ± 0.1
+           K1                                                                                        1.80 ± 0.1
+           F                                                                                         5.50 ± 0.1
+           P1                                                                                        8.00 ± 0.1
+           W                                                                                         12.00 ± 0.3
+
+           Notes:
+           (1)All dimensions are in mm.
+
+
+
+
+                                      Figure 51: PowerSSO-16 schematic drawing of leader and trailer tape
+
+
+
+
+                                                              DocID027394 Rev 1                                                                   41/45
+Package information                                                                                VN7010AJ
+7.3        PowerSSO-16 marking information
+                                         Figure 52: PowerSSO-16 marking information
+
+
+
+
+                                              Marking area
+
+                                1    2    3     4    5   6   7   8
+
+                                                                          Special function digit
+                                                                           &: Engineering sample
+                                                                           <blank>: Commercial sample
+
+
+
+
+                                    PowerSSO-16 TOP VIEW
+                                        (not in scale)
+                                                                                                GAPG0401151415CFT
+
+
+
+
+                      Engineering Samples: these samples can be clearly identified by a dedicated
+                      special symbol in the marking of each unit. These samples are intended to be
+                      used for electrical compatibility evaluation only; usage for any other purpose may
+                      be agreed only upon written authorization by ST. ST is not liable for any customer
+                      usage in production and/or in reliability qualification trials.
+                      Commercial Samples: fully qualified parts from ST standard production with no
+                      usage restrictions.
+
+
+
+
+42/45                                               DocID027394 Rev 1
+VN7010AJ                                                                       Order codes
+
+
+8          Order codes
+                                    Table 19: Device summary
+                                                               Order codes
+                     Package
+                                                               Tape and reel
+                   PowerSSO-16                                 VN7010AJTR
+
+
+
+
+                                 DocID027394 Rev 1                                   43/45
+Revision history                                                                           VN7010AJ
+
+
+9           Revision history
+                                 Table 20: Document revision history
+                      Date                   Revision                            Changes
+                   19-May-2015                   1            Initial release.
+
+
+
+
+44/45                            DocID027394 Rev 1
+VN7010AJ
+
+
+                                            IMPORTANT NOTICE – PLEASE READ CAREFULLY
+
+
+STMicroelectronics NV and its subsidiaries (“ST”) reserve the right to make changes, corrections, enhancements, modifications, and
+improvements to ST products and/or to this document at any time without notice. Purchasers should obtain the latest relevant information on ST
+products before placing orders. ST products are sold pursuant to ST’s terms and conditions of sale in place at the time of order acknowledgement.
+
+
+Purchasers are solely responsible for the choice, selection, and use of ST products and ST assumes no liability for application assistance or the
+design of Purchasers’ products.
+
+
+No license, express or implied, to any intellectual property right is granted by ST herein.
+
+
+Resale of ST products with provisions different from the information set forth herein shall void any warranty granted by ST for such product.
+
+
+ST and the ST logo are trademarks of ST. All other product or service names are the property of their respective owners.
+
+
+Information in this document supersedes and replaces information previously supplied in any prior versions of this document.
+
+
+                                                   © 2015 STMicroelectronics – All rights reserved
+
+
+
+
+                                                            DocID027394 Rev 1                                                             45/45
+

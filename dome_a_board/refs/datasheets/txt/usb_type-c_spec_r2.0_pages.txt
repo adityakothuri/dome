@@ -1,0 +1,200 @@
+=== PAGE 156 ===
+Release 2.0                                 - 156 -                    USB Type-C Cable and
+August 2019                                                           Connector Specification
+
+                    Figure 4-9 Sink Functional Model for CC1 and CC2
+
+
+
+
+Referring to Figure 4-9, a port that behaves as a Sink has the following functional
+characteristics:
+   1.   The Sink terminates both CC1 and CC2 to GND using pull-down resistors.
+   2.   The Sink determines that a Source is attached by the presence of power on V BUS .
+   3.   The Sink uses the CC pin pull-up characteristic to detect and establish the correct
+        routing for the SuperSpeed USB data path.
+   4.   The Sink can optionally monitor CC to detect an available higher USB Type-C Current
+        from the Source. The Sink shall manage its load to stay within the detected Source
+        current limit.
+   5.   If the Sink supports advanced functions (USB Power Delivery and/or Alternate
+        Modes), USB PD communication is required.
+
+Figure 4-10 illustrates the functional model for CC1 and CC2 for a Sink that supports USB PD
+PR_Swap and supports USB PD V CONN _Swap prior to attach.
+
+
+
+
+               Copyright © 2019 USB 3.0 Promoter Group. All rights reserved.
+=== PAGE 170 ===
+Release 2.0                                   - 170 -                   USB Type-C Cable and
+August 2019                                                            Connector Specification
+
+4.5.2.2.1.2     Exiting From Disabled State
+A Sink shall transition to Unattached.SNK when directed.
+
+A Source shall transition to Unattached.SRC when directed.
+
+A DRP shall transition to either Unattached.SNK or Unattached.SRC when directed.
+
+4.5.2.2.2       ErrorRecovery State
+This state appears in Figure 4-12, Figure 4-13, Figure 4-14, Figure 4-15, Figure 4-16 and
+Figure 4-17.
+
+The ErrorRecovery state is where the port removes the terminations from the CC1 and CC2
+pins for tErrorRecovery followed by transitioning to the appropriate Unattached.SNK or
+Unattached.SRC state based on port type. This is the equivalent of forcing a detach event
+and looking for a new attach.
+
+The port should transition to the ErrorRecovery state from any other state when directed.
+
+A port may choose not to support the ErrorRecovery state. If the ErrorRecovery state is not
+supported, the port shall be directed to the Disabled state if supported. If the Disabled state
+is not supported, the port shall be directed to either the Unattached.SNK or Unattached.SRC
+states.
+
+4.5.2.2.2.1     ErrorRecovery State Requirements
+The port shall not drive V BUS or V CONN , and shall present a high-impedance to ground (above
+zOPEN) on its CC1 and CC2 pins.
+
+4.5.2.2.2.2     Exiting From ErrorRecovery State
+A Sink shall transition to Unattached.SNK after tErrorRecovery.
+
+A Source shall transition to Unattached.SRC after tErrorRecovery.
+
+A DRP (Figure 4-15) and a DRP with Accessory and Try.SNK Support (Figure 4-17) shall
+transition to Unattached.SNK after tErrorRecovery.
+
+A DRP with Accessory and Try.SRC Support (Figure 4-16) shall transition to Unattached.SRC
+after tErrorRecovery.
+
+4.5.2.2.3       Unattached.SNK State
+This state appears in Figure 4-13, Figure 4-14, Figure 4-15, Figure 4-16, Figure 4-17 and
+Figure 4-18.
+
+When in the Unattached.SNK state, the port is waiting to detect the presence of a Source.
+
+A port with a dead battery shall enter this state while unpowered.
+
+4.5.2.2.3.1     Unattached.SNK Requirements
+The port shall not drive V BUS or V CONN .
+
+Both CC1 and CC2 pins shall be independently terminated to ground through Rd.
+
+A Charge-Through V CONN -Powered USB Device shall isolate its Host-side port from its
+Charge-Through port, including CCs and V BUS , and independently terminate its Charge-
+Through port’s CC1 and CC2 pins and Host-side port’s CC pin to ground through Rd.
+
+
+
+                Copyright © 2019 USB 3.0 Promoter Group. All rights reserved.
+=== PAGE 235 ===
+Release 2.0                                             - 235 -                         USB Type-C Cable and
+August 2019                                                                            Connector Specification
+
+           Figure 4-43 Example Charge-Through V CONN -Power USB Device Use Case
+
+
+                                                          Charge-Through Port
+                                            Host-side
+                                              Port
+
+
+
+
+                                                                                              Charging Source
+
+
+
+
+             Host Device               CTVPD
+
+
+
+
+4.11       Parameter Values
+4.11.1 Termination Parameters
+Table 4-24 provides the values that shall be used for the Source’s Rp or current source.
+Other pull-up voltages shall be allowed if they remain less than 5.5 V and fall within the
+correct voltage ranges on the Sink side – see Table 4-32, Table 4-33 and Table 4-34. Note:
+when two Sources are connected together, they may use different termination methods
+which could result in unexpected current flow.
+
+                       Table 4-24 Source CC Termination (Rp) Requirements
+
+          Source                  Current Source             Resistor pull-up to       Resistor pull-up to
+       Advertisement               to 1.7 – 5.5 V               4.75 – 5.5 V               3.3 V ± 5%
+
+  Default USB Power                 80 μA ± 20%                      56 kΩ ± 20%           36 kΩ ± 20%
+                                                                            (Note 1)
+
+          1.5 A @ 5 V               180 μA ± 8%                        22 kΩ ± 5%           12 kΩ ± 5%
+          3.0 A @ 5 V               330 μA ± 8%                        10 kΩ ± 5%          4.7 kΩ ± 5%
+  Notes:
+       1. For Rp when implemented in the USB Type-C plug on a USB Type-C to USB 3.1 Standard-A Cable
+          Assembly, a USB Type-C to USB 2.0 Standard-A Cable Assembly, a USB Type-C to USB 2.0 Micro-B
+          Receptacle Adapter Assembly or a USB Type-C captive cable connected to a USB host, a value of 56 kΩ
+          ± 5% shall be used, in order to provide tolerance to IR drop on V BUS and GND in the cable assembly.
+
+
+The Sink may find it convenient to implement Rd in multiple ways simultaneously (a wide
+range Rd when unpowered and a trimmed Rd when powered). Transitions between Rd
+implementations that do not exceed tCCDebounce shall not be interpreted as exceeding the
+wider Rd range. Transitions between Rd implementations shall not allow the voltage on CC
+to go outside the voltage band that defines a connection. Table 4-25 provides the methods
+and values that shall be used for the Sink’s Rd implementation.
+
+
+
+
+                   Copyright © 2019 USB 3.0 Promoter Group. All rights reserved.
+=== PAGE 236 ===
+Release 2.0                                       - 236 -                      USB Type-C Cable and
+August 2019                                                                   Connector Specification
+
+                    Table 4-25 Sink CC Termination (Rd) Requirements
+
+                                                        Can detect power
+    Rd Implementation            Nominal value                                 Max voltage on pin
+                                                           capability?
+   ± 20% voltage clamp 1               1.1 V                     No                    1.32 V
+   ± 20% resistor to GND               5.1 kΩ                    No                    2.18 V
+   ± 10% resistor to GND               5.1 kΩ                    Yes                   2.04 V
+  Note:
+   1. The clamp implementation inhibits USB PD communication although the system can start with the
+        clamp and transition to the resistor once it is able to do USB PD.
+
+
+Table 4-26 provides the impedance value to ground on V CONN in powered cables.
+
+                  Table 4-26 Powered Cable Termination Requirements
+
+                               Minimum Impedance                 Maximum Impedance
+                 Ra                     800 Ω 1                          1.2 kΩ
+           Note:
+            1. The minimum impedance may be less when powering active circuitry.
+
+
+Table 4-27 provides the minimum impedance value to ground on CC for a device (Sink or
+Source) to be undetected by a Source. This shall apply for ports in the Disabled state or
+ErrorRecovery state. This shall also apply for Sources when unpowered (for example a
+power brick unplugged from AC mains).
+
+              Table 4-27 CC Termination Requirements for Disabled state,
+                      ErrorRecovery state, and Unpowered Source
+
+                                           Minimum Impedance to GND
+                            zOPEN                           126 kΩ
+
+
+Table 4-28 provides the impedance value for an SBU to appear open.
+
+                         Table 4-28 SBU Termination Requirements
+
+                                Termination                               Notes
+    zSBUTermination                ≥ 950 kΩ           Functional equivalent to an open circuit
+
+
+
+
+               Copyright © 2019 USB 3.0 Promoter Group. All rights reserved.

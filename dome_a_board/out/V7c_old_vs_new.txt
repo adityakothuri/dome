@@ -1,0 +1,51 @@
+Older checker (floorplan_pack.py, run today, netlist at HEAD) against V7c (floorplan_pack_v7.py), per check. 2 Dec 2026.
+V6_D96 is checked with the round-18 module set (PACK_MODS=out/tmp/r19/modules_R18); V7_D96 and V7_D112 with the module files of today.
+'same text' = the check's whole line is character for character the same under both checkers.
+
+check        | V6_D96 old  new  text   | V7_D96 old  new  text   | V7_D112 old  new  text  
+modules      |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+depth        |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+inside       |            PASS PASS same   |            FAIL FAIL same   |            PASS PASS same  
+overlap      |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+stretch      |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+screws       |            PASS PASS same   |            FAIL FAIL same   |            PASS PASS same  
+reach        |            PASS PASS same   |            PASS PASS same   |            FAIL FAIL same  
+rests        |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+pedestal     |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+lid blocks   |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+bosses       |            PASS PASS same   |            FAIL FAIL same   |            PASS PASS same  
+access       |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+under        |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+ground       |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+corridors    |            FAIL FAIL same   |            FAIL FAIL same   |            FAIL FAIL same  
+returns      |            PASS PASS same   |            FAIL FAIL same   |            FAIL FAIL same  
+zones        |            PASS PASS same   |            FAIL FAIL same   |            FAIL FAIL same  
+flow         |            FAIL FAIL differs |            FAIL FAIL differs |            FAIL FAIL differs
+leads        |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+fields       |            PASS PASS same   |            FAIL FAIL same   |            FAIL FAIL same  
+under bus    |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+quiet lanes  |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+spacing      |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+shared nets  |            FAIL FAIL same   |            FAIL FAIL same   |            FAIL FAIL same  
+channels     |            PASS PASS same   |            FAIL FAIL same   |            PASS PASS same  
+metal        |            PASS PASS same   |            PASS PASS same   |            FAIL FAIL same  
+posts        |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+under parts  |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+lid steps    |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+pads         |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+lanes        |            PASS PASS same   |            FAIL FAIL same   |            FAIL FAIL same  
+balance      |            FAIL FAIL differs |            FAIL FAIL differs |            FAIL FAIL differs
+routes       |            PASS PASS same   |            FAIL FAIL same   |            PASS PASS same  
+heights      |            PASS PASS same   |            PASS PASS same   |            PASS PASS same  
+isolation    |            -    FAIL NEW    |            -    PASS NEW    |            -    PASS NEW   
+underside    |            -    PASS NEW    |            -    PASS NEW    |            -    PASS NEW   
+
+V6_D96   older checker: 30 pass / 4 fail of 34 (corridors, flow, shared nets, balance)
+V6_D96   V7c:           31 pass / 5 fail of 36 (corridors, flow, shared nets, balance, isolation)
+         FAIL under the older checker and PASS under V7c: none
+V7_D96   older checker: 21 pass / 13 fail of 34 (inside, screws, bosses, corridors, returns, zones, flow, fields, shared nets, channels, lanes, balance, routes)
+V7_D96   V7c:           23 pass / 13 fail of 36 (inside, screws, bosses, corridors, returns, zones, flow, fields, shared nets, channels, lanes, balance, routes)
+         FAIL under the older checker and PASS under V7c: none
+V7_D112  older checker: 24 pass / 10 fail of 34 (reach, corridors, returns, zones, flow, fields, shared nets, metal, lanes, balance)
+V7_D112  V7c:           26 pass / 10 fail of 36 (reach, corridors, returns, zones, flow, fields, shared nets, metal, lanes, balance)
+         FAIL under the older checker and PASS under V7c: none

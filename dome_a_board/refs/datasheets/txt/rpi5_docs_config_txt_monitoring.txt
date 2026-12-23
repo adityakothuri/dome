@@ -1,0 +1,41 @@
+https://www.raspberrypi.com/documentation/computers/config_txt.html#monitoring-voltage
+Retrieved 2026-11-29. The live page blocks curl (Cloudflare 403), so this text is Raspberry Pi Ltd's own AsciiDoc source for that page: https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/config_txt/overclocking.adoc (master, commit fe7c672, 2026-11-23). Quotes used in state/datasheets/rpi5.md were checked against the live page with a page fetch on 2026-11-29.
+
+=== Monitoring core temperature
+[.whitepaper, title="Cooling a Raspberry Pi device", subtitle="", link=https://pip.raspberrypi.com/documents/RP-003608-WP]
+****
+This white paper goes through the reasons why your Raspberry Pi might get hot and why you might want to cool it back down, offering options on the cooling process.
+****
+
+To view the temperature of a Raspberry Pi, run the following command:
+
+[source,console]
+----
+$ cat /sys/class/thermal/thermal_zone0/temp
+----
+
+Divide the result by 1000 to find the value in degrees Celsius. Alternatively, you can use `vcgencmd measure_temp` to report the GPU temperature.
+
+Hitting the temperature limit is not harmful to the SoC, but it will cause the CPU to throttle. A heatsink can help to control the core temperature, and therefore performance. This is especially useful if the Raspberry Pi is running inside a case. Airflow over the heatsink makes cooling more efficient.
+
+When the core temperature is between 80°C and 85°C, the Arm cores will be throttled back. If the temperature exceeds 85°C, the Arm cores and the GPU will be throttled back.
+
+For the Raspberry Pi 3 Model B+, the PCB technology has been changed to provide better heat dissipation and increased thermal mass. In addition, a soft temperature limit has been introduced, with the goal of maximising the time for which a device can "sprint" before reaching the hard limit at 85°C. When the soft limit is reached, the clock speed is reduced from 1.4 GHz to 1.2 GHz, and the operating voltage is reduced slightly. This reduces the rate of temperature increase: we trade a short period at 1.4 GHz for a longer period at 1.2 GHz. By default, the soft limit is 60°C. This can be changed by the `temp_soft_limit` setting in `config.txt`.
+
+=== Monitoring voltage
+
+It is essential to keep the supply voltage above 4.8 V for reliable performance. Note that the voltage from some USB chargers/power supplies can fall as low as 4.2 V. This is because they are usually designed to charge a 3.7 V LiPo battery, not to supply 5 V to a computer.
+
+To monitor the Raspberry Pi device's PSU voltage, you will need to use a multimeter to measure between the VCC and GND pins on the GPIO. More information is available in the xref:raspberry-pi.adoc#power-supply[power] section of the documentation.
+
+If the voltage drops below 4.63 V (±5%), the Arm cores and the GPU are throttled back, and a message indicating the low voltage state is added to the kernel log.
+
+The Raspberry Pi 5 PMIC has built in ADCs that allow the supply voltage to be measured. To view the current supply voltage, run the following command:
+
+[source,console]
+----
+$ vcgencmd pmic_read_adc EXT5V_V
+----
+
+=== Overclocking problems
+

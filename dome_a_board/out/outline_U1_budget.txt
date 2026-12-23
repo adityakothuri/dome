@@ -1,0 +1,28 @@
+reduced scope, top boxes: 12703 mm2; MCU (under): 916 mm2
+second battery-A copy: stage parts 35, courtyards 545 mm2 -> about 956 mm2 of box at the hub's fill (57 %), + second header 228 mm2 = 1184 mm2
+outline U1 (state/placement/outline_U1.json): band 174 x D, legs 43 x 60. D from AREA only (no shapes packed):
+  all on top                                                                   fill 77 %: board 17989 mm2 -> D = 73.7 (U, two legs), 88.6 (one leg)
+  all on top                                                                   fill 80 %: board 17359 mm2 -> D = 70.1 (U, two legs), 84.9 (one leg)
+  port references, Pi signals, always-on supply under a leg (1 A or less each) fill 77 %: board 16837 mm2 -> D = 67.1 (U, two legs), 81.9 (one leg)
+  port references, Pi signals, always-on supply under a leg (1 A or less each) fill 80 %: board 16248 mm2 -> D = 63.7 (U, two legs), 78.6 (one leg)
+what fits a 43 x 60 leg (1.5 mm of edge margin: 41.5 x 58.5), as drawn today:
+  b01_charger_a   74.3 x  47.0  3494 mm2  DOES NOT FIT  tallest 12.0 mm
+  b03_hub         36.1 x  37.2  1344 mm2  fits  tallest 15.0 mm
+  b04_port        32.6 x  18.4   601 mm2  fits  tallest 4.2 mm
+  b12_boost_a     56.0 x  29.4  1648 mm2  fits  tallest 12.0 mm
+  b12_switch      26.3 x  14.5   381 mm2  fits  tallest 2.5 mm
+  b10_pi_a        29.1 x  27.1   790 mm2  fits  tallest 4.0 mm
+  b02_pv          15.3 x  16.7   256 mm2  fits  tallest 2.8 mm
+  b07_aon         25.3 x  16.8   425 mm2  fits  tallest 4.5 mm
+  b04_shared      26.4 x   8.6   227 mm2  fits  tallest 1.4 mm
+  b11_pi_sig      24.0 x   9.9   237 mm2  fits  tallest 8.6 mm
+  ui_audiomoth    30.5 x  12.9   393 mm2  fits  tallest 4.2 mm
+  b08_mcu         36.3 x  25.2   916 mm2  fits  tallest 2.2 mm
+  one leg holds about 1992 mm2 of boxes at 77 % fill
+header widths, footprint courtyards (connectors.md body widths in brackets): PV 14.81 (13.8), dock 6.40 (5.4), Pi harness 26.16 (24.7), battery A 10.26 (9.6) x 2, Starlink 11.16 (9.7); 1 mm between neighbours
+  band lower edge Xb 27..98.5 (71.5): Pi + 2 battery + Starlink + 1 dock     68.24 mm: fits, spare by 3.26 mm
+  band lower edge (71.5): Pi + 2 battery + Starlink + BOTH docks             75.64 mm: SHORT by 4.14 mm
+  band lower edge (71.5), dock leads SOLDERED: Pi + 2 battery + Starlink     60.84 mm: fits, spare by 10.66 mm
+  right short end, about 18: PV                                              14.81 mm: fits, spare by 3.19 mm
+  left short end, about 18: one dock                                         6.40 mm: fits, spare by 11.60 mm
+soldered dock leads free 2 x 142 mm2 of header courtyard and 14.8 mm of edge. Pad size and strain-relief hole: NOT DERIVED (no wire or pad figure for the dock lead in state/datasheets)

@@ -1,0 +1,1650 @@
+
+=== PAGE 1 ===
+www.ti.com                                                                                                         Description
+
+EVM User's Guide: BQ25756EVM
+BQ25756E Evaluation Module
+
+
+
+Description                                                        Features
+The BQ25756EVM evaluation module (EVM) is a                        •   Wide input voltage operating range: 4.2 V–55 V
+complete evaluation system for the BQ25756 IC, a                   •   Wide output operating range: up to 55V with
+buck-boost battery charge controller with a wide input                 CC/CV support for:
+range of 4.2V - 70V, a wide output voltage range of up                 – 2– to 13–Cell Li-Ion
+to 70V, and bi-directional capabilities.                               – 2– to 14–Cell LiFePO4
+The BQ25756EVM has a max input and output of 55V                   •   Synchronous buck-boost DC/DC charge controller
+and a max charge current of 10A.                                       with NFET drivers
+                                                                       – Adjustable switching frequency from 200kHz to
+Get Started                                                               600kHz
+                                                                       – Optional synchronization to external clock
+1. Order the EVM on ti.com                                             – Optional gate driver supply input for optimized
+2. Order the EV2400 or USB2ANY to communicate                             efficiency
+   with the EVM                                                    •   Resistor-programmable standalone with added I2C
+3. Download the BQ25756 BQZ file or use the TI                         Mode
+   Charger GUI                                                     •   Built in MPPT to maximize power from solar panel
+4. Download the BQ25756 EVM design files on                            arrays
+   ti.com                                                          •   Power up from battery (reverse mode) output 4V to
+                                                                       55V
+                                                                   •   High safety integration
+                                                                       – Adjustable input overvoltage and undervoltage
+                                                                          protection
+                                                                       – Output Overvoltage and overcurrent protection
+
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                        BQ25756E Evaluation Module    1
+Submit Document Feedback
+                                         Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 2 ===
+Evaluation Module Overview                                                                                           www.ti.com
+
+
+1 Evaluation Module Overview
+1.1 Introduction
+The BQ25756EVM can be evaluated for the full 240 W range of USB Extended Power Range (EPR) and up to
+13 cell Li-Ion battery charging implementing CC/CV profile. Typical applications include USB-PD extended power
+range applications, docking station, monitor, and dual-battery charging.
+This EVM does not include the EV2400 or USB2ANY interface device and does not provide any electrical
+isolation for the digital interfaces. EV2400 or USB2ANY must be ordered separately to evaluate the
+BQ25756EVM and electrical safety considerations must be considered when interfacing between the PC and
+the EVM board. When interfacing the EVM to the PC through the digital interfaces, digital isolators with isolation
+boundary is recommended.
+The BQ25756EVM has a smaller clearance and creepage than normally used on high voltage boards as well as
+not having an isolation boundary. If you apply high voltage to this board, all terminals must be considered high
+voltage and hazardous live. Electric shock is possible when connecting the board to live wire. The board must be
+handled with care by a professional. For safety, use of isolated test equipment with various protection features
+(such as overvoltage and overcurrent) is recommended.
+1.2 Kit Contents
+This EVM kit includes:
+• 1 BQ25756 EVM
+1.3 Device Information
+The BQ25756EVM evaluation module (EVM) is an evaluation system for the BQ25756 IC. The BQ25756 IC is a
+buck-boost battery charge controller with a wide input range of 4.2V - 70V, a wide output voltage range of up to
+70V, and bi-directional capabilities.
+The device offers high-efficiency battery charging over a wide voltage range with output CC-CV control. The
+device integrates all the loop compensation for the buck-boost converter, thereby providing a high density
+method with ease of use.
+Besides the I2C host-controlled charging mode, the device also supports programmable hardware limits. Input
+and output current regulation targets can be set with single resistor on the IIN and IOUT pins, respectively.
+
+
+
+
+2     BQ25756E Evaluation Module                                                         SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                        Submit Document Feedback
+                                       Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 3 ===
+www.ti.com                                                                                       Evaluation Module Overview
+
+1.4 General Texas Instruments High Voltage Evaluation (TI HV EMV) User Safety Guidelines
+
+
+                                                               WARNING
+
+Always follow TI's set-up and application instructions, including use of all interface components within their
+recommended electrical rated voltage and power limits. Always use electrical safety precautions to help verify
+your personal safety and those working around you. Contact TI's Product Information Center http://ti.com/
+customer support for further information.
+Save all warnings and instructions for future reference.
+
+                                                     WARNING
+       Failure to follow warnings and instructions can result in personal injury, property damage or death
+       due to electrical shock and burn hazards.
+
+The term TI HV EVM refers to an electronic device typically provided as an open framed, unenclosed printed
+circuit board assembly. It is intended strictly for use in development laboratory environments, solely for qualified
+professional users having training, expertise and knowledge of electrical safety risks in development and
+application of high voltage electrical circuits. Any other use and/or application are strictly prohibited by Texas
+Instruments. If you are not suitably qualified, then you need to immediately stop from further use of the HV EVM.
+1. Work Area Safety:
+    a. Keep work area clean and orderly.
+    b. Qualified observers must be present anytime circuits are energized.
+    c. Effective barriers and signage must be present in the area where the TI HV EVM and the interface
+         electronics are energized, indicating operation of accessible high voltages can be present, for the
+         purpose of protecting inadvertent access.
+    d. All interface circuits, power supplies, evaluation modules, instruments, meters, scopes, and other related
+         apparatus used in a development environment exceeding 50Vrms/75VDC must be electrically located
+         within a protected Emergency Power Off EPO protected power strip.
+    e. Use stable and non-conductive work surface.
+    f. Use adequately insulated clamps and wires to attach measurement probes and instruments. No
+         freehand testing whenever possible.
+2. Electrical Safety:
+   a. As a precautionary measure, a good engineering practice to assume is that the entire EVM can have
+       fully accessible and active high voltages.
+   b. De-energize the TI HV EVM and all the inputs, outputs and electrical loads before performing any
+       electrical or other diagnostic measurements. Revalidate that TI HV EVM power has been safely de-
+       energized.
+   c. With the EVM confirmed de-energized, proceed with required electrical circuit configurations, wiring,
+       measurement equipment hook-ups and other application needs, while still assuming the EVM circuit and
+       measuring instruments are electrically live.
+   d. Once EVM readiness is complete, energize the EVM as intended.
+
+                                                       WARNING
+             While the EVM is energized, never touch the EVM or the electrical circuits, as the electrical
+             circuits and EVM can be at high voltages capable of causing electrical shock hazard.
+3. Personal Safety
+   a. Wear personal protective equipment e.g. latex gloves or safety glasses with side shields or protect EVM
+      in an adequate lucent plastic box with interlocks from accidental touch.
+
+
+Limitation for safe use:
+EVMs are not to be used as all or part of a production unit.
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                       BQ25756E Evaluation Module   3
+Submit Document Feedback
+                                           Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 4 ===
+Evaluation Module Overview                                                                                                       www.ti.com
+
+1.4.1 General Safety Information
+The following warnings and cautions are noted for the safety of anyone using or working close to the
+BQ25756EVM. Observe all safety precautions.
+                                                     The BQ25756EVM circuit module can become hot during operation due to
+                                                     dissipation of heat. Avoid contact with the board. Follow all applicable safety
+                                                     procedures applicable to your laboratory.
+                                   Warning
+                                                                                          CAUTION
+                                                              Hot surface. Contact can cause burns. Do not touch!
+
+                                                     The BQ25756EVM has smaller clearance and creepage than normally used on
+                                                     high voltage boards as well as not having an isolation boundary. If the user applies
+                                                     high voltage to this board, then all terminals are considered high voltage and
+                                   Warning           hazardous live. Electric shock is possible when connecting the board to a live wire.
+                                                     The board needs to be handled with care by a professional. For safety, the use of
+                                                     isolated test equipment with various protection features (such as overvoltage and
+                                                     overcurrent protection) is recommended.
+
+                                                     High voltages that can cause injury exist on this evaluation module (EVM). Please
+                                   Warning           verify all safety procedures are followed when working on this EVM. Never leave a
+                                                     powered EVM unattended.
+
+
+
+                                                     High voltage can be present on board capacitors after power down. Properly check
+                                   Warning
+                                                     and discharge all on-board energy reservoir after EVM power down.
+
+
+
+
+                       !           Caution           Do not leave EVM powered when unattended.
+
+
+
+
+                                                    CAUTION
+       The communication interfaces are not isolated on the EVM. The use of digital isolators is
+       recommended. Verify all high voltage safety precautions are observed during testing.
+
+
+                                                   CAUTION
+       Connections for the board-rated current must be made at the terminal block. Test points are not
+       rated for the board current.
+
+
+                                                     CAUTION
+       The circuit module can be damaged by over temperature. To avoid damage, monitor the temperature
+       during evaluation and provide cooling, as needed, for your system environment. Do not operate
+       beyond the current and voltage limits in the Section 2.3.
+
+
+                                                   CAUTION
+       Test equipment can be damaged by application of external voltages. Check your equipment
+       requirements and use blocking diodes or other isolation techniques, as needed, to prevent damage
+       to your equipment.
+
+
+                                                     CAUTION
+       The circuit module has signal traces, components, and component leads on the bottom of the board.
+       This can result in exposed voltages, hot surfaces, or sharp edges. Do not reach under the board
+       during operation.
+
+
+
+4     BQ25756E Evaluation Module                                                                 SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                                Submit Document Feedback
+                                             Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 5 ===
+www.ti.com                                                                                     Evaluation Module Overview
+
+
+                                                      CAUTION
+       The default settings of the BQ25756 are possibly not designed for the user's application. Verify
+       the EVM settings are set appropriately for test setup before device power up. Set all protections
+       appropriately and limit current for safe operation.
+
+
+                                                    CAUTION
+       The board has no fuse installed and relies on the external voltage source current limit to verify circuit
+       protection.
+
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                     BQ25756E Evaluation Module   5
+Submit Document Feedback
+                                         Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 6 ===
+Hardware                                                                                                                                    www.ti.com
+
+
+2 Hardware
+2.1 Board Parameters
+                                            Table 2-1. Default Board Setup for BQ25756EVM
+                                                                Description                                           Value                  Unit
+    ACUV                              Input undervoltage                                                 10                                   V
+    ACOV                              Input overvoltage                                                  55                                   V
+    ILIM_HIZ                          Input current of the EVM                                           8                                    A
+    ICHG                              Output current of the EVM                                          10                                   A
+    FSW_SYNC                          Switching frequency of the power stage                             250                                 KHz
+    VBAT_REG                          Battery charge voltage                                             29.4                                 V
+    IAC Sense Resistor                Input current sense resistor                                       5(1)                                mΩ
+
+(1)      Previous EVMs were built with a 2mΩ sense resistor and current EVMs are built with a 5mΩ to allow the EVM to work with the
+         TPS25751EVM
+
+                                               Table 2-2. PCB and Mechanical Parameters
+                                                                                          Value                                  Unit
+    Board Size (X dimension, or length)                                                   112                                    mm
+    Board Size (Y dimension, or width)                                                     84                                    mm
+    IC + power stage max height                                                            5                                     mm
+    Total Copper Layers                                                                    6                                     layer
+    Copper weight per layer                                                                2                                      oz
+    Total board thickness                                                                  62                                     mil
+
+
+2.2 IO and Jumper Descriptions
+                                                   Table 2-3. Connector/Port Description
+                             Jack                                                                   Description
+                            J1-VIN                             Input: positive terminal
+                            J1-PGND                            Input: negative terminal (ground terminal)
+                            J3-VOUT                            Connect to battery pack output
+                            J3-PGND                            Ground
+                          J4-EXT_I2C                           Communication port for the USB2ANY
+                             J5-I2C                            Communication port for the EV2400
+                        J6-EXT_DRV                             Connection for external gate drive
+                     J7-Power Connector                        Connection for VAC and BAT
+                   J8-Communication Port                       Connection for EXT_DRV, /INT, I2C, /PG, and 3.3V
+
+
+
+
+6          BQ25756E Evaluation Module                                                                           SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                                               Submit Document Feedback
+                                                       Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 7 ===
+www.ti.com                                                                                                                                     Hardware
+
+                                                   Table 2-4. Jumper Description
+      Jumper                                               Description                                                   Factory Default
+                      Use JP1 to connect the default feedback resistor and set the charge voltage to a 7
+        JP1                                                                                                                      Installed
+                      cell battery.
+        JP2           Use JP2 to connect a new feedback resistor to program a different cell count.                          Not installed
+                      Use JP3 to connect external ICHG resistor. JP3 can be shorted to PGND to disable
+        JP3                                                                                                                  Not installed
+                      hardware output current limiting.
+                      Shunt JP4 to use default ICHG resistor. By closing JP4, the default ICHG current is
+        JP4                                                                                                                      Installed
+                      set to 10A.
+        JP5           Shunt JP5 to bias TS with REGN                                                                             Installed
+                      With JP5 shunted, REGN is connected for the TS voltage divider. Shunt JP6 to set
+        JP6                                                                                                                      Installed
+                      the TS status to normal.
+                      Use JP7 to connect external resistor or thermistor to change the TS status.
+        JP7                                                                                                                  Not installed
+                      Disconnect JP6 when adding an external resistor.
+                      Use JP8 to connect an external FSW_SYNC resistor. Disconnect JP9 when using an
+        JP8                                                                                                                  Not installed
+                      external FSW_SYNC resistor
+                      Shunt JP9 to use the default FSW_SYNC resistor. By closing JP9, the default
+        JP9                                                                                                                      Installed
+                      switching frequency is set to 250kHz.
+                      Shunt JP10 to use default ILIM_HIZ resistor. By closing JP10, the maximum input
+       JP10                                                                                                                      Installed
+                      current is set to 8A.
+                      Use JP11 to connect external ILIM_HIZ resistor. JP11 can be shorted to PGND to
+       JP11                                                                                                                  Not installed
+                      disable hardware input current limiting.
+                      Use JP12 to select the gate driver voltage source. Shunt pin1 to pin2 to use the IC
+       JP12           internal LDO REGN output. Shunt pin2 to pin3 to use an external gate drive supply.              Pin1 and pin2 shunted
+                      The maximum external gate drive supply can be up to 11V.
+                      Shunt JP13 to enable the controller in forward mode. Open JP13 to disable the
+       JP13                                                                                                                      Installed
+                      controller. The /CE pin can also be used as a general purpose indicator.
+       JP14           Shunt JP14 to connect /INT to a pullup rail.                                                               Installed
+                      Shunt JP15 to connect STAT1 to a pullup rail. The STAT1 pin can also be used as a
+       JP15                                                                                                                      Installed
+                      general purpose indicator.
+       JP16           Shunt JP16 to generate on-board 3.3V pullup rail.                                                          Installed
+
+
+2.3 Recommended Operating Conditions
+                           Table 2-5. Recommended Operating Conditions for BQ25756EVM
+                                                Description                                  MIN        TYP           MAX                    UNIT
+ VIN (J1)                   Input voltage to the EVM                                          4.2                     55(1)                   V
+ VOUT (J3)                  Output voltage of the EVM                                         3.3                     55(1)                   V
+ ILIM_HIZ (J1)              Input current of the EVM                                                                 10(3) (4)                A
+ ICHG (J3)                  Output current of the EVM                                                                 10(3)                   A
+ Regulator output power     Output power of the EVM                                                                   400(3)                  W
+ EXT_DRV (J6)               Voltage applied to DRV_SUP pin of the regulator                     4                       11                    V
+ IAC Sense Resistor         Input current sense resistor                                        2          5(5)        10                    mΩ
+ EVM Operating Ambient
+                                                                                                        25(2)                                 °C
+ Temperature (TA)
+
+(1)   Due to the high di/dt and dv/dt electrical flow associated with switch-mode power supplies, nodes on the EVM can have a high spike
+      above the input voltage (in buck mode) or output voltage (in boost mode) level. Switch node voltage can swing up to the "input or
+      output + inductive spike" level. High side gate drives can swing up to the "switch node voltage + 11V (DRV_SUP supply voltage
+      dependent) + gate drive inductive spike" level. Safety precautions must be observed at all times.
+(2)   Connectors, bump-ons, jumpers on the EVM are not a good choice for evaluation under temperature greatly deviated from room
+      temperature of 25°C. Please refer to BOM for temperature rating of board components.
+(3)   Thermal monitoring (for example, using a thermal camera) is recommended if power stage output current > 5A or total output power >
+      100W.
+(4)   Default EVM input current limit is set to 8A through the ILIM_HIZ pin. The current limiting feature can be disabled by setting
+      EN_ILIM_HIZ_PIN bit to '0', changing ILIM_HIZ pin resistor, or shorting ILIM_HIZ pin to PGND through JP11.
+(5)   The input sense resistor is optional and the sense resistor can be removed. For an USB-C EPR operation, a 5mΩ sense resistor is
+      needed.
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                                            BQ25756E Evaluation Module          7
+Submit Document Feedback
+                                                  Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 8 ===
+Hardware                                                                                                            www.ti.com
+
+2.4 Communication Interface Setup
+The charger is controlled by a state machine that uses I2C registers and the state machine makes decisions
+based off of the I2C registers. Software only helps with reading and writing to those registers.
+2.4.1 BQSTUDIO Using EV2400
+Download the latest version of BQSTUDIOTEST. Double click the Battery Management Studio installation file
+and follow the installation steps. The software supports Microsoft® Windows® XP, 7, and 10 operating systems.
+Launch BQSTUDIO and select Charger. If the EVM configuration file for BQSTUDIO does not appear in the
+Charger, close BQSTUDIO and either download the .BQZ file from the EVM product folder at www.ti.com or
+download the file via BQ25756.bqz file. The file must be saved into C:\XXX\BatteryManagementStudio\config,
+where XXX is the directory you selected to install BQSTUDIO.
+2.4.2 TI Charger GUI for USB2ANY
+Navigate to the TI-CHARGER-GUI tool folder. Once at the tool page, click on the Evaluate in the cloud button.
+The browser automatically redirects to the TI Charger GUI landing page. From the landing page, locate the
+device desired for evaluation and click Select Device. Note that the EVM must be powered and the USB2ANY
+must be connected to both the EVM and the PC for a connection to be established. Also, update the USB2ANY
+to the latest version with the USB2ANY Explorer Software.
+
+
+
+
+8    BQ25756E Evaluation Module                                                         SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                       Submit Document Feedback
+                                      Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 9 ===
+www.ti.com                                                                                                        Hardware
+
+2.5 Equipment
+There are two recommended ways to test the EVM. The first and preferred way to test the EVM is to use a
+four-quadrant or two-quadrant power supply. The second is to use an electronic load in constant voltage mode.
+1. Power Supplies:
+     A power supply capable of supplying 40V at 8A is required. While this part can handle larger voltage and
+     current, larger power levels are not necessary for this procedure.
+2. Load #1 :
+     a. If load #1 is a four-quadrant or two-quadrant power supply. Kepco load: BOP36-6M, DC Voltage from 0
+        to ±36 V, DC current from 0 to ±6 A (or higher), or equivalent is recommended
+     b. If load #1 is an electronic load in constant voltage mode, Kikusui PLZ164WA 0-150V, 0-33A, or
+        equivalent is recommended
+     c. When testing without a real battery, connect 2000µF of capacitance across the input.
+3. Meters:
+     Six Fluke 75 multimeters, (equivalent or better) or: Three equivalent voltage meters and three equivalent
+     current meters.
+4. Computer:
+     A computer with at least one USB port and a USB cable.
+5. EV2400 Communication Kit or USB2ANY Communication Kit:
+6. Software:
+     For software setup, refer to section 2.4 Communication Interface Setup
+
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                     BQ25756E Evaluation Module    9
+Submit Document Feedback
+                                         Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 10 ===
+Hardware                                                                                                             www.ti.com
+
+2.5.1 Equipment Setup
+
+
+
+
+Use the following guidelines to set up the equipment:
+1.   Set power supply 1 for 40 VDC, 6 A current limit and then turn off the supply.
+2.   Connect the output of power supply 1 in series with a current meter to J1 (VIN and PGND).
+3.   Connect a voltage meter across J1 (VIN) and J1 (PGND).
+4.   Connect load 1 in series with a current meter to J3 (VBAT and PGND).
+5.   Connect a voltage meter across J5 (VBAT and PGND).
+6.   Setting load #1
+     a. If load #1 is a four-quadrant or two-quadrant power supply, set the ouput voltage to 23.5V and current
+         limit to 6A
+     b. If load #1 is an electronic load in constant voltage mode, set the constant voltage to 23.5V
+7. Install the jumpers as indicated in IO and Jumper Descriptions.
+8. Unplug Jumper 13.
+9. If using Battery Management Studio, use the following steps:
+   a. Connect J5 to the EV2400. Connect J5 to the I2C PORT 2 on the EV2400
+   b. Turn on the computer and open the bqStudio software.
+   c. Select Charger and click the Next button.
+
+
+
+
+10    BQ25756E Evaluation Module                                                         SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                        Submit Document Feedback
+                                       Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 11 ===
+www.ti.com                                                                                                        Hardware
+
+
+
+
+     d. Select Charger_1_00_BQ25756.bqz on the Select a Target Page.
+     e. Click Field View after selecting the target device and then click the Read Register button.
+
+
+
+
+     f.   Set WATCHDOG and EN_CHG to disabled
+
+
+
+
+10. If using TI Charger GUI, use the following steps:
+    a. Connect J4 to the USB2ANY. Turn on the computer.
+    b. Navigate to the TI Charger GUI website and select the charger you are using:
+
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                     BQ25756E Evaluation Module   11
+Submit Document Feedback
+                                         Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 12 ===
+Hardware                                                                                                              www.ti.com
+
+
+
+
+     c. You should see at the top-left, Hardware Connected. After you see the hardware is connected, select the
+        plug icon on the left panel.
+
+
+
+
+     d. This is the Charger Configuration window. Click the Read All Register button at the top, then set
+        WATCHDOG and EN_CHG to disabled. Set ICHG_REG to 4000mA and IPRECHG to 1000mA
+
+
+
+
+12    BQ25756E Evaluation Module                                                          SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                         Submit Document Feedback
+                                        Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 13 ===
+www.ti.com                                                                                                        Hardware
+
+
+
+
+     e. Here is a brief description of what the other icons on the left side panel mean. Select through these icons
+        to configure other operations of the battery charger.
+
+
+
+
+11. Set EN_CHG to enabled and plug in Jumper 13.
+12. Set power supply 1 to 40 V, measure:
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                     BQ25756E Evaluation Module   13
+Submit Document Feedback
+                                         Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 14 ===
+Hardware                                                                                                           www.ti.com
+
+     V(J1(VAC)) = 40 V ± 0.5 V
+     I(J1(IAC)) = 1.2 A ± 0.5 A
+     V(J3(VBAT)) = 23.5 V ± 0.5 V
+    I(J3(IBAT)) = 2 A ± 0.5 A
+13. Set power supply 1 for 23 V, measure:
+     V(J1(VAC)) = 23 V ± 0.5 V
+     I(J1(IAC)) = 2.1 A ± 0.5 A
+     V(J3(VBAT)) = 23.5 V ± 0.5 V
+    I(J3(IBAT)) = 2 A ± 0.5 A
+14. Set power supply 1 for 10 V, measure:
+     V(J1(VAC)) = 10 V ± 0.5 V
+     I(J1(IAC)) = 5 A ± 0.5 A
+     V(J3(VBAT)) = 23.5 V ± 0.5 V
+     I(J3(IBAT)) = 2 A ± 0.5 A
+
+
+
+
+14    BQ25756E Evaluation Module                                                       SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                      Submit Document Feedback
+                                     Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 15 ===
+www.ti.com                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   Hardware Design Files
+
+
+3 Hardware Design Files
+The following sections includes the hardware design files for BQ25756EVM. This section includes the schematics, board layouts, and Bill of Materials
+(BOM).
+3.1 Schematic
+                                                                                  R1000                   0
+                                                                                                                                                                                   AC_OUT                  VSYS
+
+                                                                                  R1001                   0
+                                                                         3                                      3                                        TP45                                                             TP46
+                                                                Q5       2                                      2       Q6                                                                    5m
+                                                      5-6-7-8            1                                      1              5-6-7-8                                                                                                                                                                                                                                                                                                                                                             J2        VSYS
+                                                                                                                                                                                        R2                                                                                                                                                                                                                                                                                                      1
+                                                                 DNP                                                   DNP
+                         R10                                                                                                    100V                                                                                                                                                                                                                                                                                                                                                           2DNP
+                                                                                                                                                                                                                                                                                                                     SYS
+                         10                               100V                                                                                                                                                                                                                                                                                                                                                                                       DNPC77 DNPC63 DNPC151
+                                                                 4                                                  4                                                                                                                                                                                                                            P_OUT                                                                                                  100V   100nF  1nF
+                                                   AONS66917                                                              AONS66917                                               R5                      R6                                                                                                                                                                                                                                                                                       TB005-762-02BE
+                                                                                                                                   +            C44           +        C7                                                +         C70                                     R100                     R101                                                                                                                                                1µF    100V   100V
+                                                                                                                                                56uF                   56uF        10                      10                      56uF                                        DNP                                   VAC                                                                                                                                                                                   GND
+                                                                              1                                                                                                                                                                                            0                        0
+                                                                        15V             D1                                                                                                                                         80V
+
+                                                                                                                                                                                                                                                          5-6-7-8                                                                                        5-6-7-8
+                          C13            R151                                                                                                                                                                                                                                                                                                                                                                                                                                         PGND
+
+
+
+
+                                                                                        SZBZX84C15LT3G
+                                       DN100k
+                                         P
+                          2.2µF                                                                          DNPC9                                                                              C34
+                                                                              DNP                           1nF                                                                                                                                                                                                                                                              Q3
+                                                                        NC
+                                                                                                            50V                                                                                                          PGND                                            Q1                                                                                                  SIR680LDP
+                                                                                                                                                    PGND                                    470nF                                           R8      4                    SIR680LDP                                                                                       4            R3
+                                                                        2     3
+                                                                                                                                                                                            16V                                 HIDRV1                                                                                                                                                           HIDRV2
+                                                                                                                                                                                                                                            0                                                                                                                                         0
+                                      PGND
+             VIN                                                                                                                                                  ACP                                                   ACN                               1
+                                                                                                                                                                                                                                                          2
+                                                                                                                                                                                                                                                          3                                                                                       3
+                                                                                                                                                                                                                                                                                                                                                  2
+                                                                                                                                                                                                                                                                                                                                                  1
+
+             J1
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            5-6-7-8
+                    2                                                                                                                                                                                                                                                                                                                                                            D8
+                                                                                                                                                                                   C10                     C11                                                        SW1                                                                  SW2
+                    1                     C2                                      R12                                                                                                                                                                                                                                                                                        1
+                                          4.7uF                                 0                                                                                                  100nF                   100nF                                                                                                                                                                             3
+                                                                              DNP                                                                                                  100V                    100V                                                                                                                                                                       DNP                                                                                               Q7
+             TB005-762-02BE               100V                                                                                                                                                                                                                                                                                                                               2
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     4     DNP          AONS66917
+             GND                                                                                                                                                                                                                                                                                                                                                                 FSV12100V                                                                                              100V
+                                                                                                                                                                                                                                                                                                                                                                                 R1002
+                                                                                                                                                                                                                                                                                                                                                                                      DNP                                                                                   1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            2
+                                     PGND                                                                                                                                   PGND                       PGND
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            3
+                                                                ACDRV                                                                                                                                                                                                                                                                                                            0                                                                                   C36
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 R9
+                                                                                                                                                                                                                                                                                                             10uH                                                                R1003                                        BAT _DRV               DNP             DNP                           BAT _SRC
+                                                                                                                                                              Use Kelvin sense for ACP/ACN                                                                                                                      DNP                                                                   DNP                                                        0
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     1nF
+                                                                                                                                                                                                                                                                                                              L2                                                                 0
+                                                                                                                                                                                                                                                          5-6-7-8                                                                                        5-6-7-8
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     50V
+                                                                                                                                                                                                                                                                                                             10uH                                                                                                                                                           1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            2
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            3
+
+                                                                                                                                                                                                                                                                                                              L1                                                             Q4                                                                                      4                  Q8
+                                                                                                                                                                                                                                                                    Q2                                                                                                       SIR680LDP                                                                                     DNP         AONS66917
+                                                                                                                                                                                                                                            R20     4               SIR680LDP                             R14                R15                                         4       R17                                                                                                    100V
+                                                                                                                                                                                                                              LODRV1                                                       3            DN3P.30            DN3P.30                                                               LODRV2                                                                                                      0 DNP
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           DNP   0
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   R1004             R1005
+                                                                                                                                                                                                                                            0                                                                                                                                    0
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            5-6-7-8
+                                                                                                                                                                                                                                                          1
+                                                                                                                                                                                                                                                          2
+                                                                                                                                                                                                                                                          3
+                                                                                                                                                                                                                                                                                                             750mW              750mW             3
+                                                                                                                                                                                                                                                                                                                                                  2
+                                                                                                                                                                                                                                                                                                                                                  1
+                                                                                                                                                                                                                                                                                           DNP
+                                                                                                                                                                                                                                                                           D7
+                                                                                                                                                                                                                                                                      FSV12100V                         DNPC14             DNPC15
+                                                                                                                    SW1                             DRV_SUP                                                     SW2                                                                    1       2
+                                                                                                                                                                                                                                                                                                           100V               100V
+                                                                                                                                                                                                                                                          PGND                                             33pF               33pF                   PGND
+
+
+                                                                                                                                     C12                                    R120                           C18
+                                                                                                                                     100nF                                                                 100nF                                                                                     PGND                  PGND
+                                                                                                                                     25V                                      0                            25V
+                                                                                                                                                    D3                                 D2
+                                                                                                                                                                                                                                                                                             *snubber c ircuit as place holders only
+                                                                                                          R13                                                                                                       R23                                                                *perform c omponent va lue ca lculation se parately
+                                                                                                                                                1             2                    2              1
+                                                                            BTST1                                                                                                                                                         BTST2
+                                                                                                          0
+                                                                                                                                                    V1FM10-M3/H                        V1FM10-M3/H
+                                                                                                                                                                                                                    0                                                                                                                                                                                               Use Kelvin sense for SRP/SRN
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            BAT                    VOUT/VBAT
+                                                                                                                                                              U1                                                                                                               C74                                                                                                                                   TP41
+                                                                                                                                                                                                                             HIDRV1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   J3
+                                                                                    DRV_SUP                                                                                                                                                                                   DNP                   PGND                                                                                                                            R24
+                                                                                                                                                         31                                                     27                                                                                                                                                                                                                                                                             1
+                                                                                                                                    ACDRV                         NC                                  HIDRV1                               BTST1                               100V
+                                                                                                         C26                                                                                                    26                                                                                                                                                                                                                  5m                                                         2
+                                                                                                                                                                                                       BTST1                                                                   1µF                                                                                                                        +   C57                                               +   C39     +         C38
+                                                                                                               4.7µF                                     23                                                                                                                                                                                                                                                                    R22 5W                  R25
+                                                                     PGND                                                                                         DRV_SUP                                                       SW1                                                                                                                                                                           56uF                                                  56uF              56uF
+                                                                                                                                                                                                                28                                                             C200                                                                                                                                            10                      10                                          TB005-762-02BE
+                   VAC                                                                                   25V                                                                                             SW1
+                                                                                                                                                         15                                                     25
+                                                                                                                                BAT _DRV                          NC                                  LODRV1                    LODRV1                                                             PGND                              BAT
+                                                                                                                                                         16
+                                                  R21                                                     BAT _SRC
+                                                                                                                                                         17
+                                                                                                                                                                  NC
+                                                                                                                                                                                                                32                                                             100nF                                                                                                                                                     C35
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           GND
+                                                  1.00M                                                                       GND/MODE                            MODE                                  VAC                                                     SYS            100V                                                                                        R59                            PGND
+                                                                                                                                                                                                                                                                                                                                                                         DN0P
+                                                                                                                                                         30                                                     21                                                                                                                                                                                                                                                         PGND             PGND
+                                                                                                                                     ACP                          ACP                                 LODRV2                    LODRV2                                                                                                                                                                                                   470nF
+                                                                                                                                                         29                                                     18
+                  ACUV                                                                                                                                            ACN                                    SW2                                      SW2                                                                                                                                                                  SRP               16V                 SRN
+                                                                                                    C16             C19              ACN                                                                                                                                                                                                                  R28
+                                                                                                                                                         33                                                     20
+                                                                                                    100V            100nF                                         VAC                                  BTST2                    BTST2                                                                                                                     0.1%
+                               DNPC20                                                                                                                                                                           19
+                                  100nF                                                             1µF             100V                                                                              HIDRV2                                                                                                                                              249k                                                                  C21                     C23
+                                                                                                                                                         34
+                                  100V                                                                                              ACUV                          ACUV                                                          HIDRV2                                                                                                                                                                                          100nF                   100nF
+                                                                                                                                                                                                                14                                                                                                                                                       DNPC25
+                                                  R27                                                                                                                                                   SRP                                             SRP                                                                                                                 100V                                                100V                    100V
+                                                                                    PGND                      PGND                                                                                              13
+                                                  133k                                                                                                                                                  SRN                                 SRN                                                                                                                             100pF
+                                                                                                                                                         35                                                     12
+                                                                      REGN                                                          ACOV                          ACOV                                   FB                   FB
+                              PGND                                                                                                                       24
+                                                                                     C22                                                                 22
+                                                                                                                                                                  REGN
+                                                                                                                                                                                                                11
+                                                                                                                                                                                                                                                                                                                   Voltage Divider                                                                                           PGND                PGND
+                                                                                                                                                                  PGND                                   FBG                  FBG                                                                                                           FB
+                                                                                     25V
+                                                                                     4.7µF                                                                                                                      8
+                                                                                                                                                                                                          TS                  TS
+                                                                                                                                           PGND          7
+                  ACOV                                                                                                  /CE                                       CE
+                                                                                                                                                         3                                                      10                                                                                                                                            1                  1
+                                                                                                                                         /INT                     INT                               ILIM_HIZ                  ILIM_HIZ
+                                                                                                                                                         2                                                      9                                                                                                                                             2                  2
+                               DNPC32             R30                          PGND
+                                                                                                                          SDA
+                                                                                                                                                         1
+                                                                                                                                                                  SDA                                   ICHG
+                                                                                                                                                                                                                36
+                                                                                                                                                                                                                                                   ICHG                                                                              VBAT~29.4V
+                                  100nF           25.5k                                                                                  SCL                      SCL                             FSW_SYNC                    FSW_SYNC
+                                                                                                                                                         6                                                                                                                                                                                                         JP1               JP2
+                                  100V                                                                                        /PG                                 PG
+                                                                                                                                                         4
+                                                                                                                                         STAT1                    STAT1
+                                                                                                                                                         5                                                      37
+                                                                                                                          STAT2                                   STAT2                                PGND
+                              PGND             PGND                                                                                                           BQ25756RRVT                                                                                                                                                                                 R64
+                                                                                                                                                                                                                    PGND                                                                                                                                  0.1%
+                                                                                                                                                                                                                                                                                                                                                          13.7k
+                                                                                                                                                                                                                                           GND/MODE
+
+                                                                                                                                                                                                                                                                         R32                                                                                                                                                                                                                                                 D
+                                                                                                                                                                                                                                                                         0
+                                                                                                                                                                                                                                                                                                                                      FBG
+              HV present on board. Not all HV nodes are labeled on design file. Proceed with caution
+               Avoid physical contact with any part of the board when power is active                                                                                                                                                                               PGND
+               Output power limited by circuit operating conditions and power stage components
+
+
+
+                                                                                                                                                                                                         Figure 3-1. BQ25756EVM Schematic
+
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                                                                                                                                                                                                                                                                                                                                                                                 BQ25756E Evaluation Module                                                15
+Submit Document Feedback
+                                                                                                                                                                                                                Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 16 ===
+Hardware Design Files                                                                                                                                                                                                                                               www.ti.com
+
+                                      AC_OUT
+
+                                                                                                                                                             VSYS
+
+     +   C512 +     C508 +     C509    +   C510       +   C500 +     C501
+     DNP 15uF   DNP 15uF   DNP 15uF    DNP 15uF       DNP 15uF   DNP 15uF
+         75V        75V        75V         75V            75V        75V                           +     C513    +       C511       +    C503 +       C502       C60                           C3                          C6       C4
+                                                                                                   DNP 15uF         DNP 15uF        DNP 15uF     DNP 15uF                   C5      C8                      C42     C150
+                                                                                                                                                              DNP4.7uF      4.7uF   4.7uF   DNP4.7uF        100V    100V DNP100V    100V     C81    C80     C43    R152 R153 R154
+                                                                                                       75V              75V             75V          75V         100V       100V    100V       100V         10uF    10uF    10uF    10uF     100V   100nF   100V DNP
+                                                                                                                                                                                                                                                                   100kDNP
+                                                                                                                                                                                                                                                                         100kDNP
+                                                                                                                                                                                                                                                                               100k
+                                                                                                                                                                                                                                             1µF    100V    100pF
+
+
+                                               PGND
+
+                                                                                                                                                                 PGND
+
+
+                                                                                                                                                             P_OUT
+
+
+
+
+                                                                                           +      C514       +      C515        +       C504 +     C505
+                                                                                           DNP 15uF           DNP 15uF          DNP 15uF       DNP 15uF        C45          C54     C40      C28          C46      C53     C29     C56
+                                                                                                                                                            DNP4.7uF     DNP4.7uF   4.7uF    4.7uF     DNP100V     100V    100V    100V    C82      C17     C152
+                                                                                               75V                75V               75V            75V                                                                                     100V     100nF   100V
+                                                                                                                                                               100V         100V    100V     100V         10uF     10uF    10uF    10uF
+                                                                                                                                                                                                                                           1µF      100V    100pF
+
+
+
+
+                                                                                                                                                               PGND
+
+
+
+
+                                                                                                                                         BAT
+
+
+
+                                                                            +   C516   +   C517          +    C518     +       C519        +     C506 +       C507
+                                                                            DNP 15uF   DNP 15uF          DNP 15uF        DNP 15uF          DNP 15uF       DNP 15uF          C31     C78        C24    R401 R400
+                                                                                75V        75V               75V             75V               75V            75V           1nF     100V       100nFDNP
+                                                                                                                                                                                                      100kDNP
+                                                                                                                                                                                                            100k
+                                                                                                                                                                            100V    1µF        100V
+
+
+
+
+                                                                                                                                                             PGND
+
+
+
+
+16              BQ25756E Evaluation Module                                                                                                                                                                                      SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                                                                                                                                                               Submit Document Feedback
+                                                                                       Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 17 ===
+www.ti.com                                                                                                                                                                                                                                                                                                                                                                                             Hardware Design Files
+
+           VAC
+                                                                        BAT
+           D10                           D9
+       2         1                   1               2
+
+  VS-1EMH01HM3/5AT                  VS-1EMH01HM3/5AT
+
+                                                                                                                                                                                                                                                                                                                                                         FSW_SYNC
+                                                                                                       U2
+                                                20                                                 8                               1
+                                                                                                                                                                                                      3.3VDC@10mA
+                                                                                                        IN                 OUT                                                                                                                            3V3_PULLUP                                                                                                                                              R36
+                          2                     R46
+                                                                                                                                                                                                                                                                                                                                                                                                                  133k
+                          1
+                                                                                                   5                               2
+                                                                                                        SHDN               ADJ                                       R48        C50               C48
+                                                                  C49          C33
+                                                            DNP100V            100V                3                                                                 499k       220pF             1µF
+                                                                                                        NC                                                                      50V               25V
+                                                               1uF             1uF                 6                               4                                                                                                                                                                                                                                                               1                 1
+                                                                                                        NC                GND
+                          JP16                                                                     7                               9                                                                                                                                                                                                                                                               2                 2
+                                                                                                        NC                GND
+                                                                                                                                                                     316k
+                                                                                                                                                                                                                                                             ICHG
+                                                                                                       LT3010EMS8E#PBF                                              R49                      PGND                                                                                                                                                                                                      JP8               JP9
+             VDC = 8V to 55V
+                                                                      PGND                                                                                                                                                                                                      R201          1
+                                                                                                                                                                                                                                                                                1.8k          2              R67
+                                                                                                                                                                                                                                                                                  5%                         4.99k
+                                                                LDO to generate pull-up voltage                                                                                                                                                                                                   JP3
+                                                                                                                                                                                                                                                                                                                 1                                                                                     PGND
+                                                                                                                                        PGND                                                                                                                                     C201                            2                                                       R160
+                                                                                                                                                                                                                                                                                 100nF                                                           REGN
+                   J7                                                                                                                                                                                                                                                                                                                                                    0
+                                                                                                                                                                                                                           2                                                     10V                                 JP4                                                                 1
+                               1
+                                                                                                                                                                                                                           1
+                                                          BAT                        PP5V                           R68                                                                                                                  REGN
+                                                                                                                                                                                                                           JP5                                                                                                                                                                     JP12
+                               2                                                                                                         EXT_DRV
+                                                                                                                    0                                                                                                                                                                                                                                                                              2
+                                                                                                                                                                                                                                                                                                                                                                                                                                      DRV_SUP
+                               3                                                                             J8                                                                                                  R34
+                                                                                                                                             PGND                                                                5.23k
+                                                                                                        1                  2                                                                                                                                                                  PGND                                                                                                              R300
+                               4                                        PGND                                                                                                                                                                                                                                                                                                             3                    DNP
+                                                          PGND                                          3                  4
+                                                                                                                                   SCL
+                                                                                                        5                  6                                                                                                                                                                                                                                                                                      1.5
+                               5                                                 /INT                                                               SDA
+                                                                                                        7                  8
+                                                          VAC                                                                                                                        TS                                                                                                                                                                  EXT_DRV
+                                                                                                                                                    /PG
+                                                                                                             TSW-104-07-G-D                                                                                                                   1                           1                                                                                                                  R45
+                         MNT_1                                                                                                                                                                                                                2
+                                                                                                                                                                                                                                                          TS              2
+                                                                  VIN3V3                                                                                                                                                                                  NORMAL                                                                                               EXT_DRV                         0
+                        MNT_2                                                                                                                                                                                          R65                         JP6                         JP7                                                                                           2
+                                                                                                                                                                                                                       30.1k                                                                                                                                                 1
+                                                                                                                                                                                                                                          R41
+                   109159005101916              PGND                                                                                                                                                                                      10.0k                                                                                                                     J6
+                                                                                                                                                                                                                                                                                                                                                                                  PGND
+
+
+
+
+                                                                                                                                                                                                PGND
+                        USB2ANY Connector
+
+                           1                    2
+                           3                    4                                                                   R69
+                                                                                        3V3_PULLUP                                                                                                                                                                                                                                                       ILIM_HIZ
+                           5                    6                                                                   0
+                           7                    8                     PGND
+                           9                    10                                                                                                                                   R56                    R52                                                                                                                                                                  R200                  1
+           SCL                                            SDA                                                                                 R53                R54                 10.0k                  2.21k                         R55                           R50                              R51                                                                     1.8k                                    R66
+                                                                                                                                                                                                                                                                                                                                                                                                       2
+                               J4                                                                                                             10.0k              10.0k                                                                    10.0k                         2.21k                            2.21k                                                                     5%                                    2.49k
+                                                                                                                                                                                                                                                                                                                                                                                                           JP11
+                                                                                                                                                                                          /CE           2
+                                                                                                                                                                                                                                                                                                                                                                                                                          1
+                                                                                                                                                    SCL              SDA                                                                                                                                                                                                          C202
+                                                                                                                                                                                      1                         D6                                                                                                                                                                                                        2
+                                                                                                                                                                                      2                         150060VS75000                 1                                                                                                                                   100nF
+                                                                                                                                                                                                        1       Green                         2
+                                                                                                                                                                                                                                                                    2                               2                                                                             10V                                          JP10
+                                                                                                                                                                                          JP13                                                                                D4                            D5
+                        BQStudio Connector                                                                                                                                                                                                        JP14                        150060VS75000                 150060VS75000
+                            J5                                                                                                                                                                                                                                      1         Green                 1       Green
+                                                                                                                                                                                                                /PG
+                                     4
+                                     3                                                                                                                                          PGND
+                                                                SDA
+                                     2                                                                                                                                                                                                                                    1                                                                                                                                       PGND
+                                     1                                                                                                                                                                                                                                    2
+                                                                SCL                                                                                                                                                                               /INT
+                                                                                                                                                                                                                                                                              JP15
+                        0022053041
+                                                                                                                                                                                                                                                                              STAT1                         STAT2
+                                           PGND
+
+    TP44
+
+             LODRV2
+                                   TP1                   TP2            TP3             TP4                   TP5                      TP6                 TP7                 TP8              TP9         TP10           TP11           TP12              TP13               TP14               TP15                     TP16                TP17           TP18                TP19                 TP20
+
+    TP43
+
+             LODRV1                       REGN                  SYS            BAT            ACDRV                     BAT _DRV              BAT _SRC            ILIM_HIZ            TS              /PG            ACP          ACN               VAC            ACUV               ACOV               DRV_SUP                  FSW_SYNC            ICHG               SW1             SW2                  MODE
+
+    TP42
+                                   TP21                  TP22            TP23               TP24            TP25                 TP26               TP27              TP28           TP29              TP30            TP31            TP32                     TP33             TP34
+                                                                                                                                                                                                                                                                                                            TP35             TP36       TP37          TP38     TP39              TP47     TP40
+             FBG
+
+                                          /CE                   SRP              SRN               FB              HIDRV1               BTST1              HIDRV2            BTST2           STAT1            /INT             STAT2              3V3_PULLUP            SCL             SDA
+                                                                                                                                                                                                                                                                                                            PGND             PGND       PGND          PGND    PGND               PGND     PGND
+
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                                                                                                                                                                                                                                                                                              BQ25756E Evaluation Module                                                  17
+Submit Document Feedback
+                                                                                                                                                                             Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 18 ===
+Hardware Design Files                                                                                                                                                                                    www.ti.com
+
+
+
+
+          SH-JP1          SH-JP2        SH-JP3       SH-JP4       SH-JP5       SH-JP6       SH-JP7     SH-JP8       SH-JP9       SH-JP10      SH-JP11
+
+
+
+
+                                                                                                              LOGO1                          LOGO2
+          H1                       H2                      H3                     H4                                                                               LOGO3
+                                                                                                                                                                   PCB
+          SJ-5303 (CLEAR)          SJ-5303 (CLEAR)         SJ-5303 (CLEAR)        SJ-5303 (CLEAR)                                                                  LOGO
+                                                                                                                                                                   CAUTION. READ USER GUIDE BEFORE USE
+                                                                                                              DANGER HIGH VOLTAGE            CAUTION HOT SURFACE
+
+
+               FID1         FID2          FID3         FID4         FID5         FID6
+                                                                                                                                                  LOGO5
+                                                                                                                     LOGO4                                          LOGO6              LOGO7
+               Fiducial     Fiducial      Fiducial     Fiducial     Fiducial     Fiducial                            PCB                                            PCB                PCB
+                                                                                                                     LOGO                                           LOGO               LOGO
+                                                                                                                     Texas Instruments                              FCC disclaimer     WEEE logo
+                                                                                                                                                  CE Mark
+                      PCB Number: BMS042
+                         PCB Rev: A
+
+
+
+
+               LBL1
+                 PCB Label
+               THT-14-423-10
+
+
+               ZZ1
+                 Assembly Note
+               These assemblies are ESD sensitive, ESD precautions shall be observed.
+
+               ZZ2
+                 Assembly Note
+               These assemblies must be clean and free from flux and all contaminants. Use of no clean flux is not acceptable.
+
+               ZZ3
+                 Assembly Note
+               These assemblies must comply with workmanship standards IPC-A-610 Class 2, unless otherwise specified.
+
+               ZZ4
+                  Assembly Note
+               Install label in silkscreened box after final wash. Text shall be 8 pt font. Text shall be per the Label Table in the PDF schematic.
+
+               ZZ5
+                 Assembly Note
+               For BQ25750 variant, Install JP1, JP4, JP5, JP6, JP9, JP10, pin 1-2 of JP12, JP13, JP14, JP15, and JP16
+
+               ZZ6
+                 Assembly Note
+               For BQ25758 variant, Install JP4, JP5, JP6, JP9, JP10, pin 1-2 of JP12, JP13, JP14, JP15, and JP16
+
+               ZZ7
+                 Assembly Note
+               For BQ25756 variant, Install JP1, JP4, JP5, JP6, JP9, JP10, pin 1-2 of JP12, JP13, JP14, JP15, and JP16
+
+
+1. DNP means "Do Not Populate".
+
+
+18      BQ25756E Evaluation Module                                                                                                                                          SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                                                                                                           Submit Document Feedback
+                                                                                             Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 19 ===
+www.ti.com                                                                                           Hardware Design Files
+
+3.2 PCB Layout
+
+
+
+
+                                         Figure 3-2. Top Layer and Overlay
+
+
+
+
+                                              Figure 3-3. Layer 2 -GND
+
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                     BQ25756E Evaluation Module   19
+Submit Document Feedback
+                                         Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 20 ===
+Hardware Design Files                                                                                            www.ti.com
+
+
+
+
+                                        Figure 3-4. Signal Layer 1
+
+
+
+
+                                        Figure 3-5. Signal Layer 2
+
+
+
+
+20    BQ25756E Evaluation Module                                                     SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                    Submit Document Feedback
+                                   Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 21 ===
+www.ti.com                                                                                           Hardware Design Files
+
+
+
+
+                                              Figure 3-6. Layer 5 - GND
+
+
+
+
+                                              Figure 3-7. Bottom Layer
+
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                     BQ25756E Evaluation Module   21
+Submit Document Feedback
+                                         Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 22 ===
+Hardware Design Files                                                                                                                                                           www.ti.com
+
+3.3 Bill of Materials
+                                                                           Table 3-1. Bill of Materials
+  Item
+               Designator      Quantity    Value         Part Number                  Manufacturer                          Description                   Package Reference
+ Number
+     1      C2, C5, C8,           5       4.7µF    GCJ32DC72A475KE01L           Murata                       4.7uF ±10% 100V Ceramic Capacitor X7S        1210
+            C28, C40                                                                                         1210 (3225 Metric)
+     2      C4, C29, C42,         6       10µF     C3225X7R2A106K250AC          TDK                          10µF ±10% 100V Ceramic Capacitor X7R         1210
+            C53, C56, C150                                                                                   1210 (3225 Metric)
+     3      C7, C38, C39,         6       56uF     80SXV56M                     Panasonic                    56µF80 V Aluminum - Polymer Capacitors       SMT
+            C44, C57, C70                                                                                    Radial, Can - SMD 28mOhm 1000 Hrs @
+                                                                                                             125°C
+     4      C10, C11, C17,        8       0.1uF    HMK107B7104KAHT              Taiyo Yuden                  CAP, CERM, 0.1µF, 100V,+/- 10%, X7R, AEC- 603
+            C19, C21, C23,                                                                                   Q200 Grade 1, 0603
+            C24, C80, C200
+     5      C12, C18              2       0.1uF    06033C104KAT2A               AVX                          CAP, CERM, 0.1uF, 25V, +/- 10%, X7R, 0603    603
+     6      C13                   1       2.2uF    CGA6N3X7R2A225K230AE         TDK Corporation              Cap Ceramic 2.2uF 100V X7R 10% SMD           1210
+                                                                                                             1210 FlexiTerm 125C Plastic T/R
+     7      C16, C78, C81,        4       1uF      08051C105K4Z2A               AVX                          CAP, CERM, 1µF, 100V,+/- 10%, X7R, AEC-      805
+            C82                                                                                              Q200 Grade 1, 0805
+     8      C22, C26              2       4.7µF    CGA4J1X7R1E475K125AE         TDK Corporation              Cap Ceramic 4.7uF 25V X7R 10% Pad SMD        805
+                                                                                                             0805 +125°C Automotive T/R
+     9      C31                   1       1000pF   CGA3E2X7R2A102K080AA         TDK                          Multilayer Ceramic Capacitors MLCC - 603
+                                                                                                             SMD/SMT CGA 0603 100V 1000pF X7R 10%
+                                                                                                             AEC-Q200
+     10     C33                   1       1µF      12101C105KAT2A               AVX                          General Purpose Ceramic Capacitor, 1210,     1210
+                                                                                                             1uF, 10%, X7R, 15%, 100V
+     11     C34, C35              2       0.47uF   C0603C474K4RACTU             Kemet                        CAP, CERM, 0.47uF, 16V, +/- 10%, X7R, 0603 603
+     12     C43, C152             2       100pF    CGA3E2C0G2A101J080AA         TDK                          Multilayer Ceramic Capacitors MLCC -         603
+                                                                                                             SMD/SMT CGA 0603 100V 100pF C0G 5%
+                                                                                                             AEC-Q200
+     13     C48                   1       1uF      C0805C105K3RACTU             Kemet                        CAP, CERM, 1 uF, 25V, +/- 10%, X7R, 0805     805
+     14     C50                   1       220pF    C0603C221K5RACTU             Kemet                        CAP, CERM, 220pF, 50V, +/- 10%, X7R, 0603 603
+     15     C201, C202            2       0.1uF    C0603C104K8RACTU             Kemet                        CAP, CERM, 0.1uF, 10V, +/- 10%, X7R, 0603    603
+     16     D2, D3                2                V1FM10-M3/H                  Vishay                       Diode Schottky 1A Surface Mount DO-219AB     DO-219AB
+                                                                                                             (SMF)
+     17     D4, D5, D6            3       Green    150060VS75000                Wurth Elektronik             LED, Green, SMD                              LED_0603
+     18     D9, D10               2                VS-1EMH01HM3/5AT             Vishay                       Diode Standard 100V 1A Surface Mount         DO-214AC
+                                                                                                             DO-214AC (SMA)
+     20     H1, H2, H3, H4        4                SJ-5303 (CLEAR)              3M                           Bumpon, Hemisphere, 0.44 X 0.20, Clear       Transparent Bumpon
+     21     J1, J3                2                TB005-762-02BE               CUI Devices                                                               TERM_CONN
+
+
+
+
+22        BQ25756E Evaluation Module                                                                                                                SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                                                                                   Submit Document Feedback
+                                                                       Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 23 ===
+www.ti.com                                                                                                                                                                  Hardware Design Files
+
+                                                                       Table 3-1. Bill of Materials (continued)
+  Item
+               Designator     Quantity       Value          Part Number                  Manufacturer                            Description                   Package Reference
+ Number
+    22       J4                  1                   N2510-6002-RB                 3M                           Header (shrouded), 100mil, 5x2, High-          5x2 Shrouded header
+                                                                                                                Temperature, Gold, TH
+    23       J5                  1                   22053041                      Molex                        Header (friction lock), 100mil, 4x1, R/A, TH   4x1 R/A Header
+    24       J6                  1                   393570002                     Molex                        Terminal Block, 3.5mm, 2x1, Tin, TH            Terminal Block, 3.5mm, 2x1, TH
+    25       J7                  1                   109159005101916               KYOCERA AVX                  Conn Board to Board HDR 5 POS 3mm              CONN_SSL_PLUG5
+                                                                                                                Solder RA SMD T/R
+    26       J8                  1                   TSW-104-07-G-D                Samtec                       Header, 100mil, 4x2, Gold, TH                  4x2 Header
+    27       JP1, JP2, JP3,     15                   PEC02SAAN                     Sullins Connector            Header, 100mil, 2x1, Tin, TH                   Header, 2 PIN, 100mil, Tin
+             JP4, JP5, JP6,                                                        Solutions
+             JP7, JP8, JP9,
+             JP10, JP11,
+             JP13, JP14,
+             JP15, JP16
+    28       JP12                1                   PEC03SAAN                     Sullins Connector            Header, 100mil, 3x1, Tin, TH                   Header, 3 PIN, 100mil, Tin
+                                                                                   Solutions
+    29       L1                  1       10uH        IHLP6767GZER100M01            Vishay                       Commercial Inductors, High Saturation Series SMT_INDUCTOR_17MM15_17M
+                                                                                                                10 uH 16.5A 12mΩ 20%                         M15
+    30       LBL1                1                   THT-14-423-10                 Brady                        Thermal Transfer Printable Labels, 0.650       PCB Label 0.650 x 0.200 inch
+    32       Q1, Q2, Q3, Q4      4                   SIR680LDP-T1-RE3              Vishay                       N-Channel 80V 31.8A (Ta), 130A (Tc) 6.25W      SO-8
+                                                                                                                (Ta), 104W (Tc) Surface Mount PowerPAK®
+                                                                                                                SO-8
+    33       R2                  1       5m          WSL25125L000FEA               Vishay                       Current Sense Resistors - SMD 0.005 Ohm        2512
+                                                                                                                1% 1W 110ppm/C
+    34       R3, R8, R13,       10       0           CRCW06030000Z0EA              Vishay                       Thick Film Resistors - SMD 1/10watt            603
+             R17, R20, R23,                                                                                     ZEROohm Jumper
+             R68, R69,
+             R101, R160
+    35       R5, R6, R22,        4       10          CRCW060310R0FKEB              Vishay                       RES Thick Film, 10Ω, 1%, 0.1W, 100ppm/°C,      603
+             R25                                                                                                0603
+    36       R10                 1       10          CRCW120610R0FKEAHP            Vishay Dale                  RES Thick Film, 10Ω, 1%, 0.75W, 100ppm/°C, 1206
+                                                                                                                1206
+    37       R21                 1       1.00Meg CRCW08051M00FKEAC                 Vishay / Dale                Thick Film Resistors - SMD 1/8Watt 1MΩ 1%      805
+                                                                                                                Commercial Use
+    38       R24                 1       5m          FCSL110R005FER                Ohmite                       5 mOhms ±1% 5W Chip Resistor Wide 4320 WIDE_4320
+                                                                                                                (11050 Metric), 2043 Current Sense, Moisture
+                                                                                                                Resistant Metal Foil
+    39       R27                 1       133k        ERJ-6ENF1333V                 Panasonic                    RES, 133kΩ, 1%, 0.125 W, AEC-Q200 Grade 805
+                                                                                                                0, 0805
+    40       R28                 1       249k        ERJ-PB6B2493V                 Panasonic                    Thick Film Resistors - SMD 0805 Anti-Surge     805
+                                                                                                                Res. 0.1%, 249KΩ
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                                                                                         BQ25756E Evaluation Module       23
+Submit Document Feedback
+                                                                          Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 24 ===
+Hardware Design Files                                                                                                                                                             www.ti.com
+
+                                                                      Table 3-1. Bill of Materials (continued)
+  Item
+               Designator      Quantity       Value         Part Number                  Manufacturer                           Description                 Package Reference
+ Number
+     41     R30                   1       25.5k       ERJ-6ENF2552V                Panasonic                    RES, 25.5kΩ, 1%, 0.125 W, AEC-Q200 Grade 805
+                                                                                                                0, 0805
+     42     R32                   1       3k          ERJ-6ENF3001V                Panasonic                    RES, 3kΩ, 1%, 0.125W, 0805                  805
+     43     R34                   1       5.23k       RC0603FR-075K23L             Yageo                        RES, 5.23kΩ, 1%, 0.1W, 0603                 603
+     44     R36                   1       133k        CRCW0603133KFKEA             Vishay-Dale                  RES, 133k, 1%, 0.1W, AEC-Q200 Grade 0,      603
+                                                                                                                0603
+     45     R41, R53, R54,        5       10.0k       RC0603FR-0710KL              Yageo                        RES, 10.0k, 1%, 0.1W, 0603                  603
+            R55, R56
+     46     R45, R120             2       0           CRCW08050000Z0EA             Vishay                       Thick Film Resistors - SMD 1/8watt          805
+                                                                                                                ZEROohm Jumper
+     47     R46                   1       20          CRCW121020R0FKEAHP           Vishay Dale                  Thick Film Resistors - SMD 3/4watt 20ohms   1210
+                                                                                                                1% High Power AEC-Q200
+     48     R48                   1       499k        RC0603FR-07499KL             Yageo                        RES, 499 k, 1%, 0.1 W, 0603                 603
+     49     R49                   1       316k        CR0603-FX-3163ELF            Bourns                       Thick Film Chip Resistors 0603 316kΩ 0.1W   603
+                                                                                                                1% 100ppm/°C
+     50     R50, R51, R52         3       2.21k       RC0603FR-072K21L             Yageo                        RES, 2.21k, 1%, 0.1W, 0603                  603
+     51     R64                   1       13.7k       RG2012P-1372-B-T5            Susumu Co Ltd                RES, 13.7k, 0.1%, 0.125W, 0805              805
+     52     R65                   1       30.1k       RC0603FR-0730K1L             Yageo                        RES, 30.1k, 1%, 0.1W, 0603                  603
+     53     R66                   1       2.49k       RC0603FR-072K49L             Yageo                        RES, 2.49k, 1%, 0.1W, 0603                  603
+     54     R67                   1       4.99k       CRCW06034K99FKEAC            Vishay-Dale                  RES, 4.99k, 1%, 0.1W, 0603                  603
+     55     R200, R201            2       1.8k        RC0603JR-071K8L              Yageo                        RES, 1.8k, 5%, 0.1W, 0603                   603
+     56     R1000, R1001          2       0           JR0805X35E                   Ohmite                       0 Ohms Jumper 0.245W Chip Resistor 0805     805
+                                                                                                                (2012 Metric) - Metal Element
+     57     SH-JP1, SH-           11      1x2         SNT-100-BK-G                 Samtec                       Shunt, 100mil, Gold plated, Black           Shunt
+            JP2, SH-JP3,
+            SH-JP4, SH-
+            JP5, SH-JP6,
+            SH-JP7, SH-
+            JP8, SH-JP9,
+            SH-JP10, SH-
+            JP11
+
+
+
+
+24        BQ25756E Evaluation Module                                                                                                                  SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                                                                                     Submit Document Feedback
+                                                                          Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 25 ===
+www.ti.com                                                                                                                                                     Hardware Design Files
+
+                                                                Table 3-1. Bill of Materials (continued)
+  Item
+               Designator     Quantity   Value          Part Number                  Manufacturer                            Description           Package Reference
+ Number
+    58       TP1, TP2, TP3,     40               5002                          Keystone                     Test Point, Miniature, White, TH       White Miniature Testpoint
+             TP4, TP5, TP6,
+             TP7, TP8, TP9,
+             TP10, TP11,
+             TP12, TP13,
+             TP14, TP15,
+             TP16, TP17,
+             TP18, TP19,
+             TP20, TP21,
+             TP22, TP23,
+             TP24, TP25,
+             TP26, TP27,
+             TP28, TP29,
+             TP30, TP31,
+             TP32, TP33,
+             TP34, TP41,
+             TP42, TP43,
+             TP44, TP45,
+             TP46
+    59       TP35, TP36,         7               5016                          Keystone                     Test Point, Compact, SMT               Testpoint_Keystone_Compact
+             TP37, TP38,
+             TP39, TP40,
+             TP47
+    60       U1                  1               BQ25756RRVT                   Texas Instruments            BQ25756RRVT                            VQFN36
+    61       U2                  1               LT3010EMS8E-PBF               Analog Devices               Linear Voltage Regulator IC Positive   MSOP8
+                                                                                                            Adjustable 1 Output 50mA 8-MSOP-EP
+
+
+
+
+SLUUCT7D – MAY 2023 – REVISED MAY 2025                                                                                                             BQ25756E Evaluation Module    25
+Submit Document Feedback
+                                                                      Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 26 ===
+Additional Information                                                                                                                            www.ti.com
+
+
+4 Additional Information
+4.1 Trademarks
+Microsoft® and Windows® are registered trademarks of Microsoft Corporation.
+PowerPAK® is a registered trademark of Vishay.
+All trademarks are the property of their respective owners.
+
+5 Revision History
+NOTE: Page numbers for previous revisions may differ from page numbers in the current version.
+
+Changes from Revision C (June 2024) to Revision D (May 2025)                                                                                         Page
+• Updated Get Started section.............................................................................................................................. 1
+• Added Communication Interface Setup section................................................................................................. 8
+• Added BQSTUDIO Using EV2400 section......................................................................................................... 8
+• Added TI Charger GUI for USB2ANY section.................................................................................................... 8
+• Updated Equipment section............................................................................................................................... 9
+• Updated Equipment Setup section................................................................................................................... 10
+
+
+
+Changes from Revision B (August 2023) to Revision C (June 2024)                                                                                        Page
+• Changed the ACUV from 4.2V to 10V................................................................................................................6
+• Added VBAT_REG and IAC Sense Resistor to Default Board Setup table .......................................................6
+• Changed JP4 to Installed .................................................................................................................................. 6
+• Added 5mΩ as IAC sense resistor default......................................................................................................... 7
+• Updated first page of schematics..................................................................................................................... 15
+• Updated R2 in Bill of Materials table................................................................................................................ 22
+
+
+
+Changes from Revision A (June 2023) to Revision B (August 2023)                                                                                  Page
+• Changed IC voltage range to the most current...................................................................................................1
+• Added limits of the BQ25756 EVM..................................................................................................................... 1
+• Changed IC voltage range to the most current...................................................................................................2
+• Changed first sentence to emphasize and expand on the capabilities of BQ25756 ......................................... 2
+• Changed BQ25758 to BQ25756.........................................................................................................................7
+• Changed output power to 400 W........................................................................................................................7
+• Added information about using CV load in Equipment section...........................................................................9
+
+
+
+Changes from Revision * (May 2023) to Revision A (June 2023)                                                                                          Page
+• Added schematic and PCB Layout images...................................................................................................... 15
+• Changed Bill of Materials table.........................................................................................................................22
+
+
+
+
+26     BQ25756E Evaluation Module                                                                               SLUUCT7D – MAY 2023 – REVISED MAY 2025
+                                                                                                                               Submit Document Feedback
+                                                      Copyright © 2025 Texas Instruments Incorporated
+
+=== PAGE 27 ===
+                                        STANDARD TERMS FOR EVALUATION MODULES
+1.   Delivery: TI delivers TI evaluation boards, kits, or modules, including any accompanying demonstration software, components, and/or
+     documentation which may be provided together or separately (collectively, an “EVM” or “EVMs”) to the User (“User”) in accordance
+     with the terms set forth herein. User's acceptance of the EVM is expressly subject to the following terms.
+     1.1 EVMs are intended solely for product or software developers for use in a research and development setting to facilitate feasibility
+         evaluation, experimentation, or scientific analysis of TI semiconductors products. EVMs have no direct function and are not
+         finished products. EVMs shall not be directly or indirectly assembled as a part or subassembly in any finished product. For
+         clarification, any software or software tools provided with the EVM (“Software”) shall not be subject to the terms and conditions
+         set forth herein but rather shall be subject to the applicable terms that accompany such Software
+     1.2 EVMs are not intended for consumer or household use. EVMs may not be sold, sublicensed, leased, rented, loaned, assigned,
+         or otherwise distributed for commercial purposes by Users, in whole or in part, or used in any finished product or production
+         system.
+
+2    Limited Warranty and Related Remedies/Disclaimers:
+     2.1 These terms do not apply to Software. The warranty, if any, for Software is covered in the applicable Software License
+         Agreement.
+     2.2 TI warrants that the TI EVM will conform to TI's published specifications for ninety (90) days after the date TI delivers such EVM
+         to User. Notwithstanding the foregoing, TI shall not be liable for a nonconforming EVM if (a) the nonconformity was caused by
+         neglect, misuse or mistreatment by an entity other than TI, including improper installation or testing, or for any EVMs that have
+         been altered or modified in any way by an entity other than TI, (b) the nonconformity resulted from User's design, specifications
+         or instructions for such EVMs or improper system design, or (c) User has not paid on time. Testing and other quality control
+         techniques are used to the extent TI deems necessary. TI does not test all parameters of each EVM.
+         User's claims against TI under this Section 2 are void if User fails to notify TI of any apparent defects in the EVMs within ten (10)
+         business days after delivery, or of any hidden defects with ten (10) business days after the defect has been detected.
+     2.3 TI's sole liability shall be at its option to repair or replace EVMs that fail to conform to the warranty set forth above, or credit
+         User's account for such EVM. TI's liability under this warranty shall be limited to EVMs that are returned during the warranty
+         period to the address designated by TI and that are determined by TI not to conform to such warranty. If TI elects to repair or
+         replace such EVM, TI shall have a reasonable time to repair such EVM or provide replacements. Repaired EVMs shall be
+         warranted for the remainder of the original warranty period. Replaced EVMs shall be warranted for a new full ninety (90) day
+         warranty period.
+
+
+
+                                                               WARNING
+                      Evaluation Kits are intended solely for use by technically qualified,
+                      professional electronics experts who are familiar with the dangers
+                     and application risks associated with handling electrical mechanical
+                                   components, systems, and subsystems.
+                        User shall operate the Evaluation Kit within TI’s recommended
+                      guidelines and any applicable legal or environmental requirements
+                      as well as reasonable and customary safeguards. Failure to set up
+                          and/or operate the Evaluation Kit within TI’s recommended
+                         guidelines may result in personal injury or death or property
+                         damage. Proper set up entails following TI’s instructions for
+                       electrical ratings of interface circuits such as input, output and
+                                                 electrical loads.
+
+          NOTE:
+          EXPOSURE TO ELECTROSTATIC DISCHARGE (ESD) MAY CAUSE DEGREDATION OR FAILURE OF THE EVALUATION
+          KIT; TI RECOMMENDS STORAGE OF THE EVALUATION KIT IN A PROTECTIVE ESD BAG.
+
+=== PAGE 28 ===
+                                                                                                                                        www.ti.com
+
+    3   Regulatory Notices:
+        3.1 United States
+              3.1.1   Notice applicable to EVMs not FCC-Approved:
+             FCC NOTICE: This kit is designed to allow product developers to evaluate electronic components, circuitry, or software
+             associated with the kit to determine whether to incorporate such items in a finished product and software developers to write
+             software applications for use with the end product. This kit is not a finished product and when assembled may not be resold or
+             otherwise marketed unless all required FCC equipment authorizations are first obtained. Operation is subject to the condition
+             that this product not cause harmful interference to licensed radio stations and that this product accept harmful interference.
+             Unless the assembled kit is designed to operate under part 15, part 18 or part 95 of this chapter, the operator of the kit must
+             operate under the authority of an FCC license holder or must secure an experimental authorization under part 5 of this chapter.
+              3.1.2   For EVMs annotated as FCC – FEDERAL COMMUNICATIONS COMMISSION Part 15 Compliant:
+
+             CAUTION
+             This device complies with part 15 of the FCC Rules. Operation is subject to the following two conditions: (1) This device may not
+             cause harmful interference, and (2) this device must accept any interference received, including interference that may cause
+             undesired operation.
+             Changes or modifications not expressly approved by the party responsible for compliance could void the user's authority to
+             operate the equipment.
+
+             FCC Interference Statement for Class A EVM devices
+             NOTE: This equipment has been tested and found to comply with the limits for a Class A digital device, pursuant to part 15 of
+             the FCC Rules. These limits are designed to provide reasonable protection against harmful interference when the equipment is
+             operated in a commercial environment. This equipment generates, uses, and can radiate radio frequency energy and, if not
+             installed and used in accordance with the instruction manual, may cause harmful interference to radio communications.
+             Operation of this equipment in a residential area is likely to cause harmful interference in which case the user will be required to
+             correct the interference at his own expense.
+
+
+             FCC Interference Statement for Class B EVM devices
+             NOTE: This equipment has been tested and found to comply with the limits for a Class B digital device, pursuant to part 15 of
+             the FCC Rules. These limits are designed to provide reasonable protection against harmful interference in a residential
+             installation. This equipment generates, uses and can radiate radio frequency energy and, if not installed and used in accordance
+             with the instructions, may cause harmful interference to radio communications. However, there is no guarantee that interference
+             will not occur in a particular installation. If this equipment does cause harmful interference to radio or television reception, which
+             can be determined by turning the equipment off and on, the user is encouraged to try to correct the interference by one or more
+             of the following measures:
+                        •   Reorient or relocate the receiving antenna.
+                        •   Increase the separation between the equipment and receiver.
+                        •   Connect the equipment into an outlet on a circuit different from that to which the receiver is connected.
+                        •   Consult the dealer or an experienced radio/TV technician for help.
+
+        3.2 Canada
+              3.2.1   For EVMs issued with an Industry Canada Certificate of Conformance to RSS-210 or RSS-247
+             Concerning EVMs Including Radio Transmitters:
+             This device complies with Industry Canada license-exempt RSSs. Operation is subject to the following two conditions:
+             (1) this device may not cause interference, and (2) this device must accept any interference, including interference that may
+             cause undesired operation of the device.
+
+             Concernant les EVMs avec appareils radio:
+             Le présent appareil est conforme aux CNR d'Industrie Canada applicables aux appareils radio exempts de licence. L'exploitation
+             est autorisée aux deux conditions suivantes: (1) l'appareil ne doit pas produire de brouillage, et (2) l'utilisateur de l'appareil doit
+             accepter tout brouillage radioélectrique subi, même si le brouillage est susceptible d'en compromettre le fonctionnement.
+
+             Concerning EVMs Including Detachable Antennas:
+             Under Industry Canada regulations, this radio transmitter may only operate using an antenna of a type and maximum (or lesser)
+             gain approved for the transmitter by Industry Canada. To reduce potential radio interference to other users, the antenna type
+             and its gain should be so chosen that the equivalent isotropically radiated power (e.i.r.p.) is not more than that necessary for
+             successful communication. This radio transmitter has been approved by Industry Canada to operate with the antenna types
+             listed in the user guide with the maximum permissible gain and required antenna impedance for each antenna type indicated.
+             Antenna types not included in this list, having a gain greater than the maximum gain indicated for that type, are strictly prohibited
+             for use with this device.
+
+
+
+
+2
+
+=== PAGE 29 ===
+www.ti.com
+
+         Concernant les EVMs avec antennes détachables
+         Conformément à la réglementation d'Industrie Canada, le présent émetteur radio peut fonctionner avec une antenne d'un type et
+         d'un gain maximal (ou inférieur) approuvé pour l'émetteur par Industrie Canada. Dans le but de réduire les risques de brouillage
+         radioélectrique à l'intention des autres utilisateurs, il faut choisir le type d'antenne et son gain de sorte que la puissance isotrope
+         rayonnée équivalente (p.i.r.e.) ne dépasse pas l'intensité nécessaire à l'établissement d'une communication satisfaisante. Le
+         présent émetteur radio a été approuvé par Industrie Canada pour fonctionner avec les types d'antenne énumérés dans le
+         manuel d’usage et ayant un gain admissible maximal et l'impédance requise pour chaque type d'antenne. Les types d'antenne
+         non inclus dans cette liste, ou dont le gain est supérieur au gain maximal indiqué, sont strictement interdits pour l'exploitation de
+         l'émetteur
+     3.3 Japan
+             3.3.1   Notice for EVMs delivered in Japan: Please see http://www.tij.co.jp/lsds/ti_ja/general/eStore/notice_01.page 日本国内に
+                     輸入される評価用キット、ボードについては、次のところをご覧ください。
+                     https://www.ti.com/ja-jp/legal/notice-for-evaluation-kits-delivered-in-japan.html
+             3.3.2   Notice for Users of EVMs Considered “Radio Frequency Products” in Japan: EVMs entering Japan may not be certified
+                     by TI as conforming to Technical Regulations of Radio Law of Japan.
+         If User uses EVMs in Japan, not certified to Technical Regulations of Radio Law of Japan, User is required to follow the
+         instructions set forth by Radio Law of Japan, which includes, but is not limited to, the instructions below with respect to EVMs
+         (which for the avoidance of doubt are stated strictly for convenience and should be verified by User):
+         1.     Use EVMs in a shielded room or any other test facility as defined in the notification #173 issued by Ministry of Internal
+                Affairs and Communications on March 28, 2006, based on Sub-section 1.1 of Article 6 of the Ministry’s Rule for
+                Enforcement of Radio Law of Japan,
+         2.     Use EVMs only after User obtains the license of Test Radio Station as provided in Radio Law of Japan with respect to
+                EVMs, or
+         3.     Use of EVMs only after User obtains the Technical Regulations Conformity Certification as provided in Radio Law of Japan
+                with respect to EVMs. Also, do not transfer EVMs, unless User gives the same notice above to the transferee. Please note
+                that if User does not follow the instructions above, User will be subject to penalties of Radio Law of Japan.
+
+
+
+
+         【無線電波を送信する製品の開発キットをお使いになる際の注意事項】 開発キットの中には技術基準適合証明を受けて
+         いないものがあります。 技術適合証明を受けていないもののご使用に際しては、電波法遵守のため、以下のいずれかの
+         措置を取っていただく必要がありますのでご注意ください。
+         1.     電波法施行規則第6条第1項第1号に基づく平成18年3月28日総務省告示第173号で定められた電波暗室等の試験設備でご使用
+                いただく。
+         2.     実験局の免許を取得後ご使用いただく。
+         3.     技術基準適合証明を取得後ご使用いただく。
+
+         なお、本製品は、上記の「ご使用にあたっての注意」を譲渡先、移転先に通知しない限り、譲渡、移転できないものとします。
+                     上記を遵守頂けない場合は、電波法の罰則が適用される可能性があることをご留意ください。 日本テキサス・イ
+         ンスツルメンツ株式会社
+         東京都新宿区西新宿６丁目２４番１号
+         西新宿三井ビル
+
+             3.3.3   Notice for EVMs for Power Line Communication: Please see http://www.tij.co.jp/lsds/ti_ja/general/eStore/notice_02.page
+                     電力線搬送波通信についての開発キットをお使いになる際の注意事項については、次のところをご覧くださ
+                     い。https://www.ti.com/ja-jp/legal/notice-for-evaluation-kits-for-power-line-communication.html
+
+     3.4 European Union
+             3.4.1   For EVMs subject to EU Directive 2014/30/EU (Electromagnetic Compatibility Directive):
+                     This is a class A product intended for use in environments other than domestic environments that are connected to a
+                     low-voltage power-supply network that supplies buildings used for domestic purposes. In a domestic environment this
+                     product may cause radio interference in which case the user may be required to take adequate measures.
+
+
+
+
+                                                                                                                                               3
+
+=== PAGE 30 ===
+                                                                                                                                        www.ti.com
+
+    4    EVM Use Restrictions and Warnings:
+         4.1 EVMS ARE NOT FOR USE IN FUNCTIONAL SAFETY AND/OR SAFETY CRITICAL EVALUATIONS, INCLUDING BUT NOT
+             LIMITED TO EVALUATIONS OF LIFE SUPPORT APPLICATIONS.
+         4.2 User must read and apply the user guide and other available documentation provided by TI regarding the EVM prior to handling
+             or using the EVM, including without limitation any warning or restriction notices. The notices contain important safety information
+             related to, for example, temperatures and voltages.
+         4.3 Safety-Related Warnings and Restrictions:
+               4.3.1    User shall operate the EVM within TI’s recommended specifications and environmental considerations stated in the user
+                        guide, other available documentation provided by TI, and any other applicable requirements and employ reasonable and
+                        customary safeguards. Exceeding the specified performance ratings and specifications (including but not limited to input
+                        and output voltage, current, power, and environmental ranges) for the EVM may cause personal injury or death, or
+                        property damage. If there are questions concerning performance ratings and specifications, User should contact a TI
+                        field representative prior to connecting interface electronics including input power and intended loads. Any loads applied
+                        outside of the specified output range may also result in unintended and/or inaccurate operation and/or possible
+                        permanent damage to the EVM and/or interface electronics. Please consult the EVM user guide prior to connecting any
+                        load to the EVM output. If there is uncertainty as to the load specification, please contact a TI field representative.
+                        During normal operation, even with the inputs and outputs kept within the specified allowable ranges, some circuit
+                        components may have elevated case temperatures. These components include but are not limited to linear regulators,
+                        switching transistors, pass transistors, current sense resistors, and heat sinks, which can be identified using the
+                        information in the associated documentation. When working with the EVM, please be aware that the EVM may become
+                        very warm.
+               4.3.2    EVMs are intended solely for use by technically qualified, professional electronics experts who are familiar with the
+                        dangers and application risks associated with handling electrical mechanical components, systems, and subsystems.
+                        User assumes all responsibility and liability for proper and safe handling and use of the EVM by User or its employees,
+                        affiliates, contractors or designees. User assumes all responsibility and liability to ensure that any interfaces (electronic
+                        and/or mechanical) between the EVM and any human body are designed with suitable isolation and means to safely
+                        limit accessible leakage currents to minimize the risk of electrical shock hazard. User assumes all responsibility and
+                        liability for any improper or unsafe handling or use of the EVM by User or its employees, affiliates, contractors or
+                        designees.
+         4.4 User assumes all responsibility and liability to determine whether the EVM is subject to any applicable international, federal,
+             state, or local laws and regulations related to User’s handling and use of the EVM and, if applicable, User assumes all
+             responsibility and liability for compliance in all respects with such laws and regulations. User assumes all responsibility and
+             liability for proper disposal and recycling of the EVM consistent with all applicable international, federal, state, and local
+             requirements.
+
+    5.   Accuracy of Information: To the extent TI provides information on the availability and function of EVMs, TI attempts to be as accurate
+         as possible. However, TI does not warrant the accuracy of EVM descriptions, EVM availability or other information on its websites as
+         accurate, complete, reliable, current, or error-free.
+
+
+
+
+    6.   Disclaimers:
+         6.1 EXCEPT AS SET FORTH ABOVE, EVMS AND ANY MATERIALS PROVIDED WITH THE EVM (INCLUDING, BUT NOT
+             LIMITED TO, REFERENCE DESIGNS AND THE DESIGN OF THE EVM ITSELF) ARE PROVIDED "AS IS" AND "WITH ALL
+             FAULTS." TI DISCLAIMS ALL OTHER WARRANTIES, EXPRESS OR IMPLIED, REGARDING SUCH ITEMS, INCLUDING BUT
+             NOT LIMITED TO ANY EPIDEMIC FAILURE WARRANTY OR IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS
+             FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADE
+             SECRETS OR OTHER INTELLECTUAL PROPERTY RIGHTS.
+         6.2 EXCEPT FOR THE LIMITED RIGHT TO USE THE EVM SET FORTH HEREIN, NOTHING IN THESE TERMS SHALL BE
+             CONSTRUED AS GRANTING OR CONFERRING ANY RIGHTS BY LICENSE, PATENT, OR ANY OTHER INDUSTRIAL OR
+             INTELLECTUAL PROPERTY RIGHT OF TI, ITS SUPPLIERS/LICENSORS OR ANY OTHER THIRD PARTY, TO USE THE
+             EVM IN ANY FINISHED END-USER OR READY-TO-USE FINAL PRODUCT, OR FOR ANY INVENTION, DISCOVERY OR
+             IMPROVEMENT, REGARDLESS OF WHEN MADE, CONCEIVED OR ACQUIRED.
+
+
+    7.   USER'S INDEMNITY OBLIGATIONS AND REPRESENTATIONS. USER WILL DEFEND, INDEMNIFY AND HOLD TI, ITS
+         LICENSORS AND THEIR REPRESENTATIVES HARMLESS FROM AND AGAINST ANY AND ALL CLAIMS, DAMAGES, LOSSES,
+         EXPENSES, COSTS AND LIABILITIES (COLLECTIVELY, "CLAIMS") ARISING OUT OF OR IN CONNECTION WITH ANY
+         HANDLING OR USE OF THE EVM THAT IS NOT IN ACCORDANCE WITH THESE TERMS. THIS OBLIGATION SHALL APPLY
+         WHETHER CLAIMS ARISE UNDER STATUTE, REGULATION, OR THE LAW OF TORT, CONTRACT OR ANY OTHER LEGAL
+         THEORY, AND EVEN IF THE EVM FAILS TO PERFORM AS DESCRIBED OR EXPECTED.
+
+
+
+
+4
+
+=== PAGE 31 ===
+www.ti.com
+
+ 8.   Limitations on Damages and Liability:
+      8.1 General Limitations. IN NO EVENT SHALL TI BE LIABLE FOR ANY SPECIAL, COLLATERAL, INDIRECT, PUNITIVE,
+          INCIDENTAL, CONSEQUENTIAL, OR EXEMPLARY DAMAGES IN CONNECTION WITH OR ARISING OUT OF THESE
+          TERMS OR THE USE OF THE EVMS , REGARDLESS OF WHETHER TI HAS BEEN ADVISED OF THE POSSIBILITY OF
+          SUCH DAMAGES. EXCLUDED DAMAGES INCLUDE, BUT ARE NOT LIMITED TO, COST OF REMOVAL OR
+          REINSTALLATION, ANCILLARY COSTS TO THE PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES, RETESTING,
+          OUTSIDE COMPUTER TIME, LABOR COSTS, LOSS OF GOODWILL, LOSS OF PROFITS, LOSS OF SAVINGS, LOSS OF
+          USE, LOSS OF DATA, OR BUSINESS INTERRUPTION. NO CLAIM, SUIT OR ACTION SHALL BE BROUGHT AGAINST TI
+          MORE THAN TWELVE (12) MONTHS AFTER THE EVENT THAT GAVE RISE TO THE CAUSE OF ACTION HAS
+          OCCURRED.
+      8.2 Specific Limitations. IN NO EVENT SHALL TI'S AGGREGATE LIABILITY FROM ANY USE OF AN EVM PROVIDED
+          HEREUNDER, INCLUDING FROM ANY WARRANTY, INDEMITY OR OTHER OBLIGATION ARISING OUT OF OR IN
+          CONNECTION WITH THESE TERMS, , EXCEED THE TOTAL AMOUNT PAID TO TI BY USER FOR THE PARTICULAR
+          EVM(S) AT ISSUE DURING THE PRIOR TWELVE (12) MONTHS WITH RESPECT TO WHICH LOSSES OR DAMAGES ARE
+          CLAIMED. THE EXISTENCE OF MORE THAN ONE CLAIM SHALL NOT ENLARGE OR EXTEND THIS LIMIT.
+
+ 9.   Return Policy. Except as otherwise provided, TI does not offer any refunds, returns, or exchanges. Furthermore, no return of EVM(s)
+      will be accepted if the package has been opened and no return of the EVM(s) will be accepted if they are damaged or otherwise not in
+      a resalable condition. If User feels it has been incorrectly charged for the EVM(s) it ordered or that delivery violates the applicable
+      order, User should contact TI. All refunds will be made in full within thirty (30) working days from the return of the components(s),
+      excluding any postage or packaging costs.
+
+10. Governing Law: These terms and conditions shall be governed by and interpreted in accordance with the laws of the State of Texas,
+    without reference to conflict-of-laws principles. User agrees that non-exclusive jurisdiction for any dispute arising out of or relating to
+    these terms and conditions lies within courts located in the State of Texas and consents to venue in Dallas County, Texas.
+    Notwithstanding the foregoing, any judgment may be enforced in any United States or foreign court, and TI may seek injunctive relief
+    in any United States or foreign court.
+
+
+                             Mailing Address: Texas Instruments, Post Office Box 655303, Dallas, Texas 75265
+                                            Copyright © 2023, Texas Instruments Incorporated
+
+
+
+
+                                                                                                                                              5
+
+=== PAGE 32 ===
+                                       IMPORTANT NOTICE AND DISCLAIMER
+TI PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATA SHEETS), DESIGN RESOURCES (INCLUDING REFERENCE
+DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, WEB TOOLS, SAFETY INFORMATION, AND OTHER RESOURCES “AS IS”
+AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING WITHOUT LIMITATION ANY
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF THIRD
+PARTY INTELLECTUAL PROPERTY RIGHTS.
+These resources are intended for skilled developers designing with TI products. You are solely responsible for (1) selecting the appropriate
+TI products for your application, (2) designing, validating and testing your application, and (3) ensuring your application meets applicable
+standards, and any other safety, security, regulatory or other requirements.
+These resources are subject to change without notice. TI grants you permission to use these resources only for development of an
+application that uses the TI products described in the resource. Other reproduction and display of these resources is prohibited. No license
+is granted to any other TI intellectual property right or to any third party intellectual property right. TI disclaims responsibility for, and you
+will fully indemnify TI and its representatives against, any claims, damages, costs, losses, and liabilities arising out of your use of these
+resources.
+TI’s products are provided subject to TI’s Terms of Sale or other applicable terms available either on ti.com or provided in conjunction with
+such TI products. TI’s provision of these resources does not expand or otherwise alter TI’s applicable warranties or warranty disclaimers for
+TI products.
+TI objects to and rejects any additional or different terms you may have proposed. IMPORTANT NOTICE
+
+                              Mailing Address: Texas Instruments, Post Office Box 655303, Dallas, Texas 75265
+                                             Copyright © 2025, Texas Instruments Incorporated

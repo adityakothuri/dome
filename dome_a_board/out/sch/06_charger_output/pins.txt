@@ -1,0 +1,31 @@
+Sheet 06_charger_output round 1 (8 Dec 2026): sch_read(query='pins') per IC / FET against its datasheet note.
+
+U101 BQ25756RRVR unit C (dome-a-local:BQ25756_3U) vs state/datasheets/bq25756.md section 2 (Table 4-1, p.3 to p.5):
+  1 SCL -> CHG_SCL (U106 A side + R174 10k to REGN)          p.3  MATCH
+  2 SDA -> CHG_SDA (U106 A side + R175 10k to REGN)          p.3  MATCH
+  3 INT  -> no-connect (intent nc, open-drain output)        p.3  MATCH
+  4 STAT1 -> no-connect (intent nc)                          p.3  MATCH
+  5 STAT2 -> no-connect (intent nc)                          p.3  MATCH
+  6 PG   -> no-connect (intent nc)                           p.3  MATCH
+  7 CE   -> CHG_CE_PIN (R142 / R159, JP102 -> R122, TP114)   p.3  MATCH
+  8 TS   -> CHG_TS (R171 / R172, TP106)                      p.4  MATCH
+  9 ICHG -> CHG_ICHG (global, sheet 07)                      p.4  MATCH
+  10 ILIM_HIZ -> CHG_ILIM (R117, R138 + C135, TP109)         p.4  MATCH
+  11 FBG -> CHG_FBG (R111 bottom)                            p.4  MATCH
+  12 FB  -> CHG_FB (R110 / R111 / R112)                      p.4  MATCH
+  13 SRN -> CHG_SRN (R106 from the CHG_BAT side of R102)     p.4  MATCH
+  14 SRP -> CHG_SRP (R105 from the CHG_OUT side of R102)     p.4  MATCH
+  15 / 16 / 31 NC -> no-connect ('Leave this pin floating')  p.4, p.5  MATCH
+  36 FSW_SYNC -> CHG_FSW (R118 133k)                         p.5  MATCH
+  (units A / B: sheets 04 / 05, unchanged; U101 now complete, ERC missing_unit gone)
+
+U106 TCA9517ADGKR (Logic_LevelTranslator:TCA9517ADGK) vs refs/datasheets/txt/tca9517a.txt Table 4-1 p.4 (as quoted in the
+intent note, state/datasheets/i2c_isolation.md; no tca9517a.md note exists, the TI text was read directly):
+  1 VCCA -> CHG_REGN (C154)   2 SCLA -> CHG_SCL   3 SDAA -> CHG_SDA   4 GND -> GND
+  5 EN -> PI_3V3              6 SDAB -> I2C_A_SDA 7 SCLB -> I2C_A_SCL 8 VCCB -> PI_3V3 (C155)          all MATCH
+
+Q105 NX138BKVL (Transistor_FET:Q_NMOS_GSD) vs state/datasheets/nx138bk.md section 2 (p.2): 1 G -> CHG_VABS, 2 S -> GND,
+  3 D -> CHG_FB_SW                                                                                    MATCH
+Passives / TPs: pad-by-pad in fields_pads_check.txt (PASS).
+
+Round 2 (8 Dec 2026): sch_read(query=pins) re-run for U101 unit C, U106, Q105 after the notes-only rebuild: pin numbers, names and nets identical to round 1 above (out/tmp/pins_U101.json, pins_U106.json, pins_Q105.json): all MATCH.

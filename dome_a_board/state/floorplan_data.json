@@ -1,0 +1,359 @@
+{
+ "_about": "Everything the floorplan depends on. Edit this file for a new outline or arrangement, then run scripts/floorplan.py (pass another file as the first argument to try an alternative, e.g. state/floorplan_alt_*.json). Frame: Xb 0 = right end seen from behind the dish, Yb 0 = connector edge. mm.",
+ "name": "174 x 66.5 working outline (enclosure D19; shape not confirmed by Adi, 30 Nov)",
+ "board": {
+  "w": 174.0,
+  "h": 66.5,
+  "height_over": 15.5,
+  "height_under": 3.5
+ },
+ "plug_stretches": [
+  {
+   "name": "bay R (to Xb 28), then over the Pi",
+   "x0": 0,
+   "x1": 98.5,
+   "plugs": true
+  },
+  {
+   "name": "Pi sockets and their plugs: no plugs from this board",
+   "x0": 98.5,
+   "x1": 145,
+   "plugs": false
+  },
+  {
+   "name": "bay L",
+   "x0": 145,
+   "x1": 174,
+   "plugs": true
+  }
+ ],
+ "connectors": [
+  {
+   "name": "Dock R",
+   "x0": 8.5,
+   "x1": 13.9,
+   "set_back": 3.5,
+   "depth": 12.8,
+   "part": "Mini-Fit Jr 2 ckt 39-30-1020"
+  },
+  {
+   "name": "PV",
+   "x0": 16.0,
+   "x1": 29.8,
+   "set_back": 3.5,
+   "depth": 12.8,
+   "part": "Mini-Fit Jr 2x3 39-30-1060"
+  },
+  {
+   "name": "Battery A",
+   "x0": 32.0,
+   "x1": 41.6,
+   "set_back": 3.5,
+   "depth": 12.8,
+   "part": "Mini-Fit Jr 2x2 39-30-1040"
+  },
+  {
+   "name": "Pi harness",
+   "x0": 60.5,
+   "x1": 85.2,
+   "set_back": 7.0,
+   "depth": 12.3,
+   "part": "Micro-Fit 14 ckt 43045-1401"
+  },
+  {
+   "name": "Starlink",
+   "x0": 87.5,
+   "x1": 97.2,
+   "set_back": 0.5,
+   "depth": 12.3,
+   "part": "Micro-Fit 2x2 43045-0400"
+  },
+  {
+   "name": "Spare 1",
+   "x0": 146.0,
+   "x1": 152.7,
+   "set_back": 0.5,
+   "depth": 12.3,
+   "part": "Micro-Fit 2 ckt 43045-0200"
+  },
+  {
+   "name": "Spare 2",
+   "x0": 154.2,
+   "x1": 160.9,
+   "set_back": 0.5,
+   "depth": 12.3,
+   "part": "Micro-Fit 2 ckt 43045-0200"
+  },
+  {
+   "name": "Dock L",
+   "x0": 163.0,
+   "x1": 168.4,
+   "set_back": 3.5,
+   "depth": 12.8,
+   "part": "Mini-Fit Jr 2 ckt 39-30-1020"
+  }
+ ],
+ "regions": [
+  {
+   "id": "BTN",
+   "name": "B17 button header",
+   "x0": 1,
+   "x1": 8,
+   "y0": 22,
+   "y1": 30,
+   "colour": "#b8d4f2",
+   "need": 30,
+   "contents": "small top-entry header for the panel button and its LED (lead arrives at this end)"
+  },
+  {
+   "id": "PV",
+   "name": "B2 PV protection",
+   "x0": 8,
+   "x1": 24,
+   "y0": 20,
+   "y1": 37,
+   "colour": "#f4d9a0",
+   "need": 190,
+   "contents": "PV fuse, 54 V TVS, reverse FET, gate zener"
+  },
+  {
+   "id": "P1",
+   "name": "B4 port for dock R",
+   "x0": 8,
+   "x1": 24,
+   "y0": 37,
+   "y1": 56,
+   "colour": "#f7e7a6",
+   "need": 270,
+   "contents": "switch FETs, shunt, sense, trip; header 25 mm away"
+  },
+  {
+   "id": "CHGI",
+   "name": "B1 charger input capacitors",
+   "x0": 24,
+   "x1": 44,
+   "y0": 46,
+   "y1": 60,
+   "colour": "#f2b8b8",
+   "need": 140,
+   "contents": "12 mm input polymers (outside the pedestal), input sense resistor"
+  },
+  {
+   "id": "HUB",
+   "name": "B3, B5, B6 battery hub",
+   "x0": 26,
+   "x1": 46,
+   "y0": 20,
+   "y1": 46,
+   "colour": "#e0c8f0",
+   "need": 400,
+   "contents": "fuse holder, input stage, bank shunt + INA228, load disconnect; battery header directly below"
+  },
+  {
+   "id": "CHG",
+   "name": "B1 MPPT charger",
+   "x0": 46,
+   "x1": 74,
+   "y0": 20,
+   "y1": 49,
+   "colour": "#f2b8b8",
+   "need": 760,
+   "contents": "BQ25756, 4 FETs, 10 uH inductor, output capacitors, battery sense resistor"
+  },
+  {
+   "id": "AON",
+   "name": "B7 always-on 3.3 V",
+   "x0": 46,
+   "x1": 60,
+   "y0": 49,
+   "y1": 59,
+   "colour": "#cfe8c4",
+   "need": 130,
+   "contents": "diode-OR, LM5163, inductor"
+  },
+  {
+   "id": "PI5V",
+   "name": "B10 Pi 5 V",
+   "x0": 74,
+   "x1": 92,
+   "y0": 20,
+   "y1": 42,
+   "colour": "#f2b8b8",
+   "need": 320,
+   "contents": "TPS56837, inductor, ideal-diode FET, link; directly behind the Pi header"
+  },
+  {
+   "id": "SLSW",
+   "name": "B12 Starlink input switch",
+   "x0": 74,
+   "x1": 92,
+   "y0": 42,
+   "y1": 59,
+   "colour": "#f2b8b8",
+   "need": 300,
+   "contents": "LM74910, 2 FETs, sense resistor"
+  },
+  {
+   "id": "SL",
+   "name": "B12 30 V boost",
+   "x0": 92,
+   "x1": 118,
+   "y0": 20,
+   "y1": 46,
+   "colour": "#f2b8b8",
+   "need": 600,
+   "contents": "LM5123, 2 FETs, inductor, output capacitors, selector link, output TVS at the header"
+  },
+  {
+   "id": "MCU",
+   "name": "B8 MCU, B9 RTC",
+   "x0": 120,
+   "x1": 146,
+   "y0": 20,
+   "y1": 42,
+   "colour": "#b8d4f2",
+   "need": 400,
+   "contents": "RP2350B, flash, crystal, core regulator, supervisor"
+  },
+  {
+   "id": "MCU2",
+   "name": "B9, B14 to B18",
+   "x0": 126,
+   "x1": 144,
+   "y0": 3,
+   "y1": 20,
+   "colour": "#b8d4f2",
+   "need": 300,
+   "contents": "coin cell, small top-entry headers (env, AudioMoth, NTC x3, Pi USB), vertical service USB-C, buttons, LED"
+  },
+  {
+   "id": "SP",
+   "name": "B13 spare outputs",
+   "x0": 148,
+   "x1": 166,
+   "y0": 20,
+   "y1": 36,
+   "colour": "#d8d8d8",
+   "need": 280,
+   "contents": "2 x TPS16630, buffer, freewheel diodes; headers directly below"
+  },
+  {
+   "id": "P2",
+   "name": "B4 port for dock L",
+   "x0": 148,
+   "x1": 166,
+   "y0": 36,
+   "y1": 52,
+   "colour": "#f7e7a6",
+   "need": 270,
+   "contents": "same circuit as P1; header 20 mm away"
+  },
+  {
+   "id": "SHT",
+   "name": "B15 box humidity sensor",
+   "x0": 152,
+   "x1": 160,
+   "y0": 54,
+   "y1": 62,
+   "colour": "#cfe8c4",
+   "need": 30,
+   "contents": "SHT40 behind slots, far from the hot zone"
+  }
+ ],
+ "screws": [
+  {
+   "id": "H1",
+   "x": 3.5,
+   "y": 3.5
+  },
+  {
+   "id": "H2",
+   "x": 170.5,
+   "y": 24
+  },
+  {
+   "id": "H3",
+   "x": 3.5,
+   "y": 63
+  },
+  {
+   "id": "H4",
+   "x": 170.5,
+   "y": 63
+  },
+  {
+   "id": "H5",
+   "x": 56,
+   "y": 3.5
+  },
+  {
+   "id": "H6",
+   "x": 122,
+   "y": 3.5
+  },
+  {
+   "id": "H7",
+   "x": 87,
+   "y": 63
+  }
+ ],
+ "screw_keepout_r": 3.25,
+ "low_zones": [
+  {
+   "x0": 44,
+   "x1": 54,
+   "y0": 59.5,
+   "y1": 66.5,
+   "max_height": 1.4,
+   "why": "lid-screw boss"
+  },
+  {
+   "x0": 120,
+   "x1": 130,
+   "y0": 59.5,
+   "y1": 66.5,
+   "max_height": 1.4,
+   "why": "lid-screw boss"
+  }
+ ],
+ "rests": [
+  {
+   "x": 11,
+   "y": 20
+  },
+  {
+   "x": 23,
+   "y": 20
+  },
+  {
+   "x": 37,
+   "y": 20
+  },
+  {
+   "x": 73,
+   "y": 22
+  },
+  {
+   "x": 92,
+   "y": 16
+  },
+  {
+   "x": 149,
+   "y": 16
+  },
+  {
+   "x": 158,
+   "y": 16
+  },
+  {
+   "x": 166,
+   "y": 20
+  }
+ ],
+ "pedestal": {
+  "x0": 46,
+  "x1": 118,
+  "y0": 20,
+  "y1": 49
+ }
+}

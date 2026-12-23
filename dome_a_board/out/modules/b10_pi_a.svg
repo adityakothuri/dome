@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="504" height="619" viewBox="0 0 504 619" font-family="Helvetica, Arial, sans-serif">
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#bbb" stroke-width="2"/></pattern><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0b57a4"/></marker><marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3"><circle cx="3" cy="3" r="2.2" fill="#0b57a4"/></marker></defs>
+<rect width="100%" height="100%" fill="#fafafa"/>
+<text x="12" y="22" font-size="15" fill="#111">b10_pi_a   22.4 x 28.9 mm = 647 mm2, max height 4.0 mm (L1001)</text>
+<text x="12" y="40" font-size="12" fill="#444">B10 Pi 5 V buck + ideal diode, shallow: VLOAD in N, output chain folded W under the inductor, 5 V out S at the header. 10 px per mm.</text>
+<rect x="140.0" y="190.0" width="223.8" height="289.3" fill="#ffffff" stroke="#333" stroke-width="1.2" stroke-dasharray="6 3"/>
+<rect x="143.0" y="436.4" width="40.0" height="42.9" fill="url(#hatch)" stroke="#888" stroke-width="0.8"><title>LANE name=p5 net=+5V_PI amps=5 layer=top dir=y node=Q1001 :: +5V_PI exit: 4.0 mm of top copper from the ideal-diode FET's drain tab to the S edge (pi_rail.md line 45: 2 mohm each way)</title></rect>
+<text x="145.0" y="445.4" font-size="8.0" fill="#555">LANE name=p5 </text>
+<rect x="147.3" y="245.3" width="75.5" height="62.6" fill="url(#hatch)" stroke="#888" stroke-width="0.8"><title>AGND island under the analogue side W of the IC (pins 1-5, 10): no switching current here (layout item 7)</title></rect>
+<text x="149.3" y="254.3" font-size="8.0" fill="#555">AGND island under the </text>
+<rect x="207.8" y="245.3" width="40.1" height="40.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>U1001 TPS56837RPAR h 1.00 mm: buck controller. VIN / PGND leave N, SW / BOOT leave S, analogue pins W (footprint pads; tps56837.md Figure 7-18)</title></rect>
+<rect x="212.3" y="249.8" width="31.0" height="31.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="227.8" y="269.5" font-size="12.0" text-anchor="middle" fill="#111">U1001</text>
+<rect x="223.6" y="236.0" width="18.2" height="9.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1010 0.1 uF 50 V X7R 0402 h 0.60 mm: 0.1 uF directly across VIN (pin 8, NE) and PGND (pin 9, N middle): closes the input loop at the pins (Figure 7-18 CHF; layout item 4)</title></rect>
+<text x="232.7" y="242.5" font-size="5.5" text-anchor="middle" fill="#111">C1010</text>
+<rect x="168.8" y="190.0" width="23.0" height="46.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>C1007 CL31B106KBHNNNE h 1.80 mm: 10 uF input capacitors in a row straight beyond the 0.1 uF; turned 270: PGND pads toward the IC's PGND bar, VLOAD pads on the N edge where the load bus enters (layout item 4)</title></rect>
+<rect x="171.3" y="196.0" width="18.0" height="34.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="180.3" y="215.4" font-size="6.9" text-anchor="middle" fill="#111">C1007</text>
+<rect x="191.8" y="190.0" width="23.0" height="46.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>C1008 CL31B106KBHNNNE h 1.80 mm: 10 uF input capacitors in a row straight beyond the 0.1 uF; turned 270: PGND pads toward the IC's PGND bar, VLOAD pads on the N edge where the load bus enters (layout item 4)</title></rect>
+<rect x="194.3" y="196.0" width="18.0" height="34.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="203.3" y="215.4" font-size="6.9" text-anchor="middle" fill="#111">C1008</text>
+<rect x="214.8" y="190.0" width="23.0" height="46.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>C1009 CL31B106KBHNNNE h 1.80 mm: 10 uF input capacitors in a row straight beyond the 0.1 uF; turned 270: PGND pads toward the IC's PGND bar, VLOAD pads on the N edge where the load bus enters (layout item 4)</title></rect>
+<rect x="217.3" y="196.0" width="18.0" height="34.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="226.3" y="215.4" font-size="6.9" text-anchor="middle" fill="#111">C1009</text>
+<rect x="237.8" y="190.0" width="23.0" height="46.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>C1015 CL31B106KBHNNNE h 1.80 mm: 10 uF input capacitors in a row straight beyond the 0.1 uF; turned 270: PGND pads toward the IC's PGND bar, VLOAD pads on the N edge where the load bus enters (layout item 4)</title></rect>
+<rect x="240.3" y="196.0" width="18.0" height="34.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="249.3" y="215.4" font-size="6.9" text-anchor="middle" fill="#111">C1015</text>
+<rect x="260.8" y="190.0" width="23.0" height="46.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>C1016 CL31B106KBHNNNE h 1.80 mm: 10 uF input capacitors in a row straight beyond the 0.1 uF; turned 270: PGND pads toward the IC's PGND bar, VLOAD pads on the N edge where the load bus enters (layout item 4)</title></rect>
+<rect x="263.3" y="196.0" width="18.0" height="34.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="272.3" y="215.4" font-size="6.9" text-anchor="middle" fill="#111">C1016</text>
+<rect x="237.3" y="285.4" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1006 0R 0402 h 0.40 mm: bootstrap series resistor AT the BOOT pin (S edge), between the pin and the capacitor (TI EVM R4)</title></rect>
+<text x="246.6" y="292.1" font-size="5.6" text-anchor="middle" fill="#111">R1006</text>
+<rect x="255.9" y="285.5" width="18.2" height="9.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1011 0.1 uF 50 V X7R 0402 h 0.60 mm: bootstrap capacitor straight after its resistor, SW pad toward the inductor's SW pad (Figure 7-18 CBST at pin 7)</title></rect>
+<text x="265.0" y="292.0" font-size="5.5" text-anchor="middle" fill="#111">C1011</text>
+<rect x="220.0" y="295.3" width="141.0" height="108.0" fill="#f6e08a" stroke="#444" stroke-width="0.6"><title>L1001 MWSA1004S-3R3MT h 4.00 mm: inductor S of the IC with pad 1 (SW) under the SW pin and its body to the E: SW copper short and wide, outside the analogue side (layout items 6, 7)</title></rect>
+<rect x="233.0" y="297.8" width="115.0" height="103.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="290.5" y="354.2" font-size="14.0" text-anchor="middle" fill="#111">L1001</text>
+<rect x="329.0" y="404.3" width="32.0" height="46.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>C1004 GRM32ER71E226KE15L h 2.70 mm: output capacitor under the inductor's output end, + pad N against the output pad, return wide to PGND (layout items 4, 12)</title></rect>
+<rect x="331.5" y="409.8" width="27.0" height="35.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="345.0" y="430.7" font-size="9.6" text-anchor="middle" fill="#111">C1004</text>
+<rect x="297.0" y="404.3" width="32.0" height="46.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>C1003 GRM32ER71E226KE15L h 2.70 mm: output capacitor under the inductor's output end, + pad N against the output pad, return wide to PGND (layout items 4, 12)</title></rect>
+<rect x="299.5" y="409.8" width="27.0" height="35.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="313.0" y="430.7" font-size="9.6" text-anchor="middle" fill="#111">C1003</text>
+<rect x="265.0" y="404.3" width="32.0" height="46.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>C1002 GRM32ER71E226KE15L h 2.70 mm: output capacitor under the inductor's output end, + pad N against the output pad, return wide to PGND (layout items 4, 12)</title></rect>
+<rect x="267.5" y="409.8" width="27.0" height="35.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="281.0" y="430.7" font-size="9.6" text-anchor="middle" fill="#111">C1002</text>
+<rect x="223.0" y="404.3" width="39.0" height="75.0" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>JP1002 CSS2H-2512R-1L00F h 0.78 mm: isolation link in the buck output, upright W of the output capacitors (round 21: upright so that the module fits beside the 20-circuit header in the leg) (16.4)</title></rect>
+<rect x="226.2" y="409.3" width="32.5" height="65.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="242.5" y="445.2" font-size="9.8" text-anchor="middle" fill="#111">JP1002</text>
+<rect x="140.0" y="404.3" width="80.0" height="57.1" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>Q1001 BSC014N04LS h 1.20 mm: ideal-diode FET in line after the link: source (buck side) E, drain (+5V_PI) W</title></rect>
+<rect x="147.9" y="406.1" width="64.2" height="53.5" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="180.0" y="437.8" font-size="14.0" text-anchor="middle" fill="#111">Q1001</text>
+<rect x="163.0" y="361.3" width="34.0" height="41.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>U1002 LM74700QDBVRQ1 h 1.45 mm: ideal-diode controller against the FET: ANODE / GATE / CATHODE short to source / gate / drain (lm74700 layout items 1, 4, 5)</title></rect>
+<rect x="164.8" y="373.8" width="30.5" height="16.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="180.0" y="385.4" font-size="10.2" text-anchor="middle" fill="#111">U1002</text>
+<rect x="148.4" y="372.7" width="14.6" height="29.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1013 0.1 uF 50 V X7R 0603 h 0.90 mm: charge-pump capacitor VCAP to ANODE at pin 1 (lm74700 layout item 3)</title></rect>
+<text x="155.7" y="389.4" font-size="8.9" text-anchor="middle" transform="rotate(-90 155.7 387.5)" fill="#111">C1013</text>
+<rect x="197.0" y="384.1" width="9.2" height="18.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1017 0.1 uF 50 V X7R 0402 h 0.60 mm: ANODE capacitor at pin 3</title></rect>
+<text x="201.6" y="395.1" font-size="5.5" text-anchor="middle" transform="rotate(-90 201.6 393.2)" fill="#111">C1017</text>
+<rect x="206.2" y="384.1" width="9.2" height="18.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1006 0.1 uF 50 V X7R 0402 h 0.60 mm: CATHODE capacitor beside pin 4</title></rect>
+<text x="210.8" y="395.1" font-size="5.5" text-anchor="middle" transform="rotate(-90 210.8 393.2)" fill="#111">C1006</text>
+<rect x="148.4" y="313.3" width="32.0" height="46.0" fill="#a9d3a5" stroke="#444" stroke-width="0.6"><title>C1005 GRM32ER71E226KE15L h 2.70 mm: Pi-side bulk on the VOUT plane over the FET's drain end, + pad toward the drain and the exit (Figure 12-1 COUT)</title></rect>
+<rect x="150.9" y="318.8" width="27.0" height="35.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="164.4" y="339.7" font-size="9.6" text-anchor="middle" fill="#111">C1005</text>
+<rect x="147.3" y="245.3" width="18.2" height="9.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1012 47 nF 10% 25 V X7R 0402 h 0.60 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="156.4" y="251.8" font-size="5.5" text-anchor="middle" fill="#111">C1012</text>
+<rect x="165.5" y="245.3" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1001 10k 1% 0402 h 0.40 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="174.8" y="252.0" font-size="5.6" text-anchor="middle" fill="#111">R1001</text>
+<rect x="184.1" y="245.3" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1003 10.0k 0.1% 0402 or 0603 h 0.40 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="193.4" y="252.0" font-size="5.6" text-anchor="middle" fill="#111">R1003</text>
+<rect x="147.3" y="254.7" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1002 75.0k 0.1% 0402 or 0603 h 0.40 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="156.6" y="261.4" font-size="5.6" text-anchor="middle" fill="#111">R1002</text>
+<rect x="165.9" y="254.7" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1020 1.00k 0.1% 0402 or 0603 h 0.40 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="175.2" y="261.4" font-size="5.6" text-anchor="middle" fill="#111">R1020</text>
+<rect x="184.5" y="254.7" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1005 0R 0402 h 0.40 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="193.8" y="261.4" font-size="5.6" text-anchor="middle" fill="#111">R1005</text>
+<rect x="147.3" y="264.1" width="18.2" height="9.2" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1001 150 pF 50 V C0G 0402 h 0.60 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="156.4" y="270.6" font-size="5.5" text-anchor="middle" fill="#111">C1001</text>
+<rect x="165.5" y="264.1" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1004 49.9R 1% 0402 h 0.40 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="174.8" y="270.8" font-size="5.6" text-anchor="middle" fill="#111">R1004</text>
+<rect x="184.1" y="264.1" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1007 10.7k 1% 0402 h 0.40 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="193.4" y="270.8" font-size="5.6" text-anchor="middle" fill="#111">R1007</text>
+<rect x="147.3" y="273.5" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1023 97.6k 1% 0402 h 0.40 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="156.6" y="280.2" font-size="5.6" text-anchor="middle" fill="#111">R1023</text>
+<rect x="165.9" y="273.5" width="18.6" height="9.4" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1008 100k 1% 0402 h 0.40 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="175.2" y="280.2" font-size="5.6" text-anchor="middle" fill="#111">R1008</text>
+<rect x="147.3" y="282.9" width="25.0" height="25.0" fill="#e8e8e8" stroke="#444" stroke-width="0.6"><title>TP1004  h 0.00 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<rect x="152.3" y="287.9" width="15.0" height="15.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="159.8" y="297.6" font-size="6.2" text-anchor="middle" fill="#111">TP1004</text>
+<rect x="172.3" y="282.9" width="29.6" height="14.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>C1018 1.0 uF 10% 25 V X7R 0603 h 0.90 mm: analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up</title></rect>
+<text x="187.1" y="293.3" font-size="8.9" text-anchor="middle" fill="#111">C1018</text>
+<rect x="332.8" y="211.5" width="31.0" height="81.8" fill="#e8e8e8" stroke="#444" stroke-width="0.6"><title>TP1001 2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 5 A continuous at 5.3 V (the rail's full load; the buck valley limit is 6 / 7.2 / 8.5 A) h 0.00 mm: dummy-load pads on the buck side of the link (not populated), over the inductor's output end (PI_5V_BUCK pad)</title></rect>
+<rect x="335.3" y="214.0" width="26.0" height="76.8" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="348.3" y="255.1" font-size="7.8" text-anchor="middle" fill="#111">TP1001</text>
+<rect x="354.4" y="460.7" width="9.4" height="18.6" fill="#cfe3f7" stroke="#444" stroke-width="0.6"><title>R1022 86.6k 1% 0402 h 0.40 mm: PI_FORCE resistor at the S / E corner, toward the force-on jumper (the S / W corner is the +5V_PI exit)</title></rect>
+<text x="359.1" y="471.9" font-size="5.6" text-anchor="middle" transform="rotate(-90 359.1 470.0)" fill="#111">R1022</text>
+<rect x="143.8" y="220.3" width="25.0" height="25.0" fill="#e8e8e8" stroke="#444" stroke-width="0.6"><title>TP1005  h 0.00 mm: test pad (V6d: a labelled test point on every rail and EN line, ground truth 16.3)</title></rect>
+<rect x="148.8" y="225.3" width="15.0" height="15.0" fill="none" stroke="#777" stroke-width="0.5"/>
+<text x="156.3" y="235.0" font-size="6.2" text-anchor="middle" fill="#111">TP1005</text>
+<polygon points="232.7,240.6 227.8,265.3 203.3,213.0" fill="#ff0000" fill-opacity="0.10" stroke="#d00000" stroke-width="1.6"><title>buck input loop: 4 mm2</title></polygon>
+<line x1="226.3" y1="190.0" x2="226.3" y2="145.0" stroke="#555" stroke-width="1.2" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="229.3" y="139.0" font-size="9.5" text-anchor="start" fill="#0b3d75" transform="rotate(-90 229.3 139.0)">VLOAD 2.7 A</text>
+<line x1="172.6" y1="479.3" x2="172.6" y2="524.3" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="175.6" y="530.3" font-size="9.5" text-anchor="end" fill="#0b3d75" transform="rotate(-90 175.6 530.3)">+5V_PI 5 A</text>
+<line x1="348.3" y1="190.0" x2="348.3" y2="145.0" stroke="#0b57a4" stroke-width="2.4" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="351.3" y="139.0" font-size="9.5" text-anchor="start" fill="#0b3d75" transform="rotate(-90 351.3 139.0)">GND 5 A</text>
+<line x1="147.3" y1="307.9" x2="102.3" y2="307.9" stroke="#555" stroke-width="1.2" marker-start="url(#dot)" marker-end="url(#arr)"/>
+<text x="98.3" y="310.9" font-size="9.5" text-anchor="end" fill="#0b3d75">PI_FORCE / PI_5V_PG test pad (V6: no MCU)</text>
+<text x="12.0" y="595.3" font-size="12" fill="#222">body height:</text>
+<rect x="92.0" y="585.3" width="16" height="12" fill="#e8e8e8" stroke="#444" stroke-width="0.5"/>
+<text x="112.0" y="595.3" font-size="11" fill="#222">pads only</text>
+<rect x="185.0" y="585.3" width="16" height="12" fill="#cfe3f7" stroke="#444" stroke-width="0.5"/>
+<text x="205.0" y="595.3" font-size="11" fill="#222">to 1.3</text>
+<rect x="257.0" y="585.3" width="16" height="12" fill="#a9d3a5" stroke="#444" stroke-width="0.5"/>
+<text x="277.0" y="595.3" font-size="11" fill="#222">to 2.8</text>
+<rect x="329.0" y="585.3" width="16" height="12" fill="#f6e08a" stroke="#444" stroke-width="0.5"/>
+<text x="349.0" y="595.3" font-size="11" fill="#222">to 5.0</text>
+<rect x="401.0" y="585.3" width="16" height="12" fill="#f3b061" stroke="#444" stroke-width="0.5"/>
+<text x="421.0" y="595.3" font-size="11" fill="#222">to 9.0</text>
+<rect x="473.0" y="585.3" width="16" height="12" fill="#e2696b" stroke="#444" stroke-width="0.5"/>
+<text x="493.0" y="595.3" font-size="11" fill="#222">over 9.0 mm</text>
+<text x="12.0" y="611.3" font-size="11" fill="#222">dashed outline = bounding box; dashed part = not fitted; red = hot loop; blue arrow = port (thick: 3 A or more); hatched = keep-out</text>
+</svg>

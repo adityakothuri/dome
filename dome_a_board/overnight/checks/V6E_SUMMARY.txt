@@ -1,0 +1,47 @@
+NETLIST V6e SUMMARY (3 Dec 2026). Built on V6d; values, circuit assignments and net typing only, no new circuit. Not committed; nothing approved.
+
+CHANGES (before -> after)
+1. J1001 Pi harness (B10, rules.yaml R5 / R7): +5 V circuits 19, 20 -> 9, 10, 19, 20; GND 4, 5, 18 -> 4, 5, 8, 18; AM_EN 8 -> 13; no empty circuit left.
+   Pi buck valley-limit max 9.8 A (pi_rail.md) per +5 V circuit: 4.90 A (109 % of 4.5 A full) -> 2.45 A (54 % of 4.5 A, 68 % of derated 3.6 A; UF3-PS p.8, connectors.md slot 6).
+2. Pack / dock fuses F301, F321, F401, F431: KEPT at 10 A (0891010). The same-family 7.5 A (LPM p.1: 10.65 mohm, 53 A2s) would protect J301 / J321
+   (8.02 A hold at 45 C vs 9.5 A) but carries the LF-H 7 A pack limit (record, D-018 line 184) at 96 % of its 45 C rating (rule 80 %, 16.1) and the one-pack
+   dish + Pi load 7.4 A at 106 % in 70 C air (its 110 % hold line): nuisance-open risk. protection_coordination.md section 4a. 7.5 A row added to fuses_lowprofile.md.
+3. BTG7016A RI2t R1205: 9.76 k (curve 1, IDC 6.8 / 7.5 / 8.3 A) -> 21.5 k (curve 3, IDC 5.5 / 6.1 / 6.7 A; p.55).
+   For-ever ceiling 8.3 A (104 % of VH derated 8.0 A, Tj 149 C) -> 6.7 A (84 %, Tj 122 C at 70 C air). Floor 5.5 A >= dish 5.00 A; 60 W held for ever down to 10.9 V
+   at the dish (sheet minimum 12.0 V). CLS start-up ramp (<= 2.1 ms) cannot reach an I2t trip (>= 0.43 s even at 21 A). Curve 2 rejected: Tj 133 C.
+   starlink_hss.py/.md: J1201 10.5 A -> 10 A (JST VH, p.1); curves chosen by rule over all six; section 3.1 start-up; readback curve 3 1.43 to 1.74 mA (p.74).
+4. Net typing (design current i = what the upstream fuse / limiter lets through continuously; hard shorts by I2t, trace_widths.md 2.5):
+   BAT_BANK, VBAT_SYS, GND 15 -> 52.2 A; VLOAD, HUB_LD_SRC 12 -> 52.2 A (4 fuses x 11.03 A hold at 25 C + charger at the Pi ceiling 8.03 A; no limiter on the bus)
+   BATA1_P, BATA2_P 7.3 -> 11.1; P1_PORT, P2_PORT 7.0 -> 11.1 (fuse 110 % hold, 25 C)
+   PK_A1, PK_A2 10 -> 19.1; P1_PK, P2_PK 7.0 -> 19.1 (hold + charger at the Pi ceiling through Dc / Dd)
+   PV_CONN_P, PV_POS, PV_NEG, CHG_VIN 7.3 -> 7.4 (input limit max 7.32 A, rounded up)
+   PI_SW 6.3 -> 9.8; PI_5V_BUCK, PI_5V_ANODE, +5V_PI 5 -> 9.8 (buck valley-limit max; ILIM-1 is already the lower setting)
+   SL_VIN, SL_OUT 8.3 -> 6.7 (curve 3)
+   CHG_BUS, CHG_OUT, CHG_BAT kept 8.5 (Pi ceiling 8.03 inside; 20 A firmware defect left as a flag)
+   I2t: typical melting 102 A2s per fuse (LPM p.1) raises each strip 3 to 14 K (bank: 16 x 102 A2s, 3 K); clearing I2t NOT ON FILE.
+   Copper consequence: 52.2 A bank = 46 mm on one 1 oz layer, 18 mm per side doubled, 8.9 mm per side at 2 oz. NOT shown to fit.
+5. energy_v6: timer row (1.3 / 2.1 uA) and forced wakes removed. Case (b) loads 177.5 / 43.8 / 6.5 / 2.4 -> 177.0 / 43.1 / 5.6 / 1.4 Wh/day; (a) unchanged.
+
+PARTS / NETS: 390 parts / 177 nets / 364 fitted (unchanged from V6d; R1205 value only).
+intent_check.py: PASS; --check: stored netlist identical to a fresh build (overnight/checks/intent_check_v6e.txt).
+
+CALCS
+- trace_widths: 24 -> 3 nets flagged (CHG_BUS, CHG_OUT, CHG_BAT: 20 A firmware defect vs 8.5 A typed). Owner signs a firmware rule or a hardware ceiling.
+- thermal: 2 -> 1 over. L1001 Pi inductor 134 C vs 125 C at 10.2 A DC (buck overload just under the limit); no lower ILIM setting exists: owner accepts, or a part change.
+  BTG7016A now 122 C (was 149). Q601/Q602 at 52.2 A: 135 C vs 155 C limit, ok.
+- protection_coordination: 52 rows 17 PASS / 25 FAIL / 10 UNVERIFIED -> 54 rows 29 / 13 / 12.
+  Remaining FAIL: C1-45, C1-70 (J301/J321 9.5 A below the 10 A fuse hold 10.70 / 10.29 A; only the pack's own 7 A protection, a record, covers the gap: owner);
+  C6 x8 (dish fault 10 to 17 A: fuse minimum 0.75 s shorter than the I2t slow corner; needs lower OCT or a Pi IS trip: owner); C9-lim-70 (PV input limit 7.32 vs
+  F201 hot allowance 7.20 A, on paper while Isc ~6 A: panel datasheet); C10-firmware, C11-Pi (charger firmware rules: owner).
+- energy_v6: re-run, no FAIL class.
+
+RULE FAILURES (overnight/checks/intent_rules_v6e.txt): 30 -> 31. R4 5, R6 18, R8 5, R15 1, R18 2 (data 5, design 26). Structural errors 0.
+- R18 J1201 (8.3 A on VH) CLOSED. NEW R18 J401, J431: P1_PORT / P2_PORT typed 11.1 A = 111 % of the derated 10.0 A (12.5 A full holds it, C2 PASS):
+  the 80 % rule now sees the fuse-held fault current. Owner: accept (accepted_open + DECISIONS id) or change the dock terminals.
+- Rule table changes: overnight/STATE.md 'Rule changes for Adi to review (3 Dec, V6e)'.
+
+SEEDED FAULTS (overnight/checks/intent_seed_faults_v6e.txt): 193/193 -> 197 of 197 caught (intent + synthetic KiCad); blind spots 11 -> 12; self-tests failed 0.
+- X08, V6d7 re-targeted; V6e1 to V6e4 added (R1205 back to 9.76k, AM_EN/GND swapped back, two +5 V circuits, SL_OUT typed 8.3 A); V6e5 blind spot (typing below sources is owned by the calcs).
+- V6e4 first missed on the synthetic KiCad path (a KiCad netlist carries no net current): marked intent-only, as S27 / V29.
+
+STALE, not touched (outside this task): pi_rail.py (old J1001 circuits 13/14), derating.py (J1001 two-circuit rows), wake_timer.md, idle_budget.md.

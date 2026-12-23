@@ -1,0 +1,25 @@
+# rules.yaml rows removed in V6d (2 Dec 2026): the recovery timer (U1004, U1005, R1024 to R1027, C1019 to C1021, PI_TMR_*) is removed from the design (DECISIONS D-030 V6d line; critic 2026-12-02_v6b_netlist H2, M1).
+# section | row as it stood | what it held
+mcu_enable_nets | - {net: PI_TMR_PET,  off_below: 0.98,  source: "V6c, 2 Dec 2026 (D-030): recovery-timer pet, Pi GPIO26 on J1001.13 (B10). off = no rising edge at DONE: VIL 0.3 x VDD (tpl5010.md pin 4 row, p.6) at the TPS70933 minimum 3.267 V (3.3 V -1 %, tps709.md p.5) = 0.98 V [calc]; calcs/wake_timer.md section 6"} | PI_TMR_PET
+setpoints | - name: "Pi recovery timer interval (TPL5010 REXT R1024)" | R1024 / U1004
+setpoints | unit: h | R1024 / U1004
+setpoints | legs: {r: {r: [R1024], from: U1004.3, to: GND}} | R1024 / U1004
+setpoints | const: {a: 0.3177, b: -136.2571, c: 34522.468} | R1024 / U1004
+setpoints | expr: "(a * (r / 100) ** 2 + b * (r / 100) + c) / 100 / 3600" | R1024 / U1004
+setpoints | window: [1.81, 2.0] | R1024 / U1004
+setpoints | window_source: "V6b [calc], calcs/wake_timer.md section 2: low end 1.75 h (the energy calc's longest halt) / (1 - 3.15 % timer drift: 0.6 % setting, 0.5 % oscillator, 400 ppm/C x 45 C, 0.24 % life, supply; tpl5010.md p.6) = 1.81 h; high end the 7200 s maximum interval (p.6) = REXT 170 k (p.10)" | R1024 / U1004
+setpoints | expect: 1.874 | R1024 / U1004
+setpoints | source: "V6b, 2 Dec 2026 (critic 2026-12-02_v6_netlist H4): tpl5010.md section 8, Equation 3 (p.14) with Table 1 set 5 (p.13); B10_pi.yaml R1024" | R1024 / U1004
+logic_domains | - {name: "Recovery timer TPL5010 pins (any pin <= VDD + 0.3 V)", rail: PI_TMR_3V3, pins: [U1004.3, U1004.4], source: "V6b: tpl5010.md section 3 (p.5). V6c: DONE (pin 4) is driven by Pi GPIO26 through R1026, the same nominal 3.3 V (calcs/wake_timer.md section 6: 3.465 V against 3.567 V). RSTn (pin 6) is not listed: its node is the R1025 side (calcs/wake_timer.md section 3)"} | U1004
+supply_pins | U1004: {pins: [1], caps: {1: [C1019]}, source: "V6b: tpl5010.md pin 1 VDD (p.4); 0.1 uF X7R VDD to GND recommended (p.18)"} | U1004
+supply_pins | U1005: {pins: [1, 5], caps: {1: [C1020], 5: [C1021]}, min_uF: {5: 2.2}, source: "V6b: tps709.md pin table (p.3): 1 IN, 5 OUT 'a small 2.2-uF or greater ceramic capacitor' (p.3); input 0.1 to 2.2 uF good practice (p.14)"} | U1005
+relations | - {between: R1025, a: U1004.6, b: U1001.1, source: "V6b, 2 Dec 2026 (critic 2026-12-02_v6_netlist H4): recovery timer RSTn to the Pi buck EN through R1025 (calcs/wake_timer.md section 3; tpl5010.md pin 6 row, p.4)"} | R1025
+relations | # V6c (D-030): the V6b row 'same: [U1004.4, U1003.6]' (DONE on the bus-A clock) is REPLACED by the two rows below (dedicated pet line) | comment
+relations | - {between: R1026, a: J1001.13, b: U1004.4, source: "V6c, 2 Dec 2026 (D-030): timer DONE (tpl5010.md pin 4, p.4) from the pet line on J1001 circuit 13 (Pi GPIO26) through the series resistor R1026 (calcs/wake_timer.md sections 1, 6)"} | R1026
+relations | - {between: R1027, a: J1001.13, b: GND, source: "V6c: pet-line pull-down on the Pi side of R1026 (calcs/wake_timer.md section 6), as R429 / R459"} | R1027
+relations | - {same: [U1004.1, U1005.5], source: "V6b: timer VDD from the TPS70933 OUT (tps709.md pin 5 row, p.3)"} | U1004 / U1005
+relations | - {same: [U1005.1, VLOAD], source: "V6b: the timer's LDO from VLOAD, so the timer is powered before the buck can start (calcs/wake_timer.md section 3)"} | U1005
+rail_sources | - {name: "recovery timer 3.3 V from VLOAD", rail: PI_TMR_3V3, source: U1005.5, via: [], | PI_TMR_3V3
+rail_sources | source_text: "V6b: TPS70933 OUT (tps709.md pin 5, p.3), fed from VLOAD (calcs/wake_timer.md section 1)"} | PI_TMR_3V3
+default_build | - {ref: R1027,  state: fitted,     source: "V6c: B10_pi.yaml R1027 role, pet-line pull-down (no false pet with the Pi halted, calcs/wake_timer.md section 6); also held by R2"} | R1027
+default_build | - {ref: R1025,  state: fitted,     source: "V6b: B10_pi.yaml R1025 role: the recovery timer acts only through it ('REMOVE to disable the timer'); calcs/wake_timer.md section 4"} | R1025

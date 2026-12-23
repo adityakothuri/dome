@@ -1,0 +1,234 @@
+# Placement table, sheet 07_charger_ichg (B1 charge-current ceiling network on U101 pin 9, ICHG).
+# Round 1, 8 Dec 2026. A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones. Source of every connection:
+# state/intent/B01_charger.yaml (D-065, D-068, D-073, D-074, D-076); numbers from state/calcs/ichg_hw_ceiling.md.
+# No datasheet figure exists for this network: TI Figure 7-1 (bq25756.pdf p.59) ties ICHG to PGND and sets the limit by
+# register (datasheets/bq25756.md 8.2). What TI specifies is the pin: 'a pull-down resistor to PGND' with
+# ICHG_MAX = KICHG / RICHG (eq. 4, p.24), RICHG 0 to 100 k (p.7). The network is drawn as a ladder of pull-downs:
+#   left    (x 25-70)   CHG_ICHG from U101 pin 9 (sheet 06) -> TP118 (the pin) -> R181 6.81 k (series, D-068) -> TP108
+#   top     (y 50.8)    CHG_ICHG_N rail: every leg hangs from it down to GND (ground at the bottom)
+#   legs                R114 15.8 k (always there); R137 / C134 DNP RC (D-073); dock 1 pair Q110 / Q115 (P1_CHG_EN);
+#                       dock 2 pair Q111 / Q116 (P2_CHG_EN); A-pair chain R179 + Q112 (A1) + Q113 (A2) + Q114 / Q117
+#                       (ICHG_A_EN, pull-down R180)
+#   enables             come in from the left of each leg as global labels; 1 M gate resistors R183 to R187 (D-074)
+# The CHG_ICHG_N rail is drawn in two pieces joined by name (one wire would be 283 mm, over the 140 mm limit).
+# Q_NMOS_GSD at (cx, cy): G (cx - 5.08, cy), D (cx + 2.54, cy - 5.08), S (cx + 2.54, cy + 5.08).
+# 2-pin parts: rot 0 = vertical, pin 1 at the top; rot 90 = horizontal, pin 1 at the left.
+parts:
+  TP118: {at: [38.1, 50.8], rot: 0}        # body above the wire
+  R181: {at: [50.8, 50.8], rot: 90}        # 1 left 46.99 CHG_ICHG, 2 right 54.61 CHG_ICHG_N
+  TP108: {at: [66.04, 50.8], rot: 0}
+  R114: {at: [78.74, 60.96], rot: 0}       # 1 top 57.15 N, 2 bottom 64.77 GND
+  R137: {at: [106.68, 60.96], rot: 0}      # DNP; 1 top 57.15 N, 2 bottom 64.77 RC
+  C134: {at: [106.68, 78.74], rot: 0}      # DNP; 1 top 74.93 RC, 2 bottom 82.55 GND
+  # dock 1 leg, drain / source column x 170.18
+  Q110: {at: [167.64, 71.12], rot: 0}      # D (170.18, 66.04), S (170.18, 76.2), G (162.56, 71.12)
+  Q115: {at: [167.64, 96.52], rot: 0}      # D 91.44, S 101.6, G (162.56, 96.52)
+  R183: {at: [140.97, 71.12], rot: 90}     # 1 left 137.16 P1_CHG_EN, 2 right 144.78 G1
+  TP119: {at: [175.26, 83.82], rot: 270}   # body right
+  # dock 2 leg, column x 243.84 (dock 1 + 73.66: same relative placement)
+  Q111: {at: [241.3, 71.12], rot: 0}
+  Q116: {at: [241.3, 96.52], rot: 0}
+  R184: {at: [214.63, 71.12], rot: 90}
+  TP120: {at: [248.92, 83.82], rot: 270}
+  # A-pair chain, column x 337.82
+  R179: {at: [337.82, 60.96], rot: 0}      # 1 top 57.15 N, 2 bottom 64.77 A1
+  Q112: {at: [335.28, 78.74], rot: 0}      # D 73.66, S 83.82, G (330.2, 78.74)
+  Q113: {at: [335.28, 104.14], rot: 0}     # D 99.06, S 109.22
+  Q114: {at: [335.28, 129.54], rot: 0}     # D 124.46, S 134.62
+  Q117: {at: [335.28, 154.94], rot: 0}     # D 149.86, S 160.02
+  R185: {at: [308.61, 78.74], rot: 90}     # 1 left 304.8 A1_CHG_EN, 2 right 312.42 G3
+  R186: {at: [308.61, 104.14], rot: 90}
+  R187: {at: [308.61, 129.54], rot: 90}
+  TP121: {at: [342.9, 142.24], rot: 270}
+  TP117: {at: [294.64, 142.24], rot: 0}    # on the ICHG_A_EN stub, body above
+  R180: {at: [299.72, 162.56], rot: 0}     # 1 top 158.75 ICHG_A_EN, 2 bottom 166.37 GND
+pwr_flags: {}   # none due here: the only rail is GND (flag at J301.1, sheet 11)
+# Display-only patch of the generated ops (out/sch/07_charger_ichg/patch_ops.py). Nothing here changes a net, a value,
+# a footprint, an MPN or an LCSC number; the netlist diff still compares Value to the intent.
+patch:
+  spec:
+    Q110: "60 V N-FET, VGSth 1.5 V max"
+    Q111: "60 V N-FET, VGSth 1.5 V max"
+    Q112: "60 V N-FET, VGSth 1.5 V max"
+    Q113: "60 V N-FET, VGSth 1.5 V max"
+    Q114: "60 V N-FET, VGSth 1.5 V max"
+    Q115: "60 V N-FET, VGSth 1.5 V max"
+    Q116: "60 V N-FET, VGSth 1.5 V max"
+    Q117: "60 V N-FET, VGSth 1.5 V max"
+    C134: "100 nF 50 V X7R, DNP"
+    TP118: "ICHG pin 9"
+    TP108: "CHG_ICHG_N"
+    TP119: "dock 1 pair mid"
+    TP120: "dock 2 pair mid"
+    TP121: "A pair mid"
+    TP117: "ICHG_A_EN"
+  draw:
+    nets: [GND, CHG_ICHG, CHG_ICHG_N, CHG_ICHG_RC, CHG_ICHG_D1, CHG_ICHG_D2, CHG_ICHG_A1, CHG_ICHG_A2, CHG_ICHG_A3,
+           CHG_ICHG_A4, CHG_ICHG_G1, CHG_ICHG_G2, CHG_ICHG_G3, CHG_ICHG_G4, CHG_ICHG_G5, P1_CHG_EN, P2_CHG_EN,
+           A1_CHG_EN, A2_CHG_EN, ICHG_A_EN]
+    symbols:
+      - {ref: "#PWR701", lib_id: "power:GND", value: GND, at: [78.74, 68.58]}     # R114
+      - {ref: "#PWR702", lib_id: "power:GND", value: GND, at: [106.68, 86.36]}     # C134
+      - {ref: "#PWR703", lib_id: "power:GND", value: GND, at: [170.18, 104.14]}   # Q115 S
+      - {ref: "#PWR704", lib_id: "power:GND", value: GND, at: [243.84, 104.14]}   # Q116 S
+      - {ref: "#PWR705", lib_id: "power:GND", value: GND, at: [337.82, 163.83]}   # Q117 S
+      - {ref: "#PWR706", lib_id: "power:GND", value: GND, at: [299.72, 170.18]}   # R180
+    wires:
+      # CHG_ICHG: from U101 pin 9 (sheet 06) -> TP118 -> R181 pin 1
+      - [[30.48, 50.8], "TP118.1"]
+      - ["TP118.1", "R181.1"]
+      # CHG_ICHG_N, piece 1: R181 -> TP108 -> R114, R137 -> dock 1 upper drain
+      - ["R181.2", "TP108.1"]
+      - ["TP108.1", [78.74, 50.8]]
+      - [[78.74, 50.8], [106.68, 50.8]]
+      - [[106.68, 50.8], [170.18, 50.8], "Q110.3"]
+      - [[78.74, 50.8], "R114.1"]
+      - [[106.68, 50.8], "R137.1"]
+      # CHG_ICHG_N, piece 2 (joined by name): dock 2 upper drain -> R179
+      - [[218.44, 50.8], [243.84, 50.8]]
+      - [[243.84, 50.8], "Q111.3"]
+      - [[243.84, 50.8], [337.82, 50.8], "R179.1"]
+      # CHG_ICHG_RC (DNP pair)
+      - ["R137.2", "C134.1"]
+      # dock 1: P1_CHG_EN rail, gate resistor, midpoint, test pad
+      - ["R183.1", [132.08, 71.12], [132.08, 96.52]]
+      - [[132.08, 96.52], [132.08, 111.76], [127.0, 111.76]]
+      - [[132.08, 96.52], "Q115.1"]
+      - ["R183.2", "Q110.1"]
+      - ["Q110.2", [170.18, 83.82]]
+      - [[170.18, 83.82], "Q115.3"]
+      - [[170.18, 83.82], "TP119.1"]
+      # dock 2 (twin of dock 1, + 73.66)
+      - ["R184.1", [205.74, 71.12], [205.74, 96.52]]
+      - [[205.74, 96.52], [205.74, 111.76], [200.66, 111.76]]
+      - [[205.74, 96.52], "Q116.1"]
+      - ["R184.2", "Q111.1"]
+      - ["Q111.2", [243.84, 83.82]]
+      - [[243.84, 83.82], "Q116.3"]
+      - [[243.84, 83.82], "TP120.1"]
+      # A-pair chain
+      - ["R179.2", "Q112.3"]
+      - ["Q112.2", "Q113.3"]
+      - ["Q113.2", "Q114.3"]
+      - ["Q114.2", [337.82, 142.24]]
+      - [[337.82, 142.24], "Q117.3"]
+      - [[337.82, 142.24], "TP121.1"]
+      - ["R185.2", "Q112.1"]
+      - ["R186.2", "Q113.1"]
+      - ["R187.2", "Q114.1"]
+      - ["R185.1", [302.26, 78.74]]
+      - ["R186.1", [302.26, 104.14]]
+      # ICHG_A_EN: R187 -> rail -> TP117 / label stub -> Q117 gate -> R180 pull-down
+      - ["R187.1", [299.72, 129.54], [299.72, 142.24]]
+      - [[299.72, 142.24], [299.72, 154.94]]
+      - [[299.72, 154.94], "R180.1"]
+      - [[299.72, 154.94], "Q117.1"]
+      - [[299.72, 142.24], "TP117.1"]
+      - ["TP117.1", [289.56, 142.24]]
+      # GND stubs
+      - ["R114.2", [78.74, 68.58]]
+      - ["C134.2", [106.68, 86.36]]
+      - ["Q115.2", [170.18, 104.14]]
+      - ["Q116.2", [243.84, 104.14]]
+      - ["Q117.2", [337.82, 163.83]]
+      - ["R180.2", [299.72, 170.18]]
+    labels:
+      - {net: CHG_ICHG, at: [30.48, 50.8], kind: global, rot: 180}
+      - {net: CHG_ICHG_N, at: [119.38, 50.8]}
+      - {net: CHG_ICHG_N, at: [218.44, 50.8]}
+      - {net: CHG_ICHG_RC, at: [106.68, 69.85]}
+      - {net: P1_CHG_EN, at: [127.0, 111.76], kind: global, rot: 180}
+      - {net: P2_CHG_EN, at: [200.66, 111.76], kind: global, rot: 180}
+      - {net: A1_CHG_EN, at: [302.26, 78.74], kind: global, rot: 180}
+      - {net: A2_CHG_EN, at: [302.26, 104.14], kind: global, rot: 180}
+      - {net: ICHG_A_EN, at: [289.56, 142.24], kind: global, rot: 180}
+      - {net: CHG_ICHG_G1, at: [146.05, 71.12]}
+      - {net: CHG_ICHG_G2, at: [219.71, 71.12]}
+      - {net: CHG_ICHG_G3, at: [313.69, 78.74]}
+      - {net: CHG_ICHG_G4, at: [313.69, 104.14]}
+      - {net: CHG_ICHG_G5, at: [313.69, 129.54]}
+      - {net: CHG_ICHG_D1, at: [170.18, 80.01], rot: 180}
+      - {net: CHG_ICHG_D2, at: [243.84, 80.01], rot: 180}
+      - {net: CHG_ICHG_A1, at: [337.82, 69.85], rot: 180}
+      - {net: CHG_ICHG_A2, at: [337.82, 91.44], rot: 180}
+      - {net: CHG_ICHG_A3, at: [337.82, 116.84], rot: 180}
+      - {net: CHG_ICHG_A4, at: [337.82, 138.43], rot: 180}
+# Field stacks for scripts/sch_post.py --table (first line baseline, 2.54 mm pitch, left-justified unless justify: right)
+fields:
+  TP118: {at: [35.56, 41.91], justify: right, show: [Reference, Spec]}
+  R181: {at: [46.99, 38.1], show: [Reference, Value, MPN, LCSC]}
+  TP108: {at: [68.58, 43.18], show: [Reference, Spec]}
+  R114: {at: [81.28, 58.42], show: [Reference, Value, MPN, LCSC]}
+  R137: {at: [109.22, 58.42], show: [Reference, Value, MPN, LCSC]}
+  C134: {at: [109.22, 77.47], show: [Reference, Spec, MPN, LCSC]}
+  Q110: {at: [172.72, 66.04], show: [Reference, Spec, MPN, LCSC]}
+  Q115: {at: [172.72, 91.44], show: [Reference, Spec, MPN, LCSC]}
+  R183: {at: [137.16, 58.42], show: [Reference, Value, MPN, LCSC]}
+  TP119: {at: [180.34, 83.82], show: [Reference, Spec]}
+  Q111: {at: [246.38, 66.04], show: [Reference, Spec, MPN, LCSC]}
+  Q116: {at: [246.38, 91.44], show: [Reference, Spec, MPN, LCSC]}
+  R184: {at: [210.82, 58.42], show: [Reference, Value, MPN, LCSC]}
+  TP120: {at: [254.0, 83.82], show: [Reference, Spec]}
+  R179: {at: [340.36, 59.69], show: [Reference, Value, MPN, LCSC]}
+  Q112: {at: [340.36, 73.66], show: [Reference, Spec, MPN, LCSC]}
+  Q113: {at: [340.36, 99.06], show: [Reference, Spec, MPN, LCSC]}
+  Q114: {at: [340.36, 124.46], show: [Reference, Spec, MPN, LCSC]}
+  Q117: {at: [340.36, 149.86], show: [Reference, Spec, MPN, LCSC]}
+  R185: {at: [304.8, 66.04], show: [Reference, Value, MPN, LCSC]}
+  R186: {at: [304.8, 91.44], show: [Reference, Value, MPN, LCSC]}
+  R187: {at: [304.8, 116.84], show: [Reference, Value, MPN, LCSC]}
+  TP121: {at: [347.98, 142.24], show: [Reference, Spec]}
+  TP117: {at: [292.1, 134.62], justify: right, show: [Reference, Spec]}
+  R180: {at: [302.26, 160.02], show: [Reference, Value, MPN, LCSC]}
+# Round 2 (8 Dec 2026, critic r1): notes 2-10 revised (M2, M3, L1-L5, cold read); note 6 moved to the right column.
+# Round 3 (8 Dec 2026, critic r2): notes 4 (window, line also stops the pack path), 5, 6 (EN_ICHG_PIN), 7 (shorted Q112 / Q113 consequence), 9, 10 (TP118 unpowered only, Q114 / A-drive method) revised; risk refs as R-0xx.
+# Sheet notes (SCHEMATIC_GUIDE 3.6, best practices B11-B14), added LAST as `text` ops (out/sch/07_charger_ichg/notes_ops.py,
+# the sheet 06 method: one multi-line text object per note), size 1.27
+notes:
+  - at: [25.4, 27.94]
+    lines:
+      - "IN: CHG_ICHG = U101 pin 9 ICHG (sheet 06). Only TP118 and R181 are on the pin net: R181 sits AT pin 9 on the board (D-068),"
+      - "so no short behind it can pull the pin to GND. Every leg hangs from CHG_ICHG_N, behind R181, down to GND."
+  - at: [25.4, 63.5]
+    lines:
+      - "ALWAYS THERE: R114 15.8 k."
+      - "No line high: 6.81 + 15.8 = 22.61 k"
+      - "at pin 9: 2.12 / 2.21 / 2.30 A,"
+      - "the ceiling with no Pi (note 3)."
+  - at: [25.4, 78.74]
+    lines:
+      - "R137 / C134 DNP (D-073): the"
+      - "EVM's pin RC, footprints kept"
+      - "behind R181 (note 8)."
+  - at: [101.6, 120.65]
+    lines:
+      - "DOCK 1 LEG: Q110 + Q115 in series, both on P1_CHG_EN"
+      - "(Pi GPIO17). On: pin 9 at 6.81 k = 7.04 / 7.34 / 7.64 A."
+  - at: [175.26, 120.65]
+    lines:
+      - "DOCK 2 LEG (twin of dock 1): Q111 + Q116, both on"
+      - "P2_CHG_EN (Pi GPIO27). On: 6.81 k = 7.04 / 7.34 / 7.64 A."
+  - at: [215.9, 149.86]
+    lines:
+      - "A-PAIR LEG: R179 1.82 k + Q112 (A1_CHG_EN) + Q113 (A2_CHG_EN)"
+      - "+ Q114 / Q117 (ICHG_A_EN, Pi GPIO22). All on (D-065):"
+      - "6.81 + (15.8 || 1.82) = 8.44 k = 5.68 / 5.92 / 6.17 A."
+      - "One A path only, no dock line: chain open, 2.30 A max."
+  - at: [25.4, 177.8]
+    wrap: 160
+    title: "NOTES, sheet 7: charge-current ceiling on U101 pin 9 ICHG (block B1). Source: state/intent/B01_charger.yaml. Values from state/calcs/ichg_hw_ceiling.md; datasheet pages from state/datasheets."
+    paras:
+      - "1. PURPOSE. Sets the hardware charge-current ceiling of the BQ25756 U101 (sheet 06) by the resistance from pin 9 to GND: ICHG_MAX = KICHG / RICHG, KICHG 48 / 50 / 52 A kohm (eq. 4 p.24, p.8); the charger takes the lower of this pin and its ICHG_REG register (p.24). R181 6.81 k sits in series at the pin (D-068); behind it on CHG_ICHG_N, R114 15.8 k is always there and three switched legs lower the resistance when the Pi or the A-pack temperature windows allow more current. Signal level only: the pin sits at 2.0 V in regulation (VREF_ICHG, p.8), so no part here carries more than 2.0 V / 6.81 k = 0.29 mA; R181 dissipates 0.59 mW at most, each FET under 1 uW [calc]. No hot parts and no exposed pad on this sheet (SOT-23, 0603, 0402)."
+      - "2. REFERENCE CIRCUIT. TI Figure 7-1 (bq25756.pdf p.59) ties ICHG to PGND and sets the current by register (Table 7-3, p.62): no datasheet figure exists for this network. TI specifies the pin: a pull-down resistor to PGND with the 5 mohm RBAT_SNS R102 (p.24, sheet 06), RICHG 0 to 100 k (p.7), never floating (p.4). Drawn as a ladder: the pin on the left, the CHG_ICHG_N rail along the top (two pieces joined by the name; one wire would be 283 mm), each leg from the rail down to GND, each enable entering from the left of its gate (the A chain's three too, at x 290 to 302 mm: every leg reads the same way). The five enables are inputs to this sheet (input-shaped global labels); CHG_ICHG (the pin) is bidirectional."
+      - "3. CEILINGS [calc; 0.1 % resistors; FET on-resistance, 5 ohm max each, not counted: 0.1 %]. No line high: 6.81 + 15.8 = 22.61 k = 2.12 / 2.21 / 2.30 A (precharge 20 % = 0.46 A max, termination 10 % = 0.23 A max, p.24). A pair (A1_CHG_EN, A2_CHG_EN and ICHG_A_EN high, no dock line): 6.81 + 15.8 x 1.82 / 17.62 = 8.44 k = 5.68 / 5.92 / 6.17 A. Any dock line high, with or without the A pair: 6.81 k = 7.04 / 7.34 / 7.64 A, the design maximum. One A path open only AND no dock line high: the chain needs both A enables, so 2.30 A max = 67 % of the 3.45 A A-pack (LF-H) maximum. DOCK = a wing pack on dock port 1 or 2 (BatterySpace 266, 6.6 A max charge, D-082): 7.64 A = 116 % of it. The ceiling is ONE limit on the whole charger output: on a dock-line state every pack taking charge shares 7.64 A, the A packs included (222 % of 3.45 A), and only firmware (per-pack sensing, D-044) splits it (note 7). KICHG is specified at 10 k, 5 k and 3.33 k (p.8): 22.61 k lies outside, a bench item (D-077 item 3)."
+      - "4. ENABLES. P1_CHG_EN: Pi GPIO17 (J1001.1), dock 1 charge path (sheets 13, 16), 2.7 k pull-down R429 on sheet 13. P2_CHG_EN: Pi GPIO27 (J1001.6), dock 2 (sheets 14, 16), R459 on sheet 14. A1_CHG_EN / A2_CHG_EN: outputs of the A1 / A2 temperature-window comparators U104 / U102 (sheets 08 / 09, pack NTC on J101 / J102), pulled up to CHG_REGN by R177 / R178 100 k: about 5 V (REGN 4.8 to 5.2 V, p.11) while that pack's NTC reads 0.9 to 44.6 C (calcs/a_pack_temp_gate.md); low when it reads outside that window, open or unplugged, and when REGN is off (no PV, charger off or in HIZ). The same lines switch the A1 / A2 charge paths U304 / U324 (sheets 11 / 12): a line low stops that pack's own charging AND opens the A chain here. ICHG_A_EN: Pi GPIO22, J1001.17 (sheet 16), pull-down R180 2.7 k here (D-065). The lines drive only FET gates on this sheet (IGSS 0.3 uA max at 5 V, 25 C, nx138bk p.7): no DC load added."
+      - "5. SWITCHES (D-068, D-074). Each Pi-driven switch (P1, P2, ICHG_A_EN) is two NX138BKVL in series on the same line: one FET failed short leaves its leg off while the line is low. Q112 / Q113 (the A1 / A2 window enables) are single FETs with no pad on their nets (R-032): what a short does is in note 7, how bring-up finds it in note 10. NX138BK: VDS 60 V, VGS +/-20 V (p.3), VGS(th) 0.5 to 1.5 V at 25 C and 0.33 V min at 85 C, both at ID 250 uA (p.7, Fig. 12 p.9), RDS(on) 5 ohm max at 2.5 V gate (p.7); pins 1 G, 2 S, 3 D (p.2). GATE RESISTORS: the five FETs whose drain is on CHG_ICHG_N or CHG_ICHG_A1 to A3 (Q110 to Q114) take their line through 1 M (R183 to R187): a drain-gate short then couples the node to its line only through 1 M, 6.81 + (15.8 || 1000) = 22.37 k, 2.33 A max. Q115 / Q116 / Q117 (drain on a midpoint D1 / D2 / A4) take the line directly. Cost: 0.3 uA x 1 M = 0.3 V of gate drive at 25 C (hot IGSS NOT ON FILE; less drive raises the leg resistance and lowers the ceiling: fail-safe); 20 pF x 1 M = 20 us. Highest voltage on the sheet 5.2 V (REGN on the A gates)."
+  - at: [215.9, 177.8]
+    wrap: 166
+    paras:
+      - "6. POWER-UP WITH NO PI. U101 starts on its own: CE low (JP102 fitted, sheet 06 note 7) and ICHG_REG at its POR 20 A (p.24, p.39), so with no firmware the pin alone limits. P1_CHG_EN, P2_CHG_EN and ICHG_A_EN sit on their 2.7 k pull-downs: 0 V with the Pi off or halted. While the Pi boots each GPIO's default pull is ASSUMED to be a pull-up (Pi 5 reset pulls NOT ON FILE; 37 k min to 3.465 V = 93.6 uA, rules.yaml e9): 0.25 V max, under VGS(th) min 0.33 V at 85 C (Fig. 12 p.9). VGS(th) is taken at 250 uA: subthreshold leakage at 0.25 V / 85 C is NOT ON FILE and an extrapolation gives 3.4 to 4.1 A in a hot boot (OPEN, R-030, bench). Dock legs off; Q114 / Q117 off, so the A chain is open whatever A1_CHG_EN / A2_CHG_EN do. Pin 9 sees 22.61 k: 2.30 A max (D-068), the no-firmware ceiling, subject to R-030. ONE BIT DEFEATS THIS SHEET: EN_ICHG_PIN = 0 (REG0x18 bit 7) disables the pin function (p.4) and with it every ceiling drawn here; nothing in hardware stops that write. The only guard is the firmware rule 'never write EN_ICHG_PIN = 0' (D-047 item 3); REG_RESET and the charger watchdog set the bit back to 1 (p.44). D-044 item 3 still reads otherwise (R-034, owner). Firmware sets ICHG_REG under the ceiling (2.80 A first; sheet 06 firmware box)."
+      - "7. SINGLE FAULTS (calcs/ichg_hw_ceiling.md 1). One shorted FET of a Pi pair: the leg stays off. Drain-gate short of an upper FET: 2.33 A max (note 5). CHG_ICHG_N shorted to GND anywhere (a bridge, a slipped probe on TP108): 6.81 k = 7.64 A max, never limit-off, because R181 stays in series. A short at pin 9 itself disables the hardware limit (p.7 note 2; R-026): bring-up check at TP118. A SHORTED Q112 (or Q113): the A-pair state then needs only A2_CHG_EN (or A1_CHG_EN) and ICHG_A_EN. With A1 (or A2) out of its window that pack's own charge path is off (note 4), so the whole 6.17 A ceiling goes to the OTHER A pack alone: 179 % of its 3.45 A maximum, held down only by firmware (per-pack sensing, D-044); with a hung Pi for about 5 s (R-032). NOT IN THE SCAN: one OPEN pull-down (R180 here, R429 / R459 on sheets 13 / 14) while the Pi boots under its assumed pull-up lets that line rise toward 3.3 V: the A chain on (6.17 A) or a dock leg on (7.64 A) with no firmware to split it (OPEN, R-031); found by the note 10 presence check. A HUNG PI with lines latched high: up to 7.64 A shared by every pack still taking charge (one A pack up to 222 % of 3.45 A, one wing pack 116 % of 6.6 A) for about 5 s, until the Pi hardware watchdog resets the Pi (D-078, PLAN exception 11; the 5 s is bench item R-020)."
+      - "8. R137 / C134 DNP (D-073): the EVM's series RC on the pin (EVM R201 / C201), not in TI Figure 7-1, and TI gives it no purpose. On the pin a shorted C134 would leave 1.8 k || 22.6 k = 1.67 k, about 30 A; behind R181, fitted and shorted: 6.81 + (15.8 || 1.8) = 8.43 k, 6.17 A. Footprints kept for the EVM bench; fit only if it shows a steadier charge loop."
+      - "9. PARTS. R181, R114, R179: Yageo RT0603 thin film, code B = 0.1 %, D = 25 ppm/C (refs/datasheets/yageo_rt_2004.pdf, Table 3 p.4); they set the ceilings. Precision mode is rated -10 to +85 C only (Table 3), not -40 C, and RT is not counted as anti-sulfur (mega prompt 16.1): both OPEN (R-033). R183 to R187, R180: Yageo AF anti-sulfur. Layout: R181 at pin 9 (pin net = pin 9, R181, TP118 only); ground return short to the IC ground (TI layout priority 8, p.71)."
+      - "10. TEST POINTS (board UNPOWERED unless stated; D-076; full tables in out/BRINGUP.md). TP118 IS PIN 9: unpowered resistance checks only, never a powered probe or clip (a slip to GND removes the limit, note 7). Every line low: TP118 to GND 22.61 k, TP108 to GND 15.8 k. Powered readings at TP108 only: with every line low V_pin = V_TP108 x 22.61 / 15.8 (pin at its 2.0 V limit, p.8: TP108 1.40 V); IBAT = KICHG x V_pin / (RICHG x 2.0 V) (eq. 5 p.24). Pair midpoints, every line low: TP119 / TP120 to GND 0 ohm = Q115 / Q116 (lower) shorted; TP108 to TP119 / TP120 0 ohm = Q110 / Q111 (upper) shorted; TP121 to GND 0 ohm = Q117 shorted. TP108 to TP121 does NOT test Q114 (Q112 / Q113 are off in between). Q114, Q112 and Q113 need the A enables driven: 10 k NTC substitutes in J101 / J102 (25 C, in window), TP310 / TP330 (sheets 11 / 12) straight from 5.0 V at a 1 mA limit, each driven pad within 0.1 V of the supply. Both driven, ICHG_A_EN low: TP108 to TP121 open; 1.82 k = Q114 shorted. TP117 at 3.3 V, one A pad driven, the other clipped to GND: TP118 stays 22.61 k; 8.44 k = the clipped side's FET (Q112 or Q113) shorted. PULL-DOWNS PRESENT, Pi unplugged: TP117 to GND 2.70 k (R180); J1001.1 / J1001.6 2.5 to 2.7 k (R429 / R459). Ground: TP110 (sheet 05)."
+      - "11. LABELS. Global: CHG_ICHG (sheet 06), P1_CHG_EN (13, 16), P2_CHG_EN (14, 16), A1_CHG_EN (08, 11), A2_CHG_EN (09, 12), ICHG_A_EN (16). GND PWR_FLAG at J301.1 (sheet 11). Local: CHG_ICHG_N, CHG_ICHG_RC, D1 / D2 (dock pair midpoints), A1 to A4 (A chain), G1 to G5 (gates behind 1 M). No no-connects on this sheet."

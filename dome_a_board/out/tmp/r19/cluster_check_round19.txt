@@ -1,0 +1,43 @@
+module               parts     w mm     h mm     area   cy sum  fill  max h  ovl  dec  worst  est  over 9.0 mm
+b01_charger_a          107     74.3     47.0     3494     2357   67%   12.0    0    6   1.14    3  C101(12.0) C102(12.0) C103(12.0) C104(12.0) C105(12.0) C106(12.0) C107(12.0)
+b01_rail                 5     13.1     11.5      151      127   84%    1.2    0    0   0.00    3  -
+b01_ts2                 13     17.9      6.5      115       75   65%    1.1    0    1   0.70    0  -
+b02_pv                  10     15.3     23.1      353      213   60%    2.8    0    0   0.00    1  -
+b03_bar                 26     33.0     22.8      752      342   45%    8.6    0    3   0.77    0  -
+b03_in                  30     22.7     25.5      578      411   71%   15.0    0    2   0.77    0  F301(15.0)
+b03_iso                 21     20.0     21.5      430      265   62%    1.4    0    3   0.71    1  -
+b03_ntc                  1      7.0      6.6       46       46  100%    4.2    0    0   0.00    0  -
+b03_tvs                  1      9.8      6.7       66       66  100%    2.8    0    0   0.00    0  -
+b04_iso                 21     20.0     21.5      430      265   62%    1.4    0    3   0.71    1  -
+b04_port                41     32.6     18.4      601      402   67%    4.2    0    5   0.77    0  -
+b04_shared              21     26.4      8.6      227      144   64%    1.4    0    8   0.84    0  -
+b07_aon                 26     25.3     20.8      526      331   63%    4.5    0    2   0.85    2  -
+b08_mcu                 63     30.0     25.2      758      445   59%    2.2    0   19   1.36    0  -
+b10_pi_a                32     26.0     27.1      705      426   60%    4.0    0    3   0.71    2  -
+b11_pi_sig              24     24.0      9.9      237      147   62%    8.6    0    2   0.41    0  -
+b12_switch              27     26.3     14.5      381      283   74%    8.6    0    4   0.52    4  -
+b15_sht40                2      3.6      2.0        7        6   89%    0.7    0    1   0.70    0  -
+conn_battery             1     10.3     22.2      228      228  100%   10.0    0    0   0.00    0  J301(10.0)
+conn_dock                1      6.4     22.2      142      142  100%   10.0    0    0   0.00    1  J401(10.0)
+conn_pi                  1     26.2     13.7      358      358  100%    8.8    0    0   0.00    0  -
+conn_pv                  1     14.8     22.2      330      330  100%   10.0    0    0   0.00    0  J201(10.0)
+conn_starlink            2     11.2     20.7      231      218   95%    8.8    0    0   0.00    1  -
+conn_starlink_dir        9     14.7     29.9      440      304   69%   10.0    0    0   0.00    5  J1201(10.0)
+conn_starlink_mf2        2      6.7     32.1      215      208   97%   10.0    0    0   0.00    2  J1201(10.0)
+ui_audiomoth            14     30.5     12.9      393      262   66%    4.2    0    1   0.40    1  -
+ui_button               11     12.0     14.3      171      114   67%    4.2    0    0   0.00    0  -
+ui_coin                  1     23.4     17.5      410      410  100%    4.2    0    0   0.00    1  -
+ui_usb                  10     11.8     24.4      288      217   75%    6.8    0    0   0.00    4  -
+worst = largest capacitor-pad to pin-pad distance of the module's decoupling list (copper to copper); est = parts on a stand-in or typed footprint
+
+parts over 5.0 mm (mega prompt 1.4): b03_in F301 15.0; b01_charger_a C104 12.0; b01_charger_a C105 12.0; b01_charger_a C106 12.0; b01_charger_a C107 12.0; b01_charger_a C101 12.0; b01_charger_a C102 12.0; b01_charger_a C103 12.0; conn_battery J301 10.0; conn_dock J401 10.0; conn_pv J201 10.0; conn_starlink_dir J1201 10.0; conn_starlink_mf2 J1201 10.0; conn_pi J1001 8.8; conn_starlink J1201 8.8; b03_bar JP601 8.6; b11_pi_sig JP1001 8.6; b12_switch JP1203 8.6; b01_charger_a C127 7.0; b01_charger_a C137 7.0; b01_charger_a C138 7.0; b01_charger_a C128 7.0; ui_usb J1801 6.8; b01_charger_a L101 6.5
+
+29 modules checked, 626 intent components, 637 placed references
+
+PROVISIONAL: 21 references are placed that are in NO intent file (accepted for the floorplan only; they are proposals of state/calcs/two_pack_a.md section 6):
+  b01_ts2        13: C139 D141 D142 R144 R145 R146 R147 R148 R149 R191 R192 R193 U102
+  b03_ntc         1: J102
+  conn_starlink_dir  7: C1241 D1223 JP1221 R1246 R1247 TP1221 TP1222
+
+FAIL (1)
+  - B12_starlink.yaml: 10 component(s) are in no module: Q1203 C1210 C1211 C1209 R1226 R1227 D1203 JP1201 TP1201 TP1202

@@ -1,0 +1,19 @@
+S1 screw reach, upper bound (scripts/s1_reach.py) [calc]. Reach limit 45 mm; head keep-out 3.25 mm inside the board.
+WHAT-IF: extra post places asked of the enclosure, NOT offered: (40.0, 37.0), (186.0, 37.0), (88.7, 108.5)
+
+Post centres allowed: X 6.25..51.50, Y 80.50..111.00; X 174.50..220.15, Y 80.50..111.00; row between the packs (113.2, 5), (113.2, 37), (113.2, 70), (40.0, 37), (186.0, 37), (88.7, 108). (post body wholly inside its bay: the safe reading)
+  board limits X 3.0..223.4, top edge Y 114.25 at most. Largest rectangles reached everywhere (0.5 mm grid; the Pi post notch is taken off the area):
+  case                                         X span x Y span                 area mm2 fill 1-sided  fill, 3 under
+  largest of any shape                         X   6.5..219.5, Y   7.0..114.00     22506       67.1 %         61.5 %
+  largest with the top edge at Y 114.25        X   6.5..219.5, Y   7.0..114.00     22506       67.1 %         61.5 %
+  largest over the full width                  X   3.0..223.0, Y  11.5..114.00     22265       67.9 %         62.2 %
+
+Post centres allowed: X 6.25..55.00, Y 77.00..111.00; X 171.00..220.15, Y 77.00..111.00; row between the packs (113.2, 5), (113.2, 37), (113.2, 70), (40.0, 37), (186.0, 37), (88.7, 108). (post CENTRE anywhere in the bay: the most generous reading)
+  board limits X 3.0..223.4, top edge Y 114.25 at most. Largest rectangles reached everywhere (0.5 mm grid; the Pi post notch is taken off the area):
+  case                                         X span x Y span                 area mm2 fill 1-sided  fill, 3 under
+  largest of any shape                         X   6.5..219.5, Y   7.0..114.00     22506       67.1 %         61.5 %
+  largest with the top edge at Y 114.25        X   6.5..219.5, Y   7.0..114.00     22506       67.1 %         61.5 %
+  largest over the full width                  X   3.0..223.0, Y  11.5..114.00     22265       67.9 %         62.2 %
+
+Boxes 15107 mm2 (reduced scope, two battery inputs, comparator; out/S1_budget.txt). 'fill, 3 under' = MCU, port references and comparator strip (1258 mm2) under the board above Y 75.
+Fill reached by earlier layouts: 67 to 71 % passed placement and FAILED wiring; 77 % failed 8 checks (PACKING.md rounds 5 to 9).

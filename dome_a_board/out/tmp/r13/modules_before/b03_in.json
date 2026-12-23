@@ -1,0 +1,1498 @@
+{
+ "module": "b03_in",
+ "block": "B03",
+ "title": "B3 battery-A input stage (one per pack): fuse over the battery header, LM74502 reverse-block FET pair up to the stage's bank node, bypass, enable loop",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": [
+  {
+   "name": "battery A1 input stage",
+   "ref_offset": 0
+  },
+  {
+   "name": "battery A2 input stage (PROVISIONAL)",
+   "ref_offset": 20,
+   "provisional": "state/calcs/two_pack_a.md section 6: 'Second stage = the first with every reference + 20'",
+   "net_map": [
+    [
+     "^BATA_",
+     "BATA2_"
+    ],
+    [
+     "^HUB_RB_",
+     "HUB2_RB_"
+    ],
+    [
+     "^HUB_PRES_",
+     "HUB2_PRES_"
+    ],
+    [
+     "^HUB_BYP_",
+     "HUB2_BYP_"
+    ]
+   ]
+  }
+ ],
+ "intent_files": [
+  "B03_hub.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "F301",
+   "part": "Littelfuse 0891010.NXS in Keystone 3557-2 holder",
+   "kind": "FUSEHOLDER",
+   "dnp": false,
+   "w": 19.8,
+   "l": 6.8,
+   "h": 15.0,
+   "courtyard_w": 20.3,
+   "courtyard_l": 7.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "fuses_lowprofile.md option A (K42): Keystone 3557-2 19.8 x 6.8 mm; seated fuse height NOT on a drawing: 8.4 to 15.0 bounds, upper bound used; courtyard 20.30 x 7.30 = KiCad footprint Fuseholder_Keystone_3557-2_LowProfileMini (state/footprints.json)",
+   "size_flag": "",
+   "x": 10.15,
+   "y": 21.87,
+   "rot": 0,
+   "side": "top",
+   "why": "fuse holder across the battery header: battery pad W, directly above the header's + pin; 15.0 mm bound with the fuse",
+   "role": "main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012): low-profile M",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BATA_P",
+     "x": 3.4,
+     "y": 23.57,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "BATA_F",
+     "x": 16.9,
+     "y": 23.57,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "1",
+     "net": "BATA_P",
+     "x": 3.4,
+     "y": 20.17,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "BATA_F",
+     "x": 16.9,
+     "y": 20.17,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    }
+   ],
+   "pad_source": "dome-a-local:Fuseholder_Keystone_3557-2_LowProfileMini (kicad/dome-a-core/libs/dome-a-local.pretty/Fuseholder_Keystone_3557-2_LowProfileMini.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "Q301",
+   "part": "SQJA36EP",
+   "kind": "SO8L",
+   "dnp": false,
+   "w": 6.25,
+   "l": 5.0,
+   "h": 1.1,
+   "courtyard_w": 7.24,
+   "courtyard_l": 5.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "sqja36ep.md section 1: E 6.05-6.25 with leads, D1 4.80-5.00, A 1.10 max (p.7); land is a drawing only (p.8): +0.35 assumed; courtyard 7.24 x 5.90 = KiCad footprint Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 16.9,
+   "y": 14.35,
+   "rot": 90,
+   "side": "top",
+   "why": "reverse-block FET, battery side, UPRIGHT: drain (BATA_F) N at the fuse's bus pad, source S",
+   "role": "reverse-battery block FET, battery side (Figure 9-1 Q1). Its body diode conducts when the ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_SRC",
+     "x": 14.995,
+     "y": 11.536,
+     "w": 0.65,
+     "h": 1.1,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_SRC",
+     "x": 16.265,
+     "y": 11.536,
+     "w": 0.65,
+     "h": 1.1,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "HUB_RB_SRC",
+     "x": 17.535,
+     "y": 11.536,
+     "w": 0.65,
+     "h": 1.1,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "HUB_RB_G",
+     "x": 18.805,
+     "y": 11.536,
+     "w": 0.65,
+     "h": 1.1,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "BATA_F",
+     "x": 16.895,
+     "y": 15.594,
+     "w": 5.39,
+     "h": 4.25,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm (kicad/dome-a-core/libs/dome-a-local.pretty/Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "Q302",
+   "part": "BSC014N06NS",
+   "kind": "TDSON8#2",
+   "dnp": false,
+   "w": 6.1,
+   "l": 5.35,
+   "h": 1.2,
+   "courtyard_w": 6.91,
+   "courtyard_l": 5.59,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bsc070n10ls5.md / bsc014n06ns.md section 1: D 4.80-5.35, E 5.70-6.10, A 1.20 max (p.10 / p.11); land is a drawing only: +0.3 assumed; courtyard 6.91 x 5.59 = KiCad footprint Infineon_PG-TDSON-8-FL_BSC014N06NS_Drain4.4mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 16.9,
+   "y": 6.975,
+   "rot": 270,
+   "side": "top",
+   "why": "reverse-block FET, bus side, upright under Q301: source N against Q301's source, drain S = this stage's BANK NODE at the module's far edge",
+   "role": "reverse-battery block FET, bus side (Figure 9-1 Q2): the FET that holds off a reversed pac",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_SRC",
+     "x": 18.81,
+     "y": 9.675,
+     "w": 0.5,
+     "h": 1.0,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_SRC",
+     "x": 17.54,
+     "y": 9.675,
+     "w": 0.5,
+     "h": 1.0,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "HUB_RB_SRC",
+     "x": 16.27,
+     "y": 9.675,
+     "w": 0.5,
+     "h": 1.0,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "HUB_RB_G",
+     "x": 15.0,
+     "y": 9.675,
+     "w": 0.5,
+     "h": 1.0,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "BAT_BANK",
+     "x": 16.905,
+     "y": 5.975,
+     "w": 4.4,
+     "h": 4.4,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:Infineon_PG-TDSON-8-FL_BSC014N06NS_Drain4.4mm (kicad/dome-a-core/libs/dome-a-local.pretty/Infineon_PG-TDSON-8-FL_BSC014N06NS_Drain4.4mm.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "U301",
+   "part": "LM74502DDFR",
+   "kind": "DDF8",
+   "dnp": false,
+   "w": 1.7,
+   "l": 2.95,
+   "h": 1.1,
+   "courtyard_w": 3.92,
+   "courtyard_l": 3.42,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "lm74502.md / lm74700-q1.md section 1: SOT-23-THIN body 2.90 x 1.60, 1.1 max; land 2.6 row spacing + 1.05 pads (lm74700 p.31); courtyard 3.92 x 3.42 = KiCad footprint SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.94,
+   "y": 10.58,
+   "rot": 270,
+   "side": "top",
+   "why": "reverse-block controller beside the common-source junction of the FET column (layout items 2, 5: GATE and SRC short to both FETs)",
+   "role": "reverse-battery block controller. VS on the pack side as TI Figure 9-1 (a reversed pack ma",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_EN",
+     "x": 12.915,
+     "y": 11.84,
+     "w": 0.45,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 12.265,
+     "y": 11.84,
+     "w": 0.45,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": null,
+     "x": 11.615,
+     "y": 11.84,
+     "w": 0.45,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "HUB_RB_VCAP",
+     "x": 10.965,
+     "y": 11.84,
+     "w": 0.45,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "BATA_F",
+     "x": 10.965,
+     "y": 9.32,
+     "w": 0.45,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "HUB_RB_G",
+     "x": 11.615,
+     "y": 9.32,
+     "w": 0.45,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "GND",
+     "x": 12.265,
+     "y": 9.32,
+     "w": 0.45,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "HUB_RB_SRC",
+     "x": 12.915,
+     "y": 9.32,
+     "w": 0.45,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL (kicad/dome-a-core/libs/copper-lcsc.pretty/SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C301",
+   "part": "0.47 uF 50 V X7R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 9.5,
+   "y": 10.58,
+   "rot": 270,
+   "side": "top",
+   "why": "charge-pump capacitor VCAP to VS at pins 4 / 5, across the IC's W end, off the FET copper (layout item 4)",
+   "role": "U301 charge pump capacitor, VCAP to VS",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_VCAP",
+     "x": 9.5,
+     "y": 11.355,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "BATA_F",
+     "x": 9.5,
+     "y": 9.805,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C302",
+   "part": "0.1 uF 100 V X7R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 10.96,
+   "y": 7.14,
+   "rot": 270,
+   "side": "top",
+   "why": "VS bypass at pin 5 (layout item 1)",
+   "role": "U301 VS bypass",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BATA_F",
+     "x": 10.96,
+     "y": 7.915,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 10.96,
+     "y": 6.365,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP304",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 21.405,
+   "y": 9.48,
+   "rot": 0,
+   "side": "top",
+   "why": "test pad at the Q301 gate pad",
+   "role": "test point reverse-battery gate node (bench tests B1, B2: gate-to-source on a scope)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_G",
+     "x": 21.405,
+     "y": 9.48,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP306",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 12.7,
+   "y": 13.79,
+   "rot": 0,
+   "side": "top",
+   "why": "test pad at the Q301 source pad",
+   "role": "test point reverse-battery common-source node (bench tests B1, B2)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_SRC",
+     "x": 12.7,
+     "y": 13.79,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R304",
+   "part": "10k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.04,
+   "y": 10.58,
+   "rot": 90,
+   "side": "top",
+   "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
+   "role": "RG, isolation resistor from the U301 GATE node to C303 (Figure 8-2, p.12)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_G",
+     "x": 8.04,
+     "y": 9.755,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_DVDT",
+     "x": 8.04,
+     "y": 11.405,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C303",
+   "part": "22 nF 10% 100 V X7R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.58,
+   "y": 10.58,
+   "rot": 90,
+   "side": "top",
+   "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
+   "role": "Cdvdt for U301: inrush into the 337 uF bus about 1 A (0.61 / 0.92 / 1.18 A over IGATE 40 t",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_DVDT",
+     "x": 6.58,
+     "y": 9.805,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 6.58,
+     "y": 11.355,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "Q304",
+   "part": "MMBT3904LT1G",
+   "kind": "SOT23#3",
+   "dnp": false,
+   "w": 1.4,
+   "l": 3.0,
+   "h": 1.1,
+   "courtyard_w": 4.06,
+   "courtyard_l": 3.58,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "nx138bk.md section 1: length 2.8-3.0, width over leads 2.1-2.5, body 1.2-1.4, height 0.9-1.1 (p.11); courtyard 4.06 x 3.58 = KiCad footprint SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.2,
+   "y": 13.85,
+   "rot": 0,
+   "side": "top",
+   "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
+   "role": "gate-to-source clamp for Q301 / Q302 when the source node is negative: collector on the ga",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_CLB",
+     "x": 6.965,
+     "y": 14.8,
+     "w": 1.07,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_SRC",
+     "x": 6.965,
+     "y": 12.9,
+     "w": 1.07,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "HUB_RB_G",
+     "x": 9.435,
+     "y": 13.85,
+     "w": 1.07,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR (kicad/dome-a-core/libs/copper-lcsc.pretty/SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR.kicad_mod), turned 180",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R310",
+   "part": "470k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.23,
+   "y": 8.37,
+   "rot": 0,
+   "side": "top",
+   "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
+   "role": "Q304 base to emitter: holds the clamp off in normal use",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_CLB",
+     "x": 7.405,
+     "y": 8.37,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_SRC",
+     "x": 9.055,
+     "y": 8.37,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R311",
+   "part": "4.7M 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.12,
+   "y": 10.58,
+   "rot": 90,
+   "side": "top",
+   "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
+   "role": "Q304 steady base feed (reversed pack): 2.9 uA",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_CLB",
+     "x": 5.12,
+     "y": 9.755,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_CLK",
+     "x": 5.12,
+     "y": 11.405,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R312",
+   "part": "10k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.23,
+   "y": 6.91,
+   "rot": 0,
+   "side": "top",
+   "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
+   "role": "Q304 pulse base feed, in series with C305: 1.3 mA at the edge",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_CLK",
+     "x": 7.405,
+     "y": 6.91,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_CLC",
+     "x": 9.055,
+     "y": 6.91,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C305",
+   "part": "47 nF 10% 50 V X7R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.27,
+   "y": 8.37,
+   "rot": 0,
+   "side": "top",
+   "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
+   "role": "Q304 pulse base feed capacitor: 470 us with R312, longer than the 220 us of R304 x C303",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_CLB",
+     "x": 4.495,
+     "y": 8.37,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_CLC",
+     "x": 6.045,
+     "y": 8.37,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D303",
+   "part": "PMEG10010ELRX",
+   "kind": "SOD123W",
+   "dnp": false,
+   "w": 2.8,
+   "l": 1.9,
+   "h": 1.1,
+   "courtyard_w": 4.5,
+   "courtyard_l": 2.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pmeg10010elr.md section 1: body 2.4-2.8 x 1.5-1.9, 3.7 over leads, 1.1 max (p.9); 4.4 = largest footprint dimension on Fig. 17 (p.10); courtyard 4.50 x 2.20 = KiCad footprint Nexperia_CFP3_SOD-123W (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.07,
+   "y": 14.31,
+   "rot": 90,
+   "side": "top",
+   "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
+   "role": "clamp base feed diode: anode GND, cathode to R311 / R312. Conducts only when the source no",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_CLK",
+     "x": 5.07,
+     "y": 12.91,
+     "w": 1.2,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 5.07,
+     "y": 15.71,
+     "w": 1.2,
+     "h": 1.2,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:Nexperia_CFP3_SOD-123W (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/Nexperia_CFP3_SOD-123W.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D304",
+   "part": "PMEG10010ELRX",
+   "kind": "SOD123W",
+   "dnp": false,
+   "w": 2.8,
+   "l": 1.9,
+   "h": 1.1,
+   "courtyard_w": 4.5,
+   "courtyard_l": 2.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pmeg10010elr.md section 1: body 2.4-2.8 x 1.5-1.9, 3.7 over leads, 1.1 max (p.9); 4.4 = largest footprint dimension on Fig. 17 (p.10); courtyard 4.50 x 2.20 = KiCad footprint Nexperia_CFP3_SOD-123W (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.87,
+   "y": 11.35,
+   "rot": 90,
+   "side": "top",
+   "why": "gate network of the reverse block beside the IC: RG / Cdvdt, gate clamp transistor with its base feeds, source-node Schottky",
+   "role": "Schottky in parallel with the Q301 body diode: anode on the source node, cathode BATA_F. K",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BATA_F",
+     "x": 2.87,
+     "y": 9.95,
+     "w": 1.2,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_SRC",
+     "x": 2.87,
+     "y": 12.75,
+     "w": 1.2,
+     "h": 1.2,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:Nexperia_CFP3_SOD-123W (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/Nexperia_CFP3_SOD-123W.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "Q303",
+   "part": "BSS84LT1G",
+   "kind": "SOT23",
+   "dnp": false,
+   "w": 1.4,
+   "l": 3.0,
+   "h": 1.1,
+   "courtyard_w": 3.86,
+   "courtyard_l": 3.4,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "nx138bk.md section 1: length 2.8-3.0, width over leads 2.1-2.5, body 1.2-1.4, height 0.9-1.1 (p.11); courtyard 3.86 x 3.40 = KiCad footprint SOT-23 (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.105,
+   "y": 3.96,
+   "rot": 0,
+   "side": "top",
+   "why": "bypass switch Q303 / R303 with its gate divider, toward the bank node",
+   "role": "bypass switch, P-channel: source BAT_BANK, drain to R303, gate on the divider R306 / R307.",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_BYP_G",
+     "x": 10.167,
+     "y": 4.91,
+     "w": 1.475,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "BAT_BANK",
+     "x": 10.167,
+     "y": 3.01,
+     "w": 1.475,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "HUB_BYP_D",
+     "x": 12.043,
+     "y": 3.96,
+     "w": 1.475,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_TO_SOT_SMD:SOT-23 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_TO_SOT_SMD.pretty/SOT-23.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R306",
+   "part": "3.3M 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 12.42,
+   "y": 7.14,
+   "rot": 90,
+   "side": "top",
+   "why": "bypass switch Q303 / R303 with its gate divider, toward the bank node",
+   "role": "Q303 gate divider, gate to source (BAT_BANK)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 12.42,
+     "y": 6.315,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_BYP_G",
+     "x": 12.42,
+     "y": 7.965,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R307",
+   "part": "2.2M 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.445,
+   "y": 4.7,
+   "rot": 90,
+   "side": "top",
+   "why": "bypass switch Q303 / R303 with its gate divider, toward the bank node",
+   "role": "Q303 gate divider, gate to GND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_BYP_G",
+     "x": 8.445,
+     "y": 3.875,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 8.445,
+     "y": 5.525,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R303",
+   "part": "4.7k 1% 1206, 0.25 W",
+   "kind": "R1206",
+   "dnp": false,
+   "w": 3.2,
+   "l": 1.6,
+   "h": 0.7,
+   "courtyard_w": 4.56,
+   "courtyard_l": 2.26,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "body as the 1206 capacitor in cl31b106kbhnnne.md (3.2 x 1.6); resistor height generic; courtyard 4.56 x 2.26 = KiCad footprint R_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.05,
+   "y": 1.13,
+   "rot": 0,
+   "side": "top",
+   "why": "bypass switch Q303 / R303 with its gate divider, toward the bank node",
+   "role": "bypass resistor from the bus (through Q303) to BATA_F",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_BYP_D",
+     "x": 9.588,
+     "y": 1.13,
+     "w": 1.125,
+     "h": 1.75,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "BATA_F",
+     "x": 12.512,
+     "y": 1.13,
+     "w": 1.125,
+     "h": 1.75,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP301",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.0,
+   "y": 15.22,
+   "rot": 0,
+   "side": "top",
+   "why": "enable loop (plug-present), enable delay and clamp, loop bridge, test pads",
+   "role": "test point battery + after fuse",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BATA_F",
+     "x": 2.0,
+     "y": 15.22,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D305",
+   "part": "PMEG10010ELRX",
+   "kind": "SOD123W",
+   "dnp": false,
+   "w": 2.8,
+   "l": 1.9,
+   "h": 1.1,
+   "courtyard_w": 4.5,
+   "courtyard_l": 2.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pmeg10010elr.md section 1: body 2.4-2.8 x 1.5-1.9, 3.7 over leads, 1.1 max (p.9); 4.4 = largest footprint dimension on Fig. 17 (p.10); courtyard 4.50 x 2.20 = KiCad footprint Nexperia_CFP3_SOD-123W (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.42,
+   "y": 16.74,
+   "rot": 0,
+   "side": "top",
+   "why": "enable loop (plug-present), enable delay and clamp, loop bridge, test pads",
+   "role": "EN clamp: anode GND, cathode on the enable delay node. Stops C304 holding the EN pin below",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_ENF",
+     "x": 7.02,
+     "y": 16.74,
+     "w": 1.2,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 9.82,
+     "y": 16.74,
+     "w": 1.2,
+     "h": 1.2,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:Nexperia_CFP3_SOD-123W (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/Nexperia_CFP3_SOD-123W.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R313",
+   "part": "10k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.0,
+   "y": 17.2,
+   "rot": 0,
+   "side": "top",
+   "why": "enable loop (plug-present), enable delay and clamp, loop bridge, test pads",
+   "role": "series resistor between the enable delay node and U301 pin 1",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_ENF",
+     "x": 1.175,
+     "y": 17.2,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_EN",
+     "x": 2.825,
+     "y": 17.2,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C304",
+   "part": "4.7 uF 10% 25 V X7R 0805",
+   "kind": "C0805",
+   "dnp": false,
+   "w": 2.0,
+   "l": 1.25,
+   "h": 1.35,
+   "courtyard_w": 3.4,
+   "courtyard_l": 1.96,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0805 size code; no datasheet file in the repo gives it; courtyard 3.40 x 1.96 = KiCad footprint C_0805_2012Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.0,
+   "y": 8.12,
+   "rot": 0,
+   "side": "top",
+   "why": "enable loop (plug-present), enable delay and clamp, loop bridge, test pads",
+   "role": "enable delay: 0.2 to 0.6 s after the loop closes before U301 may drive the gates (the plug",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_ENF",
+     "x": 1.05,
+     "y": 8.12,
+     "w": 1.0,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 2.95,
+     "y": 8.12,
+     "w": 1.0,
+     "h": 1.45,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0805_2012Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0805_2012Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R305",
+   "part": "220k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.04,
+   "y": 12.49,
+   "rot": 90,
+   "side": "top",
+   "why": "enable loop (plug-present), enable delay and clamp, loop bridge, test pads",
+   "role": "enable feed, BATA_F to the loop (J301 circuit 2)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BATA_F",
+     "x": 1.04,
+     "y": 11.665,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_PRES_A",
+     "x": 1.04,
+     "y": 13.315,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R308",
+   "part": "220k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.0,
+   "y": 6.41,
+   "rot": 0,
+   "side": "top",
+   "why": "enable loop (plug-present), enable delay and clamp, loop bridge, test pads",
+   "role": "enable feed, loop return (J301 circuit 4) to U301 EN/UVLO",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_PRES_B",
+     "x": 1.175,
+     "y": 6.41,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_RB_ENF",
+     "x": 2.825,
+     "y": 6.41,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R309",
+   "part": "220k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.18,
+   "y": 6.91,
+   "rot": 0,
+   "side": "top",
+   "why": "enable loop (plug-present), enable delay and clamp, loop bridge, test pads",
+   "role": "EN/UVLO pull-down: FETs off with no plug or an open loop",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_ENF",
+     "x": 4.355,
+     "y": 6.91,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 6.005,
+     "y": 6.91,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "JP301",
+   "part": "",
+   "kind": "SJ",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.0,
+   "courtyard_w": 3.3,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "solder jumper JP301: 0603-size pads assumed; courtyard 3.30 x 2.50 = KiCad footprint SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm (state/footprints.json)",
+   "size_flag": "size NOT FOUND",
+   "x": 5.13,
+   "y": 4.93,
+   "rot": 0,
+   "side": "top",
+   "why": "enable loop (plug-present), enable delay and clamp, loop bridge, test pads",
+   "role": "loop bridge on the board, solder jumper, NORMALLY OPEN: closes the plug-present loop for b",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_PRES_A",
+     "x": 4.48,
+     "y": 4.93,
+     "w": 1.0,
+     "h": 1.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_PRES_B",
+     "x": 5.78,
+     "y": 4.93,
+     "w": 1.0,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Jumper.pretty/SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP303",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.92,
+   "y": 16.29,
+   "rot": 0,
+   "side": "top",
+   "why": "enable loop (plug-present), enable delay and clamp, loop bridge, test pads",
+   "role": "test point U301 EN/UVLO (bench tests B2, B7; a firmware disconnect could be added here lat",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_RB_ENF",
+     "x": 11.92,
+     "y": 16.29,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C302",
+   "ic": "U301",
+   "pin": "5 VS",
+   "side": "W",
+   "max_mm": 2.0
+  },
+  {
+   "cap": "C301",
+   "ic": "U301",
+   "pin": "4/5 VCAP-VS",
+   "side": "N",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "BATA_P / battery + from this pack's header, from below onto the fuse's battery pad",
+   "x": 3.4,
+   "y": 25.52,
+   "side_of_box": "N",
+   "current_A": 7,
+   "min_copper_mm": 2.9,
+   "note": "battery lead to stage 7 A: 2.9 mm on 1 oz outer"
+  },
+  {
+   "net": "BAT_BANK (this stage's bank node, Q302 drain) to the bank bar",
+   "x": 16.91,
+   "y": 5.97,
+   "side_of_box": "inside (E)",
+   "current_A": 7,
+   "min_copper_mm": 2.9,
+   "note": "one pack 7 A (two_pack_a.md: 7 A per pack): 2.9 mm on 1 oz outer [fourth round: no power pad of BAT_BANK within 3 mm of the box edge; port set AT the pad, 3.6 mm inside (lane 2.9 mm wide from the E edge to the pad); it was stated at (16.9, 0.0)]",
+   "lane": [
+    19.11,
+    4.52,
+    22.66,
+    7.42
+   ],
+   "entry": "lane 2.9 mm wide from the E edge to the pad"
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "fuse and holder up to 15.0 mm (seated height to be measured); finger / puller access from above",
+   "x0": 0.0,
+   "y0": 18.22,
+   "x1": 20.3,
+   "y1": 25.52
+  }
+ ],
+ "bounding_box": {
+  "w": 22.66,
+  "h": 25.52,
+  "area_mm2": 578.2
+ },
+ "courtyard_area_sum_mm2": 411.0,
+ "max_height": {
+  "mm": 15.0,
+  "part": "F301",
+  "over_9mm": [
+   {
+    "ref": "F301",
+    "h": 15.0
+   }
+  ]
+ },
+ "needs_from_neighbours": [
+  "N side: battery + from this pack's header straight below the fuse's W pad, 7 A.",
+  "S side: the stage's bank node onto the bank bar of b03_bar, 7 A, short.",
+  "The fuse (up to 15.0 mm) must be outside the lid pedestal and reachable with the lid off."
+ ],
+ "problems": [],
+ "notes": [
+  "lm74502.md section 9 (p.19) and Figure 11-1 (p.20): CIN at VS, GATE / SRC close to the FETs, thick source / drain copper, charge-pump capacitor away from the MOSFET, short gate trace.",
+  "Seventh round: one stage per pack (two_pack_a.md section 1 option (i)). Instance 2 is PROVISIONAL: references + 20 (the NTC header is J102), nets BATA2_ / HUB2_ and CHG_TS2_IN; none of it is in the intent yet."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

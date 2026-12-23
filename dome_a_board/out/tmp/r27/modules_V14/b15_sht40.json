@@ -1,0 +1,173 @@
+{
+ "module": "b15_sht40",
+ "block": "B15",
+ "title": "B15 SHT40 enclosure humidity sensor",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B15_sht40.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "U1501",
+   "part": "SHT40-AD1P-R2",
+   "kind": "SHT40",
+   "dnp": false,
+   "w": 1.6,
+   "l": 1.6,
+   "h": 0.73,
+   "courtyard_w": 2.4,
+   "courtyard_l": 2.0,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "sht40.md section 1: 1.5 +/-0.1 square, 0.63 +/-0.1 with membrane (p.15, p.16); land 1.4 + 2 x 0.2 (p.16); courtyard 2.40 x 2.00 = KiCad footprint Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.2,
+   "y": 1.0,
+   "rot": 0,
+   "side": "top",
+   "why": "sensor at a board edge behind isolation slots; no copper under it other than the pin pads (sht40.md p.16, Figure 17 caption)",
+   "role": "inside humidity and temperature sensor, 0x44, with removable protective cover (board is co",
+   "pads": [
+    {
+     "n": "1",
+     "net": "I2C_A_SDA",
+     "x": 0.5,
+     "y": 1.4,
+     "w": 0.5,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "I2C_A_SCL",
+     "x": 0.5,
+     "y": 0.6,
+     "w": 0.5,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "PI_3V3",
+     "x": 1.9,
+     "y": 0.6,
+     "w": 0.5,
+     "h": 0.3,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "GND",
+     "x": 1.9,
+     "y": 1.4,
+     "w": 0.5,
+     "h": 0.3,
+     "th": false
+    }
+   ],
+   "pad_source": "Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Sensor_Humidity.pretty/Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1501",
+   "part": "100 nF 16 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.16,
+   "y": 1.0,
+   "rot": 90,
+   "side": "top",
+   "why": "VDD decoupling at the pin (sht40.md Figure 1, p.3)",
+   "role": "U1501 VDD decoupling, at the pin (Figure 1, p.3)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_3V3",
+     "x": 3.16,
+     "y": 0.52,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 3.16,
+     "y": 1.48,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C1501",
+   "ic": "U1501",
+   "pin": "VDD",
+   "side": "E",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "I2C_A / PI_3V3 / GND (thin traces only, minimal copper)",
+   "x": 3.62,
+   "y": 1.0,
+   "side_of_box": "E",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "no copper, no coating: sensor opening (16.2); slots on three sides when placed",
+   "x0": -1.0,
+   "y0": -1.0,
+   "x1": 2.4,
+   "y1": 3.0
+  }
+ ],
+ "bounding_box": {
+  "w": 3.62,
+  "h": 2.0,
+  "area_mm2": 7.2
+ },
+ "courtyard_area_sum_mm2": 6.5,
+ "max_height": {
+  "mm": 0.73,
+  "part": "U1501",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "A board edge, as far as possible from the charger, boost and buck (BOARD_SHAPE_REQUIREMENTS section 4); the W / N / S sides of the box become slots."
+ ],
+ "problems": [],
+ "notes": [
+  "sht40.md section 1 (p.15, p.16): no solder on the die pad, no copper under the sensor; mega prompt 1.4: SHT40 thermally isolated (slots, keep-away from hot parts, minimal copper)."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

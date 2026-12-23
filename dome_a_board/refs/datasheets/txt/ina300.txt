@@ -1,0 +1,2462 @@
+
+=== PAGE 1 ===
+                                                                                                                                                     INA300
+                                                                                                               SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+                    INA300 Overcurrent-Protection, Current-Sense Comparator
+
+1 Features                                                                           3 Description
+•   Wide Common-Mode Range: 0 V to 36 V                                              Designed for overcurrent protection applications, the
+•   Selectable Response Times:                                                       INA300 is a current-sensing comparator that detects
+    – 10 µs, 50 µs, 100 µs                                                           overcurrent by measuring the voltage developed
+•   Programmable Threshold:                                                          across a shunt resistor, and comparing that voltage
+    – Adjust Using Single Resistor                                                   to the threshold voltage input level. The device
+    – Programmable From 0 mV to 250 mV                                               measures this differential voltage signal on common-
+•   Accuracy:                                                                        mode voltages that can vary from 0 V up to 36
+    – Offset Voltage: ±500 μV (Maximum)                                              V, independent of the supply voltage. The INA300
+    – Offset Voltage Drift: 0.5 μV/°C (Maximum)                                      device features an adjustable threshold range that
+•   Selectable Hysteresis:                                                           is set using a single external limit-setting resistor.
+                                                                                     A selectable hysteresis feature enables adjustable
+    – 2 mV, 4 mV, 8 mV
+                                                                                     operation of the comparator to accommodate the wide
+•   Active Quiescent Current: 135 μA (Maximum)
+                                                                                     input signal range of 0 mV to 250 mV.
+•   Selectable Disable Mode
+    – Disabled Quiescent Current: 3.5 μA (Maximum)                                   An open-drain alert output on the device can be
+    – Disabled Input Bias Current: 500 nA                                            configured to operate in either a transparent mode
+       (Maximum)                                                                     where the output status follows the input state, or in a
+•   Open-Drain Output With Latch Mode Available                                      latched mode where the alert output is cleared when
+                                                                                     the latch is cleared. The device response time setting
+2 Applications                                                                       is selectable, which enables overcurrent alerts to be
+•   Overcurrent Protection                                                           issued in as fast as 10 µs.
+•   Computers                                                                        The INA300 device operates from a single 2.7-V to
+•   Servers                                                                          5.5-V supply, drawing a maximum supply current of
+•   Telecom Equipment                                                                135 µA. The INA300 device is specified over the
+•   Power Supplies                                                                   extended operating temperature range of –40°C to
+•   Battery Chargers                                                                 +125°C, and is available in WSON-10 and VSSOP-10
+                                                                                     packages.
+                                                                                                                Device Information
+                                                                                           PART NUMBER                   PACKAGE(1)     BODY SIZE (NOM)
+                                                                                                                   WSON (10)           2.00 mm × 2.00 mm
+                                                                                      INA300
+                                                                                                                   VSSOP (10)          3.00 mm × 3.00 mm
+
+                                                                                     (1)        For all available packages, see the package option
+                                                                                                addendum at the end of the data sheet.
+                                                  CBYPASS          2.7 V to 5.5 V
+                                                  0.1 µF
+
+
+
+
+                                                                       VS                           RPull-up
+                                                                                    INA300
+                                                                                                    10 k
+                                                                                                                  Processor
+                                  Power Supply
+                                                                                      ENABLE
+                                  (0 V to 36 V)                                                                  GPIO
+
+
+                                                       IN+                             LATCH
+                                                                                                                 GPIO
+                                                                   +
+                                                                                       ALERT
+                                                                            CMP                                  GPIO
+                                                       IN
+                                                                   ±                    LIMIT
+                                                                                                                 DAC
+
+                                                                                       DELAY
+                                      Load
+                                                             HYS             GND                    RLIMIT
+
+
+
+
+                                                            Typical Application Schematic
+
+
+     An IMPORTANT NOTICE at the end of this data sheet addresses availability, warranty, changes, use in safety-critical applications,
+     intellectual property matters and other important disclaimers. PRODUCTION DATA.
+
+=== PAGE 2 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                                                     www.ti.com
+
+
+                                                                        Table of Contents
+1 Features............................................................................1     7.4 Device Functional Modes..........................................18
+2 Applications..................................................................... 1     8 Application and Implementation.................................. 22
+3 Description.......................................................................1       8.1 Application Information............................................. 22
+4 Revision History.............................................................. 2          8.2 Typical Applications.................................................. 22
+5 Pin Configuration and Functions...................................3                     9 Power Supply Recommendations................................28
+6 Specifications.................................................................. 4      10 Layout...........................................................................29
+  6.1 Absolute Maximum Ratings(1) .................................... 4                    10.1 Layout Guidelines................................................... 29
+  6.2 ESD Ratings............................................................... 4          10.2 Layout Example...................................................... 29
+  6.3 Recommended Operating Conditions.........................4                          11 Device and Documentation Support..........................31
+  6.4 Thermal Information....................................................4              11.1 Documentation Support.......................................... 31
+  6.5 Electrical Characteristics.............................................5              11.2 Receiving Notification of Documentation Updates.. 31
+  6.6 Timing Requirements.................................................. 5               11.3 Support Resources................................................. 31
+  6.7 Typical Characteristics................................................ 6             11.4 Trademarks............................................................. 31
+7 Detailed Description......................................................10              11.5 Electrostatic Discharge Caution.............................. 31
+  7.1 Overview................................................................... 10        11.6 Glossary.................................................................. 31
+  7.2 Functional Block Diagram......................................... 10                12 Mechanical, Packaging, and Orderable
+  7.3 Feature Description...................................................10              Information.................................................................... 31
+
+
+
+4 Revision History
+NOTE: Page numbers for previous revisions may differ from page numbers in the current version.
+Changes from Revision B (April 2016) to Revision C (June 2021)                                                                                       Page
+• Changed Figure 7-6 caption............................................................................................................................. 16
+
+Changes from Revision A (March 2014) to Revision B (April 2016)                                                                                          Page
+• Changed data sheet title.....................................................................................................................................1
+• Added VSSOP (DGS) package to data sheet.................................................................................................... 1
+• Changed text in Description section for clarity....................................................................................................1
+• Moved storage temperature from Handling Ratings table to Absolute Maximum Ratings table.........................4
+• Changed Handling Ratings to ESD Ratings....................................................................................................... 4
+• Added DGS data to Thermal Information table ..................................................................................................4
+
+Changes from Revision * (February 2014) to Revision A (March 2014)                                                                        Page
+• Made changes to product preview data sheet ................................................................................................... 1
+
+
+
+
+2       Submit Document Feedback                                                                                           Copyright © 2021 Texas Instruments Incorporated
+
+                                                                       Product Folder Links: INA300
+
+=== PAGE 3 ===
+                                                                                                                                         INA300
+www.ti.com                                                                                           SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+
+5 Pin Configuration and Functions
+
+                                                                IN+    1               10 HYS
+
+                                                                IN±    2                9   VS
+
+                                                               LIMIT   3                8   GND
+
+                                                           ENABLE      4   Thermal      7   DELAY
+                                                                             Pad
+                                                              ALERT    5                6   LATCH
+
+
+                                         Figure 5-1. DSQ Package 10-Pin WSON Top View
+
+                                                        IN+            1               10           HYS
+                                                        IN±            2                9           VS
+                                                      LIMIT            3                8           GND
+                                                   ENABLE              4                7           DELAY
+                                                     ALERT             5                6           LATCH
+
+
+                                         Figure 5-2. DGS Package 10-Pin VSSOP Top View
+
+                                                               Table 5-1. Pin Functions
+           PIN
+                                  I/O                                                         DESCRIPTION
+ NO.          NAME
+ 1               IN+         Analog input         Connect to supply side of shunt resistor.
+ 2               IN–         Analog input         Connect to load side of shunt resistor.
+                                                  Alert threshold limit input.
+ 3            LIMIT          Analog input
+                                                  See Setting The Current-Limit Threshold for details on setting limit threshold.
+ 4          ENABLE            Digital input       Enable or disable selection input
+ 5           ALERT           Digital output       Overlimit alert, active-low, open-drain output.
+ 6           LATCH            Digital input       Transparent or latch mode selection input.
+ 7           DELAY            Digital input       Response time selection input.
+ 8             GND              Analog            Ground
+ 9               VS             Analog            Power supply, 2.7 V to 5.5 V.
+                                                  Hysteresis setting input.
+ 10            HYS            Digital input
+                                                  See Selectable Hysteresis for hysteresis settings.
+          Thermal pad              —              This pad can be connected to ground or left floating.
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                                     Submit Document Feedback        3
+                                                                Product Folder Links: INA300
+
+=== PAGE 4 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                                        www.ti.com
+
+
+6 Specifications
+6.1 Absolute Maximum Ratings(1)
+over operating free-air temperature range (unless otherwise noted)
+                                                                                                  MIN                      MAX                      UNIT
+    Supply voltage, VS                                                                                                       6                       V
+                                               Differential (VIN+) – (VIN–)(2)                    –40                       40
+    Analog inputs (IN+, IN–)                                                                                                                         V
+                                               Common-mode (3)                                  GND – 0.3                   40
+    Analog input                               LIMIT                                            GND – 0.3                (VS) + 0.3                  V
+    Digital inputs                             LATCH, DELAY, ENABLE, HYS                        GND – 0.3                (VS) + 0.3                  V
+    Alert output                                                                                GND – 0.3                    6                       V
+    Operating temperature                                                                         –40                       125                      °C
+    Junction temperature, TJ                                                                                                150                      °C
+    Storage temperature, Tstg                                                                     –65                       150                      °C
+
+(1)        Stresses beyond those listed under Absolute Maximum Ratings may cause permanent damage to the device. These are stress ratings
+           only, and do not imply functional operation of the device at these or any other conditions beyond those indicated under Recommended
+           Operating Conditions. Exposure to absolute-maximum-rated conditions for extended periods may affect device reliability.
+(2)        VIN+ and VIN– are the voltages at the IN+ and IN– terminals, respectively.
+(3)        Input voltage may exceed the voltage shown if the current at that terminal is limited to 5 mA.
+
+6.2 ESD Ratings
+                                                                                                                                            VALUE         UNIT
+                                           Human-body model (HBM), per ANSI/ESDA/JEDEC JS-001(1)                                            ±2500
+    V(ESD)      Electrostatic discharge                                                                                                                    V
+                                           Charged-device model (CDM), per JEDEC specification JESD22-C101(2)                               ±1000
+
+(1)        JEDEC document JEP155 states that 500-V HBM allows safe manufacturing with a standard ESD control process.
+(2)        JEDEC document JEP157 states that 250-V CDM allows safe manufacturing with a standard ESD control process.
+
+6.3 Recommended Operating Conditions
+over operating free-air temperature range (unless otherwise noted)
+                                                                                           MIN                 NOM                     MAX          UNIT
+    VCM                 Common-mode input voltage                                                                   12                                V
+    VS                  Operating supply voltage                                            2.7                    3.3                      5.5       V
+                        Delay setting                                                                              100                                µs
+    TA                  Operating free-air temperature                                     –40                                          125          °C
+
+
+6.4 Thermal Information
+                                                                                                                     INA300
+                                        THERMAL METRIC(1)                                            DSQ (WSON)              DGS (VSSOP)              UNIT
+                                                                                                        10 PINS                   10 PINS
+    RθJA             Junction-to-ambient thermal resistance                                                 63.5                   169.4              °C/W
+    RθJC(top)        Junction-to-case (top) thermal resistance                                              79.5                   59.1               °C/W
+    RθJB             Junction-to-board thermal resistance                                                   33.9                   89.6               °C/W
+    ψJT              Junction-to-top characterization parameter                                             7.8                       8.5             °C/W
+    ψJB              Junction-to-board characterization parameter                                           34.3                   88.3               °C/W
+    RθJC(bot)        Junction-to-case (bottom) thermal resistance                                           7.5                       n/a             °C/W
+
+(1)        For more information about traditional and new thermal metrics, see the IC Package Thermal Metrics application report, SPRA953.
+
+
+
+
+4          Submit Document Feedback                                                                            Copyright © 2021 Texas Instruments Incorporated
+
+                                                                 Product Folder Links: INA300
+
+=== PAGE 5 ===
+                                                                                                                                        INA300
+www.ti.com                                                                                    SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+
+6.5 Electrical Characteristics
+at TA = 25°C, VSENSE = VIN+ – VIN– = 0 mV, VS = 3.3 V, VIN+ = 12 V, VLIMIT = 10 mV, and DELAY = 100 µs (unless otherwise
+noted)
+                        PARAMETER                                       CONDITIONS                    MIN          TYP      MAX        UNIT
+ INPUT
+ VCM             Common-mode input voltage                                                              0                       36      V
+ VIN             Differential input voltage             VIN = VIN+ – VIN–                               0                    250        mV
+                                                        VIN+ = 0 V to 36 V,
+ CMR             Common-mode rejection                                                                100           120                 dB
+                                                        TA= –40°C to 125°C
+                                                        VS = 3.3 V, DELAY = 100 μs                                  –75     –500
+ VOS             Offset voltage, RTI(1)                 VS = +3.3 V, DELAY = 50 μs                                 –125     –500        μV
+                                                        VS = +3.3 V, DELAY = 10 μs(2)                              –350     –650
+ dVOS/dT         Offset voltage drift, RTI(1)           TA= –40°C to 125°C                                          0.1         0.5    μV/°C
+                                                        VS = 2.7 V to 5.5 V, VIN+ = 12 V,
+ PSR             Power-supply rejection ratio                                                                        75      150       μV/V
+                                                        TA= –40°C to 125°C
+                                                                                                                      5         10
+ IB              Input bias current                                                                                                     μA
+                                                        Disable mode                                               0.05         0.5
+ IOS             Input offset current                                                                              ±0.1                 μA
+                                                        TA= 25°C                                     19.9            20      20.1
+ ILIMIT          Limit threshold output current                                                                                         μA
+                                                        TA= –40°C to 125°C                          19.85                   20.15
+ DIGITAL INPUT/OUTPUT
+                                                        Delay = open, overdrive = 1 mV                               10
+ tp              Alert propagation delay                Delay = GND, overdrive = 1 mV                                50                 μs
+                                                        Delay = VS, overdrive = 1 mV                                100
+ HYS             Hysteresis                             HYS = open                                                    2
+                                                        HYS = GND                                                     4                 mV
+                                                        HYS = VS                                                      8
+                                                        Latch, enable                                 1.4                        6
+ VIH             High-level input voltage                                                                                               V
+                                                        Delay, hysteresis                         VS – 0.5                       6
+                                                        Latch, enable                                   0                       0.4
+ VIL             Low-level input voltage                                                                                                V
+                                                        Delay, hysteresis                               0                       0.5
+ VOL             Alert low-level output voltage         IOL = 3 mA                                                   50      400        mV
+                 ALERT terminal leakage input current   VOH = 3.3 V                                                 0.1          1      μA
+                 Digital leakage input current          0 ≤ VIN ≤ VS                                                  1          2      μA
+ POWER SUPPLY
+                                                        VSENSE = 0 mV, TA = 25°C                                    115      135
+                                                        TA = –40°C to 125°C                                                  150
+ IQ              Quiescent current                                                                                                      μA
+                                                        VSENSE = 0 mV, disable mode,
+                                                                                                                      2         3.5
+                                                        HYS = 2 mV
+
+(1)       RTI = referred-to-input.
+(2)       Absolute-maximum values are tested with the threshold limit set using the corresponding noise adjustment factor (NAF) value. See
+          Section 7.3.7 for additional information on applying the NAF value.
+
+6.6 Timing Requirements
+                                                                                            MIN              NOM          MAX         UNIT
+                    Start-up time                                                                              1                      ms
+ ten                Enable time                                                                              300                       µs
+ tdis               Disable time                                                                              20                       µs
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                                Submit Document Feedback          5
+                                                            Product Folder Links: INA300
+
+=== PAGE 6 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                                                                                                                                                                                                         www.ti.com
+
+6.7 Typical Characteristics
+at TA = 25°C, VS = 3.3 V, VIN+ = 12 V, alert pull-up resistor = 10 kΩ, and Delay = 100 µs (unless otherwise noted)
+
+
+
+
+                              Population                                                                                                                                                                          Population
+
+
+
+
+                                                                                                                                  0   50                                                                                                                                                                         0     25   50
+                                           -600    -550    -500   -450     -400   -350   -300   -250   -200   -150   -100   -50             100   150   200                                                                    -300   -275   -250   -225   -200   -175   -150    -125   -100   -75   -50   -25
+
+                                                                                     Offset Voltage (µV)                                                                                                                                                          Offset Voltage (µV)
+                                                                                                                                                             C001                                                                                                                                                             C002
+
+
+                           Delay = 10 µs                                                                                                                                                                Delay = 50 µs
+
+                                           Figure 6-1. Input Offset Voltage                                                                                                                                                    Figure 6-2. Input Offset Voltage
+                                                                                                                                                                                                                  0
+
+
+                                                                                                                                                                                                               ±100
+
+
+
+
+                                                                                                                                                                      Offset Voltage (µV)
+                                                                                                                                                                                                               ±200
+
+
+                              Population
+                                                                                                                                                                                                               ±300
+
+
+                                                                                                                                                                                                               ±400
+
+                                                                                                                                                                                                                                             Delay = 100 µs
+                                                                                                                                                                                                               ±500
+                                                                                                                                                                                                                                             Delay = 50 µs
+                                                                                                                                                                                                                                             Delay = 10 µs
+                                                                                                                                      0                                                                        ±600
+                                                                                                       -75       -50        -25             25          50
+                                            -200          -175      -150          -125     -100                                                                                                                       2.5                    3               3.5                 4              4.5              5           5.5
+
+                                                                                     Offset Voltage (µV)                                                                                                                                                          Supply Voltage (V)                                          C004
+
+                                                                                                                                                             C003
+                                                                                                                                                                    Figure 6-4. Input Offset Voltage vs Supply Voltage
+             Delay = 100 µs
+
+                                           Figure 6-3. Input Offset Voltage
+                              0                                                                                                                                                                                 2.5
+
+
+
+
+                                                                                                                                                                          Common-Mode Rejection Ratio (µV/V)
+                            ±50                                                                                                                                                                                  2
+                           ±100                                                                                                                                                                                 1.5
+
+
+
+
+     Offset Voltage (µV)
+                           ±150                                                                                                                                                                                  1
+                           ±200                                                                                                                                                                                 0.5
+                           ±250                                                                                                                                                                                  0
+                           ±300                                                                                                                                                                                ±0.5
+                           ±350                                                                                                                                                                                 ±1
+                           ±400                                                                                                                                                                                ±1.5
+                                                                                                                                           100 us
+                           ±450                                                                                                            50 us                                                                ±2
+                                                                                                                                           10 us                                                               ±2.5
+                           ±500
+                                  ±50                ±25                 0               25            50            75           100       125          150                                                       ±50                ±25            0            25            50         75         100        125        150
+                                                                                         Temperature (ƒC)                                                    C005
+                                                                                                                                                                                                                                                                  Temperature (°C)                                          C006
+
+
+    Figure 6-5. Input Offset Voltage vs Temperature                                                                                                                   Figure 6-6. Common-Mode Rejection Ratio vs
+                                                                                                                                                                                     Temperature
+
+
+
+
+6             Submit Document Feedback                                                                                                                                                                                                                      Copyright © 2021 Texas Instruments Incorporated
+
+                                                                                                                                           Product Folder Links: INA300
+
+=== PAGE 7 ===
+                                                                                                                                                                                                                                                INA300
+www.ti.com                                                                                                                                                                           SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+                                              6                                                                                                                      10
+                                                                                                                                                                      8
+                                              5
+                                                                                                                                                                      6
+
+
+
+
+                   Input Bias Current (µA)                                                                                          Input Bias Current (nA)
+                                              4                                                                                                                       4
+                                                                                                                                                                      2
+                                              3
+                                                                                                                                                                      0
+                                              2
+                                                                                                                                                                      -2
+
+                                              1                                                                                                                       -4
+                                                                                                                                                                      -6
+                                              0
+                                                                                                                                                                      -8
+                                             ±1                                                                                                                      -10
+                                                   0     5      10       15         20         25     30    35    40                                                       0     5      10         15         20         25     30         35   40
+                                                                     Common-Mode Voltage (V)                      C007                                                                       Common-Mode Voltage (V)                            C008
+
+
+   Figure 6-7. Input Bias Current vs Common-Mode                                                                           Figure 6-8. Input Bias Current vs Common-Mode
+                   Voltage (Enabled)                                                                                                       Voltage (Disabled)
+                                              7                                                                                                                250
+
+                                             6.5
+                                                                                                                                                               200
+
+
+
+
+             Input Bias Current (µA)                                                                                           Input Bias Current (nA)
+                                              6
+                                                                                                                                                               150
+                                             5.5
+
+                                              5                                                                                                                100
+
+                                             4.5
+                                                                                                                                                                                             IB-
+                                                                                                                                                                     50
+                                              4
+                                                                                                                                                                      0
+                                             3.5
+                                                                                                                                                                                                                                     IB+
+                                              3                                                                                                                ±50
+                                                   ±50   ±25    0        25         50         75    100    125   150                                                      ±50   ±25     0         25         50         75    100     125      150
+                                                                         Temperature (ƒC)                         C009                                                                             Temperature (ƒC)                             C010
+
+
+     Figure 6-9. Input Bias Current vs Temperature                                                                          Figure 6-10. Input Bias Current vs Temperature
+                        (Enabled)                                                                                                              (Disabled)
+                                       160                                                                                                                           60
+
+
+                                       140                                                                                                                           50
+
+
+
+
+       Quiescent Current (µA)                                                                                                               Quiescent Current (µA)
+                                       120                                                                                                                           40
+
+
+                                       100                                                                                                                           30
+
+
+                                             80                                                                                                                      20
+
+
+                                             60                                                                                                                      10
+
+
+                                             40                                                                                                                       0
+                                                   2.3    2.8    3.3          3.8        4.3        4.8    5.3    5.8                                                      2.3    2.8     3.3           3.8        4.3        4.8      5.3      5.8
+                                                                        Supply Voltage (V)                        C011                                                                             Supply Voltage (V)                           C012
+
+
+   Figure 6-11. Quiescent Current vs Supply Voltage                                                                        Figure 6-12. Quiescent Current vs Supply Voltage
+                      (Enabled)                                                                                                               (Disabled)
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                                                                                                                               Submit Document Feedback                   7
+                                                                                                           Product Folder Links: INA300
+
+=== PAGE 8 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                                                                                                                          www.ti.com
+
+                                              180                                                                                                                      6
+
+                                              160
+                                                                                                                                                                       5
+                                              140
+
+
+
+
+                     Quiescent Current (µA)                                                                                                   Quiescent Current (µA)
+                                              120                                                                                                                      4
+
+                                              100
+                                                                                                                                                                       3
+                                               80
+
+                                               60                                                                                                                      2
+                                                                                                             Vs = 5.5V
+                                               40
+                                                                                                             Vs = 3.3V                                                 1                                                        Vs = 5.5V
+                                               20                                                                                                                                                                               Vs = 3.3V
+                                                                                                             Vs = 2.7V                                                                                                          Vs = 2.7V
+                                                0                                                                                                                      0
+                                                     ±50   ±25         0        25      50     75      100       125   150                                                 ±50   ±25       0       25      50      75     100        125    150
+                                                                                Temperature (ƒC)                         C013                                                                      Temperature (ƒC)                         C014
+
+
+     Figure 6-13. Quiescent Current vs Temperature                                                                              Figure 6-14. Quiescent Current vs Temperature
+                       (Enabled)                                                                                                                  (Disabled)
+                                              200                                                                                                                10
+                                                                     ZZ                                                                                                            LL
+                                              190                    ZL, LZ                                                                                            9
+                                                                                                                                                                                   ZL, LZ, HL, LH
+                                              180                    ZH, HZ                                                                                            8
+
+
+
+
+                     Quiescent Current (µA)                                                                                       Quiescent Current (µA)
+                                              170                    LL                                                                                                            ZZ, ZH, HZ, HH
+                                                                     LH, HL                                                                                            7
+                                              160
+                                                                     HH                                                                                                6
+                                              150
+                                                                                                                                                                       5
+                                              140
+                                                                                                                                                                       4
+                                              130
+                                              120                                                                                                                      3
+
+                                              110                                                                                                                      2
+
+                                              100                                                                                                                      1
+                                                     2.5         3            3.5       4        4.5         5           5.5                                               2.5         3        3.5        4        4.5          5          5.5
+                                                                                Supply Voltage (V)                       C025                                                                     Supply Voltage (V)                        C026
+
+
+                             Z = Floating                                            L = Low                 H = High               Z = Floating                                                        L = Low                 H = High
+                           HYS – DELAY                                                                                            HYS – DELAY
+
+    Figure 6-15. Quiescent Current vs HYS and DELAY Figure 6-16. Quiescent Current vs HYS and DELAY
+                    Settings (Enabled)                              Settings (Disabled)
+                                              20.5                                                                                                               10
+                                                                                                                                                                       9                       8 mV Hysteresis
+                                                                                                                                                                       8
+                                 20.25
+                                                                                                                                                                       7
+
+
+
+
+      Limit Current (µA)                                                                                                          Hysteresis (mV)
+                                                                                                                                                                       6
+                                               20                                                                                                                      5                         4 mV Hysteresis
+
+                                                                                                                                                                       4
+                                                                                                                                                                       3
+                                 19.75                                                                                                                                                                2 mV Hysteresis
+                                                                                                                                                                       2
+                                                                                                                                                                       1
+                                              19.5                                                                                                                     0
+                                                     ±50   ±25         0        25      50     75      100       125   150                                                 ±50   ±25       0       25      50      75     100        125    150
+                                                                                Temperature (ƒC)                         C015                                                                      Temperature (ƒC)                         C016
+
+
+    Figure 6-17. Limit Current Source vs Temperature                                                                                             Figure 6-18. Hysteresis vs Temperature
+
+
+
+
+8                  Submit Document Feedback                                                                                                                                                     Copyright © 2021 Texas Instruments Incorporated
+
+                                                                                                             Product Folder Links: INA300
+
+=== PAGE 9 ===
+                                                                                                                                                                         INA300
+www.ti.com                                                                                                                      SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+
+
+
+                                                                                                         Alert (1 V/div)
+
+
+
+             Alert (1 V/div)
+
+
+
+                                                                                                       Enable (1 V/div)
+
+
+                                     Time (25 µs/div)                                                                                          Time (100 µs/div)
+
+                                                                               C017                                                                                       C018
+
+
+                       Figure 6-19. Alert Step Response                                       Figure 6-20. Alert Response (Disable to Enable)
+
+
+
+
+                                                  Alert (1 V/div)
+
+
+
+
+                                                  Latch (1 V/div)
+
+
+
+
+                                                                0   5         10         15       20                       25      30
+                                                                                      Time (µs)                                         C019
+
+
+                                 Figure 6-21. Alert Response (Latch Mode to Transparent Mode)
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                                                                     Submit Document Feedback      9
+                                                                        Product Folder Links: INA300
+
+=== PAGE 10 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                  www.ti.com
+
+
+7 Detailed Description
+7.1 Overview
+The INA300 INA300 is a 36-V, common-mode comparator designed for overcurrent protection applications. To
+reduce the system component count, this device combines the current-sense amplifier and threshold comparison
+into a single product for the overcurrent detection function. Programming this comparison threshold is configured
+through a single external resistor, which simplifies the current design while allowing for easy adjustments
+to the threshold when needed. The threshold setting resistor value is selected based on an internal 20-µA
+current source to achieve a corresponding signal to the voltage that develops across the current-sensing or
+current-shunt resistor in series with the monitored load current.
+The device is designed to accommodate a range of application requirements, including common-mode voltage,
+noise thresholds, and signal ranges. A wide signal threshold range reaching up to 250 mV is available to
+accommodate both power-sensitive applications requiring small dissipations across a current sense resistor and
+larger current-sensing resistors used in lower current applications.
+Additional features available with the INA300 INA300 device include a disable mode for reducing the current
+consumption of the device to below 10 µA, an output mode selector to enable a latched or transparent alert
+output, and a selectable hysteresis value and alert response delay.
+The wide signal range of the device is further enhanced with an adjustable hysteresis value to adjust the
+characteristics of the comparator, which allows for better accommodation of the full input range. The selectable
+alert response delays present in the INA300 INA300 device assist in optimizing device operation to account for
+the system noise levels and operating characteristics required from this device. Longer delay settings allow for
+added rejection of system noise, thus reducing the potential for false alerts resulting from noise spikes that can
+occur in high-speed comparators.
+7.2 Functional Block Diagram
+                                                                VS
+
+                                                                                                                 VPULL-UP
+                                      INA300-Q1
+                                                                                                       HYS
+              Power Supply                                                Level
+              (0 V to 36 V)                                              Detection
+                                                                                                       DELAY
+
+                              IN+                                                                      ALERT
+
+                                                            +             Control
+                                                                           Logic
+                              IN±
+
+
+                  Load
+                                                                                                       LATCH
+
+
+
+                                        LIMIT
+                                                                GND   ENABLE
+
+
+
+
+                                                                           Copyright © 2016, Texas Instruments Incorporated
+
+
+7.3 Feature Description
+7.3.1 Selecting a Current-Sensing Resistor
+The device measures the differential voltage developed across a resistor when current flows through it to
+determine if the monitored current exceeds a defined limit. This resistor is referred to as a current-sensing
+
+10    Submit Document Feedback                                                               Copyright © 2021 Texas Instruments Incorporated
+
+                                                  Product Folder Links: INA300
+
+=== PAGE 11 ===
+                                                                                                                     INA300
+www.ti.com                                                                       SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+resistor or a current-shunt resistor, with each term used interchangeably. The flexible design of the device allows
+for measuring a wide differential input signal range across this current-sensing resistor, which can extend up to
+250 mV.
+Selecting the value of this current-sensing resistor is based primarily on two factors: the required accuracy of the
+current measurement and the allowable power dissipation across the current-sensing resistor. Larger voltages
+developed across this resistor allow more accurate measurements. This large signal accuracy improvement
+results from the fixed internal amplifier errors that are dominated by the inherent input offset voltage of the
+device. When the input signal decreases, these fixed internal amplifier errors become a larger portion of the
+measurement and increase the uncertainty in the measurement accuracy. When the input signal increases, the
+measurement uncertainty is reduced because the fixed errors are a smaller percentage of measured signal.
+A system design trade-off for improving the measurement accuracy using larger input signals is the increase
+in power across the current-sensing resistor. Increasing the value of the current-shunt resistor increases the
+differential voltage developed across the resistor when current passes through the component. This increase in
+voltage across the resistor increases the power that the resistor must be able to dissipate. Decreasing the value
+of the current-shunt resistor value reduces the power dissipation requirements of the resistor, but increases the
+measurement errors resulting from the decreased input signal. Selecting the optimal value for the shunt resistor
+requires factoring both the accuracy requirement for the specific application and the allowable power dissipation
+of this component.
+An increasing number of low ohmic-value resistors are becoming available with values as low as 200 µΩ, with
+power dissipations of up to 5 W that enable large currents to be monitored with sensing resistors.
+7.3.1.1 Selecting a Current-Sensing Resistor: Example
+In this example, the trade-offs involved in selecting a current-sensing resistor are discussed. This example
+requires a 5% measurement accuracy for detecting a 10-A overcurrent event at a 50-µs delay setting where
+only 250 mW is allowable for the dissipation across the current-sensing resistor at the full-scale current level.
+Although the maximum power dissipation is defined as 250 mW, a lower dissipation is preferred to improve
+system efficiency. Some initial assumptions are made that are used in this example: the limit setting resistor,
+RLIMIT, is a 1% component and the maximum tolerance specification for the internal threshold setting current
+source, 0.5%, is used. Given the total error budget of 5%, up to 3.5% of error is available to be attributed to the
+internal offset of the device.
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                               Submit Document Feedback      11
+                                                  Product Folder Links: INA300
+
+=== PAGE 12 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                          www.ti.com
+
+As shown in Table 7-1, the maximum value calculated for the current-sensing resistor with these requirements
+is 2.5 mΩ. Although this value satisfies the maximum power dissipation requirement of 250 mW, headroom is
+available from the 5% maximum total error to reduce the value of the current-sensing resistor and reduce the
+power dissipation further. Selecting a 1.5-mΩ, current-sensing resistor value offers a tradeoff for reducing the
+power dissipation in this scenario by approximately 40%, while still remaining within the defined accuracy region.
+                                   Table 7-1. Calculating the Current-Sensing Resistor, RSENSE
+                          PARAMETER                                              EQUATION                     VALUE                  UNIT
+                       Maximum measurement error                                                                 5%
+ IMAX                  Maximum current                                                                           10                    A
+                       Maximum allowable RSENSE power
+ PRSENSE                                                           RSENSE × IMAX 2                              250                   mW
+                       dissipation
+                       Initial error                               RLIMIT + ILIMIT tolerances                   1.5%
+ RSENSE_MAX            Maximum sensing resistor value              PRSENSE / IMAX 2                              2.5                  mΩ
+ VSENSE_MAX            Input sense voltage                         RSENSE_MAX × IMAX                             25                   mV
+ VOS Error             Offset voltage error                        (VOS / VSENSE_MAX) × 100                      2%
+ Error_Available       Maximum allowable offset error              Maximum Error – Initial Error                3.5%
+ VSENSE_MIN            Minimum input sense voltage                 VOS / (Error_Available / 100)                14.3                  mV
+ RSENSE_MIN            Minimum sensing resistor value              VSENSE_MIN / IMAX                            1.43                  mΩ
+ PRSENSE_MIN           Minimum power dissipation                   RSENSE_MIN × IMAX 2                          143                   mW
+
+
+7.3.2 Setting The Current-Limit Threshold
+The device determines if an overcurrent event is present by comparing the measured differential voltage
+developed across the current-sensing resistor to the corresponding signal programmed at the LIMIT terminal.
+The threshold voltage for the LIMIT terminal can be set using a resistor or an external voltage source.
+7.3.2.1 Resistor-Controlled Current Limit
+The typical approach for setting the limit threshold voltage is to connect a resistor from the LIMIT terminal to
+ground. The value of this resistor, RLIMIT, is chosen to create a corresponding voltage at the LIMIT terminal
+equivalent to the voltage, VTRIP, developed by the load current flowing through the current-sensing resistor. An
+internal 20-µA current source is present at the LIMIT terminal that creates the corresponding voltage depending
+on the value of RLIMIT. In the equations from Table 7-2, VTRIP represents the overcurrent threshold the device
+is programmed to monitor for and VLIMIT is the programmed signal set to detect the VTRIP level. The term noise
+adjustment factor (NAF) is included in the VLIMIT equation for the 10-µs delay setting. This value is equal to
+500 µV and adjusts the operating point for the internal noise in this delay setting. The 50-µs and 100-µs delay
+settings do not use the NAF term in calculating the VLIMIT threshold. See Noise Adjustment Factor (NAF) for
+more details on the noise adjustment factor.
+In Table 7-2, the process for calculating the required value for RLIMIT to set the appropriate threshold voltage,
+VLIMIT, is shown. This calculation is based on the 10-µs delay setting so the NAF term is included in the
+calculation. For a delay setting of 50 µs or 100 µs, the NAF term is omitted.
+                              Table 7-2. Calculating the Limit Threshold Setting Resistor, RLIMIT
+                                       PARAMETER                                                              EQUATION
+ VTRIP                          Desired current trip value                                                  ILOAD × RSENSE
+ VLIMIT                         Programmed threshold limit voltage                                           VLIMIT = VTRIP
+ VLIMIT   (1)                   Threshold voltage                                                        (ILIMIT × RLIMIT) – NAF
+ RLIMIT (1)                     Threshold limit setting resistor                                         (VLIMIT + NAF) / ILIMIT
+ RLIMIT   (1)                   Limit setting resistor                                                 (VLIMIT + 500 µV) / 20 µA
+
+(1)      NAF is used with the 10-µs delay setting. NAF can be omitted in the RLIMIT calculation for the 50-µs and 100-µs delay settings.
+
+TI recommends using NAF in calculating the value for VLIMIT and RLIMIT at the 10-µs delay setting. Removing
+NAF from the VLIMIT and RLIMIT calculation at the 10-µs delay setting lowers the trigger point of the alert output.
+
+12       Submit Document Feedback                                                                      Copyright © 2021 Texas Instruments Incorporated
+
+                                                             Product Folder Links: INA300
+
+=== PAGE 13 ===
+                                                                                                                                       INA300
+www.ti.com                                                                                    SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+Lowering the trigger point results in the device issuing an overcurrent alert prior to reaching the corresponding
+VTRIP threshold. The averaging effect included with the 50-µs and 100-µs delay settings inherently eliminates the
+effect internal noise has on the threshold voltage.
+7.3.2.2 Voltage Source-Controlled Current Limit
+The second method for setting the limit voltage is to connect the LIMIT terminal to a programmable DAC
+(digital-to-analog converter) or other external voltage source. The benefit of this method is the ability to adjust
+the current limit to account for different threshold voltages that are used for different system operating conditions.
+For example, this method can be used in a system that has one current-limit threshold level that must be
+monitored during the power-up sequence but different thresholds must be monitored during other system
+operating modes.
+In Table 7-3, VTRIP represents the overcurrent threshold the device is programmed to monitor for and VSOURCE
+is the programmed signal set to detect the VTRIP level. NAF is included in the VSOURCE equation for the 10-µs
+delay setting. This value equals 500 µV and is adjusts the operating point for the noise in the delay setting. The
+50-µs and 100-µs delay settings do not use the NAF term in calculating the VSOURCE threshold. For these delay
+settings, the NAF term is omitted. See the Noise Adjustment Factor (NAF) section for more details on the noise
+adjustment factor.
+                            Table 7-3. Calculating the Limit Threshold Voltage Source, VSOURCE
+                                      PARAMETER                                                              EQUATION
+ VTRIP                   Desired current trip value                                                        ILOAD × RSENSE
+ VSOURCE (1)             Programmed threshold limit voltage                                                 VTRIP + NAF
+ VSOURCE (1)             Programmed signal set to detect the VTRIP level                                   VTRIP + 500 µV
+
+(1)      NAF is used with the 10-µs delay setting. NAF can be omitted in the VSOURCE calculation for the 50-µs and 100-µs delay settings.
+
+TI recommends using NAF in calculating the value for VSOURCE at the 10-µs delay setting. Removing NAF from
+the VSOURCE calculation at the 10-µs delay setting lowers the trigger point of the alert output. Lowering the
+trigger point results in the device issuing an overcurrent alert prior to reaching the corresponding VTRIP threshold.
+The averaging effect included with the 50-µs and 100-µs delay settings inherently eliminates the effect internal
+noise has on the threshold voltage.
+7.3.3 Delay Setting
+The device response time for overcurrent events is adjustable based on the DELAY terminal setting. Three
+response time settings are available, ranging from 10 µs to 100 µs. The primary purpose for the three different
+delay settings is to offer a trade-off between a faster alert response and a more precise overcurrent threshold
+level detection.
+The device has a 10-µs internal comparison window. This single comparison window is the fundamental time
+unit used for all three delay settings. For the 10-µs delay setting, the device compares the average of the
+input signal during the 10-µs comparison window to the threshold limit programmed at the LIMIT terminal. If the
+averaged input signal exceeds the threshold at the end of the 10-µs comparison window, the output alert triggers
+and pulls the ALERT terminal low. However, if the averaged input does not exceed the threshold at the end of
+the 10-µs comparison window, there is no change in the output alert status, which remains high to indicate that
+no overcurrent event is detected.
+For the 50-µs delay setting, there must be five consecutive 10-µs comparison windows that result in an average
+input signal exceeding the threshold limit in order for the output alert to trigger and pull the ALERT terminal low.
+If any single 10-µs comparison window fails to detect an overcurrent condition before reaching five consecutive
+overcurrent comparisons, the internal counter is reset and no output alert is issued. With the internal counter
+reset, a new group of five consecutive 10-µs comparison windows of overcurrent conditions are required in order
+to trigger the alert and pull the ALERT terminal low.
+The 100-µs delay setting operates in the same manner as the 50-µs method, but instead requires ten
+consecutive 10-µs comparison windows with an input signal exceeding the threshold limit to issue an output
+alert and pull the ALERT terminal low.
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                               Submit Document Feedback      13
+                                                          Product Folder Links: INA300
+
+=== PAGE 14 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                          www.ti.com
+
+Requiring multiple consecutive overcurrent detections aides significantly in reducing the likelihood of system
+noise causing false alerts, which can be detrimental to critical system operations. However, by enabling an alert
+window equal to the comparison window of 10 µs, the device still has the flexibility to be used in fast overcurrent
+detection applications that require quick responses to rapidly changing system operating characteristics.
+In Figure 7-1, the device alert output response is shown for a 10-µs delay setting and a 50-µs delay setting
+based on the same input signal condition. The initial increase of the input signal, VIN, above the VLIMIT level
+remains above the limit for approximately 30 µs. With the device set to the 10-µs delay setting, the overcurrent
+condition is detected and the alert output terminal is pulled low approximately 10 µs later. With the device set to
+the 50-µs delay setting, an alert is not issued because five consecutive 10-µs overcurrent measurements are not
+detected. With the input signal only being over the limit for 30 µs rather than the corresponding 50 µs needed
+for this delay setting, the device does not issue an alert under this condition. For the second instance where
+VIN rises above the VLIMIT threshold, the input remains above the limit for more than five consecutive 10-µs
+measurements, indicating an overcurrent condition and the alert output terminal is pulled low.
+                                                                                                  Transparent Mode
+
+
+
+
+            VLIMIT
+
+
+
+
+               VIN
+      (VIN+ - VIN-)
+
+
+
+               0V
+
+
+
+
+          ALERT
+  (Delay = 10 µs)
+
+
+                                   10 µs         10 µs       10 µs                        10 µs        10 µs          10 µs
+
+
+
+
+          ALERT
+  (Delay = 50 µs)
+
+                                       50 µs                     50 µs                                      50 µs
+
+                                      No Alert                                                             No Alert
+                                                                                  10 µs
+
+                                           Figure 7-1. DELAY Terminal Settings
+
+
+
+
+14    Submit Document Feedback                                                       Copyright © 2021 Texas Instruments Incorporated
+
+                                                   Product Folder Links: INA300
+
+=== PAGE 15 ===
+                                                                                                                                            INA300
+www.ti.com                                                                                         SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+As discussed previously, there are three different available delay settings that are configured based on the signal
+connected to the DELAY terminal, as shown in Figure 7-2 and Table 7-4. The DELAY terminal must be either
+connected directly to ground, directly to supply, or left completely floating. Additional external resistors must not
+be connected to this terminal. If a resistance is required by the application to be placed in series with either the
+supply or ground connection to the DELAY terminal, this resistance must be limited to 1 kΩ so as to not conflict
+with the internal level-detection circuitry.
+
+                                                                                              VS
+
+                                                                DELAY
+
+                                                                                              GND
+
+
+                                                           Figure 7-2. Delay Response
+
+                                                            Table 7-4. Delay Settings
+                                  DELAY                                                               ALERT DELAY (µs)
+                              Open or floating                                                                   10
+                                    GND                                                                          50
+                                     VS                                                                          100
+
+
+7.3.4 Alert Timing Response
+The device has a 10-µs internal comparison window where the input signal is measured to compare to the limit
+threshold voltage. This window continuously runs internal to the device without any external indicator or control.
+A comparison is made at the completion of each 10-µs comparison window to determine if the averaged input
+over the comparison window exceeds the limit threshold, thus indicating if an overcurrent event has occurred.
+This comparison window is not synchronized with the input signal so there is an unknown timing component
+present. With this free-running internal timing window, an overcurrent event can occur anywhere within the 10-µs
+comparison window. This condition causes a variation in the amount of time before the alert appears at the
+output because the comparison is always made at the end of the 10-µs comparison window. Figure 7-3 shows
+the variation in time between when the input signal rises above the threshold voltage and when a change at the
+alert output terminal occurs.
+
+
+                                           Input Voltage
+
+
+                                             (5 mV/div)
+                                                                                 Limit Threshold
+
+
+
+
+                                             Alert
+
+                                           (1 V/div)
+
+
+
+
+                                                                      Time (2 µs/div)
+                                                                                                          C020
+
+
+
+                                                    Figure 7-3. 10-µs Alert Response Window
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                                        Submit Document Feedback   15
+                                                             Product Folder Links: INA300
+
+=== PAGE 16 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                       www.ti.com
+
+The delay shown in Figure 7-3 represents the response time of the device with a 10-µs delay setting. With a
+50-µs delay setting, an additional 40 µs is added to the timing response, as shown in Figure 7-4. A 100-µs delay
+setting adds 90 µs to the response time, as shown in Figure 7-5.
+
+
+
+     Input Voltage                                                           Input Voltage
+
+
+       (5 mV/div)                                                              (5 mV/div)
+                                         Limit Threshold                                                       Limit Threshold
+
+
+
+
+       Alert                                                                   Alert
+
+     (1 V/div)                                                               (1 V/div)
+
+
+
+                               Time (5 µs/div)                                                     Time (10 µs/div)
+                                                                   C021                                                                   C022
+
+
+              Figure 7-4. 50-µs Alert Response Window                               Figure 7-5. 100-µs Alert Response Window
+
+7.3.5 Selectable Hysteresis
+Device hysteresis is adjustable based on the setting at the hysteresis (HYS) terminal. The smallest setting for
+hysteresis on the device, 2 mV, is enabled by leaving the HYS terminal open and floating. A 4-mV hysteresis is
+set by connecting the HYS terminal to ground; connecting this terminal to the supply voltage sets the hysteresis
+to 8 mV, as shown in Figure 7-6. The HYS terminal must be either connected directly to ground, directly to
+supply, or left completely floating. Additional external resistors must not be connected to this terminal. If a
+resistance is required by the application to be placed in series with either the supply or ground connections to
+the HYS terminal, this resistance must be limited to 1 kΩ so as to not conflict with the internal level-detection
+circuitry.
+
+                                                                                             VS
+
+                                                               HYS
+
+                                                                                             GND
+
+
+                                                           Figure 7-6. Hysteresis
+
+
+
+
+16         Submit Document Feedback                                                                 Copyright © 2021 Texas Instruments Incorporated
+
+                                                           Product Folder Links: INA300
+
+=== PAGE 17 ===
+                                                                                                                                  INA300
+www.ti.com                                                                                    SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+The wide dynamic input range of the INA300 INA300 necessitates an adjustable hysteresis to ensure that the
+device can be appropriately configured based on the specific operating conditions and application requirements.
+Figure 7-7 illustrates the transition locations for the ALERT terminal based on where the input signal, VIN, is
+measured relative the limit threshold, VLIMIT. The corresponding hysteresis levels and physical terminal settings
+for the device are shown in Table 7-5.
+                        VOUT
+
+
+
+
+                                       Alert
+                                      Output
+
+
+
+
+                                                                                                                   VIN
+
+                                                  VLIMIT - Hysteresis                VLIMIT
+
+                                               Figure 7-7. Typical Comparator Hysteresis
+
+                                                      Table 7-5. Hysteresis Settings
+                               HYSTERESIS                                                      HYSTERESIS SETTING
+                                    Float                                                               2 mV
+                                    GND                                                                 4 mV
+                                      VS                                                                8 mV
+
+
+7.3.6 Alert Output
+The device ALERT terminal is an active-low, open-drain output. This output is designed to be pulled low when
+the input conditions are detected as out-of-range. This open-drain output pin is recommended to include a
+10-kΩ, pull-up resistor to the supply voltage. This open-drain terminal can be pulled up to a voltage beyond the
+supply voltage, VS, but must not exceed 5.5 V.
+7.3.7 Noise Adjustment Factor (NAF)
+The device is a high-speed, low-noise comparator that is designed to alert when the measured input signal
+exceeds the programmed limit level. Internal noise in the device couples into the measurement and can result
+in alerts being issued prior to the input signal exceeding the voltage level present at the LIMIT terminal. This
+known internal noise component effects the input signal measurement by causing a consistent shift in the device
+internal offset, resulting in a shifted trip threshold. NAF adjusts the VLIMIT setting to account for this internal shift,
+thus allowing for a more precise level detection of the measured current.
+The NAF value is based on the noise contribution on the measurement at the 10-µs delay setting. This value is
+equal to 500 µV and is applied in the calculation to adjust the VLIMIT threshold level to allow for a more accurate
+alert trip point. The NAF term is only applied in the VLIMIT calculation at the 10-µs delay setting. The averaging
+effect included with the 50-µs and 100-µs delay settings inherently eliminates the effect internal noise has on the
+threshold voltage. The NAF term can be omitted from the RLIMIT calculation at the 10-µs delay setting with the
+effect of a lower trigger point of the alert output. Lowering the trigger point results in an overcurrent alert prior to
+reaching the corresponding VTRIP threshold.
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                            Submit Document Feedback      17
+                                                           Product Folder Links: INA300
+
+=== PAGE 18 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                           www.ti.com
+
+7.4 Device Functional Modes
+7.4.1 Alert Mode
+The device has two output operating modes that are selected based on the LATCH terminal setting: transparent
+mode and latch mode. These modes change how the ALERT terminal responds to the changing input signal
+conditions.
+7.4.1.1 Transparent Output Mode
+The device is set to transparent mode when the LATCH terminal is pulled low, thus allowing the output alert
+state to change and follow the input signal with respect to the programmed alert threshold. For example, when
+the differential input signal rises above the alert threshold, the alert output terminal is pulled low. When the
+differential input signal drops below the alert threshold for 10 µs, the output returns to the default high output
+state. A common implementation using the device in transparent mode is to connect the ALERT terminal to a
+hardware interrupt input on a controller. As soon as an overcurrent condition is detected in the device and the
+ALERT terminal is pulled low, the controller interrupt terminal detects the output state change and can begin
+making changes to the system operation needed to address the overcurrent condition.
+7.4.1.2 Latch Output Mode
+Some applications do not have the functionality available to continuously monitor the state of the output ALERT
+terminal to detect an overcurrent condition. A typical example of this application is a system that is only able to
+poll the ALERT terminal state periodically to determine if the system is functioning correctly. If the device is set to
+transparent mode in this type of application, missing the change in state of the ALERT terminal is possible when
+ALERT is pulled low to indicate an out-of-range event if the out-of-range condition does not appear during one of
+these periodic polling events.
+Latch mode is specifically intended to accommodate these applications. As shown in Table 7-6, the device
+is placed in latch mode by setting the voltage on the LATCH terminal to a logic high level. The difference
+between latch mode and transparent mode is how the alert output responds when an overcurrent event ends.
+In transparent mode, when the differential input signal drops below the limit threshold level for 10 µs, the output
+state returns to the default high setting to indicate that the overcurrent event had ended.
+In latch mode, when an overlimit condition is detected and the ALERT terminal is pulled low, the ALERT terminal
+does not return to the default high level when the differential input signal drops below the alert threshold level for
+10 µs. To clear the alert the LATCH terminal must be pulled low for at least 20 µs. Pulling the LATCH terminal
+low allows the ALERT terminal to return to the default high level, provided that the differential input signal has
+dropped below the alert threshold. If the input signal is still above the threshold limit when the LATCH terminal
+is pulled low, the ALERT terminal remains low. When the alert condition is detected by the system controller (the
+LATCH terminal) can be set back to high in order to place the device back in latch mode.
+                                               Table 7-6. Output Mode Settings
+                        OUTPUT MODE                                               LATCH TERMINAL SETTING
+                       Transparent mode                                                 LATCH = low
+                          Latch mode                                                   LATCH = high
+
+
+
+
+18    Submit Document Feedback                                                          Copyright © 2021 Texas Instruments Incorporated
+
+                                                   Product Folder Links: INA300
+
+=== PAGE 19 ===
+                                                                                                                             INA300
+www.ti.com                                                                               SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+The latch and transparent modes are represented in Figure 7-8. In Figure 7-8 when VIN drops back below the
+VLIMIT threshold for the first time, the LATCH terminal is pulled high. With the LATCH terminal pulled high, the
+device is set to latch mode so that the alert output state does not return high when the input signal drops below
+the VLIMIT threshold. Only when the LATCH terminal is pulled low does the ALERT terminal return to the default
+high level, indicating that the input signal is below the limit threshold. When the input signal drops below the limit
+threshold for the second time, the LATCH terminal is already pulled low. The device is set to transparent mode at
+this point and the ALERT terminal is pulled back high when the input signal drops below the alert threshold.
+
+
+
+
+                     VLIMIT
+
+
+
+
+                        VIN
+               (VIN+ - VIN-)
+
+
+                       0V
+
+
+
+
+                   ALERT
+
+
+
+
+                   LATCH
+
+
+                                                  Figure 7-8. Transparent vs Latch Mode
+
+7.4.2 Disable Mode
+The INA300 INA300 device has an ENABLE terminal that allows the device to be placed into an active enabled
+state or a low-power disabled state where less than 10 µA is consumed from all terminals. This disable state
+allows the device to be used in applications where low current consumption is required to extend battery
+life where constant monitoring is not required. The INA300 device requires approximately 20 µs to enter the
+low-power state when the ENABLE terminal transitions from high to low, as shown in Table 7-7. To return to the
+enabled active state, the INA300 device requires approximately 300 µs to return to normal operation when the
+ENABLE terminal transitions from low to high, taking the device out of the low-power state.
+                                            Table 7-7. Enable and Disable Mode Settings
+                               ENABLE MODE                                              ENABLE TERMINAL SETTING
+                               Disable mode                                                   ENABLE = low
+                                Enable mode                                                   ENABLE = high
+
+
+The internal counter that determines if the necessary consecutive 10-µs window comparison alert conditions are
+reached for the 50-µs and 100-µs delay setting is reset when the device is put into a disabled state. When the
+device is re-enabled, the counter restarts.
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                       Submit Document Feedback      19
+                                                         Product Folder Links: INA300
+
+=== PAGE 20 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                            www.ti.com
+
+7.4.3 Input Filtering
+External system noise can have a significant effect in the ability of a comparator to accurately measure and
+detect whether input signals exceed the reference threshold levels, indicating an overrange condition. The
+device is susceptible to external noise, although the 50-µs and 100-µs delay settings are can mitigate the impact
+of noise based on the effective averaging achieved in these modes. The obvious effect that external noise can
+have on the operation of a comparator is to cause a false alert condition. If a comparator detects a large noise
+transient coupled into the signal, the device can interpret this transient as an overrange condition.
+External filtering can help reduce the amount of noise that reaches the comparator inputs, and can reduce the
+likelihood of a false alert from occurring. The tradeoff to adding this noise filter is increased comparator response
+time, because of the input signal being filtered as well as the noise. Figure 7-9 shows the implementation of an
+input filter for the device.
+
+                                                                  +2.7 V to 5.5 V
+                                                CBYPASS
+                                                 0.1 µF
+
+
+
+
+                                                                      VS                         INA300-Q1             RPull-up
+                                                                                                                       10 k
+                   Power Supply
+                                                                                                    ENABLE
+                   (0 V to 36 V)
+
+
+                                                      IN+                                             LATCH
+                                                                  +
+
+                               RFILTER                                                                ALERT
+                                                                           CMP
+                                ”100
+                                          CFILTER     IN±
+                                                                  ±                                    LIMIT
+
+
+                                                                                                      DELAY
+                       Load
+                                                            HYS             GND                                       RLIMIT
+
+
+
+
+                                                                                 Copyright © 2016, Texas Instruments Incorporated
+
+
+                                                    Figure 7-9. Input Filter
+
+Limiting the amount of input resistance used in this filter is important because this resistance can have a
+significant effect on the input signal that reaches the device input pins resulting from the device input bias
+currents. A typical system implementation involves placing the current-sensing resistor near the device so the
+traces are short and the trace impedance is small. This layout helps reduce the ability of coupling additional
+noise into the measurement. Under these conditions, the characteristics of the input bias currents have minimal
+effect on device performance.
+As shown in Figure 7-10, the input bias currents increase in opposite directions when the differential input
+voltage increases. This increase results from the design of the device, which allows common-mode input
+voltages to far exceed the device supply voltage range. With input filter resistors now placed in series with
+these unequal input bias currents, there are unequal voltage drops developed across the input resistors. The
+difference between the two drops appears as an added signal that (in this case) subtracts from the voltage
+developed across the current-sensing resistor, reducing the signal that reaches the device input terminals.
+Smaller value input resistors reduce this effect of signal attenuation to allow for a more accurate measurement.
+
+
+
+
+20    Submit Document Feedback                                                                           Copyright © 2021 Texas Instruments Incorporated
+
+                                                    Product Folder Links: INA300
+
+=== PAGE 21 ===
+                                                                                                                                                                  INA300
+www.ti.com                                                                                                                   SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+                                                                        30
+                                                                        25
+                                                                        20
+
+
+
+
+                                             Input Bias Current (µA)
+                                                                                                       IB+
+                                                                        15
+                                                                        10
+                                                                         5
+                                                                         0
+                                                                                                             IB-
+                                                                        ±5
+                                                                       ±10
+                                                                       ±15
+                                                                       ±20
+                                                                             0      50           100               150     200       250
+                                                                                         Differential Input Voltage (mV)              C027
+
+
+
+                                 Figure 7-10. Input Bias Current vs Differential Input Voltage
+
+For example, with a differential voltage of 10 mV developed across a current-sensing resistor and using 100-Ω
+resistors, the differential signal that reaches the device is 9.8 mV. A measurement error of 2% is created as a
+result of the external input filter resistors. Using 10-Ω input filter resistors instead of the 100-Ω resistors reduces
+this added error from 2% to 0.2%.
+7.4.4 Using the INA300 INA300 With Common-Mode Transients Above 36 V
+With a small amount of additional circuitry, the device can be used in circuits subject to transients higher than
+36 V. Use only zener diodes or zener-type transient absorbers (sometimes referred to as Transzorbs). Any
+other type of transient absorber has an unacceptable time delay. Start by adding a pair of resistors, as shown
+in Figure 7-11, as a working impedance for the zener diode. Keeping these resistors as small as possible is
+best, preferably 100 Ω or less. Larger values can be used with an additional error induced resulting from a
+reduced signal that reaches the device input terminals. Because this circuit limits only short-term transients,
+many applications are satisfied with a 100-Ω resistor along with conventional zener diodes of the lowest power
+rating available. This combination uses the least amount of board space. These diodes can be found in SOT-523
+or SOD-523 packages.
+                                                                                                 +2.7 V to 5.5 V
+                                                                                  CBYPASS
+                                                                                   0.1 µF
+
+
+
+
+                                                                                                     VS                          TI Device        RPull-up
+                                                                                                                                                  10 k
+                      Power Supply
+                                                                                                                                  ENABLE
+                      (0 V to 36 V)
+
+
+                                                                                     IN+                                           LATCH
+                                                                                                 +
+
+                                  RPROTECT                                                                                         ALERT
+                                                                                                          CMP
+                                    ≤100 Ω
+                                                                                     IN–
+                                                                                                 –                                   LIMIT
+
+
+                                                                                                                                   DELAY
+                          Load
+                                                                                           HYS               GND                                 RLIMIT
+
+
+
+
+                                                                             Figure 7-11. Transient Protection
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                                                              Submit Document Feedback   21
+                                                                                  Product Folder Links: INA300
+
+=== PAGE 22 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                       www.ti.com
+
+
+8 Application and Implementation
+                                                                     Note
+      Information in the following applications sections is not part of the TI component specification,
+      and TI does not warrant its accuracy or completeness. TI’s customers are responsible for
+      determining suitability of components for their purposes, as well as validating and testing their design
+      implementation to confirm system functionality.
+
+8.1 Application Information
+The INA300 INA300 is designed to enable configuration for detecting overcurrent conditions in an application.
+This device is individually targeted towards overcurrent detection of a single threshold. However, this device can
+be paired with additional devices and circuitry to create more complex monitoring functional blocks.
+8.2 Typical Applications
+8.2.1 Unidirectional Operation
+                                CBYPASS          2.7 V to 5.5 V
+                                 0.1 F
+
+
+
+
+                                                     VS                                  RPULL-UP
+                                                                                         10 k
+                                                                          TI Device
+                                                                                                          Processor
+                    Power Supply
+                    (0 V to 36 V)                                           ENABLE
+                                                                                                        GPIO
+
+                                     IN+                                     LATCH
+                                                                                                        GPIO
+                                                 +
+                                                                             ALERT
+                                                      CMP                                               GPIO
+                                     IN–
+                                                 –                            LIMIT
+                                                                                                         DAC
+
+                                                                             DELAY
+                       Load
+                                           HYS            GND                            RLIMIT
+
+
+
+
+                                    Figure 8-1. Unidirectional Application Schematic
+
+8.2.1.1 Design Requirements
+The INA300 device measures current through a resistive shunt with current flowing in one direction, enabling
+detection of an overcurrent event only when the differential input voltage exceeds the threshold limit.
+8.2.1.2 Detailed Design Procedure
+Figure 8-1 shows the basic connections of the INA300 device. The input terminals, IN+ and IN–, must be
+connected as closely as possible to the current-sensing resistor to minimize any resistance in series with
+the shunt resistance. Additional resistance between the current-sensing resistor and input terminals can result
+in errors in the measurement. When input current flows through this external input resistance, the voltage
+developed across the shunt resistor can differ from the voltage reaching the input terminals.
+
+
+
+
+22    Submit Document Feedback                                                                      Copyright © 2021 Texas Instruments Incorporated
+
+                                                          Product Folder Links: INA300
+
+=== PAGE 23 ===
+                                                                                                                                        INA300
+www.ti.com                                                                                          SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+
+8.2.1.3 Application Curve
+Figure 8-2 shows the alert response transitioning from a high to a low state following the input signal exceeding
+the limit threshold voltage. The time required for the output to respond varies as a result of when the input signal
+crosses the threshold limit voltage relative to where in the continuous running internal 10-µs comparison window
+the overrange condition occurs. In Figure 8-2, the output response varies from roughly 2 µs to approximately
+12 µs when the input exceeds the threshold level. This variance is a result of where in the 10-µs comparison
+window the overrange event occurs. If the overrange event occurs late in the 10-µs comparison window and
+is large enough to average the entire window measurement up above the threshold level, the alert appears to
+respond very quickly. If the alert occurs late in the 10-µs comparison window and is not large enough to average
+the entire window measurement up above the threshold level, the alert does not appear until the next 10-µs
+comparison window completes, assuming the input signal remains above the threshold for the entire duration.
+
+
+                                            Input Voltage
+
+
+                                              (5 mV/div)
+                                                                                  Limit Threshold
+
+
+
+
+                                              Alert
+
+                                            (1 V/div)
+
+
+
+
+                                                                       Time (2 µs/div)
+                                                                                                          C020
+
+
+                                                            Figure 8-2. Alert Response
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                                  Submit Document Feedback      23
+                                                              Product Folder Links: INA300
+
+=== PAGE 24 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                   www.ti.com
+
+8.2.2 Bidirectional Operation
+                                                   CBYPASS
+                                                   0.1 µF
+                                                                       +2.7 V to 5.5 V
+
+                                                                   VS                RPull-up
+                                                                                     10 k
+                                                      IN+
+                                                             +
+                                                                                         OCP+
+                                                                 CMP
+                          Power Supply                IN-
+                          (0 V to 36 V)                      -
+                                                                          LIMIT
+                                                             GND
+
+
+                                                   CBYPASS                                                Output
+                    Current
+                                                   0.1 µF              +2.7 V to 5.5 V
+
+
+                                                                   VS                RPull-up
+                                                                                     10 k
+                                                      IN+
+                               Load                          +
+                                                                 CMP
+                                                      IN-                                OCP-
+                                                             -
+                                                                          LIMIT
+                                                             GND
+
+
+
+
+                                          Figure 8-3. Bidirectional Application
+
+8.2.2.1 Design Requirements
+Although the INA300 device is only able to measure current through a current-sensing resistor flowing in one
+direction, a second INA300 INA300 device can be used to create a bidirectional monitor.
+8.2.2.2 Detailed Design Procedure
+With the input terminals of a second INA300 device reversed across the same current-sensing resistor, the
+second INA300 device is now able to detect current flowing in the other direction relative to the first device, as
+shown in Figure 8-3. The outputs of each INA300 device connect to an AND gate to detect if either of the limit
+threshold levels are exceeded. The output of the AND gate is high if neither overcurrent limit thresholds are
+exceeded. A low output state of the AND gate indicates that either the positive overcurrent limit or the negative
+overcurrent limit are surpassed.
+                                  Table 8-1. Bidirectional Overcurrent Output Status
+                         OCP STATUS                                                              OUTPUT
+                              OCP+                                                                   0
+                              OCP–                                                                   0
+                              No OCP                                                                 1
+
+
+
+
+24    Submit Document Feedback                                                                  Copyright © 2021 Texas Instruments Incorporated
+
+                                                 Product Folder Links: INA300
+
+=== PAGE 25 ===
+                                                                                                                                                 INA300
+www.ti.com                                                                                                   SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+
+8.2.2.3 Application Curve
+Figure 8-4 illustrates two INA300 INA300 devices being used in a bidirectional configuration and an output
+control circuit to detect if one of the two alerts is exceeded.
+
+
+
+                                                   Output
+
+                                                  (1 V/div)
+
+
+
+                                                                                            Positive Limit
+                                                     Input
+                                                               0V
+                                                  (5 mV/div)
+                                                                            Negtive Limit
+
+
+                                                                            Time (5 ms/div)
+
+                                                                                                                   C024
+
+
+                                             Figure 8-4. Bidirectional Application Curve
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                                           Submit Document Feedback      25
+                                                                Product Folder Links: INA300
+
+=== PAGE 26 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                          www.ti.com
+
+8.2.3 Window Comparator
+                                               CBYPASS
+                                                0.1µF
+                                                                   +2.7 V to 5.5 V
+
+                                                               VS                    RPull-up
+                                                                                     10 k
+                                                  IN+
+                                                         +
+                                                                                      OCP+
+                                                             CMP
+                     Power Supply                 IN-
+                     (0 V to 36 V)                       -
+                                                                     LIMIT
+                                                         GND
+
+
+                                                                                                                Output
+                                               CBYPASS
+                                               0.1 µF              +2.7 V to 5.5 V
+
+
+                                                               VS                    RPull-up
+                                                                                     10 k
+                                                  IN+
+                         Load                            +
+                                                             CMP
+                                                  IN-                                           OCP-
+                                                         -
+                                                                     LIMIT
+                                                         GND
+
+
+
+
+                                       Figure 8-5. Window Comparator Application
+
+8.2.3.1 Design Requirements
+The INA300 device can be used to create a window comparator function, detecting whether the current being
+monitored is within a programmed range or has fallen outside of the expected operating region.
+8.2.3.2 Detailed Design Procedure
+Figure 8-5 shows how the window comparator function is setup using two INA300 devices. The input terminals
+of each INA300 device are connected to the same current-sensing resistor. The limit threshold for the top device
+is set to the upper limit of the window range. The bottom device limit threshold is set to the desired lower limit of
+the range. With a logic inverter placed at the output of the device monitoring the lower limit, the OCP– signal is
+high when the input signal is above the lower limit threshold. The OCP+ signal is high when the input signal is
+below the upper limit threshold. A high value at the output (output of the AND gate) indicates that the monitored
+current is operating within the desired window range.
+                                       Table 8-2. Window Comparator Output Status
+                      INPUT CONDITION                                                             OUTPUT STATUS
+                          Above range                                                                       0
+                          Below range                                                                       0
+                            In range                                                                        1
+
+
+
+
+26    Submit Document Feedback                                                                         Copyright © 2021 Texas Instruments Incorporated
+
+                                                  Product Folder Links: INA300
+
+=== PAGE 27 ===
+                                                                                                                                        INA300
+www.ti.com                                                                                          SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+
+8.2.3.3 Application Curve
+Figure 8-6 shows the output waveform from the device window comparator application. In Figure 8-6, the output
+signal is high when OCP– is low (the input signal is above the lower limit) and when OCP+ is high (the input
+signal is below the upper limit). If the signal rises above the upper limit or drops below the lower limit, the
+corresponding OCP output changes state, causing the state of the output (following the AND gate) to change to
+zero to indicate an out-of-range condition.
+
+
+                                                                  Output
+                                             Output                            OCP-
+                                            (5 V/div)
+                                                                OCP+
+                                                                                      Upper Limit
+
+                                               Input
+
+                                            (5 mV/div)
+
+                                                                 Lower Limit
+
+                                                                    Time (2 ms/div)
+
+                                                                                                          C023
+
+
+                                                         Figure 8-6. Output Waveform
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                                  Submit Document Feedback      27
+                                                            Product Folder Links: INA300
+
+=== PAGE 28 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                    www.ti.com
+
+
+9 Power Supply Recommendations
+The INA300 device input circuitry can accurately measure signals on common-mode voltages beyond the
+power-supply voltage, VS. For example, the voltage applied to the VS power-supply terminal can be 5 V, whereas
+the load power-supply voltage being monitored (VCM) can be as high as 36 V. Note that the INA300 device can
+withstand the full –0.3 V to +36 V range at the input terminals, regardless of whether the device has power
+applied or not.
+Power-supply bypass capacitors are required for stability and must be placed as closely as possible to the
+supply and ground terminals of the device. A typical value for this supply bypass capacitor is 0.1 µF. Applications
+with noisy or high-impedance power supplies may require additional decoupling capacitors to reject power-
+supply noise.
+
+
+
+
+28    Submit Document Feedback                                                   Copyright © 2021 Texas Instruments Incorporated
+
+                                               Product Folder Links: INA300
+
+=== PAGE 29 ===
+                                                                                                                                    INA300
+www.ti.com                                                                                      SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+
+10 Layout
+10.1 Layout Guidelines
+•    The power-supply bypass capacitor must be placed as closely as possible to the supply and ground
+     terminals. The recommended value of this bypass capacitor is 0.1 µF. Additional decoupling capacitance
+     can be added to compensate for noisy or high-impedance power supplies.
+•    The connection of RLIMIT to the ground terminal must be made as direct as possible to limit additional
+     capacitance on this node. Routing this connection must be limited to the same plane if possible avoiding vias
+     to internal planes. If the routing cannot be made on the same plane and must pass through vias, ensure that
+     a path is routed from the RLIMIT back to the ground terminal and that the RLIMIT is not connected directly to a
+     ground plane.
+•    The DELAY terminal must be either connected directly to ground, directly to supply, or left completely
+     floating. Additional external resistors must not be connected to this terminal. If a resistance is required by
+     the application to be placed in series with either the supply or ground connection to the DELAY terminal, this
+     resistance must be limited to 1 kΩ so as to not conflict with the internal level detection circuitry.
+•    The HYS terminal must be either connected directly to ground, directly to supply, or left completely floating.
+     Additional external resistors must not be connected to this terminal. If a resistance is required by the
+     application to be placed in series with either the supply or ground connections to the HYS terminal, this
+     resistance must be limited to 1 kΩ so as to not conflict with the internal level detection circuitry.
+•    The open-drain output pin is recommended to be pulled up to the supply voltage rail through a 10-kΩ pull-up
+     resistor.
+10.2 Layout Example
+
+
+
+                                                            VIA to Power or Ground Plane
+
+                                                            VIA to Internal Layer
+
+
+
+                                                   IN+                        HYS
+                          Kelvin Connection                                                                                 Supply Voltage
+                                                   IN-                            VS
+
+
+                                                  LIMIT                       GND
+
+
+                                                   EN                        DELAY                                 Supply Bypass
+                                                                                                                     Capacitor
+                                                  ALERT                      LATCH
+
+
+
+
+                                                                           Pull-Up Resistor
+
+                                                                            Limit Resistor
+
+
+                                                                           Alert Signal Trace
+
+
+                                                         Digital Control Traces
+      NOTE: Connect the limit resistor directly to the GND terminal.
+
+                                     Figure 10-1. Recommended Layout for WSON Package
+Copyright © 2021 Texas Instruments Incorporated                                                              Submit Document Feedback        29
+                                                           Product Folder Links: INA300
+
+=== PAGE 30 ===
+INA300
+SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021                                                                                  www.ti.com
+
+
+
+
+                                                     VIA to Power or Ground Plane
+
+                                                     VIA to Internal Layer
+
+
+
+                                            IN+                                          HYS
+                     Kelvin Connection                                                                                     Supply Voltage
+                                            IN-                                          VS
+
+
+                                           LIMIT                                         GND
+
+
+                                            EN                                         DELAY                     Supply Bypass
+                                                                                                                   Capacitor
+                                          ALERT                                        LATCH
+
+
+
+
+                                                                    Pull-Up Resistor
+
+                                                                     Limit Resistor
+
+
+                                                                    Alert Signal Trace
+
+
+                                                  Digital Control Traces
+     NOTE: Connect the limit resistor directly to the GND terminal.
+
+                                 Figure 10-2. Recommended Layout for VSSOP Package
+
+
+
+
+30    Submit Document Feedback                                                                 Copyright © 2021 Texas Instruments Incorporated
+
+                                                           Product Folder Links: INA300
+
+=== PAGE 31 ===
+                                                                                                                                   INA300
+www.ti.com                                                                                 SBOS613C – FEBRUARY 2014 – REVISED JUNE 2021
+
+
+11 Device and Documentation Support
+11.1 Documentation Support
+11.1.1 Related Documentation
+For related documentation see the following:
+•    INA300EVM User's Guide (SBAU220).
+11.2 Receiving Notification of Documentation Updates
+To receive notification of documentation updates, navigate to the device product folder on ti.com. Click on
+Subscribe to updates to register and receive a weekly digest of any product information that has changed. For
+change details, review the revision history included in any revised document.
+11.3 Support Resources
+TI E2E™ support forums are an engineer's go-to source for fast, verified answers and design help — straight
+from the experts. Search existing answers or ask your own question to get the quick design help you need.
+Linked content is provided "AS IS" by the respective contributors. They do not constitute TI specifications and do
+not necessarily reflect TI's views; see TI's Terms of Use.
+11.4 Trademarks
+TI E2E™ is a trademark of Texas Instruments.
+All trademarks are the property of their respective owners.
+11.5 Electrostatic Discharge Caution
+                    This integrated circuit can be damaged by ESD. Texas Instruments recommends that all integrated circuits be handled
+                    with appropriate precautions. Failure to observe proper handling and installation procedures can cause damage.
+                    ESD damage can range from subtle performance degradation to complete device failure. Precision integrated circuits may
+                    be more susceptible to damage because very small parametric changes could cause the device not to meet its published
+                    specifications.
+
+
+11.6 Glossary
+ TI Glossary             This glossary lists and explains terms, acronyms, and definitions.
+
+12 Mechanical, Packaging, and Orderable Information
+The following pages include mechanical packaging and orderable information. This information is the most
+current data available for the designated devices. This data is subject to change without notice and revision of
+this document. For browser-based versions of this data sheet, refer to the left-hand navigation.
+
+
+
+
+Copyright © 2021 Texas Instruments Incorporated                                                            Submit Document Feedback          31
+                                                        Product Folder Links: INA300
+
+=== PAGE 32 ===
+                                                                                                                                                                     PACKAGE OPTION ADDENDUM
+
+       www.ti.com                                                                                                                                                                                                   11-Sep-2026
+
+
+
+
+PACKAGING INFORMATION
+
+       Orderable part number          Status     Material type      Package | Pins      Package qty | Carrier       RoHS             Lead finish/               MSL rating/          Op temp (°C)               Part marking
+                                        (1)            (2)                                                            (3)            Ball material              Peak reflow                                           (6)
+                                                                                                                                          (4)                       (5)
+
+           INA300AIDGSR               Active      Production      VSSOP (DGS) | 10       2500 | LARGE T&R            Yes           NIPDAUAG | SN         Level-1-260C-UNLIM            -40 to 125                   12T6
+          INA300AIDGSR.A              Active      Production      VSSOP (DGS) | 10       2500 | LARGE T&R            Yes                  SN             Level-1-260C-UNLIM            -40 to 125                   12T6
+          INA300AIDGSR.B              Active      Production      VSSOP (DGS) | 10       2500 | LARGE T&R            Yes                  SN             Level-1-260C-UNLIM            -40 to 125                   12T6
+           INA300AIDGST              Obsolete     Production      VSSOP (DGS) | 10                 -                   -                Call TI                   Call TI              -40 to 125                   12T6
+           INA300AIDSQR               Active      Production       WSON (DSQ) | 10       3000 | LARGE T&R            Yes               NIPDAU           Level-2-260C-1 YEAR            -40 to 125                    SKD
+          INA300AIDSQR.A              Active      Production       WSON (DSQ) | 10       3000 | LARGE T&R            Yes               NIPDAU           Level-2-260C-1 YEAR            -40 to 125                    SKD
+          INA300AIDSQR.B              Active      Production       WSON (DSQ) | 10       3000 | LARGE T&R            Yes               NIPDAU           Level-2-260C-1 YEAR            -40 to 125                    SKD
+         INA300AIDSQRG4               Active      Production       WSON (DSQ) | 10       3000 | LARGE T&R            Yes               NIPDAU           Level-2-260C-1 YEAR            -40 to 125                    SKD
+        INA300AIDSQRG4.A              Active      Production       WSON (DSQ) | 10       3000 | LARGE T&R            Yes               NIPDAU           Level-2-260C-1 YEAR            -40 to 125                    SKD
+        INA300AIDSQRG4.B              Active      Production       WSON (DSQ) | 10       3000 | LARGE T&R            Yes               NIPDAU           Level-2-260C-1 YEAR            -40 to 125                    SKD
+
+(1)
+      Status: For more details on status, see our product life cycle.
+
+(2)
+   Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance,
+reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional
+waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.
+
+(3)
+      RoHS values: Yes, No, RoHS Exempt. See the TI RoHS Statement for additional information and value definition.
+
+(4)
+   Lead finish/Ball material: Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum
+column width.
+
+(5)
+  MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown.
+Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.
+
+(6)
+      Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.
+
+Multiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a "~" will appear on a part. If a line is indented then it is a continuation of the previous line and the two
+combined represent the entire part marking for that device.
+
+Important Information and Disclaimer:The information provided on this page represents TI's knowledge and belief as of the date that it is provided. TI bases its knowledge and belief on information provided by third parties, and
+makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. TI has taken and continues to take reasonable steps to provide representative
+
+
+                                                                                                          Addendum-Page 1
+
+=== PAGE 33 ===
+                                                                                                                                                                      PACKAGE OPTION ADDENDUM
+
+    www.ti.com                                                                                                                                                                                           11-Sep-2026
+
+
+
+
+and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers
+and other limited information may not be available for release.
+
+In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.
+
+
+OTHER QUALIFIED VERSIONS OF INA300 :
+
+• Automotive : INA300-Q1
+
+NOTE: Qualified Version Definitions:
+
+        • Automotive - Q100 devices qualified for high-reliability automotive applications targeting zero defects
+
+
+
+
+                                                                                                          Addendum-Page 2
+
+=== PAGE 34 ===
+                                                                               PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                                                       18-Sep-2026
+
+
+
+TAPE AND REEL INFORMATION
+
+       REEL DIMENSIONS                                                                      TAPE DIMENSIONS
+                                                                                       K0         P1
+
+
+
+                                                                                                                         B0 W
+                                        Reel
+                                      Diameter
+                                                                                    Cavity             A0
+                                                                A0   Dimension designed to accommodate the component width
+                                                                B0   Dimension designed to accommodate the component length
+                                                                K0   Dimension designed to accommodate the component thickness
+                                                                W    Overall width of the carrier tape
+                                                                P1   Pitch between successive cavity centers
+
+
+                                       Reel Width (W1)
+                              QUADRANT ASSIGNMENTS FOR PIN 1 ORIENTATION IN TAPE
+
+                                                                                                        Sprocket Holes
+
+
+                                                 Q1        Q2          Q1    Q2
+
+                                                 Q3        Q4          Q3    Q4                    User Direction of Feed
+
+
+
+                                                            Pocket Quadrants
+
+
+*All dimensions are nominal
+             Device           Package Package Pins              SPQ       Reel   Reel   A0                     B0         K0     P1     W     Pin1
+                               Type Drawing                             Diameter Width (mm)                   (mm)       (mm)   (mm)   (mm) Quadrant
+                                                                          (mm) W1 (mm)
+     INA300AIDGSR             VSSOP     DGS           10        2500        330.0        12.4          5.25   3.35       1.25   8.0    12.0    Q1
+     INA300AIDSQR             WSON      DSQ           10        3000        180.0           8.4        2.3     2.3       1.15   4.0    8.0     Q2
+     INA300AIDSQR             WSON      DSQ           10        3000        180.0           8.4        2.3     2.3       1.15   4.0    8.0     Q2
+    INA300AIDSQRG4            WSON      DSQ           10        3000        180.0           8.4        2.3     2.3       1.15   4.0    8.0     Q2
+
+
+
+
+                                                                      Pack Materials-Page 1
+
+=== PAGE 35 ===
+                                                                PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                              18-Sep-2026
+
+
+
+ TAPE AND REEL BOX DIMENSIONS
+
+
+
+
+                                                               Width (mm)
+                                                                              H
+
+
+
+
+                      W                                   L
+
+
+
+
+*All dimensions are nominal
+             Device           Package Type   Package Drawing   Pins         SPQ    Length (mm)   Width (mm)   Height (mm)
+      INA300AIDGSR              VSSOP             DGS           10          2500      366.0        364.0         50.0
+      INA300AIDSQR               WSON             DSQ           10          3000      210.0        185.0         35.0
+      INA300AIDSQR               WSON             DSQ           10          3000      210.0        185.0         35.0
+    INA300AIDSQRG4               WSON             DSQ           10          3000      210.0        185.0         35.0
+
+
+
+
+                                                        Pack Materials-Page 2
+
+=== PAGE 36 ===
+                                                                                                                   PACKAGE OUTLINE
+ DSQ0010A                                                      SCALE 5.000
+                                                                                                           WSON - 0.8 mm max height
+                                                                                                                   PLASTIC SMALL OUTLINE - NO LEAD
+
+
+
+
+                                                              2.1
+                                          B                                                    A
+                                                              1.9
+
+
+
+                       PIN 1 INDEX AREA
+
+
+                                                                                               2.1
+                                                                                               1.9
+
+
+
+
+                                 0.8                                                                  C
+                                 0.7
+
+                                                                                                             SEATING PLANE
+                                0.05
+                                0.00                                                                        0.08 C
+
+
+
+
+                                                           0.9 0.1
+                             EXPOSED                        SYMM
+                          THERMAL PAD                                                                                             (0.2) TYP
+
+                                              5                                       6
+
+
+
+
+                                                                       11                 SYMM
+                          2X 1.6
+                                                                                                   1.5 0.1
+
+
+                                   8X 0.4
+
+                                              1
+                                                                                          10
+                                                                                                           0.25
+                                       PIN 1 ID                                                      10X
+                                                                                                           0.15
+                                                                  0.4
+                                                              10X                                           0.1     C A B
+                                                                  0.2
+                                                                                                            0.05
+
+
+
+                                                                                                                                  4218906/A 04/2019
+
+NOTES:
+
+1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+   per ASME Y14.5M.
+2. This drawing is subject to change without notice.
+3. The package thermal pad must be soldered to the printed circuit board for thermal and mechanical performance.
+
+
+
+
+                                                                             www.ti.com
+
+=== PAGE 37 ===
+                                                                                        EXAMPLE BOARD LAYOUT
+ DSQ0010A                                                                                         WSON - 0.8 mm max height
+                                                                                                          PLASTIC SMALL OUTLINE - NO LEAD
+
+
+
+
+                                                                     (0.9)                  SEE SOLDER MASK
+                                     10X (0.5)                                              DETAIL
+                                                                    SYMM
+
+                                      10X (0.2) 1                                            10
+
+
+                                                                                                      (1.5)
+                                   8X (0.4)                              11                  SYMM
+
+                                                                                                  (0.5)
+                               (R0.05) TYP
+
+                                                  5                                          6
+
+
+                                    ( 0.2) TYP
+                                            VIA                      (1.9)
+
+                                                      LAND PATTERN EXAMPLE
+                                                         EXPOSED METAL SHOWN
+                                                              SCALE: 20X
+
+
+
+
+                                                                                          0.07 MIN
+                         0.07 MAX                                                     ALL AROUND
+                     ALL AROUND
+                                                                                                                     METAL UNDER
+                                                         METAL EDGE                                                  SOLDER MASK
+
+
+                EXPOSED METAL
+                                                          SOLDER MASK             EXPOSED                            SOLDER MASK
+                                                          OPENING                   METAL                            OPENING
+
+
+                                  NON SOLDER MASK
+                                      DEFINED                                             SOLDER MASK DEFINED
+                                    (PREFERRED)
+
+                                                          SOLDER MASK DETAILS
+                                                                                                                             4218906/A 04/2019
+NOTES: (continued)
+
+4. This package is designed to be soldered to a thermal pad on the board. For more information, see Texas Instruments literature
+   number SLUA271 (www.ti.com/lit/slua271).
+5. Vias are optional depending on application, refer to device data sheet. If any vias are implemented, refer to their locations shown
+   on this view. It is recommended that vias under paste be filled, plugged or tented.
+
+
+
+
+                                                                        www.ti.com
+
+=== PAGE 38 ===
+                                                                               EXAMPLE STENCIL DESIGN
+ DSQ0010A                                                                                 WSON - 0.8 mm max height
+                                                                                                PLASTIC SMALL OUTLINE - NO LEAD
+
+
+
+
+                                   10X (0.5)
+                                                               (0.85)
+
+
+                                 10X (0.2)     1                                     10
+
+
+
+                             8X (0.4)                               11                SYMM
+                                                                                               (1.38)
+
+                             (R0.05) TYP
+
+
+                                               5                                     6
+
+                                                               SYMM
+
+
+                                                                (1.9)
+
+
+
+
+                                                    SOLDER PASTE EXAMPLE
+                                                   BASED ON 0.125 MM THICK STENCIL
+                                                             SCALE: 20X
+
+                                                    EXPOSED PAD 11
+                                  87% PRINTED SOLDER COVERAGE BY AREA UNDER PACKAGE
+
+
+
+
+                                                                                                                   4218906/A 04/2019
+
+NOTES: (continued)
+
+6. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+  design recommendations.
+
+
+
+
+                                                                  www.ti.com
+
+=== PAGE 39 ===
+                                                                                                           PACKAGE OUTLINE
+DGS0010A                                                        SCALE 3.200
+                                                                                                      VSSOP - 1.1 mm max height
+                                                                                                                   SMALL OUTLINE PACKAGE
+
+
+
+
+                                                                                                                            C
+                                        5.05
+                                             TYP                                                           SEATING PLANE
+                                        4.75
+
+             A                                  PIN 1 ID                                                                0.1 C
+                                                AREA
+
+                                                                                         8X 0.5
+                                                                                  10
+                    1
+
+           3.1
+           2.9                                                                           2X
+          NOTE 3                                                                          2
+
+
+                    5
+                                                                              6
+                                                                                              0.27
+                                                                                       10X
+                                                                                              0.17
+                                          3.1                                                  0.1   C A   B              1.1 MAX
+                        B
+                                          2.9
+                                        NOTE 4
+
+
+
+
+                                                                                       0.23
+                                                                                            TYP
+                                        SEE DETAIL A                                   0.13
+
+
+
+
+                                                                                         0.25
+                                                                                  GAGE PLANE
+
+
+
+
+                                                                                                                  0.7                    0.15
+                                                                                       0 -8                                              0.05
+                                                                                                                  0.4
+
+                                                                                                                 DETAIL A
+                                                                                                                  TYPICAL
+
+
+                                                                                                                                4221984/A 05/2015
+
+NOTES:
+
+1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+   per ASME Y14.5M.
+2. This drawing is subject to change without notice.
+3. This dimension does not include mold flash, protrusions, or gate burrs. Mold flash, protrusions, or gate burrs shall not
+   exceed 0.15 mm per side.
+4. This dimension does not include interlead flash. Interlead flash shall not exceed 0.25 mm per side.
+5. Reference JEDEC registration MO-187, variation BA.
+
+
+
+
+                                                                              www.ti.com
+
+=== PAGE 40 ===
+                                                                                EXAMPLE BOARD LAYOUT
+DGS0010A                                                                                VSSOP - 1.1 mm max height
+                                                                                                          SMALL OUTLINE PACKAGE
+
+
+
+
+                                                10X (1.45)
+                             10X (0.3)                           SYMM                           (R0.05)
+                                            1                                                   TYP
+                                                                                          10
+
+                                                                                               SYMM
+
+
+
+                           8X (0.5)         5                                             6
+
+
+                                                                  (4.4)
+
+
+                                                     LAND PATTERN EXAMPLE
+                                                              SCALE:10X
+
+
+
+
+                SOLDER MASK                                               METAL UNDER                     SOLDER MASK
+                                                 METAL                                                    OPENING
+                OPENING                                                   SOLDER MASK
+
+
+
+
+                                      0.05 MAX                                                0.05 MIN
+                                      ALL AROUND                                              ALL AROUND
+
+                             NON SOLDER MASK                                            SOLDER MASK
+                                 DEFINED                                                  DEFINED
+
+                                                      SOLDER MASK DETAILS
+                                                             NOT TO SCALE
+
+
+
+
+                                                                                                                4221984/A 05/2015
+NOTES: (continued)
+
+6. Publication IPC-7351 may have alternate designs.
+7. Solder mask tolerances between and around signal pads can vary based on board fabrication site.
+
+
+
+
+                                                                www.ti.com
+
+=== PAGE 41 ===
+                                                                               EXAMPLE STENCIL DESIGN
+DGS0010A                                                                                VSSOP - 1.1 mm max height
+                                                                                                         SMALL OUTLINE PACKAGE
+
+
+
+
+                                                10X (1.45)
+                                                                 SYMM                           (R0.05) TYP
+                              10X (0.3)
+                                            1
+                                                                                           10
+
+                                                                                                SYMM
+                                 8X (0.5)
+
+                                            5                                              6
+
+                                                                  (4.4)
+
+
+
+                                                     SOLDER PASTE EXAMPLE
+                                                   BASED ON 0.125 mm THICK STENCIL
+                                                              SCALE:10X
+
+
+
+
+                                                                                                                  4221984/A 05/2015
+NOTES: (continued)
+
+8. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+   design recommendations.
+9. Board assembly site may have different recommendations for stencil design.
+
+
+
+
+                                                                 www.ti.com
+
+=== PAGE 42 ===
+                                         IMPORTANT NOTICE AND DISCLAIMER
+TI PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATASHEETS), DESIGN RESOURCES (INCLUDING REFERENCE
+DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, WEB TOOLS, SAFETY INFORMATION, AND OTHER RESOURCES “AS IS”
+AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING WITHOUT LIMITATION ANY
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF THIRD
+PARTY INTELLECTUAL PROPERTY RIGHTS.
+These resources are intended for skilled developers designing with TI products. You are solely responsible for (1) selecting the appropriate
+TI products for your application, (2) designing, validating and testing your application, and (3) ensuring your application meets applicable
+standards, and any other safety, security, regulatory or other requirements.
+These resources are subject to change without notice. TI grants you permission to use these resources only for development of an
+application that uses the TI products described in the resource. Other reproduction and display of these resources is prohibited. No license
+is granted to any other TI intellectual property right or to any third party intellectual property right. TI disclaims responsibility for, and you fully
+indemnify TI and its representatives against any claims, damages, costs, losses, and liabilities arising out of your use of these resources.
+TI’s products are provided subject to TI’s Terms of Sale, TI’s General Quality Guidelines, or other applicable terms available either on
+ti.com or provided in conjunction with such TI products. TI’s provision of these resources does not expand or otherwise alter TI’s applicable
+warranties or warranty disclaimers for TI products. Unless TI explicitly designates a product as custom or customer-specified, TI products
+are standard, catalog, general purpose devices.
+TI objects to and rejects any additional or different terms you may propose.
+IMPORTANT NOTICE
+
+                                                Copyright © 2026, Texas Instruments Incorporated
+                                                                Last updated 10/2025

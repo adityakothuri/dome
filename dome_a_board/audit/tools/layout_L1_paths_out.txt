@@ -1,0 +1,533 @@
+L1_layout_power, section G: DC current paths on the routed copper.
+Run from the repo root:  timeout 600 .venv/bin/python audit/tools/layout_L1_paths.py > audit/tools/layout_L1_paths_out.txt
+Needs audit/tools/_L1_cache/geom.json (made by layout_L1_export.py with kipython).
+Design currents: the `i` field of each net in state/intent_netlist.yaml (printed per path).
+Capacity: IPC-2221B closed form I = k dT^0.44 A^0.725 (A in mil^2; k 0.048 outer, 0.024 inner). The IPC-2152 charts are
+not on file: the column "cons" applies the inner-layer k to every layer as the conservative stand-in (ASSUMED).
+dT = 20 K (45 C sealed-box air + 20 K = 65 C copper, under the CSS2H 70 C terminal rating, css2h-2512.pdf p.1).
+
+copper thickness from the board stack-up: F.Cu 70.0 um, In1.Cu 15.2 um, In2.Cu 15.2 um, In3.Cu 15.2 um, In4.Cu 15.2 um, B.Cu 70.0 um
+
+### PV_CONN_P J201.3 -> F201.1   [net PV_CONN_P, grid 0.1 mm, 25665 nodes, 0.2 s]
+  terminals: J201.3 +7.40 A, F201.1 -7.40 A
+  terminal voltages (mV, ref = last): J201.3 16.17, F201.1 0.00
+  copper loss 119.6 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  3.91 mm (contour  4.57 mm) carries  7.40 A; IPC-2221B cap 14.42 A (margin 1.95); cons  7.21 A -> UNPROVEN(cons)
+    B.Cu   t=70.0 um: w_eff  2.62 mm (contour  3.13 mm) carries  7.40 A; IPC-2221B cap 10.78 A (margin 1.46); cons  5.39 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 3.38 at (206.8,133.3), B.Cu 5.06 at (220.8,134.8)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.7 K at B.Cu (218.3,135.2)
+  vias of this net: 9; max current in one via segment 0.94 A at (206.95,133.30) drill 0.3; segments > 1 A: 0
+
+### PV_POS F201.2 -> R101.1   [net PV_POS, grid 0.1 mm, 65348 nodes, 0.8 s]
+  terminals: F201.2 +7.40 A, R101.1 -7.40 A
+  terminal voltages (mV, ref = last): F201.2 90.11, R101.1 0.00
+  copper loss 666.8 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.33 mm (contour  1.51 mm) carries  7.40 A; IPC-2221B cap  6.61 A (margin 0.89); cons  3.30 A -> FAIL
+    B.Cu   t=70.0 um: w_eff  1.62 mm (contour  1.79 mm) carries  7.40 A; IPC-2221B cap  7.61 A (margin 1.03); cons  3.80 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 9.82 at (203.5,52.6), B.Cu 6.34 at (192.2,119.2)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 4.1 K at F.Cu (202.8,65.8)
+  vias of this net: 24; max current in one via segment 1.19 A at (192.79,128.59) drill 0.3; segments > 1 A: 4
+
+### CHG_VIN R101.2 -> Q101 drain   [net CHG_VIN, grid 0.1 mm, 19712 nodes, 0.4 s]
+  terminals: R101.2 +7.40 A, Q101.D -7.40 A
+  terminal voltages (mV, ref = last): R101.2 3.04, Q101.D 0.00
+  copper loss 22.5 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.98 mm (contour  2.61 mm) carries  7.40 A; IPC-2221B cap  8.80 A (margin 1.19); cons  4.40 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 6.14 at (194.1,55.3)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.4 K at F.Cu (193.3,56.1)
+  vias of this net: 2; max current in one via segment 0.00 A at (193.61,55.45) drill 0.3; segments > 1 A: 0
+
+### PV_NEG J201.1 -> Q201 drain   [net PV_NEG, grid 0.1 mm, 35391 nodes, 0.3 s]
+  terminals: J201.1 +7.40 A, Q201.D -7.40 A
+  terminal voltages (mV, ref = last): J201.1 16.22, Q201.D 0.00
+  copper loss 120.1 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  4.67 mm (contour  5.06 mm) carries  7.40 A; IPC-2221B cap 16.40 A (margin 2.22); cons  8.20 A -> PASS
+    B.Cu   t=70.0 um: w_eff  3.07 mm (contour  4.22 mm) carries  7.40 A; IPC-2221B cap 12.09 A (margin 1.63); cons  6.05 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 3.11 at (206.7,141.7), In1.Cu 0.37 at (206.0,141.8), In2.Cu 0.39 at (205.0,141.6), In3.Cu 0.46 at (205.0,141.6), In4.Cu 0.52 at (205.0,141.6), B.Cu 6.45 at (203.2,130.0)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.9 K at B.Cu (203.0,132.3)
+  vias of this net: 8; max current in one via segment 1.21 A at (203.55,141.80) drill 0.3; segments > 1 A: 1
+
+### CHG_SW1 Q101 source -> L101.1   [net CHG_SW1, grid 0.1 mm, 14543 nodes, 0.1 s]
+  terminals: Q101.S +8.20 A, L101.1 -8.20 A
+  terminal voltages (mV, ref = last): Q101.S 12.68, L101.1 0.00
+  copper loss 104.0 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  0.57 mm (contour  0.82 mm) carries  8.20 A; IPC-2221B cap  3.57 A (margin 0.44); cons  1.78 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 17.17 at (188.7,49.8)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 2.5 K at F.Cu (188.2,49.8)
+  vias of this net: 2; max current in one via segment 0.00 A at (189.60,45.23) drill 0.3; segments > 1 A: 0
+
+### CHG_SW1 Q102 drain -> L101.1   [net CHG_SW1, grid 0.1 mm, 14543 nodes, 0.1 s]
+  terminals: Q102.D +8.20 A, L101.1 -8.20 A
+  terminal voltages (mV, ref = last): Q102.D 1.33, L101.1 0.00
+  copper loss 10.9 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  3.17 mm (contour  4.01 mm) carries  8.20 A; IPC-2221B cap 12.38 A (margin 1.51); cons  6.19 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 4.92 at (179.9,50.8)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.2 K at F.Cu (179.8,49.8)
+  vias of this net: 2; max current in one via segment 0.00 A at (189.60,45.23) drill 0.3; segments > 1 A: 0
+
+### CHG_SW2 L101.2 -> Q104 source   [net CHG_SW2, grid 0.1 mm, 13104 nodes, 0.1 s]
+  terminals: L101.2 +8.20 A, Q104.S -8.20 A
+  terminal voltages (mV, ref = last): L101.2 8.87, Q104.S 0.00
+  copper loss 72.8 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.42 mm (contour  2.01 mm) carries  8.20 A; IPC-2221B cap  6.93 A (margin 0.84); cons  3.46 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 8.37 at (162.2,50.7)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.9 K at F.Cu (162.5,50.8)
+  vias of this net: 4; max current in one via segment 0.00 A at (156.25,49.14) drill 0.3; segments > 1 A: 0
+
+### CHG_SW2 L101.2 -> Q103 drain   [net CHG_SW2, grid 0.1 mm, 13104 nodes, 0.1 s]
+  terminals: L101.2 +8.20 A, Q103.D -8.20 A
+  terminal voltages (mV, ref = last): L101.2 3.43, Q103.D 0.00
+  copper loss 28.1 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.66 mm (contour  1.82 mm) carries  8.20 A; IPC-2221B cap  7.75 A (margin 0.95); cons  3.88 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 7.15 at (163.8,49.5)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.6 K at F.Cu (163.4,49.9)
+  vias of this net: 4; max current in one via segment 0.00 A at (156.25,49.14) drill 0.3; segments > 1 A: 0
+
+### CHG_OUT Q104 drain -> R102.1   [net CHG_OUT, grid 0.1 mm, 19072 nodes, 0.1 s]
+  terminals: Q104.D +8.50 A, R102.1 -8.50 A
+  terminal voltages (mV, ref = last): Q104.D 2.78, R102.1 0.00
+  copper loss 23.6 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  2.29 mm (contour  2.64 mm) carries  8.48 A; IPC-2221B cap  9.77 A (margin 1.15); cons  4.89 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 5.51 at (149.5,53.4), In2.Cu 0.07 at (159.1,44.0)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.5 K at F.Cu (149.9,51.7)
+  vias of this net: 6; max current in one via segment 0.02 A at (156.50,54.00) drill 0.3; segments > 1 A: 0
+
+### CHG_BAT R102.2 -> JP101.1   [net CHG_BAT, grid 0.1 mm, 18064 nodes, 0.1 s]
+  terminals: R102.2 +8.50 A, JP101.1 -8.50 A
+  terminal voltages (mV, ref = last): R102.2 26.35, JP101.1 0.00
+  copper loss 224.0 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.29 mm (contour  1.43 mm) carries  8.50 A; IPC-2221B cap  6.44 A (margin 0.76); cons  3.22 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 9.79 at (144.8,57.2)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 3.3 K at F.Cu (138.0,63.8)
+  vias of this net: 2; max current in one via segment 0.00 A at (149.95,56.41) drill 0.3; segments > 1 A: 0
+
+### CHG_LINK JP101.2 -> Q108 source   [net CHG_LINK, grid 0.1 mm, 44257 nodes, 0.2 s]
+  terminals: JP101.2 +8.50 A, Q108.S -8.50 A
+  terminal voltages (mV, ref = last): JP101.2 24.24, Q108.S 0.00
+  copper loss 206.0 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  2.83 mm (contour  2.95 mm) carries  8.50 A; IPC-2221B cap 11.41 A (margin 1.34); cons  5.70 A -> UNPROVEN(cons)
+    B.Cu   t=70.0 um: w_eff  0.80 mm (contour  1.09 mm) carries  6.74 A; IPC-2221B cap  4.57 A (margin 0.68); cons  2.29 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 7.76 at (130.9,50.0), In1.Cu 0.35 at (140.2,76.7), In2.Cu 0.19 at (140.2,76.7), In3.Cu 0.19 at (139.7,75.1), In4.Cu 0.22 at (139.7,75.1), B.Cu 10.84 at (132.8,52.5)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 1.1 K at F.Cu (131.0,48.3)
+  vias of this net: 30; max current in one via segment 3.65 A at (132.75,52.52) drill 0.3; segments > 1 A: 5
+
+### CHG_OVP_MID Q108 drain -> Q109 drain   [net CHG_OVP_MID, grid 0.1 mm, 10724 nodes, 0.1 s]
+  terminals: Q108.D +8.50 A, Q109.D -8.50 A
+  terminal voltages (mV, ref = last): Q108.D 0.47, Q109.D 0.00
+  copper loss 4.0 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 1.30 at (133.1,59.3)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.1 K at F.Cu (131.3,59.4)
+  vias of this net: 4; max current in one via segment 0.00 A at (130.80,55.30) drill 0.3; segments > 1 A: 0
+
+### CHG_BUS Q109 source -> R317.1 (all charge to one pack)   [net CHG_BUS, grid 0.1 mm, 153342 nodes, 1.0 s]
+  terminals: Q109.S +8.50 A, R317.1 -8.50 A
+  terminal voltages (mV, ref = last): Q109.S 14.16, R317.1 0.00
+  copper loss 120.3 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  3.98 mm (contour  4.13 mm) carries  8.50 A; IPC-2221B cap 14.60 A (margin 1.72); cons  7.30 A -> UNPROVEN(cons)
+    B.Cu   t=70.0 um: w_eff  5.09 mm (contour  5.89 mm) carries  8.50 A; IPC-2221B cap 17.44 A (margin 2.05); cons  8.72 A -> PASS
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 3.46 at (98.8,60.1), B.Cu 4.29 at (101.7,63.9)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.2 K at B.Cu (102.2,63.9)
+  vias of this net: 52; max current in one via segment 1.07 A at (98.75,63.20) drill 0.3; segments > 1 A: 1
+
+### CHG_BUS Q109 source -> R337.1 (all charge to one pack)   [net CHG_BUS, grid 0.1 mm, 153342 nodes, 1.0 s]
+  terminals: Q109.S +8.50 A, R337.1 -8.50 A
+  terminal voltages (mV, ref = last): Q109.S 19.59, R337.1 0.00
+  copper loss 166.6 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  4.07 mm (contour  4.16 mm) carries  8.50 A; IPC-2221B cap 14.84 A (margin 1.75); cons  7.42 A -> UNPROVEN(cons)
+    B.Cu   t=70.0 um: w_eff  3.63 mm (contour  3.93 mm) carries  8.50 A; IPC-2221B cap 13.65 A (margin 1.61); cons  6.82 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 4.02 at (79.1,59.4), B.Cu 5.15 at (81.3,63.9)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.2 K at B.Cu (81.6,63.9)
+  vias of this net: 52; max current in one via segment 1.16 A at (79.05,59.50) drill 0.3; segments > 1 A: 2
+
+### CHG_BUS Q109 source -> R423.1 (all charge to one pack)   [net CHG_BUS, grid 0.1 mm, 153342 nodes, 1.0 s]
+  terminals: Q109.S +8.50 A, R423.1 -8.50 A
+  terminal voltages (mV, ref = last): Q109.S 8.69, R423.1 0.00
+  copper loss 73.9 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.84 mm (contour  2.28 mm) carries  8.50 A; IPC-2221B cap  8.34 A (margin 0.98); cons  4.17 A -> FAIL
+    B.Cu   t=70.0 um: w_eff  0.43 mm (contour  1.02 mm) carries  1.44 A; IPC-2221B cap  2.93 A (margin 2.03); cons  1.47 A -> PASS
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 6.56 at (127.4,57.0), In3.Cu 0.39 at (127.4,58.2), B.Cu 2.93 at (127.4,58.4)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.5 K at F.Cu (128.4,56.6)
+  vias of this net: 52; max current in one via segment 1.60 A at (127.40,57.10) drill 0.3; segments > 1 A: 2
+
+### CHG_BUS Q109 source -> R453.1 (all charge to one pack)   [net CHG_BUS, grid 0.1 mm, 153342 nodes, 1.0 s]
+  terminals: Q109.S +8.50 A, R453.1 -8.50 A
+  terminal voltages (mV, ref = last): Q109.S 26.09, R453.1 0.00
+  copper loss 221.8 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  3.96 mm (contour  4.13 mm) carries  8.50 A; IPC-2221B cap 14.54 A (margin 1.71); cons  7.27 A -> UNPROVEN(cons)
+    B.Cu   t=70.0 um: w_eff  2.96 mm (contour  3.70 mm) carries  8.50 A; IPC-2221B cap 11.77 A (margin 1.38); cons  5.88 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 3.99 at (56.0,59.6), In1.Cu 0.58 at (55.9,60.2), In2.Cu 0.46 at (55.9,61.2), In3.Cu 0.44 at (56.9,62.2), In4.Cu 0.54 at (56.9,62.2), B.Cu 5.85 at (58.3,63.9)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.3 K at B.Cu (58.7,63.9)
+  vias of this net: 52; max current in one via segment 1.17 A at (55.95,59.75) drill 0.3; segments > 1 A: 4
+
+### BATA1_P J301.3 -> F301.1   [net BATA1_P, grid 0.1 mm, 15848 nodes, 0.1 s]
+  terminals: J301.3 +11.10 A, F301.1 -11.10 A
+  terminal voltages (mV, ref = last): J301.3 1.72, F301.1 0.00
+  copper loss 19.1 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  4.82 mm (contour  5.83 mm) carries 11.10 A; IPC-2221B cap 16.77 A (margin 1.51); cons  8.39 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 2.90 at (98.3,84.8)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.4 K at F.Cu (98.1,85.0)
+  vias of this net: 0 (all current on one layer)
+
+### PK_A1 F301.2 -> Q305+Q306 sources (discharge)   [net PK_A1, grid 0.1 mm, 53555 nodes, 0.3 s]
+  terminals: F301.2 +12.60 A, Q305.S -6.30 A, Q306.S -6.30 A
+  terminal voltages (mV, ref = last): F301.2 82.87, Q305.S 3.12, Q306.S 0.00
+  copper loss 1024.6 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  0.43 mm (contour  0.58 mm) carries 11.08 A; IPC-2221B cap  2.92 A (margin 0.26); cons  1.46 A -> FAIL
+    In2.Cu t=15.2 um: w_eff  0.43 mm (contour  0.59 mm) carries  1.52 A; IPC-2221B cap  0.48 A (margin 0.31); cons  0.48 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 28.65 at (91.1,50.2), In1.Cu 0.33 at (90.9,45.0), In2.Cu 4.05 at (89.7,46.1), In3.Cu 0.13 at (90.9,45.0), In4.Cu 0.10 at (90.9,45.0), B.Cu 2.37 at (86.0,44.8)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 11.3 K at F.Cu (94.6,65.1)
+  vias of this net: 22; max current in one via segment 1.52 A at (89.88,49.16) drill 0.3; segments > 1 A: 1
+
+### PK_A1 Q308 source -> F301.2 (charge)   [net PK_A1, grid 0.1 mm, 53554 nodes, 0.3 s]
+  terminals: Q308.S +8.50 A, F301.2 -8.50 A
+  terminal voltages (mV, ref = last): Q308.S 51.09, F301.2 0.00
+  copper loss 434.2 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  0.42 mm (contour  0.57 mm) carries  7.67 A; IPC-2221B cap  2.84 A (margin 0.37); cons  1.42 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 19.72 at (91.1,50.2), In1.Cu 0.06 at (90.9,45.0), In2.Cu 2.23 at (89.7,46.1), B.Cu 0.69 at (89.7,45.9)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 5.1 K at F.Cu (94.6,65.1)
+  vias of this net: 22; max current in one via segment 0.83 A at (89.88,49.16) drill 0.3; segments > 1 A: 0
+
+### A1_CHG_IN R317.2 -> Q307 source   [net A1_CHG_IN, grid 0.1 mm, 4897 nodes, 0.0 s]
+  terminals: R317.2 +8.50 A, Q307.S -8.50 A
+  terminal voltages (mV, ref = last): R317.2 11.77, Q307.S 0.00
+  copper loss 100.0 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.51 mm (contour  1.83 mm) carries  8.50 A; IPC-2221B cap  7.22 A (margin 0.85); cons  3.61 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 9.82 at (100.1,48.0)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 3.0 K at F.Cu (100.3,46.5)
+  vias of this net: 2; max current in one via segment 0.00 A at (97.35,50.55) drill 0.3; segments > 1 A: 0
+
+### BAT_BANK Q305+Q306 drains -> R501.1 (this pack alone)   [net BAT_BANK, grid 0.1 mm, 136964 nodes, 0.8 s]
+  terminals: Q305.D +6.30 A, Q306.D +6.30 A, R501.1 -12.60 A
+  terminal voltages (mV, ref = last): Q305.D 9.87, Q306.D 10.44, R501.1 0.00
+  copper loss 128.0 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  2.99 mm (contour  3.56 mm) carries 12.60 A; IPC-2221B cap 11.87 A (margin 0.94); cons  5.94 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 9.15 at (93.7,35.2)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 1.7 K at F.Cu (94.3,35.2)
+  vias of this net: 75; max current in one via segment 0.00 A at (100.65,37.57) drill 0.3; segments > 1 A: 0
+
+### BATA2_P J321.3 -> F321.1   [net BATA2_P, grid 0.1 mm, 16136 nodes, 0.1 s]
+  terminals: J321.3 +11.10 A, F321.1 -11.10 A
+  terminal voltages (mV, ref = last): J321.3 2.21, F321.1 0.00
+  copper loss 24.5 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  4.89 mm (contour  5.58 mm) carries 11.10 A; IPC-2221B cap 16.94 A (margin 1.53); cons  8.47 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 2.81 at (77.7,84.9)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.5 K at F.Cu (77.4,84.8)
+  vias of this net: 0 (all current on one layer)
+
+### PK_A2 F321.2 -> Q325+Q326 sources (discharge)   [net PK_A2, grid 0.1 mm, 38934 nodes, 0.3 s]
+  terminals: F321.2 +12.60 A, Q325.S -6.30 A, Q326.S -6.30 A
+  terminal voltages (mV, ref = last): F321.2 66.34, Q325.S 6.51, Q326.S 0.00
+  copper loss 794.8 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  0.56 mm (contour  0.87 mm) carries 12.60 A; IPC-2221B cap  3.52 A (margin 0.28); cons  1.76 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 31.23 at (70.5,49.9)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 8.5 K at F.Cu (70.5,49.7)
+  vias of this net: 0 (all current on one layer)
+
+### PK_A2 Q328 source -> F321.2 (charge)   [net PK_A2, grid 0.1 mm, 38933 nodes, 0.2 s]
+  terminals: Q328.S +8.50 A, F321.2 -8.50 A
+  terminal voltages (mV, ref = last): Q328.S 36.18, F321.2 0.00
+  copper loss 307.5 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  0.56 mm (contour  0.87 mm) carries  8.50 A; IPC-2221B cap  3.52 A (margin 0.41); cons  1.76 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 21.06 at (70.5,49.9)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 3.4 K at F.Cu (70.5,49.9)
+  vias of this net: 0 (all current on one layer)
+
+### A2_CHG_IN R337.2 -> Q327 source   [net A2_CHG_IN, grid 0.1 mm, 3925 nodes, 0.0 s]
+  terminals: R337.2 +8.50 A, Q327.S -8.50 A
+  terminal voltages (mV, ref = last): R337.2 11.71, Q327.S 0.00
+  copper loss 99.5 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.60 mm (contour  1.91 mm) carries  8.50 A; IPC-2221B cap  7.55 A (margin 0.89); cons  3.78 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 8.84 at (79.6,47.7)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 3.0 K at F.Cu (79.7,46.5)
+  vias of this net: 0 (all current on one layer)
+
+### BAT_BANK Q325+Q326 drains -> R501.1 (this pack alone)   [net BAT_BANK, grid 0.1 mm, 136964 nodes, 0.8 s]
+  terminals: Q325.D +6.30 A, Q326.D +6.30 A, R501.1 -12.60 A
+  terminal voltages (mV, ref = last): Q325.D 27.10, Q326.D 27.75, R501.1 0.00
+  copper loss 345.5 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  2.62 mm (contour  4.46 mm) carries 12.60 A; IPC-2221B cap 10.79 A (margin 0.86); cons  5.39 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 11.83 at (89.9,36.1)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 2.0 K at F.Cu (79.2,35.7)
+  vias of this net: 75; max current in one via segment 0.00 A at (100.65,37.57) drill 0.3; segments > 1 A: 0
+
+### P1_PORT J401.2 -> F401.1   [net P1_PORT, grid 0.1 mm, 18866 nodes, 0.2 s]
+  terminals: J401.2 +12.60 A, F401.1 -12.60 A
+  terminal voltages (mV, ref = last): J401.2 3.32, F401.1 0.00
+  copper loss 41.8 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  3.10 mm (contour  3.23 mm) carries 12.60 A; IPC-2221B cap 12.19 A (margin 0.97); cons  6.10 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 5.53 at (134.8,84.2)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.8 K at F.Cu (134.1,85.1)
+  vias of this net: 0 (all current on one layer)
+
+### P1_PK F401.2 -> Q403+Q404 sources (discharge)   [net P1_PK, grid 0.1 mm, 33090 nodes, 0.2 s]
+  terminals: F401.2 +12.60 A, Q403.S -6.30 A, Q404.S -6.30 A
+  terminal voltages (mV, ref = last): F401.2 64.90, Q403.S 2.97, Q404.S 0.00
+  copper loss 799.0 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  0.51 mm (contour  0.65 mm) carries 11.36 A; IPC-2221B cap  3.30 A (margin 0.29); cons  1.65 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 25.31 at (115.6,41.9), In2.Cu 3.45 at (111.3,42.7)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 11.3 K at F.Cu (116.6,42.5)
+  vias of this net: 2; max current in one via segment 1.24 A at (111.19,51.88) drill 0.3; segments > 1 A: 2
+
+### P1_PK Q408 source -> F401.2 (charge)   [net P1_PK, grid 0.1 mm, 33089 nodes, 0.2 s]
+  terminals: Q408.S +8.50 A, F401.2 -8.50 A
+  terminal voltages (mV, ref = last): Q408.S 26.45, F401.2 0.00
+  copper loss 224.8 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  2.38 mm (contour  2.69 mm) carries  8.50 A; IPC-2221B cap 10.05 A (margin 1.18); cons  5.03 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 8.85 at (120.6,73.5), In2.Cu 0.59 at (111.3,42.7)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 1.3 K at F.Cu (118.6,68.7)
+  vias of this net: 2; max current in one via segment 0.21 A at (111.61,42.29) drill 0.3; segments > 1 A: 0
+
+### P1_CHG_IN R423.2 -> Q405 source   [net P1_CHG_IN, grid 0.1 mm, 4850 nodes, 0.0 s]
+  terminals: R423.2 +8.50 A, Q405.S -8.50 A
+  terminal voltages (mV, ref = last): R423.2 12.72, Q405.S 0.00
+  copper loss 108.1 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.00 mm (contour  1.19 mm) carries  8.14 A; IPC-2221B cap  5.37 A (margin 0.66); cons  2.69 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 9.47 at (127.0,47.5), In2.Cu 1.06 at (127.2,49.6)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 2.7 K at F.Cu (128.2,45.7)
+  vias of this net: 2; max current in one via segment 0.36 A at (125.80,51.26) drill 0.3; segments > 1 A: 0
+
+### BAT_BANK Q403+Q404 drains -> R501.1 (this pack alone)   [net BAT_BANK, grid 0.1 mm, 136964 nodes, 0.8 s]
+  terminals: Q403.D +6.30 A, Q404.D +6.30 A, R501.1 -12.60 A
+  terminal voltages (mV, ref = last): Q403.D 26.94, Q404.D 27.09, R501.1 0.00
+  copper loss 340.4 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  0.98 mm (contour  1.12 mm) carries 12.60 A; IPC-2221B cap  5.27 A (margin 0.42); cons  2.63 A -> FAIL
+    B.Cu   t=70.0 um: w_eff  4.19 mm (contour  4.47 mm) carries 12.60 A; IPC-2221B cap 15.16 A (margin 1.20); cons  7.58 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 15.50 at (100.2,37.4), In1.Cu 0.45 at (102.3,37.6), In2.Cu 0.29 at (102.3,37.6), In3.Cu 0.21 at (114.7,33.4), In4.Cu 0.34 at (114.7,33.4), B.Cu 7.13 at (106.2,36.9)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 3.6 K at F.Cu (100.0,36.0)
+  vias of this net: 75; max current in one via segment 2.48 A at (100.65,37.57) drill 0.3; segments > 1 A: 10
+
+### P2_PORT J431.2 -> F431.1   [net P2_PORT, grid 0.1 mm, 23134 nodes, 0.2 s]
+  terminals: J431.2 +12.60 A, F431.1 -12.60 A
+  terminal voltages (mV, ref = last): J431.2 8.05, F431.1 0.00
+  copper loss 101.4 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  2.87 mm (contour  3.16 mm) carries 12.60 A; IPC-2221B cap 11.51 A (margin 0.91); cons  5.75 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 5.86 at (56.3,83.3)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 1.1 K at F.Cu (56.9,83.3)
+  vias of this net: 0 (all current on one layer)
+
+### P2_PK F431.2 -> Q433+Q434 sources (discharge)   [net P2_PK, grid 0.1 mm, 39635 nodes, 0.2 s]
+  terminals: F431.2 +12.60 A, Q433.S -6.30 A, Q434.S -6.30 A
+  terminal voltages (mV, ref = last): F431.2 92.33, Q433.S 1.80, Q434.S 0.00
+  copper loss 1152.1 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  0.37 mm (contour  0.52 mm) carries 11.69 A; IPC-2221B cap  2.61 A (margin 0.22); cons  1.31 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 37.87 at (48.9,59.8), In2.Cu 3.03 at (52.1,53.1)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 20.7 K at F.Cu (48.4,57.5)
+  vias of this net: 2; max current in one via segment 0.91 A at (51.95,61.90) drill 0.3; segments > 1 A: 0
+
+### P2_PK Q438 source -> F431.2 (charge)   [net P2_PK, grid 0.1 mm, 39634 nodes, 0.2 s]
+  terminals: Q438.S +8.50 A, F431.2 -8.50 A
+  terminal voltages (mV, ref = last): Q438.S 60.52, F431.2 0.00
+  copper loss 514.4 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  0.36 mm (contour  0.36 mm) carries  7.88 A; IPC-2221B cap  2.54 A (margin 0.32); cons  1.27 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 25.53 at (48.9,59.8), In2.Cu 2.07 at (52.1,53.1)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 9.4 K at F.Cu (48.4,57.5)
+  vias of this net: 2; max current in one via segment 0.62 A at (48.40,44.76) drill 0.3; segments > 1 A: 0
+
+### P2_CHG_IN R453.2 -> Q435 source   [net P2_CHG_IN, grid 0.1 mm, 4990 nodes, 0.0 s]
+  terminals: R453.2 +8.50 A, Q435.S -8.50 A
+  terminal voltages (mV, ref = last): R453.2 11.40, Q435.S 0.00
+  copper loss 96.9 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.06 mm (contour  1.23 mm) carries  7.69 A; IPC-2221B cap  5.58 A (margin 0.73); cons  2.79 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 8.75 at (55.0,49.9), B.Cu 2.59 at (53.1,47.0)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 2.3 K at F.Cu (56.2,48.5)
+  vias of this net: 2; max current in one via segment 0.81 A at (52.99,54.55) drill 0.3; segments > 1 A: 0
+
+### BAT_BANK Q433+Q434 drains -> R501.1 (this pack alone)   [net BAT_BANK, grid 0.1 mm, 136964 nodes, 0.8 s]
+  terminals: Q433.D +6.30 A, Q434.D +6.30 A, R501.1 -12.60 A
+  terminal voltages (mV, ref = last): Q433.D 51.49, Q434.D 52.37, R501.1 0.00
+  copper loss 654.3 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.40 mm (contour  1.69 mm) carries 12.60 A; IPC-2221B cap  6.85 A (margin 0.54); cons  3.42 A -> FAIL
+    B.Cu   t=70.0 um: w_eff  2.21 mm (contour  2.37 mm) carries  4.44 A; IPC-2221B cap  9.53 A (margin 2.14); cons  4.76 A -> PASS
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 14.94 at (60.8,38.1), B.Cu 3.42 at (51.9,30.1)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 2.8 K at F.Cu (60.5,38.1)
+  vias of this net: 75; max current in one via segment 1.53 A at (54.95,36.50) drill 0.3; segments > 1 A: 2
+
+### VBAT_SYS R501.2 -> U1201 EP (6.7 A) + U1001.8 (5.9 A)   [net VBAT_SYS, grid 0.1 mm, 106951 nodes, 1.0 s]
+  terminals: R501.2 +12.60 A, U1201.15 -6.70 A, U1001.8 -5.90 A
+  terminal voltages (mV, ref = last): R501.2 132.17, U1201.15 69.85, U1001.8 0.00
+  copper loss 1197.3 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  2.19 mm (contour  2.58 mm) carries 12.60 A; IPC-2221B cap  9.46 A (margin 0.75); cons  4.73 A -> FAIL
+    B.Cu   t=70.0 um: w_eff  2.52 mm (contour  2.71 mm) carries  5.90 A; IPC-2221B cap 10.48 A (margin 1.78); cons  5.24 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 9.06 at (106.5,65.1), In1.Cu 0.35 at (104.8,107.9), In2.Cu 0.17 at (104.8,107.9), In3.Cu 0.08 at (24.5,121.0), In4.Cu 0.18 at (104.8,107.9), B.Cu 8.71 at (31.9,124.9)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 10.9 K at F.Cu (106.5,56.7)
+  vias of this net: 22; max current in one via segment 3.04 A at (32.75,127.85) drill 0.3; segments > 1 A: 4
+
+### PI_SW U1001.6 -> L1001.1   [net PI_SW, grid 0.05 mm, 15849 nodes, 0.1 s]
+  terminals: U1001.6 +9.80 A, L1001.1 -9.80 A
+  terminal voltages (mV, ref = last): U1001.6 20.41, L1001.1 0.00
+  copper loss 200.0 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  0.42 mm (contour  0.50 mm) carries  9.80 A; IPC-2221B cap  2.87 A (margin 0.29); cons  1.43 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 30.80 at (31.4,131.0)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 10.7 K at F.Cu (31.4,130.9)
+  vias of this net: 0 (all current on one layer)
+
+### PI_5V_BUCK L1001.2 -> JP1002.1   [net PI_5V_BUCK, grid 0.1 mm, 13705 nodes, 0.1 s]
+  terminals: L1001.2 +9.80 A, JP1002.1 -9.80 A
+  terminal voltages (mV, ref = last): L1001.2 18.76, JP1002.1 0.00
+  copper loss 183.9 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.18 mm (contour  1.34 mm) carries  9.80 A; IPC-2221B cap  6.05 A (margin 0.62); cons  3.03 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 12.11 at (33.7,146.2)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 3.3 K at F.Cu (34.9,146.7)
+  vias of this net: 1; max current in one via segment 0.00 A at (26.14,132.84) drill 0.3; segments > 1 A: 0
+
+### PI_5V_ANODE JP1002.2 -> Q1001 source   [net PI_5V_ANODE, grid 0.1 mm, 3871 nodes, 0.0 s]
+  terminals: JP1002.2 +9.80 A, Q1001.S -9.80 A
+  terminal voltages (mV, ref = last): JP1002.2 1.96, Q1001.S 0.00
+  copper loss 19.2 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 7.18 at (29.5,145.4)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.6 K at F.Cu (29.8,145.9)
+  vias of this net: 0 (all current on one layer)
+
+### +5V_PI Q1001 drain -> J1001.10 + J1001.20   [net +5V_PI, grid 0.1 mm, 49209 nodes, 0.3 s]
+  terminals: Q1001.D +9.80 A, J1001.10 -4.90 A, J1001.20 -4.90 A
+  terminal voltages (mV, ref = last): Q1001.D 15.01, J1001.10 -1.39, J1001.20 0.00
+  copper loss 153.9 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  2.92 mm (contour  3.85 mm) carries  7.87 A; IPC-2221B cap 11.68 A (margin 1.48); cons  5.84 A -> UNPROVEN(cons)
+    B.Cu   t=70.0 um: w_eff  2.65 mm (contour  2.76 mm) carries  9.80 A; IPC-2221B cap 10.87 A (margin 1.11); cons  5.44 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 4.13 at (24.0,150.1), In1.Cu 0.33 at (24.0,151.3), In2.Cu 0.30 at (24.0,151.3), In3.Cu 0.27 at (24.0,151.3), In4.Cu 0.26 at (24.0,151.3), B.Cu 5.25 at (45.2,158.2)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 1.1 K at B.Cu (45.4,157.7)
+  vias of this net: 29; max current in one via segment 0.79 A at (21.39,148.18) drill 0.3; segments > 1 A: 0
+
+### SL_VIN U1201 OUT pins -> JP1201.1   [net SL_VIN, grid 0.1 mm, 19723 nodes, 0.1 s]
+  terminals: U1201.OUT +6.70 A, JP1201.1 -6.70 A
+  terminal voltages (mV, ref = last): U1201.OUT 9.34, JP1201.1 0.00
+  copper loss 62.6 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  2.74 mm (contour  3.56 mm) carries  6.70 A; IPC-2221B cap 11.12 A (margin 1.66); cons  5.56 A -> UNPROVEN(cons)
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 5.47 at (123.4,88.0), In1.Cu 0.49 at (112.9,86.7), In2.Cu 0.35 at (112.9,86.7), In3.Cu 0.24 at (113.0,86.7), In4.Cu 0.16 at (113.0,86.7), B.Cu 0.63 at (112.1,88.4)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.8 K at F.Cu (121.2,88.0)
+  vias of this net: 10; max current in one via segment 0.37 A at (113.53,86.67) drill 0.3; segments > 1 A: 0
+
+### SL_OUT JP1201.2 -> J1201.2   [net SL_OUT, grid 0.1 mm, 9483 nodes, 0.1 s]
+  terminals: JP1201.2 +6.70 A, J1201.2 -6.70 A
+  terminal voltages (mV, ref = last): JP1201.2 2.40, J1201.2 0.00
+  copper loss 16.1 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  1.24 mm (contour  1.59 mm) carries  6.70 A; IPC-2221B cap  6.25 A (margin 0.93); cons  3.13 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 5.42 at (120.1,89.2)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.6 K at F.Cu (119.6,89.7)
+  vias of this net: 0 (all current on one layer)
+
+### GND discharge: Pi 9.8 A in at J1001, buck input 5.9 A, Starlink 6.7 A in at J1201.1, all out at J301.1   [net GND, grid 0.25 mm, 676028 nodes, 38.4 s]
+  terminals: J1001.GND +9.80 A, J1201.1 +6.70 A, U1001 GND -3.90 A, J301.1 -12.60 A
+  terminal voltages (mV, ref = last): J1001.GND 17.77, J1201.1 14.31, U1001 GND 13.80, J301.1 0.00
+  copper loss 216.2 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    In1.Cu t=15.2 um: w_eff  3.26 mm (contour  4.91 mm) carries  6.30 A; IPC-2221B cap  2.09 A (margin 0.33); cons  2.09 A -> FAIL
+    In4.Cu t=15.2 um: w_eff  3.26 mm (contour  4.91 mm) carries  6.30 A; IPC-2221B cap  2.09 A (margin 0.33); cons  2.09 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 0.69 at (42.6,146.6), In1.Cu 3.17 at (99.6,91.1), In2.Cu 0.05 at (36.6,131.6), In3.Cu 0.06 at (36.6,131.6), In4.Cu 3.17 at (99.6,91.1), B.Cu 0.25 at (36.6,131.6)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.0 K at F.Cu (42.8,147.1)
+  vias of this net: 231; max current in one via segment 1.73 A at (42.57,146.74) drill 0.3; segments > 1 A: 2
+
+### GND discharge: Pi 9.8 A in at J1001, buck input 5.9 A, Starlink 6.7 A in at J1201.1, all out at J401.1   [net GND, grid 0.25 mm, 676028 nodes, 35.0 s]
+  terminals: J1001.GND +9.80 A, J1201.1 +6.70 A, U1001 GND -3.90 A, J401.1 -12.60 A
+  terminal voltages (mV, ref = last): J1001.GND 22.13, J1201.1 16.16, U1001 GND 18.15, J401.1 0.00
+  copper loss 254.4 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    In1.Cu t=15.2 um: w_eff  3.01 mm (contour  2.93 mm) carries  6.30 A; IPC-2221B cap  1.97 A (margin 0.31); cons  1.97 A -> FAIL
+    In4.Cu t=15.2 um: w_eff  2.97 mm (contour  3.36 mm) carries  6.30 A; IPC-2221B cap  1.95 A (margin 0.31); cons  1.95 A -> FAIL
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 0.69 at (42.6,146.6), In1.Cu 3.40 at (133.3,92.3), In2.Cu 0.05 at (36.6,131.6), In3.Cu 0.06 at (36.6,131.6), In4.Cu 3.40 at (133.3,92.3), B.Cu 0.25 at (36.6,131.6)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.0 K at F.Cu (42.8,147.1)
+  vias of this net: 231; max current in one via segment 1.73 A at (42.57,146.74) drill 0.3; segments > 1 A: 2
+
+### GND charging: pack return 8.5 A J301.1 -> charger output side (Q103 S), PV return 7.4 A charger input side (Q102 S) -> Q201 S   [net GND, grid 0.25 mm, 676028 nodes, 39.2 s]
+  terminals: J301.1 +8.50 A, Q103.S -8.50 A, Q102.S +7.40 A, Q201.S -7.40 A
+  terminal voltages (mV, ref = last): J301.1 29.88, Q103.S 16.20, Q102.S 21.83, Q201.S 0.00
+  copper loss 277.9 mW at 65 C copper (rho 2.024e-08 ohm m)
+  per layer: min effective width where the layer carries >=10% of the cut current, cuts within 0.5 mm of a terminal pad skipped; worst IPC margin on that layer
+    F.Cu   t=70.0 um: w_eff  4.90 mm (contour  5.62 mm) carries  8.50 A; IPC-2221B cap 16.98 A (margin 2.00); cons  8.49 A -> UNPROVEN(cons)
+    In1.Cu t=15.2 um: w_eff  3.85 mm (contour  4.57 mm) carries  4.25 A; IPC-2221B cap  2.36 A (margin 0.55); cons  2.36 A -> FAIL
+    In4.Cu t=15.2 um: w_eff  3.85 mm (contour  4.57 mm) carries  4.25 A; IPC-2221B cap  2.36 A (margin 0.55); cons  2.36 A -> FAIL
+    B.Cu   t=70.0 um: w_eff  7.47 mm (contour  7.62 mm) carries  2.49 A; IPC-2221B cap 23.04 A (margin 9.25); cons 11.52 A -> PASS
+  peak sheet current density away from terminal pads (A per mm of width): F.Cu 2.50 at (159.1,57.1), In1.Cu 2.22 at (99.6,91.1), In2.Cu 0.08 at (159.3,57.6), In3.Cu 0.08 at (162.1,57.6), In4.Cu 2.22 at (99.6,91.1), B.Cu 0.73 at (163.1,58.6)
+  local copper rise above the nearest GND plane (plane isothermal, FR-4 k 0.3 W/mK, no convection): max 0.1 K at F.Cu (208.8,146.1)
+  vias of this net: 231; max current in one via segment 2.54 A at (208.09,145.65) drill 0.3; segments > 1 A: 4
+
+## SUMMARY (worst IPC-2221B margin per path, dT 20 K)
+    1.46  B.Cu  PV_CONN_P J201.3 -> F201.1
+    0.89  F.Cu  PV_POS F201.2 -> R101.1
+    1.19  F.Cu  CHG_VIN R101.2 -> Q101 drain
+    1.63  B.Cu  PV_NEG J201.1 -> Q201 drain
+    0.44  F.Cu  CHG_SW1 Q101 source -> L101.1
+    1.51  F.Cu  CHG_SW1 Q102 drain -> L101.1
+    0.84  F.Cu  CHG_SW2 L101.2 -> Q104 source
+    0.95  F.Cu  CHG_SW2 L101.2 -> Q103 drain
+    1.15  F.Cu  CHG_OUT Q104 drain -> R102.1
+    0.76  F.Cu  CHG_BAT R102.2 -> JP101.1
+    0.68  B.Cu  CHG_LINK JP101.2 -> Q108 source
+  9000000000.00  None  CHG_OVP_MID Q108 drain -> Q109 drain
+    1.72  F.Cu  CHG_BUS Q109 source -> R317.1 (all charge to one pack)
+    1.61  B.Cu  CHG_BUS Q109 source -> R337.1 (all charge to one pack)
+    0.98  F.Cu  CHG_BUS Q109 source -> R423.1 (all charge to one pack)
+    1.38  B.Cu  CHG_BUS Q109 source -> R453.1 (all charge to one pack)
+    1.51  F.Cu  BATA1_P J301.3 -> F301.1
+    0.26  F.Cu  PK_A1 F301.2 -> Q305+Q306 sources (discharge)
+    0.37  F.Cu  PK_A1 Q308 source -> F301.2 (charge)
+    0.85  F.Cu  A1_CHG_IN R317.2 -> Q307 source
+    0.94  F.Cu  BAT_BANK Q305+Q306 drains -> R501.1 (this pack alone)
+    1.53  F.Cu  BATA2_P J321.3 -> F321.1
+    0.28  F.Cu  PK_A2 F321.2 -> Q325+Q326 sources (discharge)
+    0.41  F.Cu  PK_A2 Q328 source -> F321.2 (charge)
+    0.89  F.Cu  A2_CHG_IN R337.2 -> Q327 source
+    0.86  F.Cu  BAT_BANK Q325+Q326 drains -> R501.1 (this pack alone)
+    0.97  F.Cu  P1_PORT J401.2 -> F401.1
+    0.29  F.Cu  P1_PK F401.2 -> Q403+Q404 sources (discharge)
+    1.18  F.Cu  P1_PK Q408 source -> F401.2 (charge)
+    0.66  F.Cu  P1_CHG_IN R423.2 -> Q405 source
+    0.42  F.Cu  BAT_BANK Q403+Q404 drains -> R501.1 (this pack alone)
+    0.91  F.Cu  P2_PORT J431.2 -> F431.1
+    0.22  F.Cu  P2_PK F431.2 -> Q433+Q434 sources (discharge)
+    0.32  F.Cu  P2_PK Q438 source -> F431.2 (charge)
+    0.73  F.Cu  P2_CHG_IN R453.2 -> Q435 source
+    0.54  F.Cu  BAT_BANK Q433+Q434 drains -> R501.1 (this pack alone)
+    0.75  F.Cu  VBAT_SYS R501.2 -> U1201 EP (6.7 A) + U1001.8 (5.9 A)
+    0.29  F.Cu  PI_SW U1001.6 -> L1001.1
+    0.62  F.Cu  PI_5V_BUCK L1001.2 -> JP1002.1
+  9000000000.00  None  PI_5V_ANODE JP1002.2 -> Q1001 source
+    1.11  B.Cu  +5V_PI Q1001 drain -> J1001.10 + J1001.20
+    1.66  F.Cu  SL_VIN U1201 OUT pins -> JP1201.1
+    0.93  F.Cu  SL_OUT JP1201.2 -> J1201.2
+    0.33  In4.Cu  GND discharge: Pi 9.8 A in at J1001, buck input 5.9 A, Starlink 6.7 A in at J1201.1, all out at J301.1
+    0.31  In4.Cu  GND discharge: Pi 9.8 A in at J1001, buck input 5.9 A, Starlink 6.7 A in at J1201.1, all out at J401.1
+    0.55  In4.Cu  GND charging: pack return 8.5 A J301.1 -> charger output side (Q103 S), PV return 7.4 A charger input side (Q102 S) -> Q201 S

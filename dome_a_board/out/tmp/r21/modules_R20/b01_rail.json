@@ -1,0 +1,328 @@
+{
+ "module": "b01_rail",
+ "block": "B01",
+ "title": "B1 charger rail at the isolation cells: negative clamp, bleed, landing pads, the two NOT FITTED fallback links (V4, D-028)",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B01_charger.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "D107",
+   "part": "FSV12100V",
+   "kind": "TO277",
+   "dnp": false,
+   "w": 6.65,
+   "l": 4.75,
+   "h": 1.2,
+   "courtyard_w": 7.3,
+   "courtyard_l": 5.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "fsv12100v.md section 1: D 6.65 max, E 4.75 max, A 1.20 max; footprint 4.65 + 1.00 + 1.45 long (p.4); courtyard 7.30 x 5.30 = KiCad footprint TO-277A (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.65,
+   "y": 7.85,
+   "rot": 90,
+   "side": "top",
+   "why": "CHG_BUS negative clamp (anode GND, cathode CHG_BUS) at the battery side of JP101",
+   "role": "CHG_BUS negative clamp: anode GND, cathode CHG_BUS, at the battery side of JP101 (section ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 3.69,
+     "y": 5.085,
+     "w": 1.4,
+     "h": 1.27,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 1.61,
+     "y": 5.085,
+     "w": 1.4,
+     "h": 1.27,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "CHG_BUS",
+     "x": 2.65,
+     "y": 8.89,
+     "w": 4.8,
+     "h": 4.72,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_TO_SOT_SMD:TO-277A (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_TO_SOT_SMD.pretty/TO-277A.kicad_mod), turned 90",
+   "pad_flag": ""
+  },
+  {
+   "ref": "JP103",
+   "part": "CSS2H-2512R-1L00F",
+   "kind": "LINK2512",
+   "dnp": true,
+   "w": 6.5,
+   "l": 3.25,
+   "h": 0.78,
+   "courtyard_w": 7.5,
+   "courtyard_l": 3.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "JP101 / JP1002 = CSS2H-2512R-1L00F used as a link: css2h-2512r-1l00f.md section 1; courtyard of R_Shunt_Bourns_CSS2H-2512_Kelvin (state/footprints.json row R501)",
+   "size_flag": "",
+   "x": 9.35,
+   "y": 9.55,
+   "rot": 0,
+   "side": "top",
+   "why": "fallback level A link CHG_BUS to PK_A1, NOT FITTED: CHG_BUS pad toward the clamp",
+   "role": "fallback level A link, CHG_BUS to PK_A1 (across the charge diode of A1), NOT FITTED (secti",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_BUS",
+     "x": 6.75,
+     "y": 9.55,
+     "w": 1.8,
+     "h": 3.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PK_A1",
+     "x": 11.95,
+     "y": 9.55,
+     "w": 1.8,
+     "h": 3.4,
+     "th": false
+    },
+    {
+     "n": "1",
+     "net": "CHG_BUS",
+     "x": 8.325,
+     "y": 9.55,
+     "w": 1.45,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PK_A1",
+     "x": 10.375,
+     "y": 9.55,
+     "w": 1.45,
+     "h": 0.4,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin (kicad/dome-a-core/libs/dome-a-local.pretty/R_Shunt_Bourns_CSS2H-2512_Kelvin.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "JP104",
+   "part": "CSS2H-2512R-1L00F",
+   "kind": "LINK2512",
+   "dnp": true,
+   "w": 6.5,
+   "l": 3.25,
+   "h": 0.78,
+   "courtyard_w": 7.5,
+   "courtyard_l": 3.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "JP101 / JP1002 = CSS2H-2512R-1L00F used as a link: css2h-2512r-1l00f.md section 1; courtyard of R_Shunt_Bourns_CSS2H-2512_Kelvin (state/footprints.json row R501)",
+   "size_flag": "",
+   "x": 9.35,
+   "y": 5.35,
+   "rot": 0,
+   "side": "top",
+   "why": "fallback level B link CHG_BUS to VBAT_SYS, NOT FITTED",
+   "role": "fallback level B link, CHG_BUS to VBAT_SYS, NOT FITTED (section 4)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_BUS",
+     "x": 6.75,
+     "y": 5.35,
+     "w": 1.8,
+     "h": 3.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "VBAT_SYS",
+     "x": 11.95,
+     "y": 5.35,
+     "w": 1.8,
+     "h": 3.4,
+     "th": false
+    },
+    {
+     "n": "1",
+     "net": "CHG_BUS",
+     "x": 8.325,
+     "y": 5.35,
+     "w": 1.45,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "VBAT_SYS",
+     "x": 10.375,
+     "y": 5.35,
+     "w": 1.45,
+     "h": 0.4,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin (kicad/dome-a-core/libs/dome-a-local.pretty/R_Shunt_Bourns_CSS2H-2512_Kelvin.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "R143",
+   "part": "22k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.48,
+   "y": 3.27,
+   "rot": 0,
+   "side": "top",
+   "why": "CHG_BUS bleed 22 k",
+   "role": "CHG_BUS bleed to GND: discharges the dead rail (dawn power-on reset, wait time of section ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_BUS",
+     "x": 0.655,
+     "y": 3.27,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 2.305,
+     "y": 3.27,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP112",
+   "part": "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper as TP111 (8.5 A continuous at 14.6 V)",
+   "kind": "TP2",
+   "dnp": false,
+   "w": 7.68,
+   "l": 2.6,
+   "h": 0.0,
+   "courtyard_w": 8.18,
+   "courtyard_l": 3.1,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "load pad pair: two plated holes at 5.08 mm, pad 2.6 mm (intent note of TP111 / TP1001 / TP1202, 30 Nov), NOT populated; courtyard = pads + 0.25 (a fitted terminal block would be 11.17 x 10.81)",
+   "size_flag": "size EST",
+   "x": 9.01,
+   "y": 1.55,
+   "rot": 0,
+   "side": "top",
+   "why": "landing pad pair CHG_BUS / GND (plated holes, NOT populated; STOP note in the netlist)",
+   "role": "STOP (critic 2026-12-02 C1): DO NOT LAND ANY CHARGER HERE until the owner has chosen the f",
+   "pads": [
+    {
+     "n": "1",
+     "net": "CHG_BUS",
+     "x": 6.47,
+     "y": 1.55,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 11.55,
+     "y": 1.55,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    }
+   ],
+   "pad_source": "typed from load pad pair: two plated holes at 5.08 mm, 2.6 mm pads (intent note of TP111 / TP1001 / TP1202)",
+   "pad_flag": "EST"
+  }
+ ],
+ "decoupling": [],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "CHG_BUS (charger rail)",
+   "x": 2.65,
+   "y": 11.5,
+   "side_of_box": "N",
+   "current_A": 8.5,
+   "min_copper_mm": 3.7,
+   "note": "charger rail 8.5 A"
+  },
+  {
+   "net": "PK_A1 (fallback level A, link NOT FITTED)",
+   "x": 13.1,
+   "y": 9.55,
+   "side_of_box": "E",
+   "current_A": 8.5,
+   "min_copper_mm": 3.7,
+   "note": ""
+  },
+  {
+   "net": "VBAT_SYS (fallback level B, link NOT FITTED) to the shunt's system pad",
+   "x": 13.1,
+   "y": 5.35,
+   "side_of_box": "E",
+   "current_A": 8,
+   "min_copper_mm": 3.5,
+   "note": ""
+  }
+ ],
+ "keepouts": [],
+ "bounding_box": {
+  "w": 13.1,
+  "h": 11.5,
+  "area_mm2": 150.7
+ },
+ "courtyard_area_sum_mm2": 126.9,
+ "max_height": {
+  "mm": 1.2,
+  "part": "D107",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "Beside the A1 cell and the bank bar: CHG_BUS, PK_A1 and VBAT_SYS all within reach."
+ ],
+ "problems": [],
+ "notes": [
+  "Round 19. No layout figure applies. JP103 / JP104 are fitted only in the fallback levels of pack_isolation_a2.md 4.2; their copper must still carry the charger current."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

@@ -1,0 +1,1141 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "6bae209d-c1d2-478f-9857-db517f7021f1")
+	(paper "A3")
+	(title_block
+		(title "Dome A core board: Power tree: every rail, source to load")
+		(date "2026-12-05")
+		(rev "A")
+		(company "Geologic Dome")
+		(comment 1 "Designer: Adi / Geologic Dome")
+		(comment 2 "Reviewer: ")
+		(comment 3 "Source of truth: state/intent (435 parts, 199 nets); HUMAN GATE 1 signed 5 Dec 2026")
+		(comment 4 "Sheet 2: 02_power_tree")
+	)
+	(lib_symbols)
+	(text "POWER TREE: every rail, source -> load (page 2). No symbols on this page: it is a reading aid; the netlist is on pages 3 to 18.\nNumbers: state/intent/_shared.yaml and block files (v = typed max, i = design current), U101 limits sheet 06 note 8 (charger_bq25756.md), ICHG ceilings sheet 07 / 10 (ichg_hw_ceiling.md),\nPi rail sheet 16 (pi_rail.md, pi_uv_cut.md), Starlink sheet 17 (starlink_hss.md, starlink_direct.md), AudioMoth sheet 18 (tps2553.md 8). Indent = fed from the row above it."
+		(exclude_from_sim no)
+		(at 15.24 30.28 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "0dd6aebb-5e31-4703-a645-6e6573dfa0d2")
+	)
+	(text "RAIL (tree)"
+		(exclude_from_sim no)
+		(at 16.51 36.63 0)
+		(effects
+			(font
+				(size 1.524 1.524) (bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "4575d9a0-f31f-4845-81a3-07bc3f246aca")
+	)
+	(text "SOURCE -> LOAD (sheets)"
+		(exclude_from_sim no)
+		(at 50.51 36.63 0)
+		(effects
+			(font
+				(size 1.524 1.524) (bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "8dd0ac7c-9944-45fd-8bc4-2c08004c50ec")
+	)
+	(text "VOLTAGE"
+		(exclude_from_sim no)
+		(at 168.51 36.63 0)
+		(effects
+			(font
+				(size 1.524 1.524) (bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "3f97db49-d867-4dbb-9008-d8b51282ae3d")
+	)
+	(text "MAX CURRENT"
+		(exclude_from_sim no)
+		(at 230.51 36.63 0)
+		(effects
+			(font
+				(size 1.524 1.524) (bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "232dc979-c9cf-4c6e-902b-55ce16fe8b0e")
+	)
+	(text "ENABLE"
+		(exclude_from_sim no)
+		(at 300.51 36.63 0)
+		(effects
+			(font
+				(size 1.524 1.524) (bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "093cfb9d-7f9c-4c51-b11a-4e2c05b276cf")
+	)
+	(text "DEFAULT, NO PI"
+		(exclude_from_sim no)
+		(at 356.51 36.63 0)
+		(effects
+			(font
+				(size 1.524 1.524) (bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "6bfaa4ca-ce81-4939-b8f7-74d2a8e35493")
+	)
+	(polyline
+		(pts (xy 15.24 37.90) (xy 405.24 37.90))
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid "6ca72839-b045-41d3-ba74-b5cde006c2f0")
+	)
+	(text "PV_POS"
+		(exclude_from_sim no)
+		(at 16.51 40.95 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "093b3601-7d06-438f-87b9-a3285a2ce86b")
+	)
+	(text "J201 PV string -> F201 10 A fuse -> Q201 reverse-polarity FET (PV_NEG) -> R101\n-> CHG_VIN -> U101 BQ25756 input (sheets 03, 04)"
+		(exclude_from_sim no)
+		(at 50.51 43.39 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "0b5c35e8-adf4-4e72-a883-c3d07d655afd")
+	)
+	(text "44 V typ, 51.64 V cold Voc (52 V\ndesign); 87.1 V typed (TVS clamp)"
+		(exclude_from_sim no)
+		(at 168.51 43.39 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "8ea6a85a-5c46-4cc6-bf1c-8a953ee7d4e6")
+	)
+	(text "7.4 A design (U101 input limit 6.71 / 6.99 /\n7.27 A, RILIM 7.15 k; Isc about 6 A ASSUMED)"
+		(exclude_from_sim no)
+		(at 230.51 43.39 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "b722e352-81a4-4ebd-9157-7e0a124d7de1")
+	)
+	(text "sunlight; Q201 gate self-biased from\nPV+ (R201 / R202)"
+		(exclude_from_sim no)
+		(at 300.51 43.39 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "a0d6110c-1bf0-4261-94e6-4665b90c5415")
+	)
+	(text "ON in daylight, OFF at night"
+		(exclude_from_sim no)
+		(at 356.51 40.95 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "e13f345e-c5b0-4477-b8ab-3996ffdbc0b0")
+	)
+	(polyline
+		(pts (xy 15.24 45.72) (xy 405.24 45.72))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "66e209de-c7fc-4af2-8f10-0efb71cbba12")
+	)
+	(text "  CHG_REGN"
+		(exclude_from_sim no)
+		(at 16.51 48.77 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "5828d82a-8245-4ed3-9db2-804aa9a558a4")
+	)
+	(text "U101 REGN internal LDO -> CHG_DRV_SUP gate drive, TS dividers, A1 / A2 EN pull-\nups R177 / R178 (sheets 05, 06, 08, 09)"
+		(exclude_from_sim no)
+		(at 50.51 51.21 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "f4ce433b-1e60-4ec5-8d98-cc432569b883")
+	)
+	(text "4.8 to 5.2 V"
+		(exclude_from_sim no)
+		(at 168.51 48.77 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "5a95e664-8889-497b-a5ae-8d28aade9528")
+	)
+	(text "0.07 A"
+		(exclude_from_sim no)
+		(at 230.51 48.77 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "c75a1556-ae30-48e2-bbdb-45b39ad1636a")
+	)
+	(text "U101 VAC valid (ACUV / ACOV window,\nsheet 04)"
+		(exclude_from_sim no)
+		(at 300.51 51.21 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "d20820bc-f0d3-4fc2-acbf-8e2ce49973d7")
+	)
+	(text "ON whenever PV is valid"
+		(exclude_from_sim no)
+		(at 356.51 48.77 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "48cda124-c83f-428e-8809-a868178416d2")
+	)
+	(polyline
+		(pts (xy 15.24 53.34) (xy 405.24 53.34))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "7b2f247b-24eb-420c-aa57-84b7003c4654")
+	)
+	(text "  CHG_BAT"
+		(exclude_from_sim no)
+		(at 16.51 56.39 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "dab99d6e-deda-412a-8916-a45db5e1e9d9")
+	)
+	(text "U101 4-switch buck-boost Q101 to Q104 / L101 -> CHG_OUT -> R102 5 mohm ->\nCHG_BAT -> JP101 (sheets 05, 06)"
+		(exclude_from_sim no)
+		(at 50.51 58.83 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "42d3f629-02e3-4cdf-9b01-896ab371afbc")
+	)
+	(text "13.48 V hold / 14.2 V absorb (FB divider\n+ Q105); 26.0 V typed"
+		(exclude_from_sim no)
+		(at 168.51 58.83 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "9fd5ba7d-98c0-43e7-bce2-12dbedc52eb8")
+	)
+	(text "8.5 A typed; ICHG ceiling 2.30 A (no line\nhigh) / 6.17 A (A pair) / 7.64 A (dock line)\n(sheet 07)"
+		(exclude_from_sim no)
+		(at 230.51 61.27 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "815415a2-0152-4cb4-9759-5a4c6c31ef12")
+	)
+	(text "CE low via JP102 fitted (R122);\nCHG_VABS = Pi GPIO24 (absorb)"
+		(exclude_from_sim no)
+		(at 300.51 58.83 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "67f22f17-7353-40b6-85ec-24b827532533")
+	)
+	(text "charging ON (host-less), 13.48 V\nhold, 2.30 A ceiling"
+		(exclude_from_sim no)
+		(at 356.51 58.83 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "4d9b1bc0-f096-4403-8b3e-17da9fdb57b8")
+	)
+	(polyline
+		(pts (xy 15.24 63.50) (xy 405.24 63.50))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "39b8de5c-0bdb-4b12-a185-5963681d9e33")
+	)
+	(text "    CHG_BUS"
+		(exclude_from_sim no)
+		(at 16.51 66.55 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "66897859-b6c9-45f3-9cdf-11b0c45903fd")
+	)
+	(text "JP101 -> CHG_LINK -> U105 LM74800 OV barrier Q108 / Q109 -> CHG_BUS -> 4 charge-\npath shunts (sheet 10)"
+		(exclude_from_sim no)
+		(at 50.51 68.99 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "8c6cd87e-0895-4ea3-96ea-aa603ea1eb89")
+	)
+	(text "as CHG_BAT; barrier opens 15.98 to 17.01\nV; 26.0 V typed"
+		(exclude_from_sim no)
+		(at 168.51 68.99 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "6656733a-9428-4042-8497-19e167cbd5f7")
+	)
+	(text "8.5 A typed (same current as CHG_BAT)"
+		(exclude_from_sim no)
+		(at 230.51 66.55 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "20e63db3-a0b9-4240-8d71-327162591071")
+	)
+	(text "U105 EN from VS via R173 (self-\nenabling)"
+		(exclude_from_sim no)
+		(at 300.51 68.99 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "48cc06c3-94a4-4595-8471-2698db35950e")
+	)
+	(text "ON while charging, dead at night"
+		(exclude_from_sim no)
+		(at 356.51 66.55 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "7d8b5b15-c517-4bc0-9027-980c3d97c95f")
+	)
+	(polyline
+		(pts (xy 15.24 71.12) (xy 405.24 71.12))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "ffd68569-1148-4ba5-b14e-f370ca4eebd8")
+	)
+	(text "      A1 / A2_CHG_IN"
+		(exclude_from_sim no)
+		(at 16.51 74.17 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "a0713304-b7fb-4af5-ba0e-da1e7a7a1673")
+	)
+	(text "CHG_BUS -> R317 / R337 5 mohm (U502 CH1 / CH2) -> Dc U304 / U324 LM74800 ->\nPK_A1 / PK_A2 (sheets 11, 12)"
+		(exclude_from_sim no)
+		(at 50.51 76.61 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "0d8e2fa8-54f0-4642-8ef8-484e56a286c5")
+	)
+	(text "pack 9.2 to 14.6 V; 26.0 V typed"
+		(exclude_from_sim no)
+		(at 168.51 74.17 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "254cf823-03f6-4d61-9277-26b4fabe0bb1")
+	)
+	(text "8.5 A typed"
+		(exclude_from_sim no)
+		(at 230.51 74.17 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "bb280d7d-06fe-4a44-aacf-f092dd3b0de6")
+	)
+	(text "A1 / A2_CHG_EN: NTC window 2.2 to\n43.0 C (U104 / U102 on REGN)"
+		(exclude_from_sim no)
+		(at 300.51 76.61 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "35d59f17-4ca1-445e-af8b-9b01ba6efced")
+	)
+	(text "ON if that pack NTC is in window"
+		(exclude_from_sim no)
+		(at 356.51 74.17 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "c1d3e325-a2aa-453b-870c-a697285ddac4")
+	)
+	(polyline
+		(pts (xy 15.24 78.74) (xy 405.24 78.74))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "12902208-0ea4-461a-8185-841dc273e9ac")
+	)
+	(text "      P1 / P2_CHG_IN"
+		(exclude_from_sim no)
+		(at 16.51 81.79 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "55f1a287-48d4-4742-8c42-638708208719")
+	)
+	(text "CHG_BUS -> R423 / R453 5 mohm (U502 CH3 / CH4) -> Dc U407 / U437 LM74800 ->\nP1_PK / P2_PK (sheets 13, 14)"
+		(exclude_from_sim no)
+		(at 50.51 84.23 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "abfcdd3d-3204-47a7-b8a1-ac4728eeca88")
+	)
+	(text "pack 9.2 to 14.6 V; 26.0 V typed"
+		(exclude_from_sim no)
+		(at 168.51 81.79 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "06d3e41a-c6dd-44c2-ba51-de2ed04a3ba3")
+	)
+	(text "8.5 A typed"
+		(exclude_from_sim no)
+		(at 230.51 81.79 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "fcfa8026-2d80-4040-ab68-7befc33f2d3b")
+	)
+	(text "P1 / P2_CHG_EN = Pi GPIO17 / GPIO27"
+		(exclude_from_sim no)
+		(at 300.51 81.79 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "2eef7f79-93a2-43e7-b8a9-dd50f16eb938")
+	)
+	(text "OFF (R429 / R459 2.7 k pull-\ndown)"
+		(exclude_from_sim no)
+		(at 356.51 84.23 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "c8b503f5-5e82-469d-9137-858283917ac4")
+	)
+	(polyline
+		(pts (xy 15.24 86.36) (xy 405.24 86.36))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "c66046f9-20f5-40d6-8cc3-41219f6c6faf")
+	)
+	(text "BAT_BANK"
+		(exclude_from_sim no)
+		(at 16.51 89.41 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "76fd315e-64e0-49c3-bf2f-4f2f8d19ca06")
+	)
+	(text "packs A1, A2 (J301 / J321 via F301 / F321) and wings P1, P2 (J401 / J431 via\nF401 / F431) -> pack nodes -> Dd ideal-diode pairs -> BAT_BANK (sheets 11 to 15)"
+		(exclude_from_sim no)
+		(at 50.51 91.85 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "0798d5aa-4a0a-4782-901d-db2782d34129")
+	)
+	(text "9.2 to 14.6 V; 26.0 V clamp (D301\nSMDJ16A)"
+		(exclude_from_sim no)
+		(at 168.51 91.85 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "cb1713ba-9069-4196-8795-c19a7d322455")
+	)
+	(text "12.6 A design = dish 6.7 + Pi buck 5.84 + 0.05\nA"
+		(exclude_from_sim no)
+		(at 230.51 91.85 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "046570b6-3cc8-499a-83d2-4387c4b91a5c")
+	)
+	(text "each Dd EN from its own pack node"
+		(exclude_from_sim no)
+		(at 300.51 89.41 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "294cd3d3-c4f9-4cbc-8242-9e7660a4fe26")
+	)
+	(text "ON whenever any pack is in"
+		(exclude_from_sim no)
+		(at 356.51 89.41 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "a18d0e06-4e61-43ae-9c49-6d1ab7b4b028")
+	)
+	(polyline
+		(pts (xy 15.24 93.98) (xy 405.24 93.98))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "53c52845-021c-4e4d-9b90-aac7240b54f9")
+	)
+	(text "  VBAT_SYS"
+		(exclude_from_sim no)
+		(at 16.51 97.03 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "def6a650-8e5d-40c8-83e2-022d9d28aa5e")
+	)
+	(text "BAT_BANK -> R501 1 mohm Kelvin shunt (U501 INA237) -> VBAT_SYS -> Pi buck U1001,\nStarlink switch U1201, CE divider (sheet 15)"
+		(exclude_from_sim no)
+		(at 50.51 99.47 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "2b42a907-ee6a-465f-abdf-4d94cf8dadc8")
+	)
+	(text "9.2 to 14.6 V; 26.0 V clamp"
+		(exclude_from_sim no)
+		(at 168.51 97.03 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "43aa3c0a-4714-43f1-ad2e-fc6cbb9ffbb0")
+	)
+	(text "12.6 A"
+		(exclude_from_sim no)
+		(at 230.51 97.03 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "ebfbfd1d-2c1c-4202-9877-72fbd642e86f")
+	)
+	(text "none (always connected)"
+		(exclude_from_sim no)
+		(at 300.51 97.03 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "93c710c5-5608-4c35-8f80-fd7284d09431")
+	)
+	(text "ON"
+		(exclude_from_sim no)
+		(at 356.51 97.03 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "92339027-4817-49a6-b9bf-d383acae6d10")
+	)
+	(polyline
+		(pts (xy 15.24 101.60) (xy 405.24 101.60))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "fd302054-a73e-4532-bb02-430427b203d9")
+	)
+	(text "    +5V_PI"
+		(exclude_from_sim no)
+		(at 16.51 104.65 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "c3d1c8d9-9163-4686-8602-7d06f9028076")
+	)
+	(text "VBAT_SYS -> U1001 TPS56837 buck -> U1002 / Q1001 ideal diode -> J1001.10 / .20\nPi harness (J1001.19 is GND); U1401 AudioMoth switch (sheet 18)"
+		(exclude_from_sim no)
+		(at 50.51 107.09 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "2fe4a9c6-aa22-4d0a-8bf4-55853d41a983")
+	)
+	(text "5.071 / 5.158 / 5.245 V buck; 4.88 V\nworst at the Pi at 5 A"
+		(exclude_from_sim no)
+		(at 168.51 107.09 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "5b967452-5a87-458c-9361-39e31dc5d582")
+	)
+	(text "9.8 A at the U1001 valley limit (Pi 5 A); buck\ninput 5.84 A"
+		(exclude_from_sim no)
+		(at 230.51 107.09 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "aeb282b3-6b18-4b2a-a063-f35489e1f0ef")
+	)
+	(text "U1001 EN: hardware UV cut, on 11.85\nV up / off 10.44 V down"
+		(exclude_from_sim no)
+		(at 300.51 107.09 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "21340c72-403a-41e8-9238-4d1bc4f5a50b")
+	)
+	(text "ON above 11.85 V (Pi boots)"
+		(exclude_from_sim no)
+		(at 356.51 104.65 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "846c8534-c3bd-48c7-9f9e-a693daaaaa34")
+	)
+	(polyline
+		(pts (xy 15.24 109.22) (xy 405.24 109.22))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "3be8199d-e267-4f35-ac3d-33d4855511e8")
+	)
+	(text "      AM_VBUS"
+		(exclude_from_sim no)
+		(at 16.51 112.27 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "2f2bf1c3-2a14-49ec-8683-06fb2362b8c3")
+	)
+	(text "+5V_PI -> U1401 TPS2553 -> J1401 AudioMoth USB (sheet 18)"
+		(exclude_from_sim no)
+		(at 50.51 112.27 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "4ef954b7-e1fc-40e1-8fc3-ab38fc0533b3")
+	)
+	(text "5.3 V typed"
+		(exclude_from_sim no)
+		(at 168.51 112.27 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "331c448d-670c-4261-a435-d59327c8ef06")
+	)
+	(text "0.448 / 0.502 / 0.562 A limit (R1401 52.3 k);\ntyped 0.57 A"
+		(exclude_from_sim no)
+		(at 230.51 114.71 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "a9671d19-8496-4b76-977b-640102bf88ea")
+	)
+	(text "AM_EN = Pi GPIO23"
+		(exclude_from_sim no)
+		(at 300.51 112.27 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "f2da2db7-83f3-4e39-a7f4-a518abe421b0")
+	)
+	(text "OFF (R1402 pull-down)"
+		(exclude_from_sim no)
+		(at 356.51 112.27 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "00e60682-1dfe-4a7d-a93d-b46791669ce3")
+	)
+	(polyline
+		(pts (xy 15.24 116.84) (xy 405.24 116.84))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "b3f7be8d-b07c-4007-94b4-f878b0aac73e")
+	)
+	(text "    SL_VIN / SL_OUT"
+		(exclude_from_sim no)
+		(at 16.51 119.89 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "482d92a3-e3d5-42ed-a5da-7a560ca91e6b")
+	)
+	(text "VBAT_SYS -> U1201 BTG7016A high-side switch -> SL_VIN -> JP1201 1 mohm -> SL_OUT\n-> J1201 Starlink Mini (sheet 17)"
+		(exclude_from_sim no)
+		(at 50.51 122.33 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "b43eee0e-f63b-4e62-be02-dd6dc8271685")
+	)
+	(text "VBAT_SYS level; 26.0 V typed"
+		(exclude_from_sim no)
+		(at 168.51 119.89 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "95c8bccc-86f5-4bba-9fbb-dda7f49308e8")
+	)
+	(text "5.0 A design, 6.7 A I2t curve, fast trip 8.6\nto 20.0 A latched"
+		(exclude_from_sim no)
+		(at 230.51 122.33 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "d3738539-f96b-48d1-a622-e28dd2dc9845")
+	)
+	(text "SL_SW_EN = Pi GPIO12 (IN and DEN)"
+		(exclude_from_sim no)
+		(at 300.51 119.89 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "eccd2414-39ce-4bb8-9ac7-b2c0c1171b90")
+	)
+	(text "OFF (R1211 pull-down; IN 0.24 V)"
+		(exclude_from_sim no)
+		(at 356.51 119.89 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "c9b9eff4-a326-4c7f-b644-0ba00d9b6584")
+	)
+	(polyline
+		(pts (xy 15.24 124.46) (xy 405.24 124.46))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "551e70a5-b6b4-4dd9-bc5c-6fa5aec1d4c9")
+	)
+	(text "PI_3V3"
+		(exclude_from_sim no)
+		(at 16.51 127.51 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "50c632eb-f732-4116-a4c2-cfe81ae36095")
+	)
+	(text "Pi 5's own 3.3 V -> J1001.11 -> U501, U502, U465, wing NTC pull-ups, button LED\nR1701, SL_IMON clamp (sheets 15, 16, 17, 18)"
+		(exclude_from_sim no)
+		(at 50.51 129.95 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "64e610a3-ba27-4853-945b-86e47281abe7")
+	)
+	(text "3.3 V"
+		(exclude_from_sim no)
+		(at 168.51 127.51 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "a28399b2-201e-41c0-84b3-49fc139f05ed")
+	)
+	(text "0.05 A ASSUMED"
+		(exclude_from_sim no)
+		(at 230.51 127.51 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "a21b9b3a-7db7-4c2e-98cb-899dd6555e89")
+	)
+	(text "the Pi"
+		(exclude_from_sim no)
+		(at 300.51 127.51 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "888701c2-a986-495a-8307-837157176d53")
+	)
+	(text "OFF with the Pi off (or halted\nwith POWER_OFF_ON_HALT=1)"
+		(exclude_from_sim no)
+		(at 356.51 129.95 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "8d23584c-500b-4822-a468-b222f4685b6f")
+	)
+	(polyline
+		(pts (xy 15.24 132.08) (xy 405.24 132.08))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "4594b46f-2e1c-420b-be74-727f163065ef")
+	)
+	(text "GND"
+		(exclude_from_sim no)
+		(at 16.51 135.13 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "b2fdb043-308b-4ddf-bbf1-6d97b6dc6434")
+	)
+	(text "one net, star point at the hub; PWR_FLAG at J301.1 (pack A1 negative, sheet 11)"
+		(exclude_from_sim no)
+		(at 50.51 135.13 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "4413c155-0e0f-40eb-8d36-b7bde9af86ec")
+	)
+	(text "0 V"
+		(exclude_from_sim no)
+		(at 168.51 135.13 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "d3e81285-f139-4751-a857-8500cae3fa6c")
+	)
+	(text "12.6 A return"
+		(exclude_from_sim no)
+		(at 230.51 135.13 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "02530710-ce49-4fbf-b865-c492b02ba9b5")
+	)
+	(text "-"
+		(exclude_from_sim no)
+		(at 300.51 135.13 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "2755e6c0-7d8c-4d06-95a2-d4613b062abf")
+	)
+	(text "-"
+		(exclude_from_sim no)
+		(at 356.51 135.13 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "7bbbcd52-adf6-4280-9c72-4c812abdbd31")
+	)
+	(polyline
+		(pts (xy 15.24 137.16) (xy 405.24 137.16))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "90e784b3-54c7-452b-b567-5e7c2b4957b1")
+	)
+	(polyline
+		(pts (xy 15.24 33.90) (xy 15.24 137.16))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "ff8b989b-56bc-4008-be11-c494c6db16b4")
+	)
+	(polyline
+		(pts (xy 49.24 33.90) (xy 49.24 137.16))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "adb4e3d4-d8d3-4a67-a59b-f8f6b3f1d27b")
+	)
+	(polyline
+		(pts (xy 167.24 33.90) (xy 167.24 137.16))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "1c5d9e3c-a419-49d2-906f-7d998fc9b397")
+	)
+	(polyline
+		(pts (xy 229.24 33.90) (xy 229.24 137.16))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "c08bed74-a639-4625-be27-9e3b8eb12500")
+	)
+	(polyline
+		(pts (xy 299.24 33.90) (xy 299.24 137.16))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "f5589aef-5fcd-48ea-a715-356363c664d0")
+	)
+	(polyline
+		(pts (xy 355.24 33.90) (xy 355.24 137.16))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "82956360-e7a7-4344-9fed-a45487ffaf09")
+	)
+	(polyline
+		(pts (xy 405.24 33.90) (xy 405.24 137.16))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "28b94d38-e55b-415d-aae8-4d9b98366d34")
+	)
+	(polyline
+		(pts (xy 15.24 33.90) (xy 405.24 33.90))
+		(stroke
+			(width 0.1524)
+			(type default)
+		)
+		(uuid "b3854d35-71b3-4eb8-a1de-9bfec5f3ca50")
+	)
+	(text "NOTES: \"typed\" = the net class limit in the intent (TVS clamp / worst case), not a running value. No Pi = Pi absent, off or booting: every Pi-driven enable is held low by its own board pull-down,\nso only PV -> charger -> A packs (inside their NTC window) -> BAT_BANK -> VBAT_SYS -> +5V_PI runs by hardware. Dock (wing) charging, Starlink, AudioMoth and the absorb voltage need the Pi."
+		(exclude_from_sim no)
+		(at 15.24 145.95 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "9849466e-a0a6-4553-9e6b-4d44e659042d")
+	)
+	(embedded_fonts no)
+)

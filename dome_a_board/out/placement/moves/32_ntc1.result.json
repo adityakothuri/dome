@@ -1,0 +1,9 @@
+{
+ "content": [
+  {
+   "type": "text",
+   "text": "pcb_place: moved 1 footprints; locked 1; ratsnest 7454.1 \u2192 7392.5 mm; 453 courtyard overlaps; DRC errors 1\n{\"changed\":[\"J101 \u2192 (85.93, 98.45) rot 0 top\",\"locked J101\"],\"score\":{\"ratsnest_mm_before\":7454.1,\"ratsnest_mm_after\":7392.5},\"verify\":{\"drc\":{\"errors\":1,\"warnings\":416,\"unconnected\":499,\"parity\":15},\"courtyard_overlaps\":453},\"findings\":[{\"severity\":\"warning\",\"code\":\"COURTYARD_OVERLAP\",\"message\":\"overlapping courtyards: U101/C114, U101/C121, U101/R129, U101/R130, U101/C113, U101/C115, U101/C120, U101/D102, U101/C130, U101/C129\",\"fix\":\"pcb_place(auto=true) or move one of each pair\"},{\"severity\":\"warning\",\"code\":\"SCHEMATIC_PARITY\",\"message\":\"15 board/schematic mismatches\",\"fix\":\"pcb_sync()\",\"examples\":[\"Field 'LCSC' differs (PCB: 'C309662', Schematic: 'C511360') Footprint R107\",\"Field 'Spec' differs (PCB: '5V1 0.5 W, DNP', Schematic: '5V1 0.35 W') Footprint D105\",\"Field 'Spec' differs (PCB: '30 V 0.2 A, DNP', Schematic: '30 V 0.2 A') Footprint D106\",\"Value (R141) doesn't match symbol value (0R 1206) Footprint R141\"]},{\"severity\":\"error\",\"code\":\"clearance\",\"message\":\"Clearance violation (rule 'D-054 PV+ to PV- 1.0 mm' clearance 1.0000 mm; actual 0.8500 mm)\",\"items\":[\"Pad 2 [PV_POS] of R203 on F.Cu\",\"Pad 1 [/03_pv_input/PV_Q_D] of R203 on F.Cu\"],\"at\":[217.645,138.46],\"fix\":\"two footprints' pads clash: pcb_place(moves=[{ref, x, y}]) to separate them\"},{\"severity\":\"warning\",\"code\":\"OUTSIDE_OUTLINE\",\"message\":\"1 footprints outside the board outline: J102\",\"refs\":[\"J102\"],\"fix\":\"pcb_place(auto=true)\"}],\"lock\":{\"locked\":[\"J101\"]}}"
+  }
+ ],
+ "isError": false
+}

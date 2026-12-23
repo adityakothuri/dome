@@ -1,0 +1,151 @@
+block: B13
+title: Two spare 12 V outputs, one TPS16630 eFuse each
+sources: [state/datasheets/tps1663.md, state/DECISIONS.md (D-008, D-014), state/PHASE1_FINDINGS.md (F-17, F-36), state/calcs/gpio_map.md,
+          state/calcs/spares.md, state/datasheets/tlv8802.md, state/datasheets/connectors.md]
+status: "PROPOSED for Gate 1. U1301 / U1302 pin numbers are from tps1663.md section 2, the TPS16630 HTSSOP-20 (PWP) table (datasheet Table 5-1, p.5, p.6); U1303 from tlv8802.md section 2 (DGK, p.3). Revised 2026-11-29 from calcs/spares.md (F-36): current reading through one TLV8802 follower (option C), clamp diodes D1303 / D1313 removed, J1301 / J1302 = Molex 43045-0200 (D-014). The arithmetic in the comments below is the earlier working: item 3 (IMON) is superseded by calcs/spares.md sections 2 and 3. Output 1 uses references 1301 to 1309, output 2 uses 1311 to 1319, identical circuits; R1320 is the one shared FLT pull-up; U1303 and C1321 are shared. Revised again after CRITIC 2026-11-29 intent revision: SHDN pull-downs 8.2 k (M1), input / output capacitors 100 V (M2 follow-up)."
+
+# Arithmetic (all inputs from tps1663.md section 5, which cites the datasheet pages):
+# 1. SHDN pull-down. The pin has an internal pull-up, 1000 k to 2.7 V (block diagram p.16), open-circuit voltage 3.3 V max (p.9),
+#    and sources up to 10 uA at 0 V (I(SHDN), p.9; "the pull down must have sinking capability of at least 10 uA", p.25).
+#    OFF needs the pin below 0.8 V (p.9, p.25). With 10 k: 10 uA x 10 k = 0.10 V, 8 times under 0.8 V. Ceiling 0.8 V / 10 uA = 80 k.
+#    Cross-check with the resistor model: 3.3 V x 10 k / (1000 k + 10 k) = 0.033 V. 10 k holds OFF. ON: a 3.3 V GPIO (>= 2 V needed) drives 0.33 mA into it.
+#    CRITIC 2026-11-29 revision M1: R1304 / R1314 are now 8.2 k (RP2350 erratum E9: external pull-down of 8.2 k or less, rp2350b.md concern 3, DS p.1360).
+#    10 uA x 8.2 k = 0.082 V; resistor model 3.3 V x 8.2 / 1008.2 = 0.027 V; ON drive 3.47 V / 8.2 k = 0.42 mA. If the E9 leak of 120 uA still
+#    flowed: 130 uA x 8.2 k = 1.07 V, ABOVE the 0.8 V OFF level: the erratum text says 8.2 k overcomes the leak (it flows only between VIL and
+#    VIH) but gives no pad voltage, so this pin is the one to check on an A2 part; 4.7 k gives 0.61 V in the same worst case.
+# 2. Current limit. I(OL) = 18 / R(ILIM), A and kohm (p.20 eq. 6). Target about 3.4 A: 18 / 3.4 = 5.29 k. E96 neighbours 5.23 k (3.44 A)
+#    and 5.36 k (3.36 A); 5.36 k is the value tps1663.md works (section 5, CONCERNS 11). With 5.36 k 1 % and +/-8 % accuracy
+#    (ASSUMED in tps1663.md from the 2 A row; the datasheet has no 3 A row):
+#      min 18 / (5.36 x 1.01) x 0.92 = 3.06 A    typ 18 / 5.36 = 3.36 A    max 18 / (5.36 x 0.99) x 1.08 = 3.66 A
+#    The minimum clears a 3 A load. R(ILIM) is inside the allowed 3 k to 30 k (p.7). Fast trip 2 x I(OL) = 6.7 A typ (p.8).
+# 3. IMON. V(IMON) = I(OUT) x GAIN x R(IMON) (p.24 eq. 9); GAIN 26.22 / 27.9 / 29.58 uA/A from 2 to 6 A (p.9).
+#    At most 3.0 V at the highest limit current: R <= 3.0 / (3.66 A x 29.58 uA/A) = 27.7 k, or 27.4 k after 1 % tolerance.
+#    27.4 k (E96) meets it by only 1 mV, so one step down: 26.7 k 1 %.
+#      at the limit, worst case: 3.66 A x 29.58 u x 26.97 k = 2.92 V    at the limit, typ: 3.36 x 27.9 u x 26.7 k = 2.50 V
+#      at 3 A typ: 2.24 V    at 1 A typ: 0.74 V (gain +/-8 % from 0.6 to 2 A; unspecified below 0.6 A, p.9, p.12)
+#    R(IMON) >= 1 k (p.7) and V(IMON) <= 4 V usable (p.24) are met.
+#    SUPERSEDED (F-36, calcs/spares.md section 3 option C): 26.7 k + 1 k straight into the ADC reads up to 21.7 % low (ADC input
+#    100 k minimum). Now R(IMON) = 20 k, 10 k + 100 nF to a TLV8802 follower, 1 k to the ADC: -1.0 % worst case, +/-4.5 mV offset
+#    = +/-8 mA; scale 0.558 V/A typ; 1.90 V at 3.4 A typ, 2.19 V worst case at the highest limit, inside the op-amp's input range
+#    (V+ - 0.9 V = 2.30 V at a 3.2 V rail, tlv8802.md section 5, p.5).
+components:
+  U1301: {role: "spare output 1 eFuse (switch, 3.4 A limit, current monitor)", part: TPS16630PWPR, lcsc: C1849461, pins: 21, ds: state/datasheets/tps1663.md,
+          note: "HTSSOP-20 (PWP) plus PowerPAD = pad 21 (p.41). D-008. Confirm on the LCSC page that C1849461 is the PWPR and not TPS16637 (pin 8 PLIM) before the footprint is drawn (tps1663.md CONCERNS 17)"}
+  U1302: {role: "spare output 2 eFuse (switch, 3.4 A limit, current monitor)", part: TPS16630PWPR, lcsc: C1849461, pins: 21, ds: state/datasheets/tps1663.md}
+
+  # Input and output capacitors (tps1663.md pin rows 1 to 3 and 18 to 20: >= 0.1 uF IN to GND p.25, p.31, >= 0.1 uF OUT p.7; section 8 item 5: "at least 1 uF at the input" where surge is expected, p.31)
+  C1301: {role: "output 1 input capacitor, IN to GND at the pins (layout item 1, p.31)", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on VLOAD, whose declared 26.0 V (battery TVS clamp) is 52 % of 50 V; 14.6 V normal. Same value as C113 in B1. DC-bias loss at 14.6 V is not in any repo file; the datasheet minimum is 0.1 uF"}
+  C1311: {role: "output 2 input capacitor, IN to GND at the pins", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V (as C1301)"}
+  C1302: {role: "output 1 output capacitor, OUT to GND", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V on SP1_OUT (26.0 V declared = 52 %). 1 uF is the datasheet's own test condition (p.8); the minimum is 0.1 uF (p.7)"}
+  C1312: {role: "output 2 output capacitor, OUT to GND", value: "1 uF 10% 100 V X7R 0805", pins: [1, 2], note: "CRITIC 2026-11-29 revision M2 follow-up: was 50 V (as C1302)"}
+
+  # Current limit (tps1663.md pin row 11 p.6, p.7; section 5 'Current limit', p.20 eq. 6; arithmetic item 2 above)
+  R1301: {role: "output 1 R(ILIM), ILIM to GND at the pin (limit 3.06 / 3.36 / 3.66 A)", value: "5.36k 1% 0603", pins: [1, 2], note: "LEFT at 5.36 k: DECISION OPEN (F-36, calcs/spares.md section 1). With 5.36 k a steady 3.4 A load can trip (minimum limit 3.06 A). 4.75 k always carries 3.4 A (3.45 / 3.79 / 4.13 A); 5.9 k never exceeds 3.4 A (2.78 / 3.05 / 3.33 A). The SPEC gives no spare-output current. Short trace, no coupling to switching signals (layout item 4, p.32). Open or short = output held OFF (p.21)"}
+  R1311: {role: "output 2 R(ILIM), ILIM to GND at the pin (limit 3.06 / 3.36 / 3.66 A)", value: "5.36k 1% 0603", pins: [1, 2], note: "LEFT at 5.36 k: DECISION OPEN, 4.75 k / 5.9 k as R1301 (F-36)"}
+
+  # Current monitor and its filter (tps1663.md pin row 14 p.6; section 5 'Current monitor', p.24 eq. 9; CONCERNS 12; arithmetic item 3 above)
+  R1302: {role: "output 1 R(IMON), IMON to GND at the pin (2.19 V worst case at the highest limit)", value: "18.2k 1% 0603", pins: [1, 2], note: "F-41: 18.2 k for 11 % input-range margin on the buffer (calcs/spares.md revision); earlier text: F-36, calcs/spares.md section 3 option C: was 26.7 k. Keeps IMON inside the follower's input range (2.30 V at a 3.2 V rail)"}
+  R1312: {role: "output 2 R(IMON), IMON to GND at the pin (2.19 V worst case at the highest limit)", value: "18.2k 1% 0603", pins: [1, 2], note: "F-41: 18.2 k (calcs/spares.md revision); was 20.0 k, before that 26.7 k"}
+  C1305: {role: "charge reservoir at the SP1_IMON ADC pin so the sample does not sag (calcs/spares.md revision, F-41)", value: "33 pF 5% 50 V C0G 0402", pins: [1, 2]}
+  C1315: {role: "charge reservoir at the SP2_IMON ADC pin", value: "33 pF 5% 50 V C0G 0402", pins: [1, 2]}
+  R1303: {role: "output 1 IMON series resistor to the follower input (U1303 +IN A)", value: "10k 1% 0603", pins: [1, 2],
+          note: "F-36, calcs/spares.md option C: was 1 k to the ADC. 'The IMON pin must not have a bypass capacitor' (p.25): the 100 nF sits after this resistor. With IMON at its 5 V clamp the op-amp input diode carries (5 - 3.2 - 0.3) V / 10 k = 0.15 mA, under the 1 mA guidance (tlv8802.md section 8, p.17)"}
+  R1313: {role: "output 2 IMON series resistor to the follower input (U1303 +IN B)", value: "10k 1% 0603", pins: [1, 2], note: "F-36: was 1 k"}
+  # D1303, D1313 (Schottky clamps from the ADC nets to +3V3_AON) REMOVED (F-36, calcs/spares.md section 4 and concern 3): every uA of
+  # clamp leakage reads as 36 mA of load, and the follower output cannot exceed its own +3V3_AON rail, so the ADC pad needs no clamp.
+  C1303: {role: "output 1 IMON filter capacitor at the follower input, after R1303 (3 ms with R1302 + R1303)", value: "100 nF 10% 16 V X7R 0603", pins: [1, 2], note: "F-36: moved from the ADC pin to the op-amp input"}
+  C1313: {role: "output 2 IMON filter capacitor at the follower input, after R1313 (3 ms with R1312 + R1313)", value: "100 nF 10% 16 V X7R 0603", pins: [1, 2], note: "F-36: moved from the ADC pin to the op-amp input"}
+  # Buffer for both IMON lines (F-36; calcs/spares.md section 3 option C). Pin numbers from tlv8802.md section 2 (TLV8802 DGK, DS p.3):
+  # 1 OUT A, 2 -IN A, 3 +IN A, 4 V-, 5 +IN B, 6 -IN B, 7 OUT B, 8 V+. Channel A = output 1, channel B = output 2.
+  U1303: {role: "dual follower buffering SP1 and SP2 IMON to the ADC pads", part: TLV8802DGKR, lcsc: C469854, value: "dual nanopower op-amp, VSSOP-8 (DGK), 320 nA typ per channel", pins: 8, ds: state/datasheets/tlv8802.md,
+          note: "F-36. Powered from +3V3_AON, the rail calcs/spares.md names (same rail as the MCU, so its output cannot be above the ADC supply). Same part as the B4 port-voltage follower. Slow (6 kHz): telemetry only, the trip is in the eFuse. 0.64 uA typ / 1.3 uA max from the always-on rail"}
+  C1321: {role: "U1303 V+ decoupling", value: "0.1 uF 16 V X7R 0402", pins: [1, 2], note: "F-36, calcs/spares.md option C"}
+  R1305: {role: "output 1 follower output series resistor to the ADC pin", value: "1k 1% 0603", pins: [1, 2], note: "F-36: -1.0 % worst case into the ADC's 100 k minimum. No capacitor at the ADC pad (tlv8802.md section 8: series resistance for ADC inputs, loads over 50 pF need isolation, p.13, p.17)"}
+  R1315: {role: "output 2 follower output series resistor to the ADC pin", value: "1k 1% 0603", pins: [1, 2], note: "F-36"}
+
+  # Output slew (tps1663.md pin row 10 p.6: capacitor to GND, >= 10 nF if fitted, p.7; section 8 item 3, TI example value p.27)
+  C1304: {role: "output 1 C(dVdT), dVdT to GND (6.7 ms ramp at 14.6 V; 0.10 A into 47 uF)", value: "22 nF 10% X7R 0603, >= 16 V", pins: [1, 2], note: "pin abs max 5.5 V, capacitor voltage up to 4.75 V (p.7, p.9)"}
+  C1314: {role: "output 2 C(dVdT), dVdT to GND (6.7 ms ramp at 14.6 V; 0.10 A into 47 uF)", value: "22 nF 10% X7R 0603, >= 16 V", pins: [1, 2]}
+
+  # Default OFF (tps1663.md pin row 13 and section 6 "SHDN floats ON"; gpio_map.md GPIO27, GPIO28; F-17; MCU-008; arithmetic item 1 above)
+  R1304: {role: "SP1_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)", value: "4.7k 1% 0603", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Numbers in arithmetic item 1 above. MANDATORY: if this resistor is missing or open the output is ON (tps1663.md CONCERNS 5)"}
+  R1314: {role: "SP2_EN pull-down at the SHDN pin: output OFF with a blank MCU (MCU-008, PWR-025)", value: "4.7k 1% 0603", pins: [1, 2],
+          note: "CRITIC 2026-11-29 revision M1: was 10 k. RP2350 erratum E9 (rp2350b.md concern 3 and 5.1; rp2350a.md 6a, DS p.1359, p.1360): on stepping A2 a pad with its input buffer on sources about 120 uA while it sits between VIL and VIH, and 'an external pull-down of 8.2 k or less' overcomes it. Numbers in arithmetic item 1 above. MANDATORY: if this resistor is missing or open the output is ON"}
+
+  # Fault line (tps1663.md pin row 15 p.6: open drain; gpio_map.md GPIO29 and rule 3: both FLT pins wire-ORed, one 10 k to +3V3_AON)
+  R1320: {role: "SP_FLT_N pull-up to +3V3_AON, the only one for both devices", value: "10k 1% 0603", pins: [1, 2]}
+
+  # Inductive-load clamps (PRT-017; tps1663.md pin rows 18 to 20, CONCERNS 16, p.30 to p.32: Schottky OUT to GND, close to the pins)
+  D1301: {role: "output 1 freewheel / clamp Schottky, anode GND, cathode SP1_OUT", part: SS54, lcsc: C22452, value: "Schottky 40 V 5 A, IFSM 120 A, SMA (bus 26.0 V clamp, load current up to 3.66 A at turn-off)", pins: [A, K], ds: state/datasheets/ss54.md,
+          note: "OUT abs min is -0.3 V with no pulse allowance (p.7). A reversed load plug would conduct through this diode (tps1663.md CONCERNS 7). PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 2): MDD SS54, 40 V 5 A Schottky, SMA; band = cathode, the sheet numbers no terminals (ss54.md, p.1). VR 40 V against the 26.0 V bus clamp = 65 % (spares.md section 6 asks 32.5 V or more); 3.66 A decaying over up to 42 ms against 5 A average and IFSM 120 A (8.3 ms); VF 0.55 V max at 5 A, 25 C (the FSV12100V fallback is 0.485 V typ at 5 A, stock 956): OUT sits at about -0.5 V during the pulse, the open -0.3 V point of spares.md concern 6 stays open. Leakage 1 mA max at 40 V, 25 C, only while the output is on, read as load. JLC Basic, stock 1,419,224"}
+  D1302: {role: "output 2 freewheel / clamp Schottky, anode GND, cathode SP2_OUT", part: SS54, lcsc: C22452, value: "Schottky 40 V 5 A, IFSM 120 A, SMA (bus 26.0 V clamp, load current up to 3.66 A at turn-off)", pins: [A, K], ds: state/datasheets/ss54.md, note: "PROPOSED 2026-11-30 (state/OPEN_PARTS.md section 2): MDD SS54, 40 V 5 A Schottky, SMA; band = cathode, the sheet numbers no terminals (ss54.md, p.1). VR 40 V against the 26.0 V bus clamp = 65 % (spares.md section 6 asks 32.5 V or more); 3.66 A decaying over up to 42 ms against 5 A average and IFSM 120 A (8.3 ms); VF 0.55 V max at 5 A, 25 C (the FSV12100V fallback is 0.485 V typ at 5 A, stock 956): OUT sits at about -0.5 V during the pulse, the open -0.3 V point of spares.md concern 6 stays open. Leakage 1 mA max at 40 V, 25 C, only while the output is on, read as load. JLC Basic, stock 1,419,224"}
+
+  J1301: {role: "spare 12 V output 1 header, 2 circuits, right angle (circuit 1 GND, circuit 2 SP1_OUT)", part: "Molex 43045-0200", lcsc: C122431, value: "Micro-Fit 3.0 right angle, 2 circuits, tin; 600 V; 20 AWG 7 A per circuit", pins: 2, ds: state/datasheets/connectors.md,
+          note: "D-014. Circuit order per connectors.md slot 5 (UF3-RA p.1, '2 CKT HEADER' layout): circuit 1 = the hole nearer the peg (board-side pin) = GND, circuit 2 = switched VBAT. This REVERSES the earlier intent choice (pin 1 = output). Highest limit 3.66 A is 65 % of 5.6 A (7 A x 0.8, UF3-PS p.8); 74 % if R1301 becomes 4.75 k. Same part as J1302 on purpose: both are the same switched output (D-014 point 5)"}
+  J1302: {role: "spare 12 V output 2 header, 2 circuits, right angle (circuit 1 GND, circuit 2 SP2_OUT)", part: "Molex 43045-0200", lcsc: C122431, value: "Micro-Fit 3.0 right angle, 2 circuits, tin; 600 V; 20 AWG 7 A per circuit", pins: 2, ds: state/datasheets/connectors.md,
+          note: "D-014. As J1301: circuit 1 = GND, circuit 2 = SP2_OUT (connectors.md slot 5)"}
+
+  TP1301: {role: "test point SP1_OUT", pins: [1]}
+  TP1302: {role: "test point SP2_OUT", pins: [1]}
+
+nets:
+  # ---- Input ----
+  # Pins 1, 2, 3 IN (p.5), "Do not leave any of the IN and OUT pins un-connected" (p.25). Pin 6 P_IN "Always connect P_IN to IN directly" (p.5).
+  # Pin 7 UVLO unused: "must not be left floating ... must be connected to the IN terminal" (p.19); rated 67 V (p.7).
+  VLOAD:    {pins: [U1301.1, U1301.2, U1301.3, U1301.6, U1301.7, C1301.1,
+                    U1302.1, U1302.2, U1302.3, U1302.6, U1302.7, C1311.1]}
+
+  # ---- Output 1 ----
+  # Pins 18, 19, 20 OUT (p.6); >= 0.1 uF (p.7); Schottky OUT to GND for inductive loads (p.31, p.32); J1301 pin 1.
+  SP1_OUT:  {class: power-high, v: 26.0, i: 3.7, pins: [U1301.18, U1301.19, U1301.20, C1302.1, D1301.K, J1301.2, TP1301.1],
+             note: "bus voltage minus up to 159 mV at 3 A. 3.66 A is the highest current-limit value, held up to 202 ms. Leaves the board. No reverse-current blocking: a source on this pin back-feeds VLOAD through the FET body diode (tps1663.md CONCERNS 6)"}
+  # Pin 11 ILIM: resistor to GND (p.6).
+  SP1_ILIM: {class: analog-sense, v: 5.5, pins: [U1301.11, R1301.1]}
+  # Pin 10 dVdT: capacitor to GND (p.6).
+  SP1_DVDT: {class: analog-sense, v: 4.75, pins: [U1301.10, C1304.1]}
+  # Pin 14 IMON: resistor to GND, no capacitor on the pin (p.6, p.25); series resistor, then the filter capacitor on the shared ADC net.
+  SP1_IMON_RAW: {class: analog-sense, v: 5.0, pins: [U1301.14, R1302.1, R1303.1], note: "<= 2.19 V in current limit with R(IMON) 20 k (F-36); the pin has a 5 V internal clamp (p.16) and can exceed 3.3 V for microseconds in a fast trip (2 x I(OL))"}
+  # F-36: IMON -> 10 k -> 100 nF and U1303 +IN A (pin 3); OUT A (pin 1) tied to -IN A (pin 2) = follower; 1 k to the ADC net.
+  SP1_IMON_FILT: {class: analog-sense, v: 3.8, pins: [R1303.2, C1303.1, U1303.3], note: "follower input. Held to V+ + 0.3 V by the op-amp input diode if IMON goes to its 5 V clamp (0.15 mA through R1303). High impedance: short and guarded"}
+  SP1_IMON_BUF:  {class: analog-sense, v: 3.47, pins: [U1303.1, U1303.2, R1305.1]}
+  SP1_IMON: {pins: [R1305.2, C1305.1]}
+  # Pin 13 SHDN (active low): low = off; floats ON, so the pull-down is on this net at the pin (p.6, p.9, p.16, p.25; section 6).
+  SP1_EN:   {pins: [U1301.13, R1304.1]}
+
+  # ---- Output 2 (same connections as output 1) ----
+  SP2_OUT:  {class: power-high, v: 26.0, i: 3.7, pins: [U1302.18, U1302.19, U1302.20, C1312.1, D1302.K, J1302.2, TP1302.1],
+             note: "as SP1_OUT"}
+  SP2_ILIM: {class: analog-sense, v: 5.5, pins: [U1302.11, R1311.1]}
+  SP2_DVDT: {class: analog-sense, v: 4.75, pins: [U1302.10, C1314.1]}
+  SP2_IMON_RAW: {class: analog-sense, v: 5.0, pins: [U1302.14, R1312.1, R1313.1], note: "as SP1_IMON_RAW"}
+  # F-36: channel B of U1303: +IN B pin 5, -IN B pin 6, OUT B pin 7.
+  SP2_IMON_FILT: {class: analog-sense, v: 3.8, pins: [R1313.2, C1313.1, U1303.5], note: "as SP1_IMON_FILT"}
+  SP2_IMON_BUF:  {class: analog-sense, v: 3.47, pins: [U1303.7, U1303.6, R1315.1]}
+  SP2_IMON: {pins: [R1315.2, C1315.1]}
+  SP2_EN:   {pins: [U1302.13, R1314.1]}
+
+  # ---- Shared fault line ----
+  # Pin 15 FLT of both devices, open drain (p.6), joined; one 10 k pull-up (gpio_map.md GPIO29, rule 3). Firmware finds which output from IMON.
+  SP_FLT_N: {pins: [U1301.15, U1302.15, R1320.1]}
+  "+3V3_AON": {pins: [R1320.2, U1303.8, C1321.1]}   # U1303 pin 8 V+ (tlv8802.md section 2, p.3); clamp diodes removed (F-36)
+
+  # ---- Ground ----
+  # Pin 9 GND (p.6). Pin 21 PowerPAD "Connect PowerPAD to GND plane for heat sinking. Do not use PowerPAD as the only electrical connection to GND" (p.6, p.32).
+  # Pin 8 OVP unused -> GND: the datasheet gives NO instruction for an unused OVP pin; GND is tps1663.md's inference (pin row 8, CONCERNS 10:
+  # 0 V is inside the 0 to 4 V recommended range and below the 1.2 V trip). Never to IN (abs max 5.5 V, p.7).
+  GND: {pins: [C1305.2, C1315.2, U1301.9, U1301.21, U1301.8, C1301.2, C1302.2, R1301.2, R1302.2, C1303.2, C1304.2, R1304.2, D1301.A, J1301.1,
+               U1302.9, U1302.21, U1302.8, C1311.2, C1312.2, R1311.2, R1312.2, C1313.2, C1314.2, R1314.2, D1302.A, J1302.1,
+               U1303.4, C1321.2]}   # U1303 pin 4 V- (tlv8802.md section 2, p.3)
+
+nc:
+  U1301.4: "N.C, no connect (tps1663.md pin table, p.6)"
+  U1301.5: "N.C, no connect (tps1663.md pin table, p.6)"
+  U1301.12: "MODE left open = latch off after an overload (tps1663.md pin row 12, p.9, p.26; internal 1.2 M to 3 V, p.16). Open is the safe default (section 6); GND would be auto-retry every 648 ms for ever. Reset by toggling SP1_EN. Human decision at Gate 1 (CONCERNS 8)"
+  U1301.16: "PGOOD not used: 'Unused: GND or floating' (tps1663.md pin row 16, p.6). Left floating"
+  U1301.17: "N.C, no connect (tps1663.md pin table, p.6)"
+  U1302.4: "N.C, no connect (tps1663.md pin table, p.6)"
+  U1302.5: "N.C, no connect (tps1663.md pin table, p.6)"
+  U1302.12: "MODE left open = latch off after an overload (tps1663.md pin row 12, p.9, p.26). Reset by toggling SP2_EN. Human decision at Gate 1 (CONCERNS 8)"
+  U1302.16: "PGOOD not used: 'Unused: GND or floating' (tps1663.md pin row 16, p.6). Left floating"
+  U1302.17: "N.C, no connect (tps1663.md pin table, p.6)"

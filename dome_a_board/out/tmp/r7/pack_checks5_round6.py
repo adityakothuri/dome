@@ -1,0 +1,1063 @@
+#!/usr/bin/env python3
+"""Fifth-round checks of a module packing (called by scripts/floorplan_pack.py). Files only, no KiCad.
+
+Written after CRITIC 2026-11-30_layout_R4 finding H4: the checker owns every limit, exemption and test path. Nothing here is read from the
+layout file except geometry (where things stand and where copper runs). What the layout may state and what is then VERIFIED here:
+  corridors[].carries   nets a lane carries (width and reach are tested)
+  via_fields[]          rectangles reserved for layer-change vias (size, clearance and attachment are tested)
+  lid_steps[]           stepped lid blocks (heights, pads and what stands under each step are tested)
+Checks added (name in the output):
+  flow        power chains DERIVED from the pad nets (series parts between power nets), from the connector pin to the connector pin,
+              following the drawn corridors; running back is counted along Xb AND along Yb
+  leads       lead start points and limits fixed here; every exception is listed here with its reason and printed as an exception
+  fields      every layer change of 1 A or more has a via field of the right size; every ground return ends on a through-hole pin or a ground field
+  under bus   no bus on an inner or the bottom layer under a foreign exposed pad / FET / controller / sensitive analogue pad; no inner-2 copper under the Pi buck
+  quiet lanes sense, NTC, reference and USB lanes away from switch-node pads and inductor bodies
+  spacing     corridors of different nets 0.15 mm apart on a layer; copper 0.5 mm from every screw hole
+  shared nets every net that joins two or more modules has a corridor, a lane that carries it, or a path in the channel-capacity routing;
+              nets of the listed kinds (I2C, charger control, NTC, sense, USB, references) MUST have a lane
+  channels    channel capacity: all other inter-module nets routed over a 2 mm grid on top / inner 2 / bottom at 0.15 / 0.15 mm
+  metal       PV-voltage pads away from screw heads and rests; through-hole tails in the rail bands; Pi harness plug room against the Pi post
+  posts       no rest or screw post in or within 0.5 mm of an under-board module box
+  lid steps   stepped lid blocks: FETs wholly under the 2.0 mm step, nothing taller than its step allows, clear of pedestals, bosses, screws
+"""
+import glob
+import heapq
+import itertools
+import math
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# ---------------------------------------------------------------- limits. Source named at each; "MY figure" = no repo file gives it
+DOUBLE_BACK = 15.0       # MY figure of the third round, unchanged; applied per axis since the fifth round (was Xb only)
+CHAINS = [               # (name, source part, source net, load part, load net): mega prompt 19.1 "PV connector -> ... -> output connectors"
+    ("PV to battery A", "J201", "PV_CONN_P", "J301", "BATA_P"),
+    ("battery A to dock R", "J301", "BATA_P", "J401", "P1_PORT"),
+    ("battery A to dock L", "J301", "BATA_P", "J431", "P2_PORT"),
+    ("battery A to Starlink", "J301", "BATA_P", "J1201", "SL_OUT"),
+    ("battery A to the Pi", "J301", "BATA_P", "J1001", "+5V_PI"),
+]
+CHAIN_SKIP = {("JP1201", "SL_VIN")}   # selector link positions that are not the normal path: JP1201 pad 3 (SL_VIN) is the boost BYPASS position (B12_starlink.yaml, JP1201)
+CHAIN_GAP = 12.0         # MY figure: a corridor end further than this from the part it should join is reported as "not joined"
+LEAD_MAX = 40.0          # MY figure of the third round, unchanged: header centre to where the lead arrives
+LEAD_RULES = {           # header: (what, where the lead arrives, exception limit or None, reason of the exception)
+    "J1401": ("AudioMoth M8 lead", ("point", 195.0, 27.0), None, ""),                       # CAD_SYNC exchanges 19 to 21: left wall, Yb 27
+    "J1701": ("panel button lead", ("point", 195.0, 54.0), None, ""),                       # same: left wall, Yb 54
+    "J1402": ("Pi-USB cable to the AudioMoth port", ("point", 110.0, 0.0), 80.0,
+              "internal cable from the Pi's USB sockets (Xb 98.5 to 120 below the lower edge, envelope v3), not a field lead; 80 mm is the third round's figure"),
+    "J402": ("wing R NTC pair (with the dock R lead)", ("plug", "J401"), None, ""),         # the pair arrives with the dock lead at the PLUG (lower edge), not at the back of the header
+    "J432": ("wing L NTC pair (with the dock L lead)", ("plug", "J431"), None, ""),
+    "J101": ("pack-A NTC pair (with the battery leads)", ("plug", "J301"), None, ""),
+}
+VIA_A = 1.0              # A per 0.3 mm via: state/calcs/trace_widths.md "at least one 0.3 mm via per ampere" (rule until the plating figure is on disk: ASSUMPTION)
+VIA_DRILL, VIA_PAD = 0.3, 0.6   # mega prompt 5.6: vias 0.3 / 0.6 mm default
+VIA_PITCH = 1.0          # MY figure: 0.6 mm pad + 0.4 mm between pads
+FIELD_NEAR = 3.0         # MY figure: a via field this close to the corridor end / the pad it serves
+FIELD_AMPS = 1.0         # layer changes below this are single vias, no field asked
+EP_MIN = 2.0             # mm2, MY figure: an SMD pad of a U or Q part this large is an exposed pad / tab (thermal-via field)
+BUS_AMPS = 1.0           # a corridor of this current or more is a bus for the "under" rules
+CTRL_PADS = 8            # a U part with this many pads or more is a controller
+SWITCH_PAD_GAP = 2.0     # quiet lane to a switch-node pad, plan view (the Kelvin-lane figure of scripts/cluster_check.py, third round)
+TRACK, SPACE = 0.15, 0.15   # mega prompt 5.6: signal track / space >= 0.15 mm (JLC minimum 0.09, section 2.1; state/TOOLS.md: template net class Default 0.15)
+HOLE_R, HOLE_CLR = 1.6, 0.5  # M3 clearance hole 3.2 mm (ASSUMPTION, as scripts/floorplan_gen.py round 4) + 0.5 mm copper to an edge (mega prompt 5.6)
+HV_V, HV_METAL = 30.0, 3.0   # PV-voltage pad to enclosure metal (screw head, rest): the working creepage figure of round 3 (SPEC: creepage UNSET)
+SCREW_HEAD_R, REST_R = 3.25, 2.0
+BAND_CLEAR, BOARD_T = 3.5, 1.6   # rail bands: 3.5 mm clear under the board (CAD_SYNC exchange 22); board 1.6 mm (JLC04161H-7628, state/TOOLS.md)
+TAIL = {"MINIFIT": 3.6 + 0.76}   # connectors.md line 130: Mini-Fit tail 3.6 +/-0.76 below the seating plane. Other through-hole kinds: NOT ON FILE
+TAIL_MARGIN = 0.5        # MY figure (the underside-box-to-joint figure of round 3)
+PI_POST = (62.5, -27.5, 17.0)   # aluminium post on the Pi's processor, 17 x 17 (coordinator 30 Nov; CRITIC M7)
+PI_PLUG_ROOM = 7.65 + 19.1      # connectors.md line 346: in front of the 14-circuit Micro-Fit header's face
+CONN_FACE = 0.5          # state/placement/modlib.py: mating face 0.5 mm behind the courtyard front line
+PIBUCK_CU = 15.0         # thermal.md section 5 priority 7 / tps56837.md item 14
+VENT = (174.0, 51.5)     # refs/pcb_envelope_v3 leads_start.vent: left wall, Yb 51.5
+SHT_VENT_MAX, SHT_HOT_MIN, SHT_BUS_MIN, SHT_BUS_A = 30.0, 25.0, 10.0, 5.0   # first two: round 3 (MY figures); bus distance and current: MY figures, new (CRITIC M9)
+LANE_KINDS = [           # nets that must have a named lane (coordinator, fifth round), by intent class or name
+    ("class", "analog-sense", "sense / reference / NTC line"), ("class", "diff-pair", "differential pair"),
+    ("name", r"^I2C_|_SDA$|_SCL$|_ID_SD$|_ID_SC$", "I2C bus"), ("name", r"^CHG_", "charger control line"), ("name", r"NTC|_TS$", "NTC line"),
+    ("name", r"^PS_V", "port threshold reference"), ("name", r"XIN|XOUT", "crystal")]
+LANE_REACH = 1.0         # a lane must come this close to the box of every module that has a pad of a net it carries
+GRID, FINE = 2.0, 0.5    # channel grid and the raster under it, mm
+MOD_SHARE = 0.5          # MY figure: inside a module's own box half of the free gaps between parts is left for nets passing through or leaving
+LID_STEP = dict(fet_clear=2.0, cap_clear=3.5, pad_min=0.5, pad_max=1.5, ped_gap=0.5, boss_gap=3.0, post_gap=3.0)
+# coordinator, fifth round: ONE machined block per FET pair, 2.0 mm above the board over the FETs and 3.5 mm over the 2 mm ceramics beside them
+# (thermal.md section 4.3 column "B-step"). pad_min / pad_max: MY figures for a gap pad that is compressible and still a short path.
+PED_PAD = (0.8, 1.3)     # inductor pad thickness wanted: thermal.md assumes 1.0 mm (1.0 to 1.3); 0.8 = MY lower figure for tolerance take-up
+
+_INT = {}
+
+
+def intent():
+    if not _INT:
+        import yaml
+        nets = {}
+        for f in sorted(glob.glob(os.path.join(ROOT, "state", "intent", "*.yaml"))):
+            d = yaml.safe_load(open(f)) or {}
+            for sec in ("nets", "shared"):
+                for n, v in (d.get(sec) or {}).items():
+                    e = nets.setdefault(n, {})
+                    for k in ("class", "v", "i"):
+                        if isinstance(v, dict) and v.get(k) is not None and (k not in e or sec == "shared"):
+                            e[k] = v[k]
+        _INT.update(nets)
+    return _INT
+
+
+def ncls(net):
+    return (intent().get(net) or {}).get("class") or "signal"
+
+
+def is_power(net):
+    e = intent().get(net) or {}
+    return net != "GND" and str(e.get("class", "")).startswith("power") and (e.get("i") is None or float(e["i"]) >= 1.0)
+
+
+def ov(a, b, eps=1e-6):
+    return min(a[2], b[2]) - max(a[0], b[0]) > eps and min(a[3], b[3]) - max(a[1], b[1]) > eps
+
+
+def gap(a, b):
+    return math.hypot(max(a[0] - b[2], b[0] - a[2], 0.0), max(a[1] - b[3], b[1] - a[3], 0.0))
+
+
+def pt_rect(x, y, r):
+    return math.hypot(max(r[0] - x, 0, x - r[2]), max(r[1] - y, 0, y - r[3]))
+
+
+def area(r):
+    return (r[2] - r[0]) * (r[3] - r[1])
+
+
+def infl(r, d):
+    return (r[0] - d, r[1] - d, r[2] + d, r[3] + d)
+
+
+def rr(r):
+    return (r["xb0"], r["yb0"], r["xb1"], r["yb1"])
+
+
+def exposed_pads(q):
+    """Exposed pads / tabs of an IC or FET: SMD pads of EP_MIN mm2 or more on a U or Q part (found from the footprint pads, no typed package list)."""
+    if not re.match(r"[UQ]\d", q["ref"]):
+        return []
+    return [d for d in q["pads"] if not d["th"] and area(d["r"]) >= EP_MIN]
+
+
+def is_controller(q):
+    return q["ref"].startswith("U") and len(q["pads"]) >= CTRL_PADS
+
+
+def is_fet(q):
+    return q["ref"].startswith("Q") and bool(exposed_pads(q))
+
+
+def clayer(c):
+    return {"inner": "inner2"}.get(c.get("layer", "top"), c.get("layer", "top"))
+
+
+def cnet(c):
+    return c.get("net", c["id"])
+
+
+def centre_line(c):
+    """Polyline along the middle of a corridor, bends at the crossing of the centre lines."""
+    rs = [rr(r) for r in c["rects"]]
+    fl = [r["flow"] for r in c["rects"]]
+    mid = [((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) for r in rs]
+
+    def ends(k):
+        r = rs[k]
+        return [(r[0], mid[k][1]), (r[2], mid[k][1])] if fl[k] == "x" else [(mid[k][0], r[1]), (mid[k][0], r[3])]
+    if len(rs) == 1:
+        return ends(0)
+    joints = []
+    for k in range(len(rs) - 1):
+        if fl[k] != fl[k + 1]:
+            joints.append((mid[k + 1][0], mid[k][1]) if fl[k] == "x" else (mid[k][0], mid[k + 1][1]))
+        else:
+            a, b = rs[k], rs[k + 1]
+            joints.append(((max(a[0], b[0]) + min(a[2], b[2])) / 2, (max(a[1], b[1]) + min(a[3], b[3])) / 2))
+    first = max(ends(0), key=lambda p: math.hypot(p[0] - joints[0][0], p[1] - joints[0][1]))
+    last = max(ends(len(rs) - 1), key=lambda p: math.hypot(p[0] - joints[-1][0], p[1] - joints[-1][1]))
+    return [first] + joints + [last]
+
+
+def dist(a, b):
+    return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+def plen(pts):
+    return sum(dist(a, b) for a, b in zip(pts, pts[1:]))
+
+
+class Ctx:
+    def __init__(self, L, P, W, H, O=None):
+        import outline
+        self.L, self.P, self.W, self.H = L, P, W, H
+        self.O = O or outline.load(L)
+        self.cor = L.get("corridors", [])
+        self.screws, self.rests = L.get("screws", []), L.get("rests", [])
+        self.parts = [(p, q) for p in P.values() for q in p.parts]
+        self.pads = [(p, q, d) for p, q in self.parts for d in q["pads"]]
+        self.byref = {q["ref"]: (p, q) for p, q in self.parts}
+        self.fields = L.get("via_fields", [])
+        self.netmods = {}
+        for p, q, d in self.pads:
+            if d["net"] and d["net"] != "GND":
+                self.netmods.setdefault(d["net"], {}).setdefault(p.id, []).append((q, d))
+        # switch nodes: a power net on an inductor pad that has at most one capacitor pad on the board (rails have their bulk capacitors)
+        capn = {}
+        for p, q, d in self.pads:
+            if q["ref"].startswith("C"):
+                capn[d["net"]] = capn.get(d["net"], 0) + 1
+        self.switch_nets = sorted({d["net"] for p, q, d in self.pads if re.match(r"L\d", q["ref"]) and d["net"] != "GND" and capn.get(d["net"], 0) <= 1 and not q["kind"].startswith("LINK")})
+        self.inductors = [(p, q) for p, q in self.parts if re.match(r"L\d", q["ref"]) and q["kind"].startswith("L")]
+
+
+# ---------------------------------------------------------------- flow
+def derive_chain(X, sref, snet, dref, dnet):
+    """Series path from net snet to net dnet through parts that join two power nets (fewest parts, then shortest)."""
+    adj = {}
+    for p, q in X.parts:
+        if re.match(r"(C|J|TP)\d", q["ref"]):      # capacitors, connectors and test pads are not series parts (links JPnnn are)
+            continue
+        pn = sorted({d["net"] for d in q["pads"] if d["net"] and is_power(d["net"])})
+        if q["kind"].startswith("LINK3") and len(pn) == 3:      # three-pad selector link: the middle pad is the common one; the two outer pads are never joined to each other
+            ds = sorted((d for d in q["pads"] if d["net"] in pn), key=lambda d: (d["x"], d["y"]))
+            mid_net = ds[len(ds) // 2]["net"]
+            for o in pn:
+                if o != mid_net and (q["ref"], o) not in CHAIN_SKIP:
+                    adj.setdefault(o, []).append((mid_net, p, q))
+                    adj.setdefault(mid_net, []).append((o, p, q))
+            continue
+        if len(pn) != 2:
+            continue
+        if q["ref"].startswith("U") and not any(sum(1 for d in q["pads"] if d["net"] == n_) >= 2 or any(d["net"] == n_ and area(d["r"]) >= EP_MIN for d in q["pads"]) for n_ in pn):
+            continue      # a controller that only senses two power nets is not in the path; an IC with its own switch has several pins or a tab on each
+        for a in pn:
+            for b in pn:
+                if a != b:
+                    adj.setdefault(a, []).append((b, p, q))
+    best, pq, n = {snet: 0.0}, [(0.0, 0, snet, [])], 0
+    while pq:
+        c, _, net, path = heapq.heappop(pq)
+        if net == dnet:
+            return path
+        if c > best.get(net, 1e18) + 1e-9:
+            continue
+        for b, p, q in adj.get(net, []):
+            prev = path[-1][1] if path else None
+            step = 1000.0 + (dist((prev["cx"], prev["cy"]), (q["cx"], q["cy"])) if prev else 0.0)
+            if c + step < best.get(b, 1e18):
+                best[b] = c + step
+                n += 1
+                heapq.heappush(pq, (c + step, n, b, path + [(p, q, net, b)]))
+    return None
+
+
+def pad_pt(q, net):
+    ds = [d for d in q["pads"] if d["net"] == net]
+    return (sum(d["x"] for d in ds) / len(ds), sum(d["y"] for d in ds) / len(ds)) if ds else (q["cx"], q["cy"])
+
+
+def corridor_path(X, net, a, b):
+    """Best ordered run of up to three corridors of `net` from point a to point b: (points, loose mm, ids). None if the net has no corridor."""
+    cs = [c for c in X.cor if cnet(c) == net]
+    if not cs:
+        return None
+    lines = {c["id"]: centre_line(c) for c in cs}
+    best = None
+    for n in range(1, min(3, len(cs)) + 1):
+        for seq in itertools.permutations(cs, n):
+            for flips in itertools.product((0, 1), repeat=n):
+                pts, loose, cur = [], 0.0, a
+                for c, f in zip(seq, flips):
+                    ln = lines[c["id"]][::-1] if f else lines[c["id"]]
+                    loose += dist(cur, ln[0])
+                    pts += ln
+                    cur = ln[-1]
+                loose += dist(cur, b)
+                if best is None or loose < best[1] - 1e-9:
+                    best = (pts, loose, [c["id"] for c in seq])
+    return best
+
+
+def check_flow(X):
+    bad, rows = [], []
+    for name, sref, snet, dref, dnet in CHAINS:
+        if sref not in X.byref or dref not in X.byref:
+            if dref not in X.byref and sref in X.byref:
+                rows.append("%s: %s is not placed (dropped scope), chain not tested" % (name, dref))
+            else:
+                bad.append("chain '%s': %s is not placed" % (name, sref if sref not in X.byref else dref))
+            continue
+        path = derive_chain(X, sref, snet, dref, dnet)
+        if path is None:
+            bad.append("chain '%s': no series path from %s to %s in the placed pad nets" % (name, snet, dnet))
+            continue
+        pts = [pad_pt(X.byref[sref][1], snet)]
+        prev_mod, used, notes = X.byref[sref][0].id, [], []
+        hops = [(p, q, a, b) for p, q, a, b in path] + [(X.byref[dref][0], X.byref[dref][1], dnet, None)]
+        for p, q, a, b in hops:
+            tgt = pad_pt(q, a)
+            if p.id != prev_mod:
+                cp = corridor_path(X, a, pts[-1], tgt)
+                if cp is None:
+                    notes.append("no corridor of %s between %s and %s" % (a, prev_mod, p.id))
+                else:
+                    open_ = pt_rect(cp[0][0][0], cp[0][0][1], X.P[prev_mod].box) + pt_rect(cp[0][-1][0], cp[0][-1][1], p.box)
+                    if open_ > CHAIN_GAP:
+                        notes.append("corridor(s) %s of %s end %.0f mm short of the boxes of %s and %s" % ("+".join(cp[2]), a, open_, prev_mod, p.id))
+                    pts += cp[0]
+                    used += cp[2]
+            pts.append(tgt)
+            if b is not None:
+                pts.append(pad_pt(q, b))
+            prev_mod = p.id
+        bx = (sum(abs(v[0] - u[0]) for u, v in zip(pts, pts[1:])) - abs(pts[-1][0] - pts[0][0])) / 2
+        by = (sum(abs(v[1] - u[1]) for u, v in zip(pts, pts[1:])) - abs(pts[-1][1] - pts[0][1])) / 2
+        rows.append("%s: %s. Path %.0f mm, straight %.0f mm; runs back %.0f mm along Xb, %.0f mm along Yb. Buses: %s" % (
+            name, " > ".join([sref] + [q["ref"] for p, q, a, b in path] + [dref]), plen(pts), dist(pts[0], pts[-1]), bx, by, ", ".join(used) or "none"))
+        for n_ in notes:
+            bad.append("chain '%s': %s" % (name, n_))
+        if bx > DOUBLE_BACK or by > DOUBLE_BACK:
+            bad.append("chain '%s' runs back %.0f mm along Xb and %.0f mm along Yb (limit %.0f on each, my figure)" % (name, bx, by, DOUBLE_BACK))
+    return ("flow", bad, "%d power chains derived from the pad nets, connector pin to connector pin; none runs back more than %.0f mm along Xb or Yb" % (len(CHAINS), DOUBLE_BACK)), ["power chains (derived, both axes):"] + ["  " + r for r in rows]
+
+
+# ---------------------------------------------------------------- leads
+def check_leads(X):
+    bad, rows = [], []
+    ghs = sorted(q["ref"] for p, q in X.parts if q["kind"].startswith("GH_"))
+    for ref in ghs:
+        if ref not in LEAD_RULES:
+            bad.append("lead header %s has no rule in the checker (LEAD_RULES)" % ref)
+            continue
+        what, st, exc, why = LEAD_RULES[ref]
+        p, q = X.byref[ref]
+        if st[0] == "plug":
+            if st[1] not in X.byref:
+                bad.append("%s: its plug %s is not placed" % (ref, st[1]))
+                continue
+            pc, qc = X.byref[st[1]]      # the lead arrives at the plug: on the board edge the connector's mating face stands on
+            start = (qc["cx"], pc.face[1]) if (pc.face and pc.out and pc.out[0] == 0) else ((pc.face[0], qc["cy"]) if pc.face else (qc["cx"], 0.0))
+        else:
+            start = (st[1], st[2])
+        d = dist((q["cx"], q["cy"]), start)
+        lim = exc if exc is not None else LEAD_MAX
+        rows.append("%-6s %-40s at Xb %6.1f, Yb %5.1f; lead arrives at (%.0f, %.0f): %.0f mm, limit %.0f%s" % (
+            ref, what, q["cx"], q["cy"], start[0], start[1], d, lim, ("  EXCEPTION to %.0f: %s" % (LEAD_MAX, why)) if exc is not None else ""))
+        if d > lim:
+            bad.append("%s (%s) is %.0f mm from where its lead arrives (limit %.0f)" % (ref, what, d, lim))
+    for ld in X.L.get("leads", []):
+        if ld.get("max_mm") is not None:
+            rows.append("NOTE: the layout states max_mm %.0f for %s: IGNORED, limits are the checker's" % (ld["max_mm"], ld.get("ref")))
+    exc = ["%s %.0f mm" % (r, v[2]) for r, v in LEAD_RULES.items() if v[2] is not None]
+    return ("leads", bad, "%d lead headers within %.0f mm of where their lead arrives (plug face for the NTC pairs). Exceptions: %s" % (len(ghs), LEAD_MAX, "; ".join(exc) or "none")), ["lead headers:"] + ["  " + r for r in rows]
+
+
+# ---------------------------------------------------------------- via fields, return ends
+def field_problems(X, f, skip_cor=()):
+    """Why a via-field rectangle cannot be built (empty list = fine). Vias go through every layer."""
+    r, net, out = rr(f), f["net"], []
+    need = math.ceil(f.get("amps", 0) / VIA_A - 1e-9)
+    fit = int((r[2] - r[0] + 1e-6) / VIA_PITCH) * int((r[3] - r[1] + 1e-6) / VIA_PITCH)
+    if fit < need:
+        out.append("holds %d vias at %.1f mm pitch, %d needed for %.1f A at %.1f A per via" % (fit, VIA_PITCH, need, f.get("amps", 0), VIA_A))
+    if not X.O.rect_inside(r, 0.5 - 1e-6):
+        out.append("closer than 0.5 mm to the outline")
+    for p, q, d in X.pads:
+        if (d["th"] or True) and gap(r, d["r"]) < (0.2 if d["net"] == net else 0.3) - 1e-6:
+            out.append("on or within %.1f mm of pad %s.%s (%s): no vias in pads (mega prompt 5.6)" % (0.2 if d["net"] == net else 0.3, q["ref"], d["n"], d["net"]))
+            break
+    for p, q in X.parts:
+        if ov(r, q["body"], 1e-4) and not any(d["net"] == net for d in q["pads"]):
+            out.append("under the body of %s" % q["ref"])
+            break
+    for s in X.screws:
+        if pt_rect(s["xb"], s["yb"], r) < 3.5 + 0.3:
+            out.append("in the post / head of %s" % s["id"])
+    for s in X.rests:
+        if net != "GND" and pt_rect(s["xb"], s["yb"], r) < REST_R + 0.3:
+            out.append("on rest %s" % s["id"])
+    for c in X.cor:
+        if cnet(c) == net or c["id"] in skip_cor:
+            continue
+        if net == "GND" and clayer(c) == "inner1":
+            continue
+        for k in c["rects"]:
+            if gap(r, rr(k)) < SPACE - 1e-6:
+                out.append("through the %s copper of %s (%s)" % (clayer(c), c["id"], cnet(c)))
+                break
+    for g in X.fields:
+        if g is not f and g["net"] != net and gap(r, rr(g)) < SPACE - 1e-6:
+            out.append("meets via field %s" % g.get("id", "?"))
+    for p in X.P.values():
+        if net != "GND" and p.side == "bottom" and ov(r, p.box):
+            out.append("in the underside box of %s" % p.id)
+    return out
+
+
+def end_info(X, c, end):
+    """(kind, point, part, pad) of a corridor end: kind = th | smd | junction | field | port."""
+    e = c[end]
+    k = c["rects"][0 if end == "from" else -1]
+    rk = rr(k)
+    if "field" in e:
+        f = next((g for g in X.fields if g.get("id") == e["field"]), None)
+        return ("field", None, None, f)
+    if "junction" in e:
+        return ("junction", tuple(X.L.get("junctions", {}).get(e["junction"], (0, 0))), None, e["junction"])
+    p = X.P.get(e.get("module"))
+    if p is None:
+        return ("none", None, None, None)
+    if "net" in e:
+        cand = [(pt_rect(d["x"], d["y"], rk), q, d) for q in p.parts for d in q["pads"] if d["net"] == e["net"] and (not e.get("ref") or q["ref"] == e["ref"])]
+    else:
+        try:
+            pp = p.port(e["port"])
+        except KeyError:
+            return ("none", None, None, None)
+        cand = [(math.hypot(d["x"] - pp["bx"], d["y"] - pp["by"]), q, d) for q in p.parts for d in q["pads"] if d["net"] == cnet(c)]
+    if not cand:
+        return ("port", None, None, None)
+    dmin, q, d = min(cand, key=lambda t: t[0])
+    return ("th" if d["th"] else "smd", (d["x"], d["y"]), (p, q), d)
+
+
+def check_fields(X):
+    bad, rows = [], []
+    for f in X.fields:
+        pr = field_problems(X, f)
+        r = rr(f)
+        near = any(d["net"] == f["net"] and gap(r, d["r"]) <= FIELD_NEAR for p, q, d in X.pads) or any(cnet(c) == f["net"] and any(gap(r, rr(k)) < 1e-6 for k in c["rects"]) for c in X.cor)
+        if not near:
+            pr.append("no pad or corridor of %s within %.0f mm" % (f["net"], FIELD_NEAR))
+        rows.append("%-14s %-9s %4.1f A  Xb %6.2f..%6.2f, Yb %5.2f..%5.2f  %d vias of %.1f / %.1f mm at %.1f mm pitch (%.1f A each)  %s" % (
+            f.get("id", "?"), f["net"], f.get("amps", 0), r[0], r[2], r[1], r[3], int((r[2] - r[0] + 1e-6) / VIA_PITCH) * int((r[3] - r[1] + 1e-6) / VIA_PITCH), VIA_DRILL, VIA_PAD, VIA_PITCH, VIA_A, f.get("for", "")))
+        for m in pr:
+            bad.append("via field %s (%s): %s" % (f.get("id", "?"), f["net"], m))
+
+    def has_field(net, amps, pt, rk):
+        for f in X.fields:
+            if f["net"] == net and f.get("amps", 0) >= amps - 1e-6 and (gap(rr(f), rk) <= FIELD_NEAR or (pt and pt_rect(pt[0], pt[1], rr(f)) <= FIELD_NEAR)):
+                return True
+        return False
+    jl = {}
+    for c in X.cor:
+        for end in ("from", "to"):
+            if "junction" in c[end]:
+                jl.setdefault(c[end]["junction"], set()).add(clayer(c))
+    for c in X.cor:
+        amps, net, layer = c.get("amps", 0), cnet(c), clayer(c)
+        if amps < FIELD_AMPS:
+            continue
+        for end in ("from", "to"):
+            kind, pt, pq, d = end_info(X, c, end)
+            rk = rr(c["rects"][0 if end == "from" else -1])
+            if kind == "th":
+                continue
+            if kind == "field":
+                if d is None:
+                    bad.append("%s: %s end names a via field that is not in the layout" % (c["id"], end))
+                elif d["net"] != net or d.get("amps", 0) < amps - 1e-6 or gap(rr(d), rk) > 1.0:
+                    bad.append("%s: via field %s at its %s end is of %s for %.1f A, %.1f mm from the corridor" % (c["id"], d.get("id"), end, d["net"], d.get("amps", 0), gap(rr(d), rk)))
+                continue
+            if kind == "smd":
+                side_layer = "top" if pq[0].side == "top" else "bottom"
+                if layer != side_layer and not has_field(net, amps, pt, rk):
+                    bad.append("%s (%s, %.1f A) ends at %s.%s on the %s side (pad %.1f mm2) and has no via field of %d vias within %.0f mm%s" % (
+                        c["id"], layer, amps, pq[1]["ref"], d["n"], side_layer, area(d["r"]), math.ceil(amps / VIA_A - 1e-9), FIELD_NEAR,
+                        ": a ground return must end on a through-hole pin or a ground via field (CRITIC H4)" if net == "GND" else " (CRITIC H5)"))
+            elif kind == "junction":
+                if len(jl.get(d, ())) > 1 and not has_field(net, amps, pt, rk):
+                    bad.append("%s changes layer at junction %s and has no via field there" % (c["id"], d))
+                elif net == "GND" and not has_field(net, amps, pt, rk):
+                    bad.append("ground return %s ends at junction %s with no ground via field there: a return must end on a through-hole pin or a ground field (CRITIC H4)" % (c["id"], d))
+            elif kind in ("port", "none"):
+                bad.append("%s: its %s end is on no pad of %s" % (c["id"], end, net))
+    return ("fields", bad, "%d via fields, each sized at %.1f A per %.1f mm via and clear of pads, bodies and foreign copper on every layer; every layer change of %.0f A or more has one; every ground return ends on a through-hole pin or a ground field" % (
+        len(X.fields), VIA_A, VIA_DRILL, FIELD_AMPS)), ["via fields (ASSUMPTION %.1f A per %.1f / %.1f mm via until the plating figure is on file):" % (VIA_A, VIA_DRILL, VIA_PAD)] + ["  " + r for r in rows]
+
+
+# ---------------------------------------------------------------- buses under parts, quiet lanes, spacing
+def sensitive(net):
+    return ncls(net) in ("analog-sense", "diff-pair") or bool(re.search(r"XIN|XOUT", net or ""))
+
+
+def check_under(X):
+    bad = []
+    top = [(p, q) for p, q in X.parts if p.side == "top"]
+    sq = None
+    if "U1001" in X.byref:
+        q = X.byref["U1001"][1]
+        sq = (q["cx"] - PIBUCK_CU / 2, q["cy"] - PIBUCK_CU / 2, q["cx"] + PIBUCK_CU / 2, q["cy"] + PIBUCK_CU / 2)
+    for c in X.cor:
+        net, layer, amps = cnet(c), clayer(c), c.get("amps", 0)
+        if layer == "top" or net == "GND":
+            continue
+        endm = {c[e].get("module") for e in ("from", "to")}
+        hit = {}
+        for k, r_ in enumerate(c["rects"]):
+            r = rr(r_)
+            if sq and layer == "inner2" and ov(r, sq, 1e-4):
+                hit.setdefault("inner-2 copper under the Pi buck's %.0f x %.0f mm (tps56837.md item 14: inner 2 there is ground for heat)" % (PIBUCK_CU, PIBUCK_CU), []).append("rect %d" % k)
+            for p, q in top:
+                own = any(d["net"] == net for d in q["pads"])
+                for d in exposed_pads(q):
+                    if d["net"] != net and ov(r, d["r"], 1e-4):
+                        hit.setdefault("under an exposed pad / tab (thermal-via field)", []).append("%s.%s" % (q["ref"], d["n"]))
+                if amps >= BUS_AMPS and not own and ov(r, q["body"], 1e-4):
+                    if is_fet(q):
+                        hit.setdefault("under a FET", []).append(q["ref"])
+                    elif is_controller(q):
+                        hit.setdefault("under a controller", []).append(q["ref"])
+                if amps >= BUS_AMPS and not own:      # a part that is itself on the bus (the divider at a port's output pad) is not foreign
+                    for d in q["pads"]:
+                        if d["net"] and sensitive(d["net"]) and d["net"] != net and ov(r, infl(d["r"], 0.25), 1e-4):
+                            hit.setdefault("under sensitive analogue pads", []).append("%s (%s)" % (q["ref"], d["net"]))
+        for what, refs in hit.items():
+            u = sorted(set(refs))
+            bad.append("%s (%s, %.1f A) runs %s: %s%s" % (c["id"], layer, amps, what, ", ".join(u[:10]), " (+%d)" % (len(u) - 10) if len(u) > 10 else ""))
+    return ("under bus", bad, "no inner or bottom run under a foreign exposed pad or tab; no bus of %.0f A or more under a FET, a controller (U with %d pads or more) or a sensitive analogue pad; no inner-2 copper under the Pi buck" % (BUS_AMPS, CTRL_PADS)), []
+
+
+def quiet_corridor(c):
+    nets = [cnet(c)] + list(c.get("carries", []))
+    return any(sensitive(n) or any(k == "name" and re.search(v, n) for k, v, w in LANE_KINDS) for n in nets)
+
+
+def check_quiet(X):
+    bad = []
+    swp = [(p, q, d) for p, q, d in X.pads if d["net"] in X.switch_nets]
+    n = 0
+    for c in X.cor:
+        if not quiet_corridor(c) or cnet(c) == "GND":
+            continue
+        n += 1
+        hit = {}
+        for k, r_ in enumerate(c["rects"]):
+            r = rr(r_)
+            for p, q, d in swp:
+                g = gap(r, d["r"])
+                if g < SWITCH_PAD_GAP - 1e-6:
+                    key = "%s.%s (%s)" % (q["ref"], d["n"], d["net"])
+                    hit[key] = min(hit.get(key, 9), g)
+            for p, q in X.inductors:
+                if ov(r, q["body"], 1e-4):
+                    hit["body of %s" % q["ref"]] = 0.0
+        if hit:
+            it = sorted(hit.items(), key=lambda t: t[1])
+            bad.append("lane %s (%s) passes %s" % (c["id"], clayer(c), "; ".join("%.2f mm from %s" % (g, k_) if g > 0 else "under / over %s" % k_ for k_, g in it[:5]) + (" (+%d)" % (len(it) - 5) if len(it) > 5 else "")))
+    return ("quiet lanes", bad, "%d sense / NTC / reference / bus / USB lanes %.0f mm or more from every switch-node pad (%s) and not under an inductor body" % (n, SWITCH_PAD_GAP, ", ".join(X.switch_nets))), []
+
+
+def check_spacing(X):
+    bad = []
+    rs = [(c["id"], cnet(c), clayer(c), rr(k)) for c in X.cor for k in c["rects"]]
+    seen = set()
+    for a in range(len(rs)):
+        for b in range(a + 1, len(rs)):
+            A, B = rs[a], rs[b]
+            if A[1] == B[1] or A[2] != B[2] or (A[0], B[0]) in seen:
+                continue
+            g = gap(A[3], B[3])
+            if not ov(A[3], B[3], 1e-4) and g < SPACE - 1e-6:
+                seen.add((A[0], B[0]))
+                bad.append("%s and %s are %.2f mm apart on %s (%.2f needed)" % (A[0], B[0], g, A[2], SPACE))
+    for cid, net, layer, r in rs:
+        for s in X.screws:
+            d = pt_rect(s["xb"], s["yb"], r)
+            if d < HOLE_R + HOLE_CLR - 1e-6 and (cid, s["id"]) not in seen:
+                seen.add((cid, s["id"]))
+                bad.append("%s (%s) is %.2f mm from the hole wall of %s (%.1f needed)" % (cid, layer, d - HOLE_R, s["id"], HOLE_CLR))
+    return ("spacing", bad, "corridors of different nets %.2f mm or more apart on each layer; all copper %.1f mm or more from every screw hole (3.2 mm hole ASSUMED)" % (SPACE, HOLE_CLR)), []
+
+
+# ---------------------------------------------------------------- shared nets, lanes, channel capacity
+def lane_kind(net):
+    for k, v, what in LANE_KINDS:
+        if (k == "class" and ncls(net) == v) or (k == "name" and re.search(v, net)):
+            return what
+    return None
+
+
+class Raster:
+    def __init__(self, O):
+        self.ox, self.oy = math.floor(O.bbox[0] / GRID) * GRID, math.floor(O.bbox[1] / GRID) * GRID      # origin of the grid: the outline's bounding box (legs reach below Yb 0)
+        self.nx, self.ny = int(math.ceil((O.bbox[2] - self.ox) / FINE)), int(math.ceil((O.bbox[3] - self.oy) / FINE))
+        self.c = [bytearray(self.nx) for _ in range(self.ny)]
+
+    def rect(self, r, d=0.0):
+        r = (r[0] - self.ox, r[1] - self.oy, r[2] - self.ox, r[3] - self.oy)
+        x0, x1 = max(0, int(math.floor((r[0] - d) / FINE + 1e-6))), min(self.nx, int(math.ceil((r[2] + d) / FINE - 1e-6)))
+        y0, y1 = max(0, int(math.floor((r[1] - d) / FINE + 1e-6))), min(self.ny, int(math.ceil((r[3] + d) / FINE - 1e-6)))
+        if x1 > x0:
+            for y in range(y0, y1):
+                self.c[y][x0:x1] = b"\x01" * (x1 - x0)
+
+    def disc(self, cx, cy, rad):
+        cx, cy = cx - self.ox, cy - self.oy
+        for iy in range(max(0, int((cy - rad) / FINE)), min(self.ny, int((cy + rad) / FINE) + 1)):
+            for ix in range(max(0, int((cx - rad) / FINE)), min(self.nx, int((cx + rad) / FINE) + 1)):
+                if math.hypot((ix + 0.5) * FINE - cx, (iy + 0.5) * FINE - cy) < rad:
+                    self.c[iy][ix] = 1
+
+
+LAYERS = ("top", "inner2", "bottom")
+
+
+def build_rasters(X):
+    R = {l: Raster(X.O) for l in LAYERS}
+    r0 = R["top"]
+    off = bytearray(r0.nx * r0.ny)
+    for iy in range(r0.ny):      # cells closer than 0.5 mm to the outline, or off the board
+        for ix in range(r0.nx):
+            x, y = r0.ox + (ix + 0.5) * FINE, r0.oy + (iy + 0.5) * FINE
+            if not X.O.rect_inside((x - FINE / 2, y - FINE / 2, x + FINE / 2, y + FINE / 2), 0.5 - 1e-6):
+                off[iy * r0.nx + ix] = 1
+    for l in LAYERS:
+        for iy in range(r0.ny):
+            row = off[iy * r0.nx:(iy + 1) * r0.nx]
+            if any(row):
+                R[l].c[iy] = bytearray(a_ | b_ for a_, b_ in zip(R[l].c[iy], row))
+        for s in X.screws:
+            R[l].disc(s["xb"], s["yb"], {"top": SCREW_HEAD_R, "bottom": 3.5}.get(l, HOLE_R + HOLE_CLR))
+        for p, q, d in X.pads:
+            if d["th"]:
+                R[l].rect(d["r"], 0.3)
+        for f in X.fields:
+            R[l].rect(rr(f), SPACE)
+    for p, q in X.parts:
+        R["top" if p.side == "top" else "bottom"].rect(q["r"])
+        if p.side == "top":
+            for d in exposed_pads(q):
+                R["bottom"].rect(d["r"])
+                R["inner2"].rect(d["r"])
+    for p in X.P.values():
+        if p.side == "bottom":
+            R["inner2"].rect(p.box)
+        for k in p.keep:
+            if "slide path" in k["what"]:
+                R["top"].rect(k["r"])
+    for r in X.L.get("reserved", []):
+        R["top"].rect(rr(r))
+    for s in X.rests:
+        R["bottom"].disc(s["xb"], s["yb"], REST_R)
+    if "U1001" in X.byref:
+        q = X.byref["U1001"][1]
+        R["inner2"].rect((q["cx"] - PIBUCK_CU / 2, q["cy"] - PIBUCK_CU / 2, q["cx"] + PIBUCK_CU / 2, q["cy"] + PIBUCK_CU / 2))
+    for c in X.cor:
+        l = clayer(c)
+        if l in R:
+            for k in c["rects"]:
+                R[l].rect(rr(k), SPACE)
+    return R
+
+
+def check_channels(X):
+    """Shared-net coverage and channel capacity."""
+    bad_s, bad_c, rows = [], [], []
+    shared = {n: m for n, m in X.netmods.items() if len(m) >= 2}
+    bycor = {}
+    for c in X.cor:
+        for n in [cnet(c)] + list(c.get("carries", [])):
+            bycor.setdefault(n, []).append(c)
+    need_lane, free_nets, have, partly = [], [], 0, {}
+    for n in sorted(shared):
+        cs = bycor.get(n, [])
+        kind = lane_kind(n)
+        if cs:
+            have += 1
+            # reach: every module with a pad of the net must have the lane (or a corridor end) at its box; the lane's pieces must hang together
+            rs = [rr(k) for c in cs for k in c["rects"]]
+            # round 6 (seeded-fault run: a lane that only PASSES a module's box counted as reaching it): a module is reached when a lane of the net ENDS
+            # in it (its from / to end, whose distance to the pad the corridors check tests) or ends on a junction at the edge of its box
+            jn = X.L.get("junctions", {})
+
+            def ends_at(c_, m_):
+                for e_ in ("from", "to"):
+                    if c_[e_].get("module") == m_:
+                        return True
+                    j_ = jn.get(c_[e_].get("junction"))
+                    if j_ and X.P[m_].side == "bottom" and pt_rect(j_[0], j_[1], X.P[m_].box) <= LANE_REACH + c_.get("width_mm", 0) / 2:
+                        return True
+                return False
+            miss = [m for m in shared[n] if not any(ends_at(c_, m) for c_ in cs)]
+            if miss and kind:
+                bad_s.append("%s (%s): its lane (%s) does not reach %s" % (n, kind, "+".join(c["id"] for c in cs), ", ".join(miss)))
+            elif miss:
+                partly[n] = (miss, cs)      # the branches to these modules are counted in the channel routing
+            comp = list(range(len(cs)))
+            for a in range(len(cs)):
+                for b in range(a + 1, len(cs)):
+                    if any(gap(rr(k1), rr(k2)) <= LANE_REACH for k1 in cs[a]["rects"] for k2 in cs[b]["rects"]) or \
+                       any(any(gap(X.P[m].box, rr(k1)) <= LANE_REACH for k1 in cs[a]["rects"]) and any(gap(X.P[m].box, rr(k2)) <= LANE_REACH for k2 in cs[b]["rects"]) for m in shared[n]) or \
+                       (set(cs[a][e].get("junction") for e in ("from", "to")) & set(cs[b][e].get("junction") for e in ("from", "to")) - {None}):
+                        ca, cb = comp[a], comp[b]
+                        comp = [ca if x == cb else x for x in comp]
+            if len(set(comp)) > 1:
+                bad_s.append("%s: its lanes (%s) are %d separate pieces" % (n, "+".join(c["id"] for c in cs), len(set(comp))))
+        elif kind:
+            need_lane.append((n, kind))
+        else:
+            free_nets.append(n)
+    for c in X.cor:
+        k = len(set(c.get("carries", [])) | {cnet(c)}) if c.get("carries") else 0
+        if k:
+            wmin = min((r["yb1"] - r["yb0"]) if r["flow"] == "x" else (r["xb1"] - r["xb0"]) for r in c["rects"])
+            if wmin < k * (TRACK + SPACE) + SPACE - 1e-6:
+                bad_s.append("lane %s carries %d nets in %.2f mm: %.2f mm needed at %.2f / %.2f" % (c["id"], k, wmin, k * (TRACK + SPACE) + SPACE, TRACK, SPACE))
+    if need_lane:
+        groups = {}
+        for n, kind in need_lane:
+            groups.setdefault(kind, []).append(n)
+        for kind, ns in sorted(groups.items()):
+            bad_s.append("%d %s%s without a lane: %s%s" % (len(ns), kind, "s" if len(ns) > 1 else "", ", ".join(ns[:12]), " (+%d)" % (len(ns) - 12) if len(ns) > 12 else ""))
+    # ---- channel capacity for the rest
+    R = build_rasters(X)
+    gox, goy = R["top"].ox, R["top"].oy
+    cn, cm = int(math.ceil((X.O.bbox[2] - gox) / GRID)), int(math.ceil((X.O.bbox[3] - goy) / GRID))
+    k_ = int(round(GRID / FINE))
+    inbox = {l: [[False] * cn for _ in range(cm)] for l in LAYERS}
+    for p in X.P.values():
+        l = "top" if p.side == "top" else "bottom"
+        for cy in range(cm):
+            for cx in range(cn):
+                if p.box[0] <= gox + (cx + 0.5) * GRID <= p.box[2] and p.box[1] <= goy + (cy + 0.5) * GRID <= p.box[3]:
+                    inbox[l][cy][cx] = True
+
+    solid = [[any(p.side == "bottom" and p.box[0] <= gox + (cx + 0.5) * GRID <= p.box[2] and p.box[1] <= goy + (cy + 0.5) * GRID <= p.box[3] for p in X.P.values()) for cx in range(cn)] for cy in range(cm)]
+
+    def fcell(l, ix, iy):
+        return 0 <= ix < R[l].nx and 0 <= iy < R[l].ny and not R[l].c[iy][ix]
+    cap = {}
+    freec = {l: [[0] * cn for _ in range(cm)] for l in LAYERS}
+    for l in LAYERS:
+        for cy in range(cm):
+            for cx in range(cn):
+                freec[l][cy][cx] = sum(1 for j in range(k_) for i in range(k_) if fcell(l, cx * k_ + i, cy * k_ + j))
+                for dx, dy in ((1, 0), (0, 1)):
+                    x2, y2 = cx + dx, cy + dy
+                    if x2 >= cn or y2 >= cm:
+                        continue
+                    if dx:
+                        n = sum(1 for j in range(k_) if fcell(l, cx * k_ + k_ - 1, cy * k_ + j) and fcell(l, x2 * k_, cy * k_ + j))
+                    else:
+                        n = sum(1 for i in range(k_) if fcell(l, cx * k_ + i, cy * k_ + k_ - 1) and fcell(l, cx * k_ + i, y2 * k_))
+                    t = n * FINE / (TRACK + SPACE)
+                    if inbox[l][cy][cx] or inbox[l][y2][x2]:
+                        t *= MOD_SHARE
+                    cap[(l, cx, cy, dx, dy)] = int(t + 1e-6)
+    used = {}
+    cell = lambda x, y: (min(cn - 1, max(0, int((x - gox) / GRID))), min(cm - 1, max(0, int((y - goy) / GRID))))
+
+    def edge(l, a, b):
+        (x1, y1), (x2, y2) = sorted((a, b))
+        return (l, x1, y1, x2 - x1, y2 - y1)
+    free_nets += sorted(partly) + [n for n, kind in need_lane]      # nets that should have a lane and have none still load the channels
+    cent = {}
+    for n in free_nets:
+        pts = [(d["x"], d["y"]) for m in shared[n].values() for q, d in m]
+        cent[n] = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+
+    def terms(n):
+        out = []
+        for m, pl in shared[n].items():
+            if n in partly and m not in partly[n][0]:
+                continue
+            q, d = min(pl, key=lambda t: dist((t[1]["x"], t[1]["y"]), cent[n]))
+            out.append((m, cell(d["x"], d["y"]), "top" if X.P[m].side == "top" else "bottom", q["ref"], q["r"]))
+        return out
+
+    def seed(n, t):
+        """Cells a net starts from: its corridor (if it has one), else its first terminal."""
+        if n in partly:
+            return {(clayer(c) if clayer(c) in LAYERS else "inner2", (cx, cy)) for c in partly[n][1] for k in c["rects"]
+                    for cx in range(cell(k["xb0"], goy)[0], cell(k["xb1"], goy)[0] + 1) for cy in range(cell(gox, k["yb0"])[1], cell(gox, k["yb1"])[1] + 1)}, t
+        return escape(t[0]), t[1:]
+
+    def escape(u):
+        """A terminal may leave from any cell its own part's courtyard touches (plus one ring): the fan-out of a part is the module's business."""
+        r = infl(u[4], GRID)
+        a, b = cell(r[0], r[1]), cell(r[2], r[3])
+        return {(l, (cx, cy)) for cx in range(a[0], b[0] + 1) for cy in range(a[1], b[1] + 1) for l in LAYERS if l == u[2] or freec[l][cy][cx] >= 4}
+
+    def hp(n):
+        t = terms(n) or [(0, (0, 0))]
+        return max(c[1][0] for c in t) - min(c[1][0] for c in t) + max(c[1][1] for c in t) - min(c[1][1] for c in t)
+    unrouted, routes = [], {}
+    for n in sorted(free_nets, key=hp):
+        t = terms(n)
+        if not t:
+            continue
+        tree, rest = seed(n, t)
+        path_edges = []
+        ok = True
+        for u in sorted(rest, key=lambda u: abs(u[1][0] - t[0][1][0]) + abs(u[1][1] - t[0][1][1])):
+            m, c0, l0, ref = u[:4]
+            start = sorted(escape(u))
+            dd, prev, pq, goal = {}, {}, [], None
+            for s in start:
+                dd[s] = 0.0
+                prev[s] = None
+                heapq.heappush(pq, (0.0, s))
+            while pq:
+                g, s = heapq.heappop(pq)
+                if g > dd.get(s, 1e18) + 1e-9:
+                    continue
+                if s in tree:
+                    goal = s
+                    break
+                l, (x, y) = s
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    x2, y2 = x + dx, y + dy
+                    if not (0 <= x2 < cn and 0 <= y2 < cm):
+                        continue
+                    e = edge(l, (x, y), (x2, y2))
+                    c_, u_ = cap.get(e, 0), used.get(e, 0)
+                    if u_ >= c_:
+                        continue
+                    ng = g + 1.0 + 3.0 * u_ / c_
+                    if ng < dd.get((l, (x2, y2)), 1e18) - 1e-9:
+                        dd[(l, (x2, y2))] = ng
+                        prev[(l, (x2, y2))] = (s, e)
+                        heapq.heappush(pq, (ng, (l, (x2, y2))))
+                if l != "inner2" and solid[y][x]:      # a via through the solid inner-2 ground over an under-board module (a hole in the plane, not a run on it)
+                    lo = "bottom" if l == "top" else "top"
+                    if freec[lo][y][x] >= 4 and freec[l][y][x] >= 1:
+                        ng = g + 6.0
+                        if ng < dd.get((lo, (x, y)), 1e18) - 1e-9:
+                            dd[(lo, (x, y))] = ng
+                            prev[(lo, (x, y))] = (s, None)
+                            heapq.heappush(pq, (ng, (lo, (x, y))))
+                li = LAYERS.index(l)
+                for lj in (li - 1, li + 1):
+                    if 0 <= lj < 3 and freec[LAYERS[lj]][y][x] >= 4 and freec[l][y][x] >= 1:
+                        ng = g + 4.0
+                        if ng < dd.get((LAYERS[lj], (x, y)), 1e18) - 1e-9:
+                            dd[(LAYERS[lj], (x, y))] = ng
+                            prev[(LAYERS[lj], (x, y))] = (s, None)
+                            heapq.heappush(pq, (ng, (LAYERS[lj], (x, y))))
+            if goal is None:
+                ok = False
+                unrouted.append("%s (%s in %s cannot reach the rest of the net)" % (n, ref, m))
+                continue
+            s = goal
+            while prev[s] is not None:
+                tree.add(s)
+                s2, e = prev[s]
+                if e:
+                    used[e] = used.get(e, 0) + 1
+                    path_edges.append(e)
+                s = s2
+            tree.add(s)
+        routes[n] = path_edges
+    for u in unrouted:
+        bad_c.append("no free channel for " + u)
+    full = [e for e, u in used.items() if u >= cap.get(e, 0)]
+    # cuts: every 20 mm along Xb and Yb, tracks that fit per layer against the nets with pads on both sides
+    rows.append("channel capacity at %.2f mm track / %.2f mm space (mega prompt 5.6), %.0f mm grid; power strips, lanes, via fields, pads of through-hole parts, exposed pads and screw holes removed; inside a module box %.0f %% of the gaps between parts (MY figure):" % (TRACK, SPACE, GRID, 100 * MOD_SHARE))
+    rows.append("  %d nets join two or more modules (ground excluded): %d have a corridor or lane, %d must have a lane and have none, %d go through the channel routing (%d routed, %d not)" % (
+        len(shared), have, len(need_lane), len(free_nets), len(free_nets) - len({u.split(" ")[0] for u in unrouted}), len({u.split(" ")[0] for u in unrouted})))
+    rows.append("  cut            nets that must cross   tracks that fit: top / inner 2 / bottom   crossings routed: top / inner 2 / bottom")
+    for axis, step in (("x", 20.0), ("y", 10.0)):
+        lo_ = X.O.bbox[0] if axis == "x" else X.O.bbox[1]
+        v = math.floor(lo_ / step) * step + step
+        while v < (X.O.bbox[2] if axis == "x" else X.O.bbox[3]) - 1:
+            ci = int((v - (gox if axis == "x" else goy)) / GRID) - 1
+            must = 0
+            for n in free_nets:
+                ps = [(d["x"], d["y"]) for m in shared[n].values() for q, d in m]
+                vals = [p[0] if axis == "x" else p[1] for p in ps]
+                if min(vals) < v < max(vals):
+                    must += 1
+            caps, us = [], []
+            for l in LAYERS:
+                es = [(l, ci, j, 1, 0) for j in range(cm)] if axis == "x" else [(l, i, ci, 0, 1) for i in range(cn)]
+                caps.append(sum(cap.get(e, 0) for e in es))
+                us.append(sum(used.get(e, 0) for e in es))
+            rows.append("  %sb = %-5.0f     %3d                    %4d / %4d / %4d                          %3d / %3d / %3d%s" % ("X" if axis == "x" else "Y", v, must, caps[0], caps[1], caps[2], us[0], us[1], us[2], "   SHORT" if must > sum(caps) else ""))
+            if must > sum(caps):
+                bad_c.append("cut %sb = %.0f: %d nets must cross, %d tracks fit" % ("X" if axis == "x" else "Y", v, must, sum(caps)))
+            v += step
+    if full:
+        fx = sorted(full, key=lambda e: (e[0], e[1], e[2]))
+        rows.append("  grid edges used to capacity: %d (%s)" % (len(full), "; ".join("%s Xb %.0f Yb %.0f" % (e[0], gox + ((e[1] + 1) * GRID if e[3] else (e[1] + 0.5) * GRID), goy + ((e[2] + 1) * GRID if e[4] else (e[2] + 0.5) * GRID)) for e in fx[:12]) + (" ..." if len(fx) > 12 else "")))
+    lens = sorted(((len(v) * GRID, n) for n, v in routes.items()), reverse=True)
+    rows.append("  longest channel-routed nets: " + "; ".join("%s %.0f mm" % (n, l) for l, n in lens[:8]))
+    r1 = ("shared nets", bad_s, "%d nets join two or more modules: %d on a corridor or lane that reaches every module of the net, %d through the channel routing; every I2C, charger-control, NTC, sense, reference and USB net has a lane" % (len(shared), have, len(free_nets)))
+    r2 = ("channels", bad_c, "%d inter-module signal nets routed on the %.0f mm channel grid at %.2f / %.2f mm; every cut (Xb every 20 mm, Yb every 10 mm) has more tracks than nets that must cross" % (len(free_nets), GRID, TRACK, SPACE))
+    return [r1, r2], rows
+
+
+# ---------------------------------------------------------------- metal, bands, plug room, humidity sensor
+def band_x(y, left, W=174.0):
+    a0, b0, a1, b1, y1 = 3.8, 25.8, 31.7, 53.7, 46.5     # scripts/floorplan_pack.py BAND_R / BAND_Y1 (coordinator 30 Nov)
+    lo, hi = a0 + (a1 - a0) * y / y1, b0 + (b1 - b0) * y / y1
+    return (W - hi, W - lo) if left else (lo, hi)
+
+
+def check_metal(X):
+    bad, rows = [], []
+    nv = {n: float(v.get("v", 0) or 0) for n, v in intent().items()}
+    worst = {}
+    for p, q, d in X.pads:
+        if nv.get(d["net"], 0) <= HV_V:
+            continue
+        for s in X.screws:
+            g = pt_rect(s["xb"], s["yb"], d["r"]) - SCREW_HEAD_R
+            if p.side == "top" or d["th"]:
+                if g < worst.get((q["ref"], s["id"]), (9e9,))[0]:
+                    worst[(q["ref"], s["id"])] = (g, d["net"], "head of")
+        if d["th"]:
+            for s in X.rests:
+                g = pt_rect(s["xb"], s["yb"], d["r"]) - REST_R
+                if g < worst.get((q["ref"], s["id"]), (9e9,))[0]:
+                    worst[(q["ref"], s["id"])] = (g, d["net"], "rest")
+    for (ref, sid), (g, net, what) in sorted(worst.items(), key=lambda t: t[1][0]):
+        if g < HV_METAL - 1e-6:
+            bad.append("PV-voltage pad of %s (%s) is %.2f mm from the %s %s (%.0f wanted; creepage UNSET in the SPEC)" % (ref, net, g, what, sid, HV_METAL))
+    # through-hole tails in the rail bands
+    for p, q, d in X.pads:
+        if not d["th"] or p.side != "top" or d["y"] > 46.5:
+            continue
+        for left in (False, True):
+            lo, hi = band_x(d["y"], left, X.W)
+            if lo <= d["x"] <= hi:
+                kind = next((k for k in TAIL if q["kind"].startswith(k)), None)
+                if kind is None:
+                    bad.append("%s.%s (%s) is a through-hole joint in the %s rail band; its tail length is not on file" % (q["ref"], d["n"], q["kind"], "left" if left else "right"))
+                else:
+                    m = BAND_CLEAR - (TAIL[kind] - BOARD_T)
+                    if m < TAIL_MARGIN - 1e-6:
+                        bad.append("%s.%s tail leaves %.2f mm in the rail band (%.1f wanted)" % (q["ref"], d["n"], m, TAIL_MARGIN))
+                    rows.append((q["ref"], m))
+    tails = sorted({(r, round(m, 2)) for r, m in rows})
+    # Pi harness plug room against the Pi post
+    info = []
+    if "J1001" in X.byref:
+        p, q = X.byref["J1001"]
+        face = p.y0 + CONN_FACE
+        px0, px1, ptop = PI_POST[0] - PI_POST[2] / 2, PI_POST[0] + PI_POST[2] / 2, PI_POST[1] + PI_POST[2] / 2
+        if p.x0 < px1 and p.x1 > px0 and face - PI_PLUG_ROOM < ptop:
+            bad.append("Pi harness plug room: header face Yb %.1f needs %.2f mm in front (to Yb %.2f); the Pi post (Xb %.1f..%.1f) starts at Yb %.1f and overlaps the header span Xb %.1f..%.1f by %.1f mm (connectors.md line 346; CRITIC M7)" % (
+                face, PI_PLUG_ROOM, face - PI_PLUG_ROOM, px0, px1, ptop, p.x0, p.x1, min(p.x1, px1) - max(p.x0, px0)))
+    # humidity sensor: to the vent, to hot parts (found, not typed) and to buses
+    if "U1501" in X.byref:
+        ps, qs = X.byref["U1501"]
+        dv = dist((qs["cx"], qs["cy"]), VENT)
+        if dv > SHT_VENT_MAX:
+            bad.append("humidity sensor U1501 is %.0f mm from the vent at (%.0f, %.1f), limit %.0f (my figure)" % (dv, VENT[0], VENT[1], SHT_VENT_MAX))
+        hot = [(gap(qs["r"], q["r"]), q["ref"]) for p, q in X.parts if (is_fet(q) and any(is_power(d["net"]) for d in q["pads"])) or (p, q) in X.inductors or (is_controller(q) and exposed_pads(q))]
+        hot.sort()
+        if hot and hot[0][0] < SHT_HOT_MIN:
+            bad.append("humidity sensor U1501 is %.1f mm from the power part %s (limit %.0f, my figure; %d power parts nearer than that)" % (hot[0][0], hot[0][1], SHT_HOT_MIN, sum(1 for h in hot if h[0] < SHT_HOT_MIN)))
+        bus = sorted((min(gap(qs["r"], rr(k)) for k in c["rects"]), c["id"]) for c in X.cor if c.get("amps", 0) >= SHT_BUS_A)
+        if bus and bus[0][0] < SHT_BUS_MIN:
+            bad.append("humidity sensor U1501 is %.1f mm from the %s bus (limit %.0f for buses of %.0f A or more, my figure)" % (bus[0][0], bus[0][1], SHT_BUS_MIN, SHT_BUS_A))
+        info.append("  humidity sensor: %.0f mm from the vent; nearest power part %s %.1f mm; nearest bus of %.0f A or more %s" % (dv, hot[0][1] if hot else "-", hot[0][0] if hot else -1, SHT_BUS_A, ("%s %.1f mm" % (bus[0][1], bus[0][0])) if bus else "-"))
+    return ("metal", bad, "PV-voltage pads %.0f mm or more from screw heads and rests; through-hole tails in the rail bands leave %.1f mm or more (%s); Pi harness plug room clear of the Pi post; humidity sensor within %.0f mm of the vent, %.0f mm from power parts, %.0f mm from buses" % (
+        HV_METAL, TAIL_MARGIN, ", ".join("%s %.2f mm" % t for t in tails) or "none in a band", SHT_VENT_MAX, SHT_HOT_MIN, SHT_BUS_MIN)), info
+
+
+# ---------------------------------------------------------------- stepped lid blocks, pedestals
+def check_lid_steps(X):
+    bad, rows = [], []
+    steps = X.L.get("lid_steps", [])
+    H = X.H
+    top = [(p, q) for p, q in X.parts if p.side == "top"]
+    pairs = [lb for p in X.P.values() for lb in p.lids]
+    peds = [rr(p_) for p_ in (X.L.get("pedestals") or [])]
+    bosses = [(a, H - 7.0, b, H) for a, b in X.L.get("bosses", [])]
+    for lb in pairs:
+        st = [s for s in steps if set(s.get("fets", [])) == set(lb["fets"])]
+        if not st:
+            bad.append("no stepped lid block for the FET pair %s" % " + ".join(lb["fets"]))
+            continue
+        s = st[0]
+        inner, outer = rr(s["inner"]), rr(s["outer"])
+        if not (inner[0] >= outer[0] - 1e-6 and inner[1] >= outer[1] - 1e-6 and inner[2] <= outer[2] + 1e-6 and inner[3] <= outer[3] + 1e-6):
+            bad.append("lid block %s: the 2.0 mm step is not inside the block" % s["name"])
+        fh = []
+        for f in lb["fets"]:
+            q = X.byref[f][1]
+            fh.append(q["h"])
+            if not (q["body"][0] >= inner[0] - 1e-6 and q["body"][1] >= inner[1] - 1e-6 and q["body"][2] <= inner[2] + 1e-6 and q["body"][3] <= inner[3] + 1e-6):
+                bad.append("lid block %s: %s is not wholly under the %.1f mm step" % (s["name"], f, LID_STEP["fet_clear"]))
+        hi_in, hi_out, n_out = 0.0, 0.0, []
+        for p, q in top:
+            if ov(q["body"], inner, 1e-4):
+                hi_in = max(hi_in, q["h"])
+                if q["h"] > LID_STEP["fet_clear"] - LID_STEP["pad_min"] + 1e-6:
+                    bad.append("lid block %s: %s (%.2f mm) under the %.1f mm step leaves under %.1f mm for the pad" % (s["name"], q["ref"], q["h"], LID_STEP["fet_clear"], LID_STEP["pad_min"]))
+            elif ov(q["body"], outer, 1e-4):
+                hi_out = max(hi_out, q["h"])
+                n_out.append(q["ref"])
+                if q["h"] > LID_STEP["cap_clear"] - LID_STEP["pad_min"] + 1e-6:
+                    bad.append("lid block %s: %s (%.2f mm) under the %.1f mm step leaves under %.1f mm for the pad" % (s["name"], q["ref"], q["h"], LID_STEP["cap_clear"], LID_STEP["pad_min"]))
+        pad_f = LID_STEP["fet_clear"] - min(fh)
+        if LID_STEP["fet_clear"] - max(fh) < LID_STEP["pad_min"] - 1e-6 or pad_f > LID_STEP["pad_max"] + 1e-6:
+            bad.append("lid block %s: pad on the FETs would be %.2f to %.2f mm (allowed %.1f to %.1f)" % (s["name"], LID_STEP["fet_clear"] - max(fh), pad_f, LID_STEP["pad_min"], LID_STEP["pad_max"]))
+        if min(outer[2] - outer[0], outer[3] - outer[1]) < 6.0 - 1e-6:
+            bad.append("lid block %s is under 6 x 6 mm" % s["name"])
+        for pr in peds:
+            if gap(outer, pr) < LID_STEP["ped_gap"] - 1e-6:
+                bad.append("lid block %s is %.2f mm from a pedestal rectangle (%.1f wanted)" % (s["name"], gap(outer, pr), LID_STEP["ped_gap"]))
+        for b in bosses:
+            if gap(outer, b) < LID_STEP["boss_gap"] - 1e-6:
+                bad.append("lid block %s is %.1f mm from a lid boss" % (s["name"], gap(outer, b)))
+        for sc in X.screws:
+            if pt_rect(sc["xb"], sc["yb"], outer) - 3.5 < LID_STEP["post_gap"] - 1e-6:
+                bad.append("lid block %s is %.1f mm from the post of %s" % (s["name"], pt_rect(sc["xb"], sc["yb"], outer) - 3.5, sc["id"]))
+        for o in st[1:] + [t for t in steps if t is not s]:
+            if o is not s and ov(outer, rr(o["outer"]), 1e-4):
+                bad.append("lid blocks %s and %s overlap" % (s["name"], o["name"]))
+        rows.append("  %-28s 2.0 mm step Xb %6.2f..%6.2f, Yb %5.2f..%5.2f = %5.1f mm2 (FETs %.2f mm, pad %.2f mm, tallest under it %.2f)" % (
+            s["name"], inner[0], inner[2], inner[1], inner[3], area(inner), max(fh), LID_STEP["fet_clear"] - max(fh), hi_in))
+        rows.append("  %-28s 3.5 mm step Xb %6.2f..%6.2f, Yb %5.2f..%5.2f = %5.1f mm2 with the 2.0 mm step inside, %5.1f mm2 outside it (tallest under it %.2f mm, pad %.2f mm; %d parts)" % (
+            "", outer[0], outer[2], outer[1], outer[3], area(outer), area(outer) - area(inner), hi_out, LID_STEP["cap_clear"] - hi_out, len(n_out)))
+    for ped in X.L.get("pedestals") or []:
+        ind = [q for p, q in X.inductors if ov(q["body"], rr(ped), 1e-4)]
+        if ind and ped.get("clear") is not None:
+            pad = ped["clear"] - max(q["h"] for q in ind)
+            rows.append("  pedestal over %s: underside %.1f mm above the board, inductor %.1f mm, pad %.1f mm" % (ind[0]["ref"], ped["clear"], ind[0]["h"], pad))
+            if not (PED_PAD[0] - 1e-6 <= pad <= PED_PAD[1] + 1e-6):
+                bad.append("pedestal over %s: underside at %.1f mm leaves a %.1f mm pad on the %.1f mm inductor (%.1f to %.1f wanted: thermal.md assumes 1.0)" % (ind[0]["ref"], ped["clear"], pad, ind[0]["h"], PED_PAD[0], PED_PAD[1]))
+            for p, q in top:
+                if ov(q["body"], rr(ped), 1e-4) and q["h"] > ped["clear"] - PED_PAD[0] + 1e-6 and q not in ind:
+                    bad.append("pedestal over %s: %s (%.1f mm) stands under it" % (ind[0]["ref"], q["ref"], q["h"]))
+    return ("lid steps", bad, "%d FET pairs each under one stepped block: FETs wholly under the %.1f mm step with a %.1f to %.1f mm pad, nothing under the %.1f mm step taller than %.1f mm, clear of pedestals, bosses and screw posts; inductor pedestals leave a %.1f to %.1f mm pad" % (
+        len(pairs), LID_STEP["fet_clear"], LID_STEP["pad_min"], LID_STEP["pad_max"], LID_STEP["cap_clear"], LID_STEP["cap_clear"] - LID_STEP["pad_min"], PED_PAD[0], PED_PAD[1])), ["stepped lid blocks and pedestals:"] + rows
+
+
+POST_CLR = 0.5           # MY figure: rest post (4 mm round) or screw post (7 mm round) to an under-board module box or part (coordinator, fifth round: the
+                         # enclosure build found rest (98.0, 20.25) inside the MCU block of R4_min; the old test only looked at part courtyards, without clearance)
+
+
+def check_posts(X):
+    bad, n = [], 0
+    under = [p for p in X.P.values() if p.side == "bottom"]
+    posts = [(s["id"], "rest", s["xb"], s["yb"], REST_R) for s in X.rests] + [(s["id"], "screw post", s["xb"], s["yb"], 3.5) for s in X.screws]
+    for sid, what, x, y, rad in posts:
+        for p in under:
+            n += 1
+            g = pt_rect(x, y, p.box) - rad
+            if g < POST_CLR - 1e-6:
+                gp = min(pt_rect(x, y, q["r"]) - rad for q in p.parts)
+                bad.append("%s %s at (%.2f, %.2f), %.0f mm round, %s the under-board box of %s (Xb %.1f..%.1f, Yb %.1f..%.1f); nearest part courtyard %.2f mm; %.1f mm clear of the box wanted" % (
+                    what, sid, x, y, 2 * rad, ("stands %.2f mm inside" % -g) if g < 0 else ("is %.2f mm from" % g), p.id, p.box[0], p.box[2], p.box[1], p.box[3], gp, POST_CLR))
+    return ("posts", bad, "%d rests and %d screw posts each %.1f mm or more clear of every under-board module box (%s)" % (len(X.rests), len(X.screws), POST_CLR, ", ".join(p.id for p in under) or "none")), []
+
+
+def run(L, P, W, H, O=None):
+    """All fifth-round checks: ([(name, bad, okmsg)], [report lines])."""
+    X = Ctx(L, P, W, H, O)
+    res, lines = [], []
+    for fn in (check_flow, check_leads, check_fields, check_under, check_quiet, check_spacing, check_channels, check_metal, check_posts, check_lid_steps):
+        r, ln = fn(X)
+        res += r if isinstance(r, list) else [r]
+        lines += ln
+    lines.append("switch nodes found (power net on an inductor pad with at most one capacitor): %s" % ", ".join(X.switch_nets))
+    return res, lines

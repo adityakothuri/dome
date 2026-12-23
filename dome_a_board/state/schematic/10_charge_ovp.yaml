@@ -1,0 +1,269 @@
+# Placement table, sheet 10_charge_ovp (B1: charger output link JP101 and the charger-output over-voltage barrier U105, CHG_BUS).
+# Round 1, 9 Dec 2026. A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones. Source of every connection: state/intent/B01_charger.yaml
+# (D-046 barrier, D-028 CHG_BUS, REL-006 / REL-007 / REL-012 pads); numbers from state/calcs/charge_ovp_barrier.md (OVP) and
+# state/datasheets/lm7480.md (U105 pins p.3, Table 6-1), bsc070n10ls5.md (Q108 / Q109 pins p.1), fsv12100v.md (D107).
+# U105 LM74800-Q1 is drawn like TI's typical application, Figure 10-1 (lm7480-q1.pdf p.19, common drain): the power path
+# along the top (A side -> Q1 = Q108 DGATE FET, source on the left -> common-drain middle node with CVS / CCAP -> Q2 = Q109
+# HGATE FET -> OUT side), the controller under the FETs, the OV ladder R1 / R3 (here R164 / R165) hanging from SW at the
+# lower left, EN/UVLO control below.
+#   left    (x 25-90)    CHG_BAT in from sheet 06 -> TP111 dummy-load pads -> JP101 isolation link -> CHG_LINK
+#   centre  (x 90-300)   CHG_LINK (TP116, C149 = TI CIN) -> Q108 -> CHG_OVP_MID (C148 CVS, C147 CCAP) -> Q109 -> CHG_BUS
+#                        U105 below (centre 182.88, 101.6); ladder R164 / R165, EN pull-up R173 + TP115 at its lower left
+#   right   (x 250-395)  CHG_BUS rail: PWR_FLAG at Q109 S / U105 OUT, C153, D107 clamp, R143 bleed, TP113, CHG_BUS out;
+#                        fallback block (DNP JP103 -> PK_A1 sheet 11, DNP JP104 -> VBAT_SYS) and the TP112 landing pads
+# 2-pin parts: rot 0 = vertical, pin 1 at the top; rot 90 = horizontal, pin 1 left; rot 180 = pin 1 at the bottom.
+# FETs (dome-a-local:BSC070N10LS5 glyph): Q108 rot 90 mirror y (KiCad mirrors after rotating) = S left, D right, G down; Q109 rot 90 = D left, S right, G down.
+# D107 (D_Schottky_AAK) rot 270 = K at the top, A pins 1 / 2 at the bottom. TP rot 0 = body above the wire, rot 180 below.
+# LM74800_DRR at (cx, cy): left VS cy-10.16, A cy-5.08, C cy-2.54, VSNS cy+2.54, SW cy+5.08, OV cy+7.62, EN/UVLO cy+10.16
+# (x cx-12.7); right CAP cy-10.16, DGATE cy-5.08, HGATE cy-2.54, OUT cy+2.54, RTN cy+7.62, GND cy+10.16 (x cx+12.7).
+parts:
+  TP111: {at: [50.8, 66.04], rot: 0}             # pins left: 1 (45.72, 66.04) CHG_BAT, 2 (45.72, 68.58) GND
+  JP101: {at: [63.5, 50.8], rot: 90}             # 1 left 59.69 CHG_BAT, 2 right 67.31 CHG_LINK
+  TP116: {at: [88.9, 50.8], rot: 0}              # on CHG_LINK, body above
+  C149: {at: [106.68, 58.42], rot: 0}            # 1 top 54.61 CHG_LINK, 2 bottom 62.23 GND (TI CIN, U105 pin 2 A)
+  Q108: {at: [139.7, 53.34], rot: 90, mirror: y} # S (134.62, 50.8) CHG_LINK, D (144.78, 50.8) MID, G (139.7, 58.42)
+  C148: {at: [157.48, 77.47], rot: 0}            # 1 top 73.66 MID, 2 bottom 81.28 GND (TI CVS, U105 pin 10 VS)
+  U105: {at: [182.88, 101.6], rot: 0}
+  C147: {at: [213.36, 80.01], rot: 180}          # 1 bottom 83.82 CAP, 2 top 76.2 MID (TI CCAP, U105 pin 11 to VS)
+  Q109: {at: [241.3, 53.34], rot: 90}            # D (236.22, 50.8) MID, S (246.38, 50.8) CHG_BUS, G (241.3, 58.42)
+  R164: {at: [158.75, 125.73], rot: 0}           # 1 top 121.92 SW, 2 bottom 129.54 OV (TI R1)
+  R165: {at: [158.75, 138.43], rot: 0}           # 1 top 134.62 OV, 2 bottom 142.24 GND (TI R3)
+  R173: {at: [185.42, 125.73], rot: 0}           # 1 top 121.92 MID (label), 2 bottom 129.54 EN
+  TP115: {at: [166.37, 139.7], rot: 180}         # end of the EN line, body below
+  C153: {at: [261.62, 58.42], rot: 0}            # 1 top 54.61 CHG_BUS, 2 bottom 62.23 GND (TI output cap, U105 pin 9 OUT)
+  D107: {at: [289.56, 60.96], rot: 270}          # K (289.56, 57.15) CHG_BUS, A2 (289.56, 66.04), A1 (292.1, 66.04) GND
+  R143: {at: [320.04, 58.42], rot: 0}            # 1 top 54.61 CHG_BUS, 2 bottom 62.23 GND
+  TP113: {at: [345.44, 50.8], rot: 0}            # on CHG_BUS, body above
+  JP103: {at: [350.52, 83.82], rot: 90}          # DNP; 1 left 346.71 CHG_BUS, 2 right 354.33 PK_A1
+  JP104: {at: [350.52, 106.68], rot: 90}         # DNP; 1 left 346.71 CHG_BUS, 2 right 354.33 VBAT_SYS
+  TP112: {at: [355.6, 129.54], rot: 0}           # pins left: 1 (350.52, 129.54) CHG_BUS, 2 (350.52, 132.08) GND
+pwr_flags:
+  CHG_BUS: "the charger rail leaves the OV barrier at Q109 S / U105 OUT (sheet_assignment pwr_flag_needed)"
+# Display-only patch of the generated ops (out/sch/10_charge_ovp/patch_ops.py). Nothing here changes a net, a value,
+# a footprint, an MPN or an LCSC number; the netlist diff still compares Value to the intent.
+patch:
+  symbol:   # glyph swap, pin numbers and names checked against LIBRARY_V8 by the patch script (as Q101-Q104, sheet 05)
+    Q108: {lib_id: "dome-a-local:BSC070N10LS5"}
+    Q109: {lib_id: "dome-a-local:BSC070N10LS5"}
+  symbol_fields:
+    Description: "BSC070N10LS5: N-channel OptiMOS 5, 100 V, 7.0 mohm max at VGS 10 V, PG-TDSON-8 (dome-a-local symbol, pins 1-3 S, 4 G, 5-8 D)"
+  # the PWR_FLAG of CHG_BUS sits on the drawn rail between Q109 S and the U105 OUT tap (replaces the generated pwr_flag op)
+  flag:
+    CHG_BUS: {ref: "#FLG1001", at: [250.19, 50.8]}
+    # local net, NOT in sheet_assignment pwr_flag_needed: U105 pin 10 VS is power_in (LM74800_DRR) and the middle node is fed
+    # only through the passive FETs (Q108 channel / body diode from CHG_LINK). Power enters the net at the Q108 drain:
+    # one flag there (best practice A8). Logged in RISKS (sheet 10 round 1) for scripts/sheet_assign.py; sheets 11-14 alike.
+    CHG_OVP_MID: {ref: "#FLG1002", at: [190.5, 50.8], local: "U105 VS power_in fed by Q108"}
+  spec:
+    TP111: "dummy-load pads, JP101 out"
+    JP101: "1 mohm 5 W 2512 link, FITTED"
+    TP116: "CHG_LINK"
+    Q108: "ideal-diode FET (TI Q1)"
+    Q109: "OV switch FET (TI Q2)"
+    TP115: "EN/UVLO: clip to GND = open"
+    D107: "Schottky 12 A 100 V"
+    TP113: "CHG_BUS"
+    JP103: "1 mohm 5 W 2512, DNP (fallback A)"
+    JP104: "1 mohm 5 W 2512, DNP (fallback B)"
+    TP112: "STOP: ext. charger pads"
+  # round 2 (critic r1 L1 / L5): Rating from the datasheet instead of sch_gen's token string of the intent value
+  rating:
+    TP111: "pads + copper 8.5 A at 14.6 V (layout)"
+    TP112: "pads + copper 8.5 A at 14.6 V (layout)"
+    Q108: "VDS 100 V, VGS +/-20 V (BSC p.3)"
+    Q109: "VDS 100 V, VGS +/-20 V (BSC p.3)"
+    JP101: "5 W at 70 C terminal (css2h p.1)"
+    JP103: "5 W at 70 C terminal (css2h p.1)"
+    JP104: "5 W at 70 C terminal (css2h p.1)"
+    R164: "Vwork 25 V prec. / 75 V std, RT p.4"
+    R173: "Vwork 75 V (AF p.5)"
+  draw:
+    nets: [GND, CHG_BAT, CHG_LINK, CHG_OVP_MID, CHG_OVP_DG, CHG_OVP_HG, CHG_OVP_CAP, CHG_OVP_SW, CHG_OVP_OV, CHG_OVP_EN,
+           CHG_BUS, PK_A1, VBAT_SYS]
+    symbols:
+      - {ref: "#PWR1001", lib_id: "power:GND", value: GND, at: [43.18, 73.66]}      # TP111 pad 2
+      - {ref: "#PWR1002", lib_id: "power:GND", value: GND, at: [106.68, 64.77]}     # C149
+      - {ref: "#PWR1003", lib_id: "power:GND", value: GND, at: [157.48, 83.82]}     # C148
+      - {ref: "#PWR1004", lib_id: "power:GND", value: GND, at: [158.75, 144.78]}    # R165
+      - {ref: "#PWR1005", lib_id: "power:GND", value: GND, at: [200.66, 114.3]}     # U105 pin 7 GND
+      - {ref: "#PWR1006", lib_id: "power:GND", value: GND, at: [261.62, 64.77]}     # C153
+      - {ref: "#PWR1007", lib_id: "power:GND", value: GND, at: [289.56, 68.58]}     # D107 A
+      - {ref: "#PWR1008", lib_id: "power:GND", value: GND, at: [320.04, 64.77]}     # R143
+      - {ref: "#PWR1009", lib_id: "power:GND", value: GND, at: [345.44, 137.16]}    # TP112 pad 2
+      - {ref: "#PWR1010", lib_id: "power:VCC", value: CHG_BUS, at: [365.76, 50.8]}   # rail end, to sheets 11 to 15
+      - {ref: "#PWR1011", lib_id: "power:VCC", value: CHG_BUS, at: [341.63, 83.82]}  # JP103 pin 1
+      - {ref: "#PWR1012", lib_id: "power:VCC", value: CHG_BUS, at: [341.63, 106.68]} # JP104 pin 1
+      - {ref: "#PWR1013", lib_id: "power:VCC", value: CHG_BUS, at: [341.63, 129.54]} # TP112 pad 1
+      - {ref: "#PWR1014", lib_id: "power:VCC", value: VBAT_SYS, at: [364.49, 106.68], rot: 180} # JP104 pin 2, arrow down (clear of the JP104 fields)
+    wires:
+      # CHG_BAT: in from sheet 06 -> TP111 pad 1 -> JP101 pin 1
+      - [[30.48, 50.8], [40.64, 50.8]]
+      - [[40.64, 50.8], "JP101.1"]
+      - [[40.64, 50.8], [40.64, 66.04], "TP111.1"]
+      - ["TP111.2", [43.18, 68.58], [43.18, 73.66]]
+      # CHG_LINK: JP101 pin 2 -> TP116 -> C149 -> U105 A tap -> Q108 source
+      - ["JP101.2", "TP116.1"]
+      - ["TP116.1", [106.68, 50.8]]
+      - [[106.68, 50.8], "C149.1"]
+      - [[106.68, 50.8], [127.0, 50.8]]
+      - [[127.0, 50.8], "Q108.1"]
+      - ["U105.2", [127.0, 96.52], [127.0, 50.8]]
+      # CHG_OVP_MID: Q108 drain -> VS tap -> C147 tap -> Q109 drain; VS down to pin 10 with C148; C / VSNS joined; R173 top
+      - ["Q108.5", [165.1, 50.8]]
+      - [[165.1, 50.8], [190.5, 50.8]]
+      - [[190.5, 50.8], [213.36, 50.8]]
+      - [[213.36, 50.8], "Q109.5"]
+      - ["U105.10", [165.1, 91.44], [165.1, 50.8]]
+      - [[165.1, 73.66], "C148.1"]
+      - ["C147.2", [213.36, 50.8]]
+      - ["U105.3", [162.56, 104.14]]
+      - ["U105.12", [167.64, 99.06], [167.64, 104.14]]
+      - ["R173.1", [185.42, 119.38], [182.88, 119.38]]
+      # gates: DGATE to Q108 by name, HGATE wired to Q109
+      - ["Q108.4", [139.7, 63.5], [142.24, 63.5]]
+      - ["U105.1", [200.66, 96.52]]
+      - ["U105.8", [241.3, 99.06], "Q109.4"]
+      # CAP -> C147
+      - ["U105.11", [213.36, 91.44], "C147.1"]
+      # CHG_BUS: Q109 source -> PWR_FLAG -> OUT tap -> C153 -> D107 K -> R143 -> TP113 -> rail end symbol
+      - ["Q109.1", [250.19, 50.8]]
+      - [[250.19, 50.8], [254.0, 50.8]]
+      - ["U105.9", [254.0, 104.14], [254.0, 50.8]]
+      - [[254.0, 50.8], [261.62, 50.8]]
+      - [[261.62, 50.8], "C153.1"]
+      - [[261.62, 50.8], [289.56, 50.8]]
+      - [[289.56, 50.8], "D107.3"]
+      - [[289.56, 50.8], [320.04, 50.8]]
+      - [[320.04, 50.8], "R143.1"]
+      - [[320.04, 50.8], "TP113.1"]
+      - ["TP113.1", [365.76, 50.8]]
+      # fallback block and TP112: CHG_BUS by power symbols
+      - ["JP103.1", [341.63, 83.82]]
+      - ["JP103.2", [364.49, 83.82]]
+      - ["JP104.1", [341.63, 106.68]]
+      - ["JP104.2", [364.49, 106.68]]
+      - ["TP112.1", [341.63, 129.54]]
+      - ["TP112.2", [345.44, 132.08], [345.44, 137.16]]
+      # OV ladder from SW (TI R1 / R3), OV node, EN line with R173 pull-up from the middle node and TP115
+      - ["U105.4", [158.75, 106.68], "R164.1"]
+      - ["R164.2", "R165.1"]
+      - ["U105.5", [162.56, 109.22], [162.56, 132.08], [158.75, 132.08]]
+      - ["U105.6", [166.37, 111.76], "TP115.1"]
+      - ["R173.2", [166.37, 129.54]]
+      # GND stubs (Copper refuses a power symbol sitting on a pin: PIN_OVERLAP)
+      - ["C149.2", [106.68, 64.77]]
+      - ["C148.2", [157.48, 83.82]]
+      - ["R165.2", [158.75, 144.78]]
+      - ["U105.7", [200.66, 111.76], [200.66, 114.3]]
+      - ["C153.2", [261.62, 64.77]]
+      - ["D107.1", "D107.2"]
+      - ["D107.2", [289.56, 68.58]]
+      - ["R143.2", [320.04, 64.77]]
+    labels:
+      - {net: CHG_BAT, at: [30.48, 50.8], kind: global, rot: 180}
+      - {net: CHG_LINK, at: [111.76, 50.8]}
+      - {net: CHG_OVP_MID, at: [218.44, 50.8]}
+      - {net: CHG_OVP_MID, at: [162.56, 104.14], rot: 180}
+      - {net: CHG_OVP_MID, at: [182.88, 119.38], rot: 180}
+      - {net: CHG_OVP_DG, at: [142.24, 63.5]}
+      - {net: CHG_OVP_DG, at: [200.66, 96.52]}
+      - {net: CHG_OVP_HG, at: [220.98, 99.06]}
+      - {net: CHG_OVP_CAP, at: [196.85, 91.44]}
+      - {net: CHG_OVP_SW, at: [158.75, 119.38], rot: 90}
+      - {net: CHG_OVP_OV, at: [162.56, 129.54], rot: 90}
+      - {net: CHG_OVP_EN, at: [168.91, 129.54]}
+      - {net: PK_A1, at: [364.49, 83.82], kind: global}
+# Field stacks for scripts/sch_post.py --table (first line baseline, 2.54 mm pitch, left-justified unless justify: right).
+fields:
+  TP111: {at: [53.34, 64.77], show: [Reference, Spec]}
+  JP101: {at: [59.69, 38.1], show: [Reference, Spec, MPN, LCSC]}
+  TP116: {at: [91.44, 45.72], show: [Reference, Spec]}
+  C149: {at: [104.14, 57.15], justify: right, show: [Reference, Value, MPN, LCSC]}
+  Q108: {at: [134.62, 33.02], show: [Reference, Spec, Value, MPN, LCSC]}
+  C148: {at: [154.94, 76.2], justify: right, show: [Reference, Value, MPN, LCSC]}
+  U105: {at: [172.72, 81.28], show: [Reference, Value, LCSC]}
+  C147: {at: [215.9, 78.74], show: [Reference, Value, MPN, LCSC]}
+  Q109: {at: [236.22, 33.02], show: [Reference, Spec, Value, MPN, LCSC]}
+  R164: {at: [154.94, 121.92], justify: right, show: [Reference, Value, MPN, LCSC, Rating]}
+  R165: {at: [156.21, 137.16], justify: right, show: [Reference, Value, MPN, LCSC]}
+  R173: {at: [187.96, 121.92], show: [Reference, Value, MPN, LCSC, Rating]}
+  TP115: {at: [168.91, 142.24], show: [Reference, Spec]}
+  C153: {at: [264.16, 57.15], show: [Reference, Value, MPN, LCSC]}
+  D107: {at: [294.64, 59.69], show: [Reference, Spec, MPN, LCSC]}
+  R143: {at: [322.58, 57.15], show: [Reference, Value, MPN, LCSC]}
+  TP113: {at: [347.98, 44.45], show: [Reference, Spec]}
+  JP103: {at: [346.71, 72.39], show: [Reference, Spec, MPN, LCSC]}
+  JP104: {at: [346.71, 95.25], show: [Reference, Spec, MPN, LCSC]}
+  TP112: {at: [360.68, 128.27], show: [Reference, Spec]}
+# Sheet notes (SCHEMATIC_GUIDE 3.6, best practices B11-B14), added LAST as `text` ops (out/sch/10_charge_ovp/notes_ops.py, one
+# multi-line text object per note), size 1.27. OVB = state/calcs/charge_ovp_barrier.md; LM = state/datasheets/lm7480.md with
+# lm7480-q1.pdf pages; BSC = state/datasheets/bsc070n10ls5.md; [calc] = author's arithmetic from the drawn values.
+notes:
+  - at: [25.4, 30.48]
+    lines:
+      - "IN: CHG_BAT from sheet 06 = the BQ25756 output after its battery sense shunt R102."
+      - "FB (R110), SRN (R106) and the output polymers stay on this side of JP101."
+  - at: [25.4, 85.09]
+    lines:
+      - "JP101 = 1 mohm 5 W metal strip used as the link, FITTED"
+      - "(a 0R chip has no current rating at 8 A). Remove it to take"
+      - "the charger off CHG_BUS (REL-006); the charger then"
+      - "regulates into a dummy load on TP111 (note 9)."
+  - at: [167.64, 27.94]
+    lines:
+      - "BARRIER like TI Fig. 10-1 (lm7480-q1.pdf p.19), common"
+      - "drain: Q108 = Q1 ideal diode (DGATE), Q109 = Q2 OV switch"
+      - "(HGATE). Body diodes face each other: Q108 conducts"
+      - "CHG_LINK -> MID, Q109 CHG_BUS -> MID. Both off = blocked."
+  - at: [78.74, 119.38]
+    lines:
+      - "OV LADDER (TI R1 / R3 on SW, p.19):"
+      - "V_trip = V_OVR x (1 + R164 / R165)"
+      - "= 1.231 V x 13.40 = 16.50 V typ"
+      - "trip 15.98 to 17.01 V, release 14.59 to"
+      - "15.56 V; +/-25 mV OV pin current (note 3)."
+  - at: [210.82, 116.84]
+    lines:
+      - "INSIDE U105 (Fig. 9-4 p.21): VSNS (3) --o/ o-- SW (4)."
+      - "The switch is closed with EN high and open with EN low:"
+      - "the ladder R164 / R165 draws nothing with EN low."
+  - at: [199.39, 109.22]
+    lines:
+      - "pin 13 RTN pad floating, NOT GND (p.3, p.32)"
+  - at: [189.23, 137.16]
+    lines:
+      - "R173 holds EN/UVLO at VS: the barrier is"
+      - "closed whenever the charger output is up."
+  - at: [327.66, 27.94]
+    lines:
+      - "OUT: CHG_BUS to the four charge paths, R317 / R337"
+      - "(sheets 11 / 12), R423 / R453 (sheets 13 / 14) and"
+      - "U502 SENSE+ (sheet 15). No pack on it; dead at night."
+  - at: [342.9, 58.42]
+    lines:
+      - "FALLBACK LINKS, NOT FITTED (note 10):"
+      - "JP103 level A: CHG_BUS to PK_A1 (sheet 11)"
+      - "JP104 level B: CHG_BUS to VBAT_SYS (sheet 15)"
+  - at: [335.28, 146.05]
+    lines:
+      - "TP112 STOP: land nothing here until the owner has"
+      - "chosen the fallback charger and its manual is on file."
+  - at: [25.4, 160.02]
+    wrap: 158
+    title: "NOTES, sheet 10: charger output link JP101 and the charger-output over-voltage barrier U105 (block B1, D-046). Source: state/intent/B01_charger.yaml. OVB = state/calcs/charge_ovp_barrier.md; datasheet pages are lm7480-q1.pdf (state/datasheets/lm7480.md) unless named; BSC = bsc070n10ls5.md."
+    paras:
+      - "1. PURPOSE. The charger output CHG_BAT (sheet 06) reaches the pack charge rail CHG_BUS through the link JP101 and the over-voltage barrier U105 LM74800-Q1 with Q108 / Q109. In normal running the barrier is a closed ideal diode from CHG_LINK to CHG_BUS (no DC reverse current, p.12, p.14). If the charger output rises past 15.98 to 17.01 V (a shorted buck FET Q101 puts the 36 to 52 V PV string on it), Q109 opens and holds CHG_BUS off it: one part protects the four packs and everything on CHG_BUS (U502 SENSE 40 V abs, the comparator enables, the 50 V ceramics) (OVB 1). No firmware and no Pi in the loop."
+      - "2. REFERENCE CIRCUIT. TI Figure 10-1 (p.19, common drain): A side, Q1 (DGATE), middle node (C, VS, CVS, CCAP), Q2 (HGATE), OUT; OV ladder from SW. Same parts here: CIN = C149 0.1 uF on CHG_LINK (A pin, 0.1 uF min, p.4, p.23); CVS = C148 0.1 uF at pin 10 VS; CCAP = C147 0.1 uF from pin 11 CAP to VS (min 0.1 uF and >= 10 x (Ciss Q108 + Ciss Q109) = 10 x 5.4 nF = 54 nF, p.23; Ciss 2700 pF max, BSC p.4); C153 0.1 uF on OUT (0.1 uF min, p.23). Differences, each from the intent: no input TVS D1 (the PV side is protected on sheet 03; D107 limits negative CHG_BUS excursions here, note 7); no CdVdT / R4 on HGATE (the load is the charge rail and its paths, not a capacitor bank; LM section 6); two-resistor ladder, no BATT_MON tap; VSNS (pin 3) on the middle node with VS and C (pins 10, 12) where TI takes it from the A side: the ladder sees the charger side through Q108 (drop under 0.1 V); the internal VSNS-SW switch (caption beside U105) disconnects the ladder with EN low (Figure 9-4 p.21); EN/UVLO from VS through R173 instead of an ON / OFF signal (note 6)."
+      - "3. OV TRIP [OVB 2]. V_trip = V_OVR x (1 + R164 / R165) (Equation 4 form, p.23). R164 124 k / R165 10.0 k, both 0.1 %: ratio 13.375 / 13.400 / 13.425. V_OVR rising 1.195 / 1.231 / 1.267 V (p.5): trip 15.98 / 16.50 / 17.01 V. V_OVF falling 1.091 / 1.13 / 1.159 V: release 14.59 / 15.14 / 15.56 V. The release minimum 14.59 V is above the absorb worst-case 14.31 V, so a nuisance trip re-closes as soon as the charger is back in regulation (113 k was rejected: release down to 13.39 V). OV to HGATE low 3.98 us typ / 5.4 us max (p.7), HGATE sink 168 mA min (p.6). OV pin current 200 nA max (p.6) x R164 124 k = 24.8 mV either way: trip 15.96 to 17.03 V, release from 14.57 V, still above 14.31 V. CHG_BUS PEAK IN THE FAULT NOT ESTABLISHED: OVB 2 gives 17.24 V (Isc 6.0 A, ASSUMED, R-002, into 138 uF over the deglitch) but leaves out the L101 current and the input capacitors discharging through the shorted Q101; a hand estimate with them gives about 18 to 19 V when Q109 opens, above the 17.8 V lowest breakdown of the pack-node TVS SMDJ16A, which may then conduct briefly. SPICE run open (RISKS sheet 10 round 2). Ladder current 0.11 mA at 15 V, only while EN is high. D-046 and the R164 note print 17.02 V (1.267 x 13.425 = 17.009): rounding, owner to align (RISKS sheet 10 item 2)."
+      - "4. CURRENT, LOSS AND TEMPERATURE [OVB 3]. The charge current through this sheet is set upstream by the BQ25756 ICHG pin ladder (sheet 07, D-068, calcs/ichg_hw_ceiling.md 2): ceiling 2.30 A max with no enable line high, 6.17 A for the A pair, 7.64 A with any dock line high; the Pi may run it lower. Hot parts Q108, Q109 at the 7.64 A top: 7.64^2 x 7.0 mohm x 1.65 (125 C factor, BSC p.8) = 0.67 W each; at 3 A 0.06 to 0.10 W. Tj NOT ESTABLISHED: RthJA 50 K/W (BSC p.3) is for 6 cm2 of 70 um drain copper PER FET (footnote 1); the barrier has about 140 mm2 in all (OVB 3, V17 floorplan 5.9 mm strip), so the +34 K / 104 C figure is a best case. Thermal calc for the allocated copper, both FETs together, open (RISKS sheet 10 round 2). Path drop 2 x 7.64 A x 11.55 mohm = 176 mV hot, outside the FB loop (FB senses CHG_BAT). JP101: 7.64^2 x 1 mohm = 58 mW (1.2 % of 5 W at a 70 C terminal, css2h-2512r-1l00f.md p.1), 7.6 mV; its intent text still quotes the pre-D-068 8.44 A (RISKS sheet 05 r2 item 2). U105 397 uA typ at 12 V (p.5) plus the ladder, daytime only. R143 9.7 mW at 14.6 V [calc]. D107: no steady loss (note 7)."
+      - "5. GATE DRIVE AND RATINGS. DGATE - A 10 / 11.5 / 13 V and HGATE - OUT 10 / 11.1 / 14.5 V (p.6) against VGS +/-20 V (BSC p.3; TI asks 15 V min, p.24). Charge pump CAP - VS on at 11.0 to 13.2 V (p.6), abs max 15 V (p.4): C147 is a 50 V part. Normal service 9.2 to 14.6 V (CHG_BUS is typed 26.0 V, the battery TVS clamp reached through a pack path). In a shorted-Q101 fault the charger side (CHG_LINK, middle node) sits at the string, 44 V typ / 52 V cold (ASSUMED): U105 A / VS 70 V abs, 65 V recommended (p.4) = 80 %; Q108 / Q109 100 V = 52 %; C148 / C149 100 V (52 %); C153 50 V: 14.6 V normal (29 %), 26 V typed level 52 %. Against the 50 % rule of mega prompt 16.1, C148 / C149 (52 %) and C153 at 26 V are over. Ceramic values are nominal: GCJ DC-bias data NOT ON FILE, so TI's 0.1 uF minimums (CIN, CVS, COUT, p.23) and CCAP >= 54 nF are met at nominal only (RISKS sheet 10 item 5). Resistors on the fault-level net: R164 sees 52 x 124 / 134 = 48 V in the fault against Yageo RT0603 max working voltage 25 V (precision column) or 75 V (standard), yageo_rt_2004.pdf Table 3 p.4, the part number does not say which (RISKS sheet 10 round 2); 13.5 V in normal service. R173 AF0603 75 V (yageo_af_antisulfur.pdf Table 2 p.5): 52 V = 69 % only with TP115 clipped in the fault, about 0 V otherwise."
+      - "6. POWER-UP, NO PI. Nothing here is driven by the Pi. At dawn the charger output rises, the middle node follows through Q108's body diode, R173 100 k from VS lifts EN/UVLO over UVLOR 1.267 V max (p.5; 200 nA max pin current = 20 mV across R173), the charge pump starts and DGATE / HGATE turn Q108 / Q109 on. Until HGATE is up, Q109 is off and CHG_BUS stays at 0 V. At night the charger side is dead, U105 is unpowered, both FETs are off and R143 22 k bleeds CHG_BUS to 0 V (dawn power-on reset, intent R143). TP115 clipped to GND puts EN under V_ENF 0.3 V min: both gate drivers off, the two body diodes oppose, CHG_BUS is cut off both ways (p.16, p.17)."
+  - at: [215.9, 160.02]
+    wrap: 158
+    paras:
+      - "7. FAULTS. Shorted Q101: the barrier opens at 15.98 to 17.01 V; while the packs still accept current the string current (up to Isc, 6.0 A ASSUMED, R-002) is not limited by it (firmware rule, OVB 2). The charger side stays at the string voltage (44 V typ / 52 V cold, ASSUMED, R-002) until the PV plug is pulled: the 35 V output polymers C127 / C137 / C128 / C138 (sheets 05 / 06) then sit at 126 to 149 % of rating, PLAN exception 20; owner ruling NOT recorded (D-046 is an agent's pick). Shorted Q109: the OV cut is lost for all four packs, a single point of failure (the second layer on the pack-path LM74800s was not added, D-046 item 5; owner ruling open). Shorted Q108: the reverse block is lost, the OV cut still works through Q109. D107 (FSV12100V 12 A 100 V Schottky, anode GND) limits negative excursions of CHG_BUS (-1 to -2.2 V for microseconds in the D-017 window event, intent CHG_BUS; a reversed source on TP112) to its forward drop, 0.485 V typ at 5 A (fsv12100v.md 5). OPEN: that is outside U105 OUT (pin 9), rated -0.3 V min while A > 0 V (Abs Max p.4); whether the D-017 event still reaches CHG_BUS in V7 is not re-derived (RISKS sheet 10 round 2, also U502 SENSE on sheet 15)."
+      - "8. TEST POINTS (expected values). TP116 CHG_LINK: CHG_BAT minus at most 8.4 mV (JP101), 9.2 to 14.6 V by day, 0 V at night. TP113 CHG_BUS: TP116 minus the path drop (about 40 to 70 mV at 3 A, 176 mV hot at 7.64 A [calc]); 0 V at night (R143). TP115 EN/UVLO: VS minus about 20 mV by day; clip it to GND to open the barrier (TP113 then falls to 0 V through R143). GND for the probe: TP111 / TP112 pad 2. No test pad on the middle node or the gates: probe the C148 pad (about TP116) and the Q108 / Q109 gate pads (about 11.5 V / 11.1 V above source, p.6). Trip check: out/BRINGUP.md 'OV barrier U105'."
+      - "9. JP101 AND TP111 (REL-006, D-016 F7). JP101 CSS2H-2512R-1L00F 1 mohm 5 W strip used as the link, FITTED. Removed, the BQ25756 is off CHG_BUS and regulates into a dummy load on TP111: pad 1 CHG_BAT, pad 2 GND, two 1.3 mm plated holes at 5.08 mm, NOT POPULATED, copper for 8.5 A continuous (set at layout). TP111 is also the meter point of the charger output. The JP101 footprint has Kelvin tabs; they are unused (the U103 charge monitor named in the intent note is no longer in the design: RISKS sheet 10)."
+      - "10. FALLBACKS, NOT FITTED (DNP; pack_isolation_a2.md 4). JP103 level A, CHG_BUS to PK_A1 across pack A1's charge diode (sheet 11): lets a charger that must see a battery find one, and lets pack A1 charge the others, which breaks D-026 in one direction (critic 2026-12-02 pack_isolation_a2 H7): owner has not ruled. JP104 level B, CHG_BUS to VBAT_SYS (4.2). Both the 1 mohm strip of JP101. TP112 STOP (critic 2026-12-02 C1): external-charger landing pads, pad 1 CHG_BUS, pad 2 GND, NOT POPULATED. Land nothing here until the owner has chosen the fallback charger and its manual is on file: the Genasun GV-5 named earlier joins battery + to panel + and takes 27 V maximum, unusable with the series string. If used: a current-limited CC / CV source of at most 14.21 V and 3.45 A, JP101 and JP102 (sheet 06, the charger CE disable link) removed; it reaches each pack through that pack's charge ideal diode (Q307 / Q327 / Q405 / Q435), lowest pack first, and bypasses the shunt R501. Never swap TP111 and TP112."
+      - "11. LABELS, RAILS, NO-CONNECT. Global: CHG_BAT in from sheet 06 (the page number beside a global label is KiCad's cross-reference to the drawn sheets on that net); PK_A1 to sheet 11 (not drawn yet), reached only through the DNP JP103. Rails: CHG_BUS (PWR_FLAG here, at Q109 S / U105 OUT; out to sheets 11 to 15), VBAT_SYS (PWR_FLAG at R501, sheet 15), GND (PWR_FLAG at J301.1, sheet 11). Local: CHG_LINK, CHG_OVP_MID (U105 pins 3 / 10 / 12, Q108 / Q109 drains, C147 / C148, R173), CHG_OVP_DG, CHG_OVP_HG, CHG_OVP_CAP, CHG_OVP_SW, CHG_OVP_OV, CHG_OVP_EN. The PWR_FLAG on CHG_OVP_MID marks the Q108 drain, where power enters the node that feeds the VS power input (RISKS sheet 10). NO-CONNECT U105.13 RTN, the exposed pad: 'Leave exposed pad floating. Do Not connect to GND plane.' Grounding it disables the reverse-polarity protection (lm7480.md 2, p.3, p.32). The thermal pad is NOT GND: isolated copper island, no vias. Pins: U105 1 DGATE, 2 A, 3 VSNS, 4 SW, 5 OV, 6 EN/UVLO, 7 GND, 8 HGATE, 9 OUT, 10 VS, 11 CAP, 12 C, 13 RTN (Table 6-1 p.3); Q108 / Q109 1-3 S, 4 G, 5-8 D (BSC p.1); D107 1 / 2 A, 3 K (fsv12100v.md 2, p.1)."
+      - "12. PARTS. C147 / C153 GCJ188R71H104KA12D 50 V, C148 / C149 GCJ188R72A104KA01D 100 V: Murata GCJ soft termination (D-046), placed by rule H2 V6g (>= 5 mm from screw posts and board edge). R164 Yageo RT 0.1 % 25 ppm (anti-sulfur not claimed), R165 Vishay TNPW 0.1 % anti-sulfur, R173 Yageo AF anti-sulfur (D-059). U105 AEC-Q100 grade 1 (LM 1); Q108 / Q109 industrial, not AEC-Q101 (BSC p.1)."

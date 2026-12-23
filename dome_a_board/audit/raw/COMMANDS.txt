@@ -1,0 +1,12 @@
+# Phase A commands, run Fri Dec 18 02:35:40 CST 2026
+kicad-cli sch erc --format json --severity-all -o audit/raw/erc.json kicad/dome-a-core/dome-a-core.kicad_sch
+exit 0
+kicad-cli pcb drc --format json --severity-all --schematic-parity --all-track-errors --refill-zones -o audit/raw/drc.json kicad/dome-a-core/dome-a-core.kicad_pcb
+exit 0
+kicad-cli sch export netlist --format kicadxml -o audit/raw/netlist.xml kicad/dome-a-core/dome-a-core.kicad_sch
+exit 0
+kicad-cli sch export bom -o audit/raw/bom.csv --fields Reference,Value,Footprint,${QUANTITY},${DNP},MPN,Manufacturer,LCSC kicad/dome-a-core/dome-a-core.kicad_sch
+exit 0
+kicad-cli sch export pdf -o audit/raw/schematic.pdf kicad/dome-a-core/dome-a-core.kicad_sch
+exit 0
+kicad-cli pcb export pdf --mode-multipage -l F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu --cl Edge.Cuts -o audit/raw/layout.pdf (exit 0)

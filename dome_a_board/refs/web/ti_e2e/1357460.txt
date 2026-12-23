@@ -1,0 +1,158 @@
+# TI E2E thread 1357460, fetched 2026-12-02 with curl (browser user agent; the plain fetch tool got HTTP 403). Text extracted from the HTML: page chrome removed, thread text unchanged. Forum posts, not a datasheet.
+This thread has been locked.
+If you have a related question, please click the "Ask a related question" button in the top right corner. The newly created question will be automatically linked to this question.
+[FAQ] BQ2575X FAQ Page
+ Ethan Galloway
+ Mastermind
+ 42256 points
+Part Number: BQ25758
+Other Parts Discussed in Thread: BQ25750, BQ25751, , BQ25756E, , BQ25856-Q1, BQ25858B-Q1, BQ25858-Q1, BQ25756, , BQ25820
+This home page is for common questions in relation to the BQ25750, BQ25751, BQ25756, BQ25756E, BQ25758, BQ25758S, BQ25758A, BQ25856-Q1, BQ25858-Q1, and BQ25858B-Q1.
+Charging Regulation:
+How do I use the BQ25856-Q1 to work with super capacitor backup circuits?
+How can I use the BQ25756 to charge super capacitors?
+Is there a way to disable charging when the IC loses the I2C connection?
+Yes, there is a way to disable charging when the I2C connection is lost. Setting REG0x17[3] (EN_CHG_BIT_RESET_BEHAVIOR) = 0 makes REG0x14[0] (EN_CHG) reset to 0 instead of 1 watch dog timer expires. With this setting, EN_CHG becomes 0 when the watch dog timers resets when I2C communication is lost.
+Will there be a problem if there's no battery connected to the output of the BQ25750 or BQ25756?
+There will not be a problem if the BQ25756 or BQ25750 is charging without a battery attached. The charger will charge the output capacitors, reach the charge voltage and then terminate. The capacitor voltage will then fall and reach the recharge threshold of the charger. At recharge, the charger will start the process over again.
+Why are the D4 and D5 blinking alternatively when there is no battery connected?
+Most likely, the charger is going into charge-recharge oscillation. The charger will charge the output capacitors, reach the charge voltage and then terminate. The capacitor voltage will then fall and reach the recharge threshold of the charger. At recharge, the charger will start the process over again.
+Can the charging current be set higher than the ICHG resistor setting with I2C?
+You'll need to set the bit EN_ICHG_PIN=0. This disables the ICHG Pin. This will allow you to set the ICHG current higher than the hardware setting. This will also allow you to set the termination current lower than the hardware setting.
+What do I need to know about the input and output capacitors?
+What do I need to know about the gate drive voltage?
+As the gate drive voltage goes up, the VGS ON and OFF swing of the FET is larger and the switching losses will increase while the RDS(on) goes down. Also, the gate current will go up as the gate drive voltage increases. In testing, we found 7V to be a good comprise between the RDS(on) and the switching losses.
+How does the MPPT function work?
+MPPT works by sweeping VAC_DPM and the charger finds the max power point from the sweep.
+What's an easy way to test the MPPT function?
+You can use a normal power supply. When using a power supply, I recommend turning down the power supply current limit to below the BQ25756 input current draw and setting EN_CHG=0. Turn the power supply ON and set EN_MPPT=1 on the BQ25756. Then, you can enable charge on the BQ25756. The BQ25756 should find the MPPT to be power supply's voltage setting.
+Can 2 BQ25756 ICs operate in parallel?
+The BQ25756 ICs can operate in parallel with themselves without communicating between each other. During fast charge, the BQ25756 acts as a current source and current sources will add together in parallel. 1 BQ25756 should be set to a lower termination voltage than the other IC. This will let both BQ25756 ICs cleanly terminate charging the battery.
+Can 2 BQ25756 ICs operate in MPPT mode from the same power source like a solar panel?
+2 BQ25756s can't operate in parallel in MPPT mode from the same power source. If the BQ25756 ICs have different solar panels, this would be possible.
+Can BQ25756s operating in parallel have different input power sources?
+Yes, both BQ25756s will work at their specified charge currents to charge the battery.
+What do I need to know about reverse mode or source mode?
+How fast does Auto Reverse mode work for the BQ25750 or BQ25856-Q1?
+Depending on your application, it'll be around 50µs for the BQ25750 to start reacting to VAC falling below VAC_DPM. It will take longer for the BQ25750 to reverse the current and start sourcing or sinking in the other direction. The time for the current to turn around is dependent on the switching frequency and load current
+Can EN_REV=1 be enabled using only hardware?
+This is not currently possible.
+How do I set EN_PRECHG mode on startup without I2C to charge super capacitors? 
+This is not possible with the BQ25756. You'll have to use the BQ25758 to do this. On startup, the BQ25758 will try to regulate the VO_SNS to 5V. You can connect a voltage divider to VO_SNS to get the right output voltage. This will only work for voltages above 5V.
+How do I charge LiFePO4 batteries or super capacitors with the BQ25756?
+Power Path:
+What do I need to know about the BQ25750 power path switchover?
+What do I need to know about the ACUV and ACOV pins?
+What should I do if I don't need direct power path on BQ25751 or BQ25820?
+BQ25751 Non Power Path
+BQ25820 Non Power Path
+Miscellaneous:
+What type of control do I have over the charging with hardware only?
+For charging with hardware only, you can change the charging current, IAC DPM current, VAC DPM voltage, battery voltage, disable/enable charging through the CE pin, change the gate drive voltage by increasing voltage on DRV_SUP, and change the switching frequency
+Is the IC pin spacing good for 85V?
+Yes, the IC pin spacing works all the way up to this voltage.
+Does the BATSNS resistor have to be 5mΩ?
+Yes, the BATSNS resistor has to be 5mΩ.
+What do I need to know about the input sense resistor for USB SPR/EPR contracts?
+We recommend using a 5mΩ sense resistor when using the part for USB power contracts
+Will the BQ2575X IC remember the register when the IC is powered off?
+No, the BQ25756's registers are not stored in memory and the register values will need to be rewritten when the BQ25756 starts up again. Alternatively, the BQ25756 can operate in standalone mode.
+What happens when the IC starts up and starts switching?
+The IC does the inductor detection first. A series of current pulses are sent through the inductor at startup to determine the time constant of the system. Furthermore, the system will power up assuming the DCR of the inductor is around 11mΩ. When the converter output current exceeds about 1.9A, this assumption will be reevaluated. This reevaluation occurs slowly with small changes taken every 3.5ms. The time-constant calculations are done from the input supply in forward mode and from the output side in reverse mode depending on how start up happens. The time constant calculation happens one-time each power up whereas the DCR adjustments are always running.
+Does the BQ25756 by default enable termination?
+Yes, termination is enabled by default.
+Do I need a battery monitor or battery gauge?
+While charging the battery, you will need some way to provide protection and cell balancing for the battery. If you are charging bare battery cells, you will need a battery monitor or battery gauge. However, some battery packs have built-in hardware to provide cell balancing and protection. You will not need a battery monitor/gauge in this case.
+Can I use REGN to power an external device?
+I do not recommend doing this. There is very little spare power left over after powering the IC and the gate drive.
+For the buck-only chargers/converters, how do I prevent voltage on the output from being seen on the input? 
+You will need a diode to prevent reverse current.
+MOSFET Selection Guide for BQ2575x Family
+You can also refer to the Power MOSFETs Selection in the datasheet for information about how select MOSFETs for your design.
+Can the BQ2575X work with GaN FETs?
+No, the BQ2575X parts can't work with GaN FETs.
+How do I work with the ADC?
+Schematic Checklists:
+BQ25750 Schematic Checklist
+BQ25820 Schematic Checklist
+BQ25756 Schematic Checklist
+BQ25758 Schematic Checklist
+BQ25751 Schematic Checklist
+BQ2575X bqz files:
+BQ25750
+BQ25820
+BQ25756
+BQ25756E
+BQ25758
+BQ25856-Q1
+BQ25751
+BQ25853-Q1
+Design Calculator:
+This design calculator works for all BQ2575X parts: https://www.ti.com/tool/download/BQ25756-DESIGN-CALC/
+Common battery voltages and FB BOT resistors:
+Chemistry
+Li-Ion = 4.2V/cell
+LiFePO₄=3.6V/cell
+Cell Counts
+Desired Cell Voltage
+FB Bot E192 Resistor
+FB Top = 249KΩ
+Voltage with FB=1.536V
+FB Voltage adjusted to get the battery voltage exact
+Li-Ion
+1S
+4.2V
+143kΩ
+4.21V
+1.532V
+LiFePO₄
+4S
+14.8V
+29.8kΩ
+14.38V
+1.538V
+Li-Ion
+4S
+16.4V
+25.8kΩ
+16.38V
+1.538V
+LiFePO₄
+8S
+28.8
+14kΩ
+28.92V
+1.53V
+Li-Ion
+7S
+29.4V
+13.8kΩ
+29.32V
+1.54V
+Li-Ion
+10S
+42V
+9.53kΩ
+41.81V
+1.542V
+Li-Ion
+15S
+63V
+6.26kΩ
+62.96V
+1.536V
+LiFePO₄
+16S
+57.6V
+6.9kΩ
+57.6V
+1.546
+ over 2 years ago
+ Ethan Galloway
+ over 2 years ago
+ TI__Mastermind
+ 42256 points
+Hello,
+Thanks for working with this series of parts. If you have any more questions about these parts, let us know by asking a new E2E question.
+Best Regards,
+Ethan Galloway

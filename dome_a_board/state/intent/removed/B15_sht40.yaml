@@ -1,0 +1,21 @@
+# Intent netlist: inside humidity / temperature sensor (B15). Address 0x44 (sht40.md section 7; i2c_map.md bus A).
+# No pull-ups here: the one bus-A pair is in B10 (R1011, R1012) since V6.
+block: B15
+title: SHT40 enclosure humidity and temperature sensor
+sources: [state/datasheets/sht40.md, state/calcs/i2c_map.md, state/SPEC.md (B15), requirement SNS-002]
+status: "PROPOSED. Slot geometry and keep-out distance are our own choice (the design guide gives no numbers, sht40.md CONCERN 1)"
+components:
+  # sht40.md section 2 pin table (datasheet p.17) and Figure 1 typical circuit (p.3)
+  U1501: {role: "inside humidity and temperature sensor, 0x44, with removable protective cover (board is coated, SPEC production rules)",
+          part: SHT40-AD1P-R2, lcsc: C45924513, pins: 4, ds: state/datasheets/sht40.md,
+          note: "4 pins only: the footprint must have NO centre pad and no copper under the body (p.16). Thin traces, milled slots, away from heat
+            (design guide p.8, p.11). Peel the cover after coating (DG p.16). No board wash (HI p.5). Reflow in the last cycle (HI p.5)"}
+  C1501: {role: "U1501 VDD decoupling, at the pin (Figure 1, p.3)", value: "100 nF 16 V X7R 0402", pins: [1, 2]}
+nets:
+  # sht40.md pin 1 SDA, pin 2 SCL (p.17)
+  I2C_A_SDA: {pins: [U1501.1]}
+  I2C_A_SCL: {pins: [U1501.2]}
+  # sht40.md pin 3 VDD (p.17): same always-on rail as the bus pull-ups, never switched (CONCERN 7: pins are VDD + 0.3 V abs max)
+  PI_3V3:    {pins: [U1501.3, C1501.1]}   # V6: the Pi 3.3 V (no board 3.3 V rail); the sensor is read only while the Pi runs
+  # sht40.md pin 4 VSS (p.17): thin trace to ground, not a pour (section 9)
+  GND:       {pins: [U1501.4, C1501.2]}

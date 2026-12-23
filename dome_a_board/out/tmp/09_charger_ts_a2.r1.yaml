@@ -1,0 +1,221 @@
+# Placement table, sheet 09_charger_ts_a2 (B1: pack A2 NTC input and the A2 temperature window U102).
+# Round 1, 9 Dec 2026. A3, mm, 1.27 mm grid, SCHEMATIC_GUIDE 3.1 zones. Source of every connection:
+# state/intent/B01_charger.yaml (D-050, D-016 F17, D-059, V6 CHG_TS2_MID); numbers from state/calcs/a_pack_temp_gate.md.
+# TWIN of sheet 08 (best practice A5): every part sits at the position of its sheet 08 partner
+#   J102=J101  R151=R140  R149=R141  D108=D105  D109=D106  R144=R119  R145(+R154)=R120  R150=R166  C142=C150  R158=R176
+#   U102=U104  C139=C152  R156=R168  R155=R167  C143=C151  R157=R169  R178=R177
+# Intended differences, drawn visibly and noted: (1) NO threshold string here: CHG_TS_COLD / CHG_TS_HOT come in from sheet 08
+# as global labels (input shape) where sheet 08 has R146 / R147 / R148 / C144 / C145; (2) RT2 is two resistors R145 182 k +
+# R154 44.2 k with the unread mid node CHG_TS2_MID (V6: the ADS1115 tap was removed), where sheet 08 has R120 226 k.
+# U102 TLV7022 is drawn like TI's window comparator, Figure 35 (tlv7022.pdf p.19, datasheets/tlv7022.md 8).
+#   left    (x 25-150)   J102 (NTC lead) -> R151 DNP stand-in -> R149 series link -> D108 / D109 DNP clamps -> R144 / R145 + R154
+#   centre  (x 155-300)  CHG_TS2 node bus (x 157.48) -> R150 to channel A (top), R155 to channel B (bottom); tap labels in at x 203.2
+#   right   (x 300-370)  wire-OR bus A2_CHG_EN (x 304.8), pull-up R178, global label to sheets 07 / 12
+# 2-pin parts: rot 0 = vertical, pin 1 at the top; rot 90 = horizontal, pin 1 left; rot 270 = pin 1 right; rot 180 = pin 1 at
+# the bottom. Diodes rot 270 = K at the top. J102 mirror y: pins on the right (pin 1 top, pin 2 below).
+# TLV7022_OD unit at (cx, cy): IN- (cx - 10.16, cy - 2.54), IN+ (cx - 10.16, cy + 2.54), OUT (cx + 10.16, cy);
+# unit 1 also VCC (cx, cy - 10.16), VEE (cx, cy + 10.16).
+parts:
+  J102: {at: [30.48, 101.6], rot: 0, mirror: y}   # 1 (35.56, 101.6) CHG_TS2_LEAD, 2 (35.56, 104.14) GND
+  R151: {at: [45.72, 105.41], rot: 0}             # DNP; 1 top 101.6 LEAD, 2 bottom 109.22 GND
+  R149: {at: [66.04, 101.6], rot: 90}             # 1 left 62.23 LEAD, 2 right 69.85 CHG_TS2
+  D108: {at: [81.28, 105.41], rot: 270}           # DNP; K top 101.6, A bottom 109.22 GND
+  D109: {at: [106.68, 105.41], rot: 270}          # DNP; K top 101.6, A bottom 109.22 GND
+  R144: {at: [124.46, 93.98], rot: 0}             # 1 top 90.17 CHG_REGN, 2 bottom 97.79 CHG_TS2 (left of R145: no 4-way node)
+  R145: {at: [132.08, 105.41], rot: 0}            # 1 top 101.6 CHG_TS2, 2 bottom 109.22 CHG_TS2_MID
+  R154: {at: [132.08, 128.27], rot: 0}            # 1 top 124.46 CHG_TS2_MID, 2 bottom 132.08 GND
+  R150: {at: [228.6, 76.2], rot: 90}              # 1 left 224.79 CHG_TS2, 2 right 232.41 INA
+  C142: {at: [241.3, 80.01], rot: 0}              # 1 top 76.2 INA, 2 bottom 83.82 GND
+  R158: {at: [254.0, 92.71], rot: 180}            # 1 bottom 96.52 CHG_TS_COLD, 2 top 88.9 CHG_TS_COLDF
+  U102: {at: [279.4, 78.74], rot: 0}              # unit 1 (channel A, cold): 2 INA- (269.24, 76.2), 3 INA+ (269.24, 81.28),
+                                                  # 1 OUTA (289.56, 78.74), 8 VCC (279.4, 68.58), 4 VEE (279.4, 88.9)
+  C139: {at: [292.1, 62.23], rot: 0}              # 1 top 58.42 CHG_REGN, 2 bottom 66.04 GND
+  R156: {at: [287.02, 99.06], rot: 270}           # 1 right 290.83 A2_CHG_EN, 2 left 283.21 COLDF
+  R155: {at: [228.6, 157.48], rot: 90}            # 1 left 224.79 CHG_TS2, 2 right 232.41 INB
+  C143: {at: [241.3, 161.29], rot: 0}             # 1 top 157.48 INB, 2 bottom 165.1 GND
+  R157: {at: [287.02, 172.72], rot: 270}          # 1 right 290.83 A2_CHG_EN, 2 left 283.21 INB
+  R178: {at: [317.5, 113.03], rot: 0}             # 1 top 109.22 CHG_REGN, 2 bottom 116.84 A2_CHG_EN
+pwr_flags: {}   # none due here: CHG_REGN is driven by U101 pin 24 (power_out, sheet 05); GND flag at J301.1 (sheet 11)
+# Display-only patch of the generated ops (out/sch/09_charger_ts_a2/patch_ops.py). Nothing here changes a net, a value,
+# a footprint, an MPN or an LCSC number; the netlist diff still compares Value to the intent.
+patch:
+  units:
+    U102:
+      2: {at: [279.4, 154.94], rot: 0}            # channel B (hot): 6 INB- (269.24, 152.4), 5 INB+ (269.24, 157.48), 7 OUTB (289.56, 154.94)
+  spec:
+    J102: "A2 pack NTC lead"
+    R151: "DNP, bench NTC stand-in"
+    D108: "5V1 0.5 W, DNP"
+    D109: "30 V 0.2 A, DNP"
+  draw:
+    nets: [GND, CHG_REGN, CHG_TS2_LEAD, CHG_TS2, CHG_TS2_MID, CHG_TS_COLD, CHG_TS_HOT, CHG_TS2_INA, CHG_TS2_INB, CHG_TS_COLDF, A2_CHG_EN]
+    symbols:
+      - {ref: "#PWR901", lib_id: "power:VCC", value: CHG_REGN, at: [124.46, 87.63]}   # R144
+      - {ref: "#PWR903", lib_id: "power:VCC", value: CHG_REGN, at: [279.4, 55.88]}    # U102 VCC / C139
+      - {ref: "#PWR904", lib_id: "power:VCC", value: CHG_REGN, at: [317.5, 106.68]}   # R178 pull-up
+      - {ref: "#PWR905", lib_id: "power:GND", value: GND, at: [38.1, 109.22]}         # J102.2
+      - {ref: "#PWR906", lib_id: "power:GND", value: GND, at: [45.72, 111.76]}        # R151
+      - {ref: "#PWR907", lib_id: "power:GND", value: GND, at: [81.28, 111.76]}        # D108 A
+      - {ref: "#PWR908", lib_id: "power:GND", value: GND, at: [106.68, 111.76]}       # D109 A
+      - {ref: "#PWR909", lib_id: "power:GND", value: GND, at: [132.08, 134.62]}       # R154
+      - {ref: "#PWR913", lib_id: "power:GND", value: GND, at: [241.3, 86.36]}         # C142
+      - {ref: "#PWR914", lib_id: "power:GND", value: GND, at: [279.4, 91.44]}         # U102 pin 4 VEE
+      - {ref: "#PWR915", lib_id: "power:GND", value: GND, at: [292.1, 68.58]}         # C139
+      - {ref: "#PWR916", lib_id: "power:GND", value: GND, at: [241.3, 167.64]}        # C143
+    wires:
+      # CHG_TS2_LEAD: J102 pin 1 -> R151 (DNP stand-in) -> R149
+      - ["J102.1", "R151.1"]
+      - ["R151.1", "R149.1"]
+      # J102 pin 2 return to GND
+      - ["J102.2", [38.1, 104.14], [38.1, 109.22]]
+      # CHG_TS2: R149 -> clamps -> R144 / R145 -> node bus -> R150 (channel A) and R155 (channel B)
+      - ["R149.2", "D108.1"]
+      - ["D108.1", "D109.1"]
+      - ["D109.1", "R145.1"]
+      - ["R144.2", [124.46, 101.6]]
+      - ["R145.1", [157.48, 101.6]]
+      - [[157.48, 101.6], [157.48, 76.2], "R150.1"]
+      - [[157.48, 101.6], [157.48, 157.48], "R155.1"]
+      # CHG_TS2_MID: R145 -> R154 (RT2 in two parts; the mid node is not read since V6), name on a short stub
+      - ["R145.2", [132.08, 116.84]]
+      - [[132.08, 116.84], "R154.1"]
+      - [[132.08, 116.84], [137.16, 116.84]]
+      # shared taps in from sheet 08: cold tap -> R158 -> pin 3; hot tap -> pin 6 (same runs as on sheet 08)
+      - [[203.2, 106.68], [254.0, 106.68], "R158.1"]
+      - [[203.2, 125.73], [246.38, 125.73], [246.38, 152.4], "U102.6"]
+      # channel A (cold): node -> R150 -> C142 -> pin 2; cold tap -> R158 -> pin 3, feedback R156 from the enable node
+      - ["R150.2", "C142.1"]
+      - ["C142.1", "U102.2"]
+      - ["R158.2", [254.0, 81.28], [264.16, 81.28]]
+      - [[264.16, 81.28], "U102.3"]
+      - [[264.16, 81.28], [264.16, 99.06], "R156.2"]
+      # channel B (hot): node -> R155 -> C143 -> pin 5, feedback R157; hot tap -> pin 6 (above)
+      - ["R155.2", "C143.1"]
+      - ["C143.1", [264.16, 157.48]]
+      - [[264.16, 157.48], "U102.5"]
+      - [[264.16, 157.48], [264.16, 172.72], "R157.2"]
+      # supply: VCC pin 8 -> CHG_REGN, C139 beside it
+      - ["U102.8", [279.4, 58.42]]
+      - [[279.4, 58.42], [279.4, 55.88]]
+      - [[279.4, 58.42], "C139.1"]
+      # A2_CHG_EN: wire-OR bus of OUTA / OUTB, both feedbacks, pull-up R178, out to sheets 07 / 12
+      - ["U102.1", [304.8, 78.74]]
+      - [[304.8, 78.74], [304.8, 99.06]]
+      - [[304.8, 99.06], "R156.1"]
+      - [[304.8, 99.06], [304.8, 121.92]]
+      - [[304.8, 121.92], [304.8, 154.94]]
+      - [[304.8, 154.94], "U102.7"]
+      - [[304.8, 154.94], [304.8, 172.72], "R157.1"]
+      - [[304.8, 121.92], [317.5, 121.92]]
+      - [[317.5, 121.92], "R178.2"]
+      - [[317.5, 121.92], [347.98, 121.92]]
+      # power-symbol stubs (Copper refuses a symbol placed on a pin: PIN_OVERLAP)
+      - ["R144.1", [124.46, 87.63]]
+      - ["R178.1", [317.5, 106.68]]
+      - ["R151.2", [45.72, 111.76]]
+      - ["D108.2", [81.28, 111.76]]
+      - ["D109.2", [106.68, 111.76]]
+      - ["R154.2", [132.08, 134.62]]
+      - ["C142.2", [241.3, 86.36]]
+      - ["U102.4", [279.4, 91.44]]
+      - ["C139.2", [292.1, 68.58]]
+      - ["C143.2", [241.3, 167.64]]
+    labels:
+      - {net: CHG_TS2_LEAD, at: [48.26, 101.6]}
+      - {net: CHG_TS2, at: [139.7, 101.6]}
+      - {net: CHG_TS2_MID, at: [137.16, 116.84]}
+      - {net: CHG_TS_COLD, at: [203.2, 106.68], kind: global, rot: 180}
+      - {net: CHG_TS_HOT, at: [203.2, 125.73], kind: global, rot: 180}
+      - {net: CHG_TS2_INA, at: [243.84, 76.2]}
+      - {net: CHG_TS_COLDF, at: [265.43, 99.06]}
+      - {net: CHG_TS2_INB, at: [265.43, 172.72]}
+      - {net: A2_CHG_EN, at: [347.98, 121.92], kind: global}
+# Field stacks for scripts/sch_post.py --table (first line baseline, 2.54 mm pitch, left-justified unless justify: right).
+# U102 is in unit_fields (out/sch/09_charger_ts_a2/post_labels.py), not here: both units carry the Reference U102.
+fields:
+  J102: {at: [25.4, 88.9], show: [Reference, Spec, MPN, LCSC]}
+  R151: {at: [48.26, 104.14], show: [Reference, Value, Spec]}
+  R149: {at: [62.23, 88.9], show: [Reference, Value, MPN, LCSC]}
+  D108: {at: [83.82, 104.14], show: [Reference, Spec, MPN, LCSC]}
+  D109: {at: [109.22, 104.14], show: [Reference, Spec, MPN, LCSC]}
+  R144: {at: [127.0, 91.44], show: [Reference, Value, MPN, LCSC]}
+  R145: {at: [134.62, 104.14], show: [Reference, Value, MPN, LCSC]}
+  R154: {at: [134.62, 127.0], show: [Reference, Value, MPN, LCSC]}
+  R150: {at: [224.79, 66.04], show: [Reference, Value, MPN, LCSC]}
+  C142: {at: [238.76, 80.01], justify: right, show: [Reference, Value, MPN, LCSC]}
+  R158: {at: [251.46, 91.44], justify: right, show: [Reference, Value, MPN, LCSC]}
+  C139: {at: [294.64, 59.69], show: [Reference, Value, MPN, LCSC]}
+  R156: {at: [283.21, 101.6], show: [Reference, Value, MPN, LCSC]}
+  R155: {at: [232.41, 146.05], justify: right, show: [Reference, Value, MPN, LCSC]}
+  C143: {at: [238.76, 160.02], justify: right, show: [Reference, Value, MPN, LCSC]}
+  R157: {at: [283.21, 175.26], show: [Reference, Value, MPN, LCSC]}
+  R178: {at: [320.04, 111.76], show: [Reference, Value, MPN, LCSC]}
+unit_fields:
+  U102:
+    1: {at: [270.51, 66.04], justify: right, show: [Reference, Value, LCSC]}
+    2: {at: [266.7, 147.32], justify: right, show: [Reference]}
+# Sheet notes (SCHEMATIC_GUIDE 3.6, best practices B11-B14), added LAST as `text` ops (out/sch/09_charger_ts_a2/notes_ops.py,
+# one multi-line text object per note), size 1.27. AG = state/calcs/a_pack_temp_gate.md; tlv7022 pages are tlv7022.pdf pages as
+# listed in state/datasheets/tlv7022.md; [calc] = author's arithmetic (out/sch/09_charger_ts_a2/node_calc.txt).
+notes:
+  - at: [25.4, 143.51]
+    lines:
+      - "IN: J102 = the 2-wire lead of the 10 k NTC taped to pack A2 (D-018; NTC part and beta NOT ON FILE, R-018)."
+      - "R149 is a 0R link as netlisted; R151, D108, D109 are DNP (notes 4, 5)."
+      - "CHG_TS2 = REGN x Rp / (9.09 k + Rp), Rp = (182 k + 44.2 k) || NTC [calc]:"
+      - "25 C (10 k): 51.3 % of REGN;  unplugged or open lead: 96.1 % (reads cold, A2 path off);  shorted lead: 0 % (reads hot)."
+      - "CHG_TS2_MID = 44.2 / 226.2 = 19.5 % of CHG_TS2: NOT READ by anything since V6 (note 9)."
+  - at: [162.56, 45.72]
+    lines:
+      - "THRESHOLDS COME FROM SHEET 08 (no string on this sheet):"
+      - "R146 26.7 k / R147 37.4 k / R148 34.8 k 0.1 % from CHG_REGN,"
+      - "filtered by C144 / C145 100 nF (sheet 08), shared with U104."
+      - "CHG_TS_COLD = 73.00 % of REGN (NTC 27.6 k),"
+      - "CHG_TS_HOT  = 35.19 % of REGN (NTC 5.05 k) [AG 2]."
+  - at: [167.64, 110.49]
+    lines:
+      - "from sheet 08 (R146 / R147 string)"
+  - at: [167.64, 129.54]
+    lines:
+      - "from sheet 08 (R147 / R148 string)"
+  - at: [302.26, 40.64]
+    lines:
+      - "U102 TLV7022 WINDOW, drawn like TI Figure 35 (tlv7022.pdf p.19):"
+      - "U102A (cold): OUTA low when INA- (node) > INA+ (cold tap)."
+      - "U102B (hot):  OUTB low when INB+ (node) < INB- (hot tap)."
+      - "Trip / release, 10 k NTC [AG 2]: B3380 0.2 / 1.4 C and 44.8 / 43.8 C;"
+      - "B3435 0.6 / 1.7 C and 44.4 / 43.5 C (owner window 0 to 45 C, PWR-006)."
+      - "NOMINAL values. Tolerances and A1's state move them (sheet 08"
+      - "critic r1 M1, L1): RISKS sheet 08 round 2, items 1, 2."
+  - at: [347.98, 119.38]
+    lines:
+      - "to sheet 07 (R186) and 12 (U324, TP330)"
+  - at: [243.84, 113.03]
+    lines:
+      - "Pin 3 node CHG_TS_COLDF = cold tap via R158 47 k"
+      - "+ R156 6.8 M feedback from A2_CHG_EN (note 8)."
+  - at: [322.58, 130.81]
+    lines:
+      - "OUT: A2_CHG_EN, open-drain wire-OR, R178 100 k"
+      - "to CHG_REGN. About 4.9 V = A2 may charge;"
+      - "low = A2 charge path off (U324 EN/UVLO, sheet 12)."
+      - "Also R186 1 M to the Q113 gate (ICHG ladder, sheet 07)."
+  - at: [25.4, 190.5]
+    wrap: 158
+    title: "NOTES, sheet 9: pack A2 NTC input and the A2 charge temperature window (block B1, D-050). TWIN of sheet 8 (same positions); differences in note 9. Source: state/intent/B01_charger.yaml. AG = state/calcs/a_pack_temp_gate.md; datasheet pages from state/datasheets."
+    paras:
+      - "1. PURPOSE. Pack A2 charges only between about 0 and 45 C (PWR-006): U102, a TLV7022 dual open-drain comparator, pulls A2_CHG_EN low, shutting the A2 charge path (U324 LM74800, sheet 12), when the A2 NTC node CHG_TS2 is outside the window set by the shared string on sheet 08. Only A2's own charge path stops; A1, both docks and A2's discharge are untouched, with no firmware in the loop (AG 1)."
+      - "2. REFERENCE CIRCUIT. TI window comparator Figure 35 (tlv7022.pdf p.19): three-resistor string, sensor into IN- of one comparator and IN+ of the other, open-drain outputs wire-ORed with one pull-up. Drawn the same way: U102A (cold) on top, U102B (hot) below, the string's taps coming in between them (string on sheet 08), wire-OR bus on the right. Added to TI's figure: 47 k / 100 nF input filters R150 / C142 and R155 / C143 (4.7 ms), the cold-tap series resistor R158 47 k, and the 6.8 M hysteresis feedbacks R156 / R157 (TI shows external hysteresis for the push-pull TLV701x only, p.17: own circuit, bench item R-018). Pins 1 OUTA, 2 INA-, 3 INA+, 4 VEE, 5 INB+, 6 INB-, 7 OUTB, 8 VCC (tlv7022.md 2, p.4). The SOT-23-8 (DDF) package has no exposed or thermal pad (p.4)."
+      - "3. THRESHOLDS [AG 2; calc]. Both the node divider and the sheet 08 string run from CHG_REGN, so the trips are ratiometric: REGN 4.8 to 5.2 V does not move them. Cold tap 73.00 % = NTC 27.6 k; hot tap 35.19 % = NTC 5.05 k. RT2 here is 226.2 k (R145 + R154) against 226 k (R120) on sheet 08: the NTC value at each trip moves by 0.01 %, under 0.01 C [calc]. Comparator offset +/-8 mV = about +/-0.2 C; internal hysteresis 2 to 15 mV (p.8). The NTC tolerance and beta dominate (part NOT ON FILE, R-018): bench check in a chamber. Open lead (96.1 %) trips cold, shorted lead (0 %) trips hot: both fail safe."
+      - "4. NTC LEAD PROTECTION, NOT FITTED (owner ruling open, intent R149 / U102 notes, as R141 'overnight N-6'). Rev A as netlisted: R149 0R link, D108 BZT52C5V1 and D109 BAT54HT1G DNP. The protected option is R149 2.2 k 1206 WITH D108 / D109 fitted (intent D108: node held at 5.47 V, 5.73 V in a surge, against the 7 V input limit) and the divider changed as on sheet 08 (calcs/ts_lead_protection.md); never 2.2 k alone. As drawn, the lead touching pack + puts the pack voltage on CHG_TS2: into U102 pins 2 / 5 through 47 k (abs max 7 V, clamped to VEE only, p.5) and back into REGN through R144 (abs max 6 V, bq25756.md p.6): RISKS sheet 08 item 2 (same here)."
+      - "5. R151 10 k DNP (D-016 F17): bench stand-in for the NTC, on the lead side of R149 (as R140). With no NTC plugged the node reads cold and the A2 path stays off by design (AG 3). Fit for bench work only; remove before a pack NTC is plugged in. No MPN / LCSC (never bought)."
+      - "6. POWER-UP, NO PI. Nothing on this sheet is driven by the Pi: U102, R144 / R145 / R154 and R178 run from CHG_REGN (U101 pin 24, sheet 05), the taps from the sheet 08 string on the same rail. Every REGN on / off cause is listed in sheet 08 note 6: REGN off (night, CE high, HIZ, the start of each MPPT sweep) = A2_CHG_EN 0 V = A2 charge path off (fail safe); REGN on = U102 decides. TLV7022 outputs are released (high-impedance) by the POR until VCC has been over 1.6 V for 20 us (p.8, p.15). The 4.7 ms input filters here lag the tap filters on sheet 08 as they do for U104, so with an open lead or a cold pack A2_CHG_EN is released for about 5 to 17 ms at every REGN start: RISKS sheet 08 round 1 item 1 and round 2 item 3 (same on U102)."
+  - at: [215.9, 190.5]
+    wrap: 164
+    paras:
+      - "7. ENABLE A2_CHG_EN. Released: REGN 4.8 to 5.2 V (bq25756 p.11) less about 0.1 V of feedback load, over the LM74800 EN/UVLO rising threshold (1.267 V max, AG 2). Pulled low: the output sinks 52 uA; VOL at that current is not tabled (350 mV max at 3 mA, p.8), ASSUMED far under the 0.3 V shutdown level (R-018). Output abs max 7 V, may be pulled above VCC (p.5): the node is at most REGN, 5.2 V. Readers: U324 EN/UVLO and TP330 (sheet 12); R186 1 M to the Q113 gate (sheet 07)."
+      - "8. HYSTERESIS. R156 / R157 6.8 M from A2_CHG_EN: a low output pulls pin 3 (cold) and pin 5 (hot) down, so a trip holds until about 1 C of recovery (table in the U102 caption). Source resistances R158 47 k (cold) and R155 47 k (hot). 6.8 M because the feedback comes from the enable node at REGN: 3.3 M put the cold trip at -0.1 C, 2.2 M the hot trip near 45.6 C (AG 2). R158 keeps R156's current off the shared cold tap, but not all of it: A2's state still moves A1's cold trip a little and the reverse (RISKS sheet 08 round 2 item 2)."
+      - "9. DIFFERENCES FROM SHEET 8 (intent asymmetries, drawn on purpose). (a) No threshold string here: CHG_TS_COLD goes to U102 pin 3 via R158 and CHG_TS_HOT straight to pin 6, both from R146 / R147 / R148 with C144 / C145 on sheet 08. A single fault in that string can remove a cut of BOTH A packs (open R147, shorted R146, R148 or C145): RISKS sheet 08 item 3. (b) RT2 is two parts, R145 182 k + R154 44.2 k, where sheet 08 has R120 226 k: the mid node CHG_TS2_MID was the ADS1115 tap; V6 removed that tap (its input clamp loaded the node with the Pi off) and kept both parts. Nothing reads it. (c) Readers of the enable: sheet 12 / R186 here, sheet 11 / R185 on sheet 08."
+      - "10. PARTS. R144, R145, R154, R156, R157: standard thick film, no anti-sulfur part stocked at these values (D-059, PLAN exception 21). R149, R150, R155, R158, R178: Yageo AF anti-sulfur. Capacitors 100 nF 16 V X7R 0402 on nodes of 5.2 V max (33 % of rating); C139 is the U102 pin 8 VCC bypass at the pin (TI p.24). Worst part R144 at 3.0 mW (5.2 V across it with the node at 0 V, a hot pack or shorted lead), R178 0.27 mW with the output low, every other part under 0.1 mW [calc, node_calc.txt]: no hot part on this sheet."
+      - "11. BRING-UP (REGN 5.0 V). Expected: cold tap 3.65 V, hot tap 1.76 V (R158 pin 1, U102 pin 6), CHG_TS2 2.57 V at 25 C with a 10 k NTC and 4.81 V unplugged, CHG_TS2_MID 0.50 V / 0.94 V [calc]; A2_CHG_EN about 4.9 V in the window, under 0.3 V outside it (TP330, sheet 12). This sheet has no test point: probe the R144 / R145 pads (as sheet 08, RISKS sheet 08 item 4)."
+      - "12. LABELS, PINS, HARNESS. Global: A2_CHG_EN out to R186 (sheet 07) and U324 / TP330 (sheet 12); CHG_TS_COLD, CHG_TS_HOT in from the string on sheet 08. The page number in brackets beside a global label is KiCad's cross-reference to the drawn sheets on that net (sheet 12 is not drawn yet). Rails: CHG_REGN (U101 pin 24, power output, sheet 05), GND (PWR_FLAG at J301.1, sheet 11). Local: CHG_TS2_LEAD, CHG_TS2, CHG_TS2_MID, CHG_TS2_INA, CHG_TS2_INB, CHG_TS_COLDF (U102 pin 3). No no-connects: every U102 pin is used. J102 JST GH BM02B-GHS-TBT top entry, 1.25 mm, 1.0 A at AWG 26, 50 V (jst_gh.txt lines 9, 10): pin 1 NTC lead, pin 2 return to GND. Mating side (enclosure): housing GHR-02V-S with SSHL-002T-P0.2 crimp contacts for AWG 30 to 26 (jst_gh.txt lines 102, 133), a straight-through 2-wire lead to the 10 k NTC taped to pack A2 (D-018; NTC part, beta and lead length NOT ON FILE, R-018). Pin-1 position on the top-entry footprint: footprint audit; pin 2 is unprotected if the return wire touches pack + (RISKS sheet 08 round 2 item 5, same here)."

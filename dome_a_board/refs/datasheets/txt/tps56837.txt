@@ -1,0 +1,2176 @@
+
+=== PAGE 1 ===
+                                                                                                                                TPS56836, TPS56837, TPS56838
+                                                                                                            SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+                  TPS5683x 4.5V to 28V Input, 8A Synchronous Buck Converter
+
+1 Features                                                             The TPS56837 operates at Eco-mode to attain high
+                                                                       efficiency at light load. The TPS56838 operates in
+•   4.5V to 28V input voltage range
+                                                                       forced continuous conduction mode which maintains
+•   0.6V to 13V output voltage range
+                                                                       lower output ripple during all load conditions. The
+•   Supports 8A continuous output current
+                                                                       TPS56836 operates in Out-of-Audio mode to avoid
+•   Integrated 20.4mΩ and 9.5mΩ MOSFETs
+                                                                       audible noise.
+•   0.6V ±1% reference voltage at 25°C
+•   45uA low quiescent current of TPS56837                             The TPS5683x has three selectable switching
+•   D-CAP3™ control mode for fast transient response                   frequencies, 500kHz, 800kHz, and 1200kHz,
+•   TPS56837 with Eco-mode (auto-skip mode) for                        and selectable current limit through MODE pin
+    high light-load efficiency                                         configuration. The TPS5683x has adjustable soft-start
+•   TPS56838 with forced continuous conduction                         time by connecting the SS capacitor and with default
+    mode (FCCM)                                                        1.8ms with the SS pin floating.
+•   TPS56836 with Out-of-Audio™ (OOA) mode
+                                                                       The TPS5683x provides complete non-latched OV
+•   500kHz, 800kHz, and 1200kHz selectable
+                                                                       (overvoltage), UV (undervoltage), OC (overcurrent),
+    switching frequencies by mode selection
+                                                                       OT (overtemperature) and UVLO (undervoltage
+•   Adjustable cycle-by-cycle over current limit for low-
+                                                                       lockout) protections combined with power-good
+    side MOSFETs by mode selection
+                                                                       indicator and output discharge function features.
+•   Adjustable soft-start time with default 1.8ms
+•   Built-in output discharge function                                 The TPS5683x is available in a 10-pin, 3.0mm ×
+•   Power-good indicator to monitor output voltage                     3.0mm, HotRod QFN package, and the junction
+•   Supports up to 98% duty operation                                  temperature is specified from –40°C to 150°C.
+•   Non-latched protections for UV, OV, OT, and UVLO
+                                                                                                                   Device Information
+•   –40°C to +150°C operating junction temperature
+                                                                                                                                                          PACKAGE AND
+•   Small 10-pin 3.0mm × 3.0mm HotRod™ QFN                                   PART NUMBER                                        MODE
+                                                                                                                                                        PACKAGE SIZE(1) (2)
+    Package
+                                                                       TPS56837                                     ECO
+•   Create a customer design using the TPS5683x                                                                                                         RPA (VQFN-HR, 10),
+    with the WEBENCH® Power Designer                                   TPS56838                                     FCCM
+                                                                                                                                                        3.00mm × 3.00mm
+•   Pin-to-pin compatible with 6A TPS56637 and 8A                      TPS56836                                     OOA
+    TPS56837H
+                                                                       (1)     For more information, see Section 10.
+2 Applications                                                         (2)     The package size (length × width) is a nominal value and
+                                                                               includes pins, where applicable.
+•   Industrial PC, EPOS, factory automation and
+    control                                                                    VIN                        VIN                   BOOT
+                                                                                                                                             CBST   L
+                                                                                CIN
+•   Multifunction printers, video conference system                                                       EN                     SW                                         VOUT
+
+•   Monitors, TV, speakers, PC and notebooks,                                                             SS
+                                                                                                                   TPS5683x
+                                                                                                                                 PG                         RFBT
+    portable electronics                                                      Css
+                                                                                                                                                                         COUT
+•   General purposes for 12V,19V, 24V power-bus                                       RMD
+                                                                                                          MODE
+                                                                                                           AGND            PGND
+                                                                                                                               FB
+
+                                                                                                                                                             RFBB
+    supply
+3 Description
+                                                                                                                Simplified Schematic
+The TPS5683x is a high-efficiency, easy-to-use,
+synchronous buck converter with a wide input voltage                                                     100%
+
+
+range of 4.5V to 28V. The device supports up to 8A                                                       95%
+
+
+continuous output current at output voltages between                                                     90%
+
+
+
+                                                                                            Efficiency
+0.6V and 13V.                                                                                            85%
+
+
+
+The TPS5683x uses D-CAP3 control mode to                                                                 80%
+                                                                                                                                                            VIN = 6V
+                                                                                                                                                            VIN = 8V
+
+provide fast transient response, good line and load                                                      75%                                                VIN = 12V
+                                                                                                                                                            VIN = 19V
+                                                                                                                                                            VIN = 24V
+regulation, no requirement for external compensation,                                                    70%
+                                                                                                           0.001         0.01            0.1            1           10
+                                                                                                                                       Iout (A)
+and supports low equivalent series resistance (ESR)
+output capacitors like MLCC.                                                 TPS56837 Efficiency, Vout = 5V, Fsw = 500kHz
+
+
+     An IMPORTANT NOTICE at the end of this data sheet addresses availability, warranty, changes, use in safety-critical applications,
+     intellectual property matters and other important disclaimers. PRODUCTION DATA.
+
+=== PAGE 2 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                                                     www.ti.com
+
+
+                                                                        Table of Contents
+1 Features............................................................................1   7 Application and Implementation.................................. 17
+2 Applications..................................................................... 1       7.1 Application Information............................................. 17
+3 Description.......................................................................1       7.2 Typical Application.................................................... 17
+4 Pin Configuration and Functions...................................3                       7.3 Power Supply Recommendations.............................23
+5 Specifications.................................................................. 4        7.4 Layout....................................................................... 23
+  5.1 Absolute Maximum Ratings........................................ 4                  8 Device and Documentation Support............................25
+  5.2 ESD Ratings............................................................... 4          8.1 Device Support......................................................... 25
+  5.3 Recommended Operating Conditions.........................4                            8.2 Documentation Support............................................ 25
+  5.4 Thermal Information....................................................5              8.3 Receiving Notification of Documentation Updates....25
+  5.5 Electrical Characteristics.............................................5              8.4 Support Resources................................................... 25
+  5.6 Typical Characteristics................................................ 7             8.5 Trademarks............................................................... 25
+6 Detailed Description...................................................... 11             8.6 Electrostatic Discharge Caution................................25
+  6.1 Overview................................................................... 11        8.7 Glossary....................................................................25
+  6.2 Functional Block Diagram......................................... 12                9 Revision History............................................................ 26
+  6.3 Feature Description...................................................12            10 Mechanical, Packaging, and Orderable
+  6.4 Device Functional Modes..........................................16                   Information.................................................................... 26
+
+
+
+
+2       Submit Document Feedback                                                                                         Copyright © 2024 Texas Instruments Incorporated
+
+                                                      Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 3 ===
+                                                                                                                    TPS56836, TPS56837, TPS56838
+www.ti.com                                                                                                SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+4 Pin Configuration and Functions
+                                                                  VIN    VIN      VIN
+
+
+
+                                                       VIN               8
+                                                                                                 7   BOOT
+
+                                                                                           6         SW
+
+
+                                                     PGND                9
+
+
+                                                     MODE    10                                  5   SS
+
+                                                                    1        2      3      4
+
+                                                                                           PG
+                                                                                    AGND
+                                                                    EN       FB
+
+
+
+                                       Figure 4-1. RPA Package, 10-Pin VQFN-HR Top View
+
+                                                          Table 4-1. Pin Functions
+             PIN
+                             TYPE(1)                                                            DESCRIPTION
+      NAME         NO.
+                                        Enable input control. Driving EN high or leaving this pin floating enables the converter. A resistor
+       EN           1            I
+                                        divider between this pin, VIN and AGND can be used to implement an external UVLO.
+       FB           2            I      Output feedback. Connect FB to the output voltage with a feedback resistor divider.
+      AGND          3           G       Ground of internal analog circuitry. Connect AGND to PGND plane at a single point.
+                                        Open drain power-good indicator,this pin is asserted low if output voltage is out of PG threshold due to
+       PG           4           O
+                                        overvoltage, undervoltage, thermal shutdown, EN shutdown, or during soft start.
+                                        Soft-start time selection pin. Connecting an external capacitor to AGND to set the soft-start time and if
+       SS           5           O
+                                        no external capacitor is connected, the soft-start time is 1.8ms by default.
+      SW            6           O       Switching node terminal. Connect the output inductor to this pin with wide and short tracks.
+                                        Supply input for the gate drive voltage of the high-side MOSFET. Connect a 0.1µF bootstrap capacitor
+      BOOT          7            I
+                                        between BOOT and SW.
+                                        Input voltage supply pin. Drain terminal of high-side MOSFET. Connect the input decoupling capacitors
+      VIN           8           P
+                                        between VIN and PGND.
+      PGND          9           G       Power GND terminal. Source terminal of low-side MOSFET.
+                                        Switching frequency and current limit selection pin. Connect this pin with a resistor to AGND for
+      MODE          10           I
+                                        different MODE options shown in Table 6-1.
+
+(1)    I = Input, P = Power, G = Ground, O = Output.
+
+
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                                       Submit Document Feedback      3
+                                              Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 4 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                             www.ti.com
+
+
+5 Specifications
+5.1 Absolute Maximum Ratings
+Over the recommended operating junction temperature range of –40°C to +150°C (unless otherwise noted)(1)
+                                                                                            MIN                MAX              UNIT
+                         VIN                                                               –0.3                  32                 V
+                         BOOT                                                              –0.3             SW + 6                  V
+    Input voltage        BOOT - SW                                                         –0.3                    6                V
+                         EN, FB, MODE                                                      –0.3                    6                V
+                         PGND, AGND                                                        –0.3                  0.3                V
+                         SW                                                                  –2                  32                 V
+    Output voltage       SW (<10ns transient)                                                –5                  35                 V
+                         PG, SS                                                            –0.3                    6                V
+    Operating junction temperature, TJ                                                      –40                 150                 °C
+    Storage temperature, Tstg                                                               –65                 150                 °C
+
+(1)        Operation outside the Absolute Maximum Ratings may cause permanent device damage. Absolute Maximum Ratings do not imply
+           functional operation of the device at these or any other conditions beyond those listed under Recommended Operating Conditions.
+           If used outside the Recommended Operating Conditions but within the Absolute Maximum Ratings, the device may not be fully
+           functional, and this may affect device reliability, functionality, performance, and shorten the device lifetime.
+
+5.2 ESD Ratings
+                                                                                                                             VALUE          UNIT
+
+              Electrostatic    Human body model (HBM), per ANSI/ESDA/JEDEC JS-001(1)                                         ±2000
+    VESD                                                                                                                                     V
+              discharge        Charged device model (CDM), per ANSI/ESDA/JEDEC JS-002(2)                                     ±500
+
+(1)        JEDEC document JEP155 states that 500V HBM allows safe manufacturing with a standard ESD control process.
+(2)        JEDEC document JEP157 states that 250V CDM allows safe manufacturing with a standard ESD control process.
+
+5.3 Recommended Operating Conditions
+Over the recommended operating junction temperature range of –40°C to 150°C (unless otherwise noted).(1)
+                                                                                MIN               NOM             MAX               UNIT
+                      VIN                                                        4.5                                   28               V
+                      BOOT                                                      –0.1                          SW + 5.5
+    Input voltage     BOOT - SW                                                 –0.1                                   5.5              V
+                      EN, FB, SS, MODE                                          –0.1                                   5.5              V
+                      PGND, AGND                                                –0.1                                   0.1              V
+                      SW                                                          –1                                   28               V
+    Output voltage
+                      PG                                                        –0.1                                   5.5              V
+    Operating junction temperature, TJ                                           –40                                150              °C
+
+
+
+
+4          Submit Document Feedback                                                                 Copyright © 2024 Texas Instruments Incorporated
+
+                                                Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 5 ===
+                                                                                                         TPS56836, TPS56837, TPS56838
+www.ti.com                                                                                   SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+
+5.4 Thermal Information
+                                                                                                   TPS5683x
+                                    THERMAL METRIC(1)                                             QFN HotRod                    UNIT
+                                                                                                    10 PINS
+ RθJA                            Junction-to-ambient thermal resistance (JEDEC)(2)                      68.1                    °C/W
+                                 Effective junction-to-ambient thermal resistance (4-layer
+ Eff RθJA                                                                                               30                      °C/W
+                                 TI EVM)
+ RθJC(top)                       Junction-to-case (top) thermal resistance                              40.4                    °C/W
+ RθJB                            Junction-to-board thermal resistance                                   17.6                    °C/W
+ ΨJT                             Junction-to-top characterization parameter                             1.4                     °C/W
+ ΨJB                             Junction-to-board characterization parameter                           17.2                    °C/W
+
+(1)     For more information about traditional and new thermal metrics, see the Semiconductor and IC Package Thermal Metrics.
+(2)     This junction-to-ambient thermal resistance (JEDEC) is based on JEDEC standard EVM without GND thermal vias.
+
+
+5.5 Electrical Characteristics
+The electrical ratings specified in this section apply to all specifications in this document unless otherwise noted. These
+specifications are interpreted as conditions that do not degrade the parametric or functional specifications of the device for
+the life of the product containing it. Typical values correspond to TJ = 25°C, VIN = 24V. Minimum and maximum limits are
+based on TJ = –40°C to +150°C, VIN = 4.5V to 28V (unless otherwise noted).
+                 PARAMETER                                      TEST CONDITIONS                  MIN           TYP      MAX       UNIT
+ SUPPLY CURRENT
+                                                  TJ = 25°C, VEN = 5V,
+                                                                                                                 45
+                         Nonswitching             VFB = 0.65V, TPS56837
+ IQ                                                                                                                                µA
+                         Quiescent current(1)     TJ = 25°C, VEN = 5V,
+                                                                                                               370
+                                                  VFB = 0.7V, TPS56838
+                         Shutdown supply
+ ISHDNN                                           TJ = 25°C, VEN = 0V                                             3                µA
+                         current
+ UVLO
+                                                  Wake up VIN voltage                             4.0           4.2       4.4      V
+                         VIN undervoltage
+ UVLO                                             Shutdown VIN voltage                            3.5          3.65       3.8      V
+                         lockout
+                                                  Hysteresis VIN voltage                                       550                mV
+ ENABLE(EN PIN)
+ IEN_PULLUP              EN pullup current        VEN = 1.1V                                                      1                µA
+ IEN_HYS                 Hysteresis current       VEN = 1.3V                                                      3                µA
+ VEN_ON                                           EN rising                                                    1.18     1.26       V
+                         Enable threshold
+ VEN_OFF                                          EN falling                                        1          1.07                V
+ FEEDBACK VOLTAGE
+                                                  VOUT = 5V, continuous mode operation, TJ
+                                                                                                0.594           0.6    0.606       V
+                                                  = 25°C
+ VFB                     Feedback voltage
+                                                  VOUT = 5V, continuous mode operation, TJ
+                                                                                                0.591           0.6    0.609       V
+                                                  = –40°C to 150°C
+ MOSFET
+                         High-side MOSFET
+ Rdson_HS                                         TJ = 25°C, VBST – VSW = 5V                                   20.4               mΩ
+                         on-resistance
+                         Low-side MOSFET
+ Rdson_LS                                         TJ = 25°C                                                     9.5               mΩ
+                         on-resistance
+ CURRENT LIMIT
+
+                         Low-side MOSFET          ILIM-1 option                                     6           7.2       8.5
+ ILS_OCL                                                                                                                           A
+                         valley current limit     ILIM option                                       8           9.6      11.1
+
+Copyright © 2024 Texas Instruments Incorporated                                                               Submit Document Feedback   5
+                                                Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 6 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                                 www.ti.com
+
+5.5 Electrical Characteristics (continued)
+The electrical ratings specified in this section apply to all specifications in this document unless otherwise noted. These
+specifications are interpreted as conditions that do not degrade the parametric or functional specifications of the device for
+the life of the product containing it. Typical values correspond to TJ = 25°C, VIN = 24V. Minimum and maximum limits are
+based on TJ = –40°C to +150°C, VIN = 4.5V to 28V (unless otherwise noted).
+                     PARAMETER                                     TEST CONDITIONS                       MIN         TYP       MAX           UNIT
+                             High-side MOSFET
+    IHS_OCL                                                                                            12.75           15      17.25           A
+                             peak current limit
+                             Low-side MOSFET
+    INOCL                                                                                                 2.5                                  A
+                             negative current limit
+    DUTY CYCLE and FREQUENCY CONTROL
+    FSW                      Switching frequency      VIN = 24V, VOUT = 5V, continuous mode
+                                                                                                                      500                     kHz
+                                                      operation, Mode setting to 500kHz
+    tOOA                     OOA period               TPS56836 OOA operation period                                    30                     us
+    tON(MIN)                 Minimum on time(2)                                                                        50                     ns
+
+    tOFF(MIN)                Minimum off time(2)      TJ = 25°C                                                       150                     ns
+
+    SOFT START
+    tSS                      Internal soft-start
+                                                                                                                      1.8                     ms
+                             time
+    ISS                      Soft-start charging
+                                                                                                                        6                     uA
+                             current
+    POWER GOOD
+                             PG lower threshold -
+                                                  % of VFB                                                           85%
+                             falling
+                             PG lower threshold -
+                                                  % of VFB                                                           90%
+                             rising
+    VPGTH
+                             PG upper threshold -
+                                                  % of VFB                                                          110%
+                             falling
+                             PG upper threshold -
+                                                  % of VFB                                                          115%
+                             rising
+    IPGSINK                  PG sink current          VFB = 0.5V, VPG = 0.4V                              10                                  mA
+                                                      PG from low-to-high                                              64                     us
+    tPG_DLY                  PG delay
+                                                      PG from high-to-low                                              32                     us
+                             Output OVP
+    VOVP                                              OVP detect                                                    125%
+                             threshold
+                             OVP propagation
+    tOVP_DEG                                          TJ = 25°C                                                        32                     us
+                             deglitch
+                             Output UVP
+    VUVP                                              Hiccup detect                                                  65%
+                             threshold
+                             UV protection hiccup
+    tUVP_WAIT                                                                                                         256                     us
+                             wait time
+                             UV protection hiccup
+    tUVP_HICCUP                                                                                                 10.5 × tSS                     s
+                             time before recovery
+    THERMAL SHUTDOWN
+                                                      Temperature Rising                                 150          165                     °C
+    Thermal shutdown threshold(3)
+                                                      Hysteresis                                                       30                     °C
+    SW DISCHARGE RESISTANCE
+    VOUT discharge resistance                         VEN = 0, VSW = 0.5V, TJ = 25°C                                  200                     Ω
+
+(1)         Not representative of the total input current of the system when in regulation. Specified by design and characterization test.
+(2)         Not production tested. Specified by design.
+(3)         Not production tested. Specified by design and engineering sample correlation.
+
+
+6           Submit Document Feedback                                                                      Copyright © 2024 Texas Instruments Incorporated
+
+                                                   Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 7 ===
+                                                                                                                                 TPS56836, TPS56837, TPS56838
+www.ti.com                                                                                                            SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+5.6 Typical Characteristics
+VIN = 24V (unless otherwise noted).
+
+                     50                                                                             7
+
+
+                     48                                                                             6
+
+
+                     46
+                                                                                                    5
+   IQ (uA)
+                     44                                                           ISHDN (uA)
+                                                                                                    4
+
+                     42
+                                                                                                    3
+
+                     40
+                       -40     0             40        80           120   160
+                                       Junction Temperature (C)                                    2
+                                                                                                    -40           0             40        80           120      160
+                     Figure 5-1. TPS56837 Quiescent Current vs                                                            Junction Temperature (°C)
+                                    Temperature                                             Figure 5-2. Shutdown Current vs Temperature
+                     40                                                                             18
+
+
+                                                                                                    16
+                     35
+
+                                                                                                    14
+
+
+
+   Rdson_HS (mohm)                                                                Rdson_LS (mohm)
+                     30
+                                                                                                    12
+                     25
+                                                                                                    10
+
+                     20
+                                                                                                     8
+
+
+                     15                                                                              6
+                       -40     0             40        80           120   160                        -40           0            40        80           120      160
+                                       Junction Temperature (°C)                                                          Junction Temperature (°C)
+              Figure 5-3. High-Side RDS(on) vs Temperature                                     Figure 5-4. Low-Side RDS(on) vs Temperature
+                     0.612                                                                          4.2
+
+                     0.608                                                                          4.1
+
+                     0.604
+                                                                                                        4
+
+   VFB (V)
+                                                                                  UVLO (V)
+                       0.6
+                                                                                                    3.9                                          VINUVLO_Rise (V)
+                                                                                                                                                 VINUVLO_Fall (V)
+                     0.596
+                                                                                                    3.8
+                     0.592
+                                                                                                    3.7
+                     0.588
+                         -40       0          40        80          120   160
+                                        Junction Temperature (C)                                   3.6
+                                                                                                      -40             0          40        80          120      160
+               Figure 5-5. Feedback Voltage vs Temperature                                                                 Junction Temperature (°C)
+                                                                                                            Figure 5-6. VIN UVLO vs Temperature
+
+
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                                                     Submit Document Feedback          7
+                                                        Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 8 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                                                                             www.ti.com
+
+5.6 Typical Characteristics (continued)
+VIN = 24V (unless otherwise noted).
+
+                              1.2                                                                                                 10
+
+
+                            1.175                                                                                                 9.5
+
+
+
+
+                                                                                                     Low-Side Current Limit (A)
+     Enable Threshold (V)
+                             1.15                                                                                                  9
+
+                            1.125                                               VEN_Rise (V)                                                                                        ILIM-1 (A)
+                                                                                VEN_Fall (V)                                      8.5                                               ILIM (A)
+
+                              1.1
+                                                                                                                                   8
+
+                            1.075
+                                                                                                                                  7.5
+
+                             1.05
+                                -40   -20       0   20    40   60   80 100      120     140   160                                  7
+                                                    Junction Temperature (°C)                                                      -40           0         40        80          120          160
+                                                                                                                                                     Junction Temperature (°C)
+                             Figure 5-7. EN Threshold vs Temperature
+                                                                                                                                  Figure 5-8. Low-Side Valley Current Limit vs
+                                                                                                                                                 Temperature
+                                                                                                                                  600
+
+
+                                                                                                                                  500
+
+
+
+
+                                                                                                     Frequency (KHz)
+                                                                                                                                  400
+
+
+                                                                                                                                  300
+
+
+                                                                                                                                  200
+                                                                                                                                                                                       Iout = 6A
+                                                                                                                                                                                       Iout = 8A
+                                                                                                                                  100
+                                                                                                                                        4    8         12       16        20        24           28
+                                                                                                                                                            Vin_Set (V)
+
+                                                                                                    Figure 5-10. Switching Frequency vs Input Voltage,
+                            Figure 5-9. High-side Peak Current Limit vs                                           Vout = 5V, Fsw = 500kHz
+                                           Temperature
+                            900                                                                                                   1350
+
+
+                                                                                                                                  1200
+                            800
+
+
+
+
+                                                                                                     Frequency (KHz)
+                                                                                                                                  1050
+
+
+
+
+     Frequency (KHz)
+                            700
+                                                                                                                                   900
+
+                            600
+                                                                                                                                   750
+
+                            500                                                                                                    600
+                                                                                      Iout = 6A                                                                                        Iout = 6A
+                                                                                      Iout = 8A                                                                                        Iout = 8A
+                            400                                                                                                    450
+                                  4         8        12       16        20         24          28                                        4   8         12        16       20        24           28
+                                                          Vin_Set (V)                                                                                        Vin_Set(V)
+
+    Figure 5-11. Switching Frequency vs Input Voltage, Figure 5-12. Switching Frequency vs Input Voltage,
+                  Vout = 5V, Fsw = 800kHz                           Vout = 5V, Fsw = 1200kHz
+
+
+
+
+8                           Submit Document Feedback                                                                                                  Copyright © 2024 Texas Instruments Incorporated
+
+                                                                    Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 9 ===
+                                                                                                                                 TPS56836, TPS56837, TPS56838
+www.ti.com                                                                                                             SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+5.6 Typical Characteristics (continued)
+VIN = 24V (unless otherwise noted).
+
+                     600                                                                                 900
+
+
+                     500                                                                                 750
+
+
+
+
+   Frequency (KHz)                                                                     Frequency (KHz)
+                     400                                                                                 600
+
+
+                     300                                                                                 450
+
+
+                     200                                                                                 300
+
+
+                     100                                              VIN = 12V                          150                                            VIN = 12V
+                                                                      VIN = 24V                                                                         VIN = 24V
+                                                                      VIN = 28V                                                                         VIN = 28V
+                       0                                                                                   0
+                           0    1   2      3      4         5     6     7         8                            0   1      2     3      4        5   6     7         8
+                                               Iout (A)                                                                             Iout (A)
+
+        Figure 5-13. TPS56837 Switching Frequency vs                                        Figure 5-14. TPS56837 Switching Frequency vs
+           Output Current, Vout = 5V, Fsw = 500kHz                                             Output Current, Vout = 5V, Fsw = 800kHz
+                     1500                                                                                600
+
+
+                     1250                                                                                500
+
+
+
+
+   Frequency (KHz)
+                     1000
+
+
+
+
+                                                                                       Frequency (KHz)
+                                                                                                         400
+
+
+                      750                                                                                300
+
+
+                      500                                                                                200
+
+
+                      250                                             VIN = 12V                          100                                            TPS56838
+                                                                      VIN = 24V                                                                         TPS56836
+                                                                      VIN = 28V                                                                         TPS56837
+                        0                                                                                 0
+                            0   1    2     3      4         5     6      7        8                       0.001         0.01          0.1           1           10
+                                               Iout (A)                                                                             Iout (A)
+        Figure 5-15. TPS56837 Switching Frequency vs                                   Figure 5-16. TPS56837, TPS56838 and TPS56836
+           Output Current, Vout = 5V, Fsw = 1200kHz                                   Switching Frequency vs Output Current, Vin = 24V,
+                                                                                                   Vout = 5V, Fsw = 500kHz
+                     100%                                                                                100%
+
+
+                     95%                                                                                 95%
+
+
+                     90%                                                                                 90%
+
+
+
+   Efficiency                                                                          Efficiency
+                     85%                                                                                 85%
+
+
+                     80%                                                                                 80%
+                                                                      VIN = 6V
+                                                                      VIN = 8V                                                                          VIN = 6V
+                     75%                                              VIN = 12V                          75%                                            VIN = 12V
+                                                                      VIN = 19V                                                                         VIN = 19V
+                                                                      VIN = 24V                                                                         VIN = 24V
+                     70%                                                                                 70%
+                       0.001        0.01         0.1              1           10                           0.001         0.01          0.1          1           10
+                                               Iout (A)                                                                              Iout (A)
+
+  Figure 5-17. TPS56837 Efficiency, Vout = 5V, Fsw =                                  Figure 5-18. TPS56837 Efficiency, Vout = 5V, Fsw =
+                      500kHz                                                                              800kHz
+
+
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                                                     Submit Document Feedback            9
+                                                          Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 10 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                                 www.ti.com
+
+5.6 Typical Characteristics (continued)
+VIN = 24V (unless otherwise noted).
+
+                  100%                                                                         100%
+
+                  95%                                                                          95%
+
+                  90%
+                                                                                               90%
+
+
+
+     Efficiency                                                                   Efficiency
+                  85%
+                                                                                               85%
+                  80%
+                                                                                               80%
+                  75%
+
+                                                                    VIN = 12V                  75%
+                  70%                                                                                                                     VIN = 19V
+                                                                    VIN = 19V
+                                                                    VIN = 24V                                                             VIN = 24V
+                  65%                                                                          70%
+                    0.001       0.01           0.1              1           10                   0.001   0.01          0.1            1             10
+                                             Iout (A)                                                                Iout (A)
+
+ Figure 5-19. TPS56837 Efficiency, Vout = 5V, Fsw =                              Figure 5-20. TPS56837 Efficiency, Vout = 12V, Fsw
+                     1200kHz                                                                        = 500kHz
+                  100%                                                                         100%
+
+
+                  95%                                                                          80%
+
+
+                  90%                                                                          60%
+
+     Efficiency                                                                   Efficiency
+                  85%                                                                          40%
+
+
+                  80%                                                                          20%                                        TPS56838
+                                                                    VIN = 19V                                                             TPS56836
+                                                                    VIN = 24V                                                             TPS56837
+                  75%                                                                            0
+                    0.001       0.01           0.1              1           10                   0.001   0.01          0.1            1             10
+                                             Iout (A)                                                                Iout (A)
+
+     Figure 5-21. TPS56837 Efficiency, Vout = 12V, Fsw                            Figure 5-22. TPS56837, TPS56838 and TPS56836
+                        = 800kHz                                                   Efficiency, Vin = 24V, Vout = 5V, Fsw = 500kHz
+
+
+
+
+10                Submit Document Feedback                                                                  Copyright © 2024 Texas Instruments Incorporated
+
+                                                        Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 11 ===
+                                                                                                 TPS56836, TPS56837, TPS56838
+www.ti.com                                                                             SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+6 Detailed Description
+6.1 Overview
+The TPS5683x is an 8A synchronous buck converter operating from 4.5V to 28V input voltage (Vin). The device
+output voltage ranges from 0.6V to 13V (Vout) and supports 8A continuous output current. The proprietary
+D-CAP3 control mode enables low external component count, ease of design, optimization of the power design
+for power, size and efficiency. The device employs D-CAP3 control mode that provides fast transient response
+with no external compensation components and an accurate feedback voltage. The TPS5683x is able to adapt
+both low equivalent series resistance (ESR) output capacitors such as POSCAP or SP-CAP, and ultra-low ESR
+ceramic capacitors.
+The TPS56837 operates at Eco-mode to attain high efficiency at light load. The TPS56838 operates in forced
+continuous conduction mode (FCCM) which maintains lower output ripple during all load conditions. The
+TPS56836 operates in Out-of Audio mode (OOA) to avoid audible noise.
+The TPS5683x has three selectable switching frequencies (Fsw): 500kHz, 800kHz, and 1200kHz. These
+frequencies give the flexibility to optimize the design for higher efficiency with smaller size. There are two
+selectable current limits (ILIM-1, ILIM). All of these options are configured by connecting right MODE resistor
+between MODE and AGND pin.
+The EN pin has an internal pullup current that can be used to adjust the input voltage undervoltage lockout
+(UVLO) with two external resistors. In addition, the EN pin can be floating for the device to operate with the
+internal pullup current. Soft-start time can be set by connecting a capacitor to the SS pin. Leaving SS pin floating
+is set to default 1.8ms soft-start time. The TPS5683x has PG pin to indicate output status and has a built in
+discharge function by using an integrated MOSFET with 200Ω RDS(on). The device is protected from output short,
+undervoltage, overvoltage, and overtemperature conditions.
+
+
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                    Submit Document Feedback     11
+                                              Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 12 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                                         www.ti.com
+
+6.2 Functional Block Diagram
+
+                                                                                      PG rising threshold
+                                                                                               +                                          PG
+
+                                                                                                                             PG
+                                    UV threshold            +      UV                                                       Logic
+                                                                                               +
+
+
+                                                            +      OV                 PG falling threshold
+                                    OV threshold                                                             Regulator                    VIN
+
+                                                       0.6V                          UVLO          +               VREG5
+                                    Reference
+                                               +                                                       4.2V
+                                                                                                       /3.65V
+                   FB
+                                                                                                                                HSDOC
+                         SW
+                              Ripple Injection                                                                                    Limit
+
+                                                       SS                  Control Logic                                                  BOOT
+                                        Iss
+                                                                         On and Off time
+                   SS
+                                                                         Min On and Off time
+                                                                         Eco-mode
+                                                        One Shot
+                                                                         Soft-start
+                                         GND
+                                                                         Power Good
+                                               +                   TSD   Large Duty                                                       SW
+                              165°C /                                    OCL for HSD and LSD           XCON
+                              30°C                                       UVP and OVP
+                                                                         TSD                                    VREG5
+                                                                         Output discharge
+
+                                               Ih
+                               Ip                                                                                                         PGND
+                   EN                              +
+                            Enable                                                                                      +
+                                                                                                                  OCL
+                           Threshold
+
+                                    Switching Frequency                                                                 +
+                 MODE                                                                                              ZC
+                                        Current Limit
+
+
+                                                                                                                        +
+                                                                                                                  NOCL
+                                                                                                                                          AGND
+
+
+
+
+                                                                                            Discharge Control
+
+
+
+
+6.3 Feature Description
+6.3.1 The Adaptive On-Time Control and PWM Operation
+The main control loop of the TPS5683x is adaptive on-time pulse width modulation (PWM) controller that
+supports a proprietary D-CAP3 control mode. The D-CAP3 control mode combines adaptive on-time control with
+an internal compensation circuit for quasi-fixed frequency and low external component count configuration with
+both low-ESR and ceramic output capacitors. The D-CAP3 control mode is stable even with virtually no ripple
+at the output. The TPS5683x also includes an error amplifier that makes the output voltage very accurate. No
+external current sense network or loop compensation is required for D-CAP3 control mode topology.
+At the beginning of each cycle, the high-side MOSFET is turned on. This MOSFET is turned off after an internal
+one-shot timer expires. This one-shot duration is set proportional to the output voltage VOUT, and is inversely
+proportional to the converter input voltage VIN, to maintain a pseudo-fixed frequency over the input voltage
+range, hence it is called adaptive on-time control. When the feedback voltage falls below the reference voltage,
+the one-shot timer is reset and the high-side MOSFET is turned on again. An internal ripple generation circuit
+is added to reference voltage for emulating the output ripple, and this enables the use of very low-ESR output
+capacitors such as multi-layered ceramic caps (MLCC).
+6.3.2 Mode Selection
+TPS5683x has a MODE pin that can offer six different states of operation as a combination of switching
+frequency and low-side MOSFET valley current limit. The device reads the voltage on the MODE pin during
+
+
+12    Submit Document Feedback                                                                                      Copyright © 2024 Texas Instruments Incorporated
+
+                                                   Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 13 ===
+                                                                                                                 TPS56836, TPS56837, TPS56838
+www.ti.com                                                                                         SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+start-up and latches onto one of the MODE options listed in Table 6-1. The voltage on the MODE pin can be set
+by connecting a resistor to AGND. A guideline for the MODE resistor in 1% resistors is shown in Table 6-1. The
+MODE pin setting can be reset only by a VIN or EN power cycling.
+                                                       Table 6-1. MODE Pin Settings
+                    MODE Pin                                     Switching Frequency                                      Over Current Limit
+                   R = 10kohm                                                                                             ILIM-1 (Typ = 7.2A)
+                                                                          500kHz
+                  R = 30.1kohm                                                                                             ILIM (Typ = 9.6A)
+                  R = 102kohm                                                                                             ILMI-1 (Typ = 7.2A)
+                                                                          800kHz
+                  R = 162kohm                                                                                              ILIM (Typ = 9.6A)
+                  R = 249kohm                                                                                             ILMI-1 (Typ = 7.2A)
+                                                                          1200kHz
+                  R = 374kohm                                                                                              ILIM (Typ = 9.6A)
+
+Figure 6-1 shows the typical start-up sequence of the device once the enable signal triggers the EN turn-on
+threshold. After the voltage of internal VCC crosses the UVLO rising threshold, the MODE setting is read. After
+this process, the MODE is latched and does not change until VIN or EN toggles to restart-up this device. Then
+after a delay, the internal soft-start function begins to ramp up and Vout ramps up smoothly. When Vout is up to
+the reference voltage, PGOOD turns to high after a delay.
+
+
+
+                                             EN Threshold
+                                                1.18V
+                                       EN
+                                                   VCC UVLO
+                                                     4.2V
+
+                                  Internal
+                                    VCC
+                                                               MODE
+                                                              Detection
+
+                                   MODE
+                                                                                                         Internal VCC
+
+                                                            40µs         64µs        Tss           Vss = 900mV SS-end
+                                                                (40-100)µs                       Vss = 640mV
+                                                                                              Vss = 600mV
+
+
+                                       SS                                       Vss = 40mV
+
+
+
+                                     Vout
+                                                                                    T = Tss       64us
+                                                                                                         T = 0.43 × Tss
+                                  PGOOD
+
+
+                                                      Figure 6-1. Power-Up Sequence
+
+6.3.3 Soft Start and Pre-Biased Soft Start
+The TPS5683x has an adjustable soft-start time that can be set by connecting a capacitor between SS and
+AGND. Leaving the SS pin floating is set to default internal soft start time 1.8ms. When the EN pin becomes
+high, the soft-start charge current (ISS) begins charging the external capacitor (CSS) connected between SS and
+AGND. The device tracks the lower of the internal soft-start voltage or the external soft-start voltage as the
+reference. The equation for the soft-start time (TSS) is shown in Equation 1.
+
+                C × V
+           Tss = ss I REF                                                                                                                       (1)
+                     ss
+
+If the external capacitor (CSS) has pre-stored voltage at start-up, the device initially discharge the external
+capacitor voltage to lower voltage then charge again to prevent inrush start-up.
+
+Copyright © 2024 Texas Instruments Incorporated                                                                      Submit Document Feedback         13
+                                               Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 14 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                www.ti.com
+
+
+If the output capacitor is pre-biased at start-up, the device initiates switching and starts ramping up only after
+the internal reference voltage becomes greater than the feedback voltage VFB. This scheme make sure that the
+converters ramp up smoothly into regulation point.
+6.3.4 Enable and Adjusting Undervoltage Lockout
+The EN pin provides electrical on and off control of the device. When the EN pin voltage exceeds the threshold
+voltage, the device begins operating. If the EN pin voltage is pulled below the threshold voltage, the regulator
+stops switching and enters the standby operation.
+The EN pin has an internal pullup current source which allows the user to float the EN pin to enable the device.
+If an application requires control of the EN pin, open-drain or open-collector output logic can be used to interface
+with the pin.
+The TPS5683x implements internal undervoltage lockout (UVLO) circuitry on the VIN pin. The device is disabled
+when the VIN pin voltage falls below the internal VIN UVLO threshold. The internal VIN UVLO threshold has a
+hysteresis of 500mV.
+If an application requires a higher UVLO threshold on the VIN pin, then the EN pin can be configured as shown
+in Figure 6-2. When using the external UVLO function, TI recommends setting the hysteresis at a value greater
+than 500mV.
+The EN pin has a small pullup current, Ip, which sets the default state of the pin to enable when no external
+components are connected. The pullup current is also used to control the voltage hysteresis for the UVLO
+function because it increases by Ih when the EN pin crosses the enable threshold. Use Equation 2, and Equation
+3 to calculate the values of R1 and R2 for a specified UVLO threshold. After R1, R2 settle down, the VEN voltage
+can be calculated by Equation 4, which must be lower than 5.5V with maximum VEN.
+                                                     VIN             Device
+
+
+
+
+                                              R1
+                                                                Ip            Ih
+
+
+
+
+                                                      EN
+                                              R2
+
+
+
+
+                                    Figure 6-2. Adjustable VIN Undervoltage Lockout
+
+                         VENfalling
+               VSTART × V           − VSTOP
+                          ENrising
+          R1 =            VENfalling                                                                                            (2)
+                 Ip × 1 − V           + Ih
+                            ENrising
+
+                          R1 × VENfalling
+          R2 =                                                                                                                  (3)
+                 VSTOP − VENfalling + R1 × Ip + Ih
+
+                  R2 × VIN + R1 × R2 × Ip + Ih
+          VEN =              R1 + R2                                                                                            (4)
+
+
+Where
+•    Ip = 1µA
+•    Ih = 3µA
+•    VENfalling = 1.07V
+•    VENrising = 1.18V
+
+14     Submit Document Feedback                                                            Copyright © 2024 Texas Instruments Incorporated
+
+                                            Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 15 ===
+                                                                                                 TPS56836, TPS56837, TPS56838
+www.ti.com                                                                             SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+6.3.5 Output Overcurrent Limit and Undervoltage Protection
+The output overcurrent protection (OCP) is implemented using a cycle-by-cycle low-side MOSFET valley current
+detection and high-side MOSFET peak current detection. The switching current is monitored by measuring the
+MOSFET drain to source voltage. This voltage is proportional to the switching current. To improve accuracy, the
+voltage sensing is temperature compensated.
+There are some important considerations for this type of overcurrent limit. When the load current is higher than
+the ILS_OCL added by one half of the peak-to-peak inductor ripple current, or higher than IHS_OCL subtracted by
+one half of the peak-to-peak inductor ripple current, the OCP is triggered and the current is being limited. Output
+voltage tends to drop because the load demand is higher than what the converter can support. When the output
+voltage falls below 65% of the target voltage, the UVP comparator detects it and shuts down the device after
+a deglitch wait time of 256us and then re-start after the hiccup time of 10.5 cycles of soft-start time. When the
+overcurrent condition is removed, the output recovers.
+6.3.6 Overvoltage Protection
+The TPS5683x has the overvoltage protection feature. When the output voltage becomes higher than 125%
+of the target voltage, the OVP is triggered. The output discharges after a deglitch time of 32us and both the
+high-side MOSFET driver and the low-side MOSFET driver turn off. When the overvoltage condition is removed,
+the output voltage recovers.
+6.3.7 UVLO Protection
+Undervoltage Lockout protection(UVLO) monitors the internal regulator voltage. When the voltage is lower than
+UVLO threshold voltage, the device is shut down. This protection is non-latched.
+6.3.8 Thermal Shutdown
+The junction temperature (TJ) of the device is monitored by an internal temperature sensor. If TJ exceeds 165°C
+(typical), the device goes into thermal shutdown. Both the high-side and low-side power FETs are turned off and
+the discharge path is turned on. When TJ decreases below the hysteresis amount, the converter resumes normal
+operation, beginning with soft start. To avoid unstable conditions, a hysteresis of typically 30°C is implemented
+on the thermal shutdown temperature.
+6.3.9 Output Voltage Discharge
+The TPS5683x has a built in discharge function by using an integrated MOSFET with 200Ω RDS(on), which is
+connected to the output terminal SW. The discharge is slow due to the lower current capability of the MOSFET.
+The discharge path turns on when the device is turned off due to UV, OV, OT, and EN shutdown conditions.
+6.3.10 Power Good
+The TPS5683x has a built in power-good (PG) function to indicate whether the output voltage has reached the
+appropriate level or not. The PG signal can be used for start-up sequencing of multiple rails. The PG pin is an
+open-drain output that requires a pullup resistor (to any voltage below 5.5V). TI recommends a pullup resistor
+of 100kΩ to pull the PG pin up to 5V voltage. The PG pin can sink 10mA of current and maintain the specified
+logic low level. After the FB pin voltage is between 90% and 110% of the internal reference voltage (VREF) and
+after a deglitch time of 64µs, the PG turns to high impedance status. The PG pin is pulled low after a deglitch
+time of 32µs when FB pin voltage is lower than 85% of the internal reference voltage or greater than 115% of
+the internal reference voltage, or in events of EN shutdown, UVLO conditions, and thermal shutdown. VIN must
+remain present for the PG pin to stay low as shown in Table 6-2.
+
+
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                    Submit Document Feedback     15
+                                              Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 16 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                           www.ti.com
+
+                                         Table 6-2. Power-Good Pin Logic Table
+                                                                                          PG Logic Status
+                            Device State
+                                                                           High Impedance                       Low
+                                    90% × VREF =< VFB <= 110% × VREF              √
+ Enable (EN=High)
+                                 VFB < 85% × VREF or VFB > 115% × VREF                                            √
+ Shutdown (EN=Low)                                                                                                √
+ UVLO                                       2V < VIN < VUVLO                                                      √
+ Thermal shutdown                               TJ > TSD                                                          √
+ Power supply removal                           VIN < 2V                          √
+
+
+6.3.11 Large Duty Operation
+The TPS5683x can support large duty operations by smoothly dropping down the switching frequency. The
+switching frequency is allowed to smoothly drop when duty cycle is higher than 62% to make TON extended to
+implement the large duty operation and also improve the performance of the load transient. The TPS5683x can
+support up to 98% duty cycle operation.
+6.4 Device Functional Modes
+
+6.4.1 Standby Operation
+The TPS5683x can be placed in standby mode by pulling the EN pin low. The device operates with a shutdown
+current of 3µA (typical) when in standby condition.
+6.4.2 Eco-mode
+TPS56837 is set to Eco-mode to maintain high light load efficiency. As the output current decreases from heavy
+load condition, the inductor current is also reduced and eventually comes to a point that the rippled valley
+touches zero level, which is the boundary between continuous conduction and discontinuous conduction modes.
+The rectifying MOSFET is turned off when the zero inductor current is detected. As the load current further
+decreases the converter runs into discontinuous conduction mode. The on-time is kept almost the same as in the
+continuous conduction mode so that longer time is needed to discharge the output capacitor with smaller load
+current to the level of the reference voltage. This process makes the switching frequency lower, proportional to
+the load current, and keeps the light load efficiency high. The transition point to the light load operation IOUT(LL)
+current can be calculated by Equation 5.
+
+                                    VIN − VOUT × VOUT
+         IOUT LL = 2 × L 1× Fsw ×          VIN                                                                             (5)
+
+6.4.3 Forced Continuous Conduction Mode
+The TPS56838 is designed to operate in forced continuous conduction mode (FCCM) under light load
+conditions. During FCCM, the switching frequency is maintained at a constant level over the entire load range,
+which is designed for applications requiring tight control of the switching frequency and output voltage ripple at
+the cost of lower efficiency under light load. For some audio applications, this mode can help avoid switching
+frequency drop into audible range that can introduce some noise.
+6.4.4 Out-of-Audio™ Mode
+TPS56836 implements the Out-of-Audio (OOA) mode, which is a unique control feature that keeps the switching
+frequency above audible frequency (20Hz to 20kHz), even at no load condition. When operating in OOA mode,
+the minimum switching frequency is clamped above 30kHz which avoids the audible noise in the system. The
+loading to enter OOA mode depends on output LC filter.
+
+
+
+
+16    Submit Document Feedback                                                        Copyright © 2024 Texas Instruments Incorporated
+
+                                       Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 17 ===
+                                                                                                                                              TPS56836, TPS56837, TPS56838
+www.ti.com                                                                                                                        SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+7 Application and Implementation
+                                                                                             Note
+          Information in the following applications sections is not part of the TI component specification,
+          and TI does not warrant its accuracy or completeness. TI’s customers are responsible for
+          determining suitability of components for their purposes, as well as validating and testing their design
+          implementation to confirm system functionality.
+
+7.1 Application Information
+The schematic of Figure 7-1 shows a typical application for TPS56837. This design converts an input voltage
+range of 5.5V to 28V down to 5V with a maximum output current of 8A.
+7.2 Typical Application
+The application schematic in Figure 7-1 shows the TPS58637 5.5V to 28V input, 5V output converter design
+meeting the requirements for 8A output. This circuit is available as the evaluation module (EVM). The sections
+provide the design procedure.
+                                                                   U1                                                L1
+                                                                                                         C4
+          VIN                                                  8                         7    R4                                                                             VOUT
+ J1                                                                 VIN           BOOT                                                                                                  J2
+                                                                                              0                       3.3uH
+      1                                               EN       1                                         0.1uF                                              DNP     DNP     DNP     2
+      2         C1               C3      R1                         EN                            SW                                          C5     C6      C7                     1
+                       C2                                                                6                                            R5                             C8      C9
+                10uF                     169k                                      SW
+                       10uF      0.1uF                                                                      VCC                       49.9    22uF   22uF    22uF    22uF    22uF
+                                                                                         4        R9                         R8
+                                                                                    PG
+                                                                                                  100k                       0
+                                                               5                         2
+                                                                    SS              FB                                                R6
+                              PGND                                                                                    C10                                                 PGND
+                                                                                         9                            150pF           73.2k
+                                                    C11                           PGND                        FB
+                                                    47nF      10                         3
+                                         R2                         MODE          AGND
+                                                                                                  PGND
+                                         36.1k             R3      TPS56837RPAR                                      R7
+                                                           30.1k                         AGND                        10.0k
+
+
+
+                                                     AGND                                                          AGND
+                                                                          AGND      PGND
+
+
+                                                    Figure 7-1. TPS56837 5V, 8A Reference Design
+
+7.2.1 Design Requirements
+Table 7-1 shows the design parameters for this application.
+                                       Table 7-1. Design Parameters
+                                                                    PARAMETER                                      EXAMPLE VALUE
+                                                 Input voltage range                                       24V nominal, 5.5V to 28V
+                                                 Output voltage                                                                  5V
+                                                 Transient response, 8A load step                                   ΔVOUT = ±5%
+                                                 Output ripple voltage                                             < 35mV at CCM
+                                                 Output current rating                                                           8A
+                                                 Operating frequency                                                      500kHz
+
+
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                                                                 Submit Document Feedback                17
+                                                           Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 18 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                         www.ti.com
+
+7.2.2 Detailed Design Procedure
+7.2.2.1 Custom Design With WEBENCH® Tools
+Create a custom design with the TPS5683x using the WEBENCH® Power Designer.
+1. Start by entering the input voltage (VIN), output voltage (VOUT), and output current (IOUT) requirements.
+2. Optimize the design for key parameters such as efficiency, footprint, and cost using the optimizer dial.
+3. Compare the generated design with other possible solutions from Texas Instruments.
+The WEBENCH Power Designer provides a customized schematic along with a list of materials with real-time
+pricing and component availability.
+In most cases, these actions are available:
+•    Run electrical simulations to see important waveforms and circuit performance
+•    Run thermal simulations to understand board thermal performance
+•    Export customized schematic and layout into popular CAD formats
+•    Print PDF reports for the design, and share the design with colleagues
+Get more information about WEBENCH tools at www.ti.com/WEBENCH.
+7.2.2.2 Output Voltage Resistors Selection
+The output voltage is set with a resistor divider from the output node to the VFB pin. TI recommends to use 1%
+tolerance or better divider resistors. Start by using Equation 6 to calculate VOUT R5 is optional and can be used
+to measure the control loop frequency response.
+To improve efficiency at very light loads, consider using larger value resistors. If the resistance is too high, the
+device is more susceptible to noise and voltage errors from the VFB input current is more noticeable. Please
+note that TI does not recommend dynamically adjusting output voltage.
+
+         VOUT = 0.6 × 1 + R6
+                          R7                                                                                             (6)
+
+7.2.2.3 Output Filter Selection
+The LC filter used as the output filter has double pole at:
+
+                       1
+         fp =                                                                                                            (7)
+                2π × LOUT × COUT
+
+
+At low frequencies, the overall loop gain is set by the output set-point resistor divider network and the internal
+gain of the device. The low frequency phase is 180 degrees. At the output filter pole frequency, the gain rolls off
+at a –40dB per decade rate and the phase drops rapidly. D-CAP3 control mode introduces a high frequency zero
+that reduces the gain roll off to –20dB per decade and increases the phase to 90 degrees one decade above
+the zero frequency. The inductor and capacitor for the output filter must be selected so that the double pole of
+Equation 7 is located below the high frequency zero but close enough that the phase boost provided be the high
+frequency zero provides adequate phase margin for a stable circuit. To meet this requirement use the values
+recommended in Table 7-2.
+
+
+
+
+18    Submit Document Feedback                                                      Copyright © 2024 Texas Instruments Incorporated
+
+                                     Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 19 ===
+                                                                                                     TPS56836, TPS56837, TPS56838
+www.ti.com                                                                                SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+                                              Table 7-2. Recommended Component Values
+                     Switching                                                        COUT (3)
+                                  Output            R6(2)    R7     L1
+                     Frequency                                                                                C10 (4)(pF)
+                               Voltage(1) (V)       (kΩ)    (kΩ)   (µH)   Minimum      Typical    Maximum
+                        (kHz)
+
+                                        1.05         7.5     10      1    22uF × 1    22uF × 3    22uF × 10
+
+                                         1.8         20      10     1.5   22uF × 1    22uF × 3    22uF × 10
+
+                                                                                                               100-200
+                                         3.3         45.3    10     2.2   22uF × 1    22uF × 3    22uF × 10      (150
+                                                                                                               typical)
+
+                                                                                                               100-200
+                         500              5          73.2    10     3.3   22uF × 1    22uF × 2    22uF × 10      (150
+                                                                                                               typical)
+
+                                                                                                               50-150
+                                          9          140     10     4.7   22uF × 1    22uF × 2    22uF × 10      (100
+                                                                                                               typical)
+
+                                                                                                              30-100 (30
+                                         12          383     20     5.6   22uF × 1    22uF × 2    22uF × 10
+                                                                                                                typical)
+
+                                        1.05         7.5     10    0.68   22uF × 1    22uF × 3    22uF × 10
+
+                                         1.8         20      10      1    22uF × 1    22uF × 3    22uF × 10
+
+                                                                                                               100-200
+                                         3.3         45.3    10     1.5   22uF × 1    22uF × 3    22uF × 10      (150
+                                                                                                               typical)
+
+                                                                                                               100-200
+                         800              5          73.2    10     2.2   22uF × 1    22uF × 2    22uF × 10      (150
+                                                                                                               typical)
+
+                                                                                                               50-150
+                                          9          140     10     3.3   22uF × 1    22uF × 2    22uF × 10      (100
+                                                                                                               typical)
+
+                                                                                                              30-100 (30
+                                         12          383     20     3.3   22uF × 1    22uF × 2    22uF × 10
+                                                                                                                typical)
+
+                                        1.05         7.5     10    0.47   22uF × 1    22uF × 3    22uF × 10
+
+                                         1.8         20      10    0.68   22uF × 1    22uF × 3    22uF × 10
+
+                                                                                                               100-200
+                                         3.3         45.3    10      1    22uF × 1    22uF × 3    22uF × 10      (150
+                                                                                                               typical)
+
+                                                                                                              1100-200
+                         1200             5          73.2    10     1.5   22uF × 1    22uF × 2    22uF × 10      (150
+                                                                                                               typical)
+
+                                                                                                               50-150
+                                          9          140     10     2.2   22uF × 1    22uF × 2    22uF × 10      (100
+                                                                                                               typical)
+
+                                                                                                              30-100 (30
+                                         12          383     20     2.2   22uF × 1    22uF × 2    22uF × 10
+                                                                                                                typical)
+
+                   (1)    Please use the recommended L1 and COUT combination of the higher and closest output rail for
+                          unlisted output rails.
+                   (2)    R6 = 0Ω for VOUT = 0.6V.
+                   (3)    COUT in this data sheet is using Murata GRM32ER71E226KE15L 25VDC capacitor. Recommend
+                          to use the same effective output capacitance. The effective capacitance is defined as the
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                         Submit Document Feedback   19
+                                               Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 20 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                     www.ti.com
+
+                       actual capacitance under DC bias and temperature, not the rated or nameplate values. All high
+                       value ceramic capacitors have a large voltage coefficient in addition to normal tolerances and
+                       temperature effects. A careful study of bias and temperature variation of any capacitor bank must
+                       be made to make sure that the minimum value of effective capacitance is provided. Refer to the
+                       information of DC bias and temperature characteristics from manufacturers of ceramic capacitors.
+                       Higher than Cout_max capacitance is allowed by careful tuning the feedforward compensation.
+                (4)    R8 and C10 can be used to improve load transient response or improve the loop-phase margin.
+                       Optimizing Transient Response of Internally Compensated DCDC Converters with Feed-forward
+                       Capacitor application report is helpful when experimenting with a feed-forward capacitor.
+
+The inductor peak-to-peak ripple current, peak current and RMS current are calculated using Equation 8,
+Equation 9, and Equation 10. The inductor saturation current rating must be greater than the calculated peak
+current and the RMS or heating current rating must be greater than the calculated RMS current.
+Use 500kHz for fSW. Make sure the chosen inductor is rated for the peak current of Equation 9 and the RMS
+current of Equation 10.
+
+                    V              VIN MAX − VOUT
+         Ilp − p = V OUT       ×      LOUT × Fsw                                                                                     (8)
+                      IN MAX
+
+                         Ilp − p
+         IlPEAK = IO +      2                                                                                                        (9)
+
+                          1
+         ILO RMS = IO2 + 12 × Ilp − p2                                                                                             (10)
+
+For this design example, the calculated peak current is 9.13A and the calculated RMS current is 8.03A. The
+inductor used is Wurth 744325330 with saturation current 15A and rating current 9.7A.
+The capacitor value and ESR determines the output voltage ripple. The TPS56837 is intended to use with
+ceramic or other low ESR capacitors. Use Equation 11 to determine the required RMS current rating for the
+output capacitor.
+
+                        VOUT × VIN − VOUT
+         ICO RMS =                                                                                                                  (11)
+                        12 × VIN × LOUT × Fsw
+
+
+For this design, two MuRata GRM32ER71E226KE15L 22µF output capacitors are used so that the effective
+capacitance is 35µF at DC biased voltage of 5V. The calculated RMS current is 0.63A and each output capacitor
+is rated for 4A.
+7.2.2.4 Input Capacitor Selection
+The TPS56837 requires an input decoupling capacitor and a bulk capacitor is needed depending on the
+application. TI recommends a ceramic capacitor over 10µF for the decoupling capacitor. TI recommends an
+additional 0.1µF capacitor (C3) from VIN to PGND pin to provide additional high frequency filtering. The
+capacitor voltage rating must be greater than the maximum input voltage. The input voltage ripple can be
+calculated using Equation 12.
+
+                  I         × 0.25
+         ∆ VIN = OUTMAX
+                   C × Fsw                                                                                                         (12)
+                       IN
+
+The capacitor must also have a ripple current rating greater than the maximum input current ripple of the
+application. The input ripple current is calculated by Equation 13:
+
+                                     V        VIN MIN − VOUT
+         ICIN RMS = IOUT × V OUT ×                VIN MIN                                                                          (13)
+                            IN MIN
+
+
+
+
+20    Submit Document Feedback                                                                  Copyright © 2024 Texas Instruments Incorporated
+
+                                          Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 21 ===
+                                                                                                                                                          TPS56836, TPS56837, TPS56838
+www.ti.com                                                                                                                                  SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+7.2.2.5 Bootstrap Capacitor Selection
+A 0.1µF ceramic capacitor (C4) must be connected between the BOOT to SW pin for proper operation. TI
+recommends to use a ceramic capacitor with X5R or better grade dielectric. The capacitor must have a 10V or
+higher voltage rating.
+7.2.3 Application Curves
+
+                100%                                                                                                  5
+                                                                                                                                                                                        VIN = 6V
+                                                                                                                                                                                        VIN = 8V
+                 95%                                                                                                                                                                    VIN = 12V
+                                                                                                             4.996
+                                                                                                                                                                                        VIN = 19V
+                                                                                                                                                                                        VIN = 24V
+                 90%
+                                                                                                             4.992
+
+   Efficiency                                                                                     Vout (V)
+                 85%
+
+                                                                                                             4.988
+                 80%
+                                                                                   VIN = 6V
+                                                                                   VIN = 8V
+                 75%                                                               VIN = 12V                 4.984
+                                                                                   VIN = 19V
+                                                                                   VIN = 24V
+                 70%                                                                                          4.98
+                   0.001                     0.01             0.1              1             10                            0            1       2        3          4       5     6           7             8
+                                                            Iout (A)                                                                                             Iout (A)
+                                         Figure 7-2. Efficiency                                                                   Figure 7-3. Load Regulation
+                5.01                                                                                                       60                                                           240
+                                                                                   Iout = 0.01                                                                              Magnitude
+                                                                                   Iout = 0.8                                                                               Phase
+                                                                                   Iout = 4                                40                                                           160
+                  5                                                                Iout = 8
+
+                                                                                                                                                                                        80
+
+
+                                                                                                                                                                                              Phase (deg)
+                                                                                                                           20
+
+                                                                                                               Mag (dB)
+   Vout (V)
+                4.99                                                                                                                                                                    0
+                                                                                                                             0
+
+
+                                                                                                                           -20                                                          -80
+                4.98
+
+                                                                                                                           -40 3                                                      -160
+                                                                                                                             1x10               1x104              1x105           1x106
+                4.97                                                                                                                                    Frequency (Hz)
+                       4                 8          12       16           20       24        28
+                                                           VIN (V)                                           VIN = 24V                       VOUT = 5V             IOUT = 4A          Fsw = 500kHz
+
+                                 Figure 7-4. Line Regulation                                                                                Figure 7-5. Bode Plot
+
+                           Vin = 200mV/div (AC)                                                                       Vin = 200mV/div (AC)
+
+
+
+                           Vout = 100mV/div                                                                               Vout = 50mV/div
+
+
+
+
+                                                                                                                          SW = 20V/div
+
+                           SW = 20V/div
+
+                                                                                                                          IL = 5A/div
+                           IL = 5A/div
+
+                                                         100us/div                                                                                           4us/div
+
+
+   Figure 7-6. Steady State Waveforms, IOUT = 0.01A                                                Figure 7-7. Steady State Waveforms, IOUT = 0.6A
+
+
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                                                                                 Submit Document Feedback                        21
+                                                                       Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 22 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                        www.ti.com
+
+          Vin = 500mV/div (AC)                                                 Vin = 1V/div (AC)
+
+
+
+          Vout = 50mV/div                                                      Vout = 50mV/div
+
+          SW = 20V/div                                                         SW = 20V/div
+
+
+
+
+          IL = 5A/div                                                          IL = 5A/div
+
+
+
+                                  2us/div                                                                2us/div
+
+     Figure 7-8. Steady State Waveforms, IOUT = 4A                      Figure 7-9. Steady State Waveforms, IOUT = 8A
+
+
+
+          Vout = 200mV/div                                                    Vout = 200mV/div
+
+
+
+
+          ILoad = 5A/div                                                      ILoad = 5A/div
+
+                                 400us/div                                                             400us/div
+
+
+       Figure 7-10. Transient Response 0A to 4A                            Figure 7-11. Transient Response 0A to 8A
+
+
+
+          Vout = 200mV/div                                                    Vout = 200mV/div
+
+
+
+
+                                                                              ILoad = 5A/div
+          ILoad = 5A/div
+
+                                 400us/div                                                             400us/div
+
+
+     Figure 7-12. Transient Response 0.8A to 7.2A                          Figure 7-13. Transient Response 4A to 8A
+                                                                            Vin = 20V/div
+        Vin = 20V/div
+                                                                            Vout = 5V/div
+
+        Vout = 5V/div
+                                                                            SW = 20V/div
+
+
+        SW = 20V/div
+
+                                                                            PG = 5V/div
+
+        PG = 5V/div
+
+                                  2ms/div                                                               2ms/div
+
+           Figure 7-14. Start-Up Relative to VIN                              Figure 7-15. Shutdown Relative to VIN
+
+
+
+
+22    Submit Document Feedback                                                                     Copyright © 2024 Texas Instruments Incorporated
+
+                                             Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 23 ===
+                                                                                                        TPS56836, TPS56837, TPS56838
+www.ti.com                                                                                    SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+            EN = 5V/div
+                                                                                EN = 5V/div
+
+
+           Vout = 5V/div                                                        Vout = 5V/div
+
+
+
+
+           SW = 20V/div
+                                                                                SW = 20V/div
+
+
+            PG = 5V/div                                                         PG = 5V/div
+
+
+                                    2ms/div                                                             200us/div
+
+
+              Figure 7-16. Enable Relative to EN                                Figure 7-17. Disable Relative to EN
+
+7.3 Power Supply Recommendations
+The TPS56837 is designed to operate from input supply voltage in the range of 4.5V to 28V. Buck converters
+require the input voltage to be higher than the output voltage for proper operation. Input supply current must be
+appropriate for the desired output current. If the input voltage supply is located far from the TPS56837 circuit, TI
+recommends some additional input bulk capacitance.
+
+7.4 Layout
+7.4.1 Layout Guidelines
+1. Use a four-layer PCB with maximum ground plane partitioning possible for good thermal performance. A
+    76mm × 76mm, four-layer PCB with 2-1-1-2 oz copper is used as example.
+2. Make VIN and PGND traces as wide as possible to reduce trace impedance. The wide areas are also of
+    advantage from the view point of heat dissipation.
+3. Put at least two vias for PGND pad for better thermal performance.
+4. Place the input capacitor and output capacitor as close to the device as possible to minimize trace
+    impedance.
+5. Provide sufficient vias for the input capacitor and output capacitor.
+6. Keep the SW trace as physically short and wide as practical to minimize radiated emissions.
+7. Do not allow switching current to flow under the device.
+8. Keep the SS trace as far as possible to SW trace to minimize coupling during soft start.
+9. Connect a separate VOUT path to the upper feedback resistor.
+10. Keep the voltage feedback loop away from the high-voltage switching trace, and preferably has ground
+    shield.
+11. Make the trace of the VFB node as small as possible to avoid noise coupling. Also keep feedback resistors
+    and the feedforward capacitor near the IC.
+12. Make the PGND trace between the output capacitor and the PGND pin as wide as possible to minimize the
+    trace impedance.
+13. Note that inner layer 1 is PGND and AGND with the single point net tie.
+14. Note that inner layer 2 is PGND for better heat dissipation.
+
+
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                            Submit Document Feedback    23
+                                              Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 24 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                                          www.ti.com
+
+7.4.2 Layout Example
+
+
+                                        VIN
+                                                                          CBST              INDUCTOR
+                                                                                                                                    VOUT
+
+
+
+                                                       8                    7
+                         CIN         CHF
+                                                                      6
+
+                                                       9                                                              COUT            COUT
+                                              10                            5
+                                                   1       2    3     4
+
+
+                                                               RFBB
+
+                                     RMODE
+                                              RENB                              RPG   CSS
+                                                               CFF
+
+
+                                                                                VCC
+                                              RENT     RFBT           RFF        AGND
+
+
+
+                                                                                                                               PGND
+                     PGND
+
+
+
+
+               Top Trace/Plane
+
+                  AGND Plane
+                                                                                                       Top
+                 PGND Plane
+                                                                Inner PGND and AGND Plane
+              VIA to Signal Plane
+
+                                                                                  Inner PGND Plane
+              VIA to PGND Planes
+
+                                                                                            Signal traces and PGND Plane
+              VIA to AGND Planes
+
+
+             Trace on Signal Layer
+
+                                                               Figure 7-18. TPS56837 layout
+
+
+
+
+24    Submit Document Feedback                                                                                       Copyright © 2024 Texas Instruments Incorporated
+
+                                               Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 25 ===
+                                                                                                      TPS56836, TPS56837, TPS56838
+www.ti.com                                                                                 SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024
+
+
+8 Device and Documentation Support
+8.1 Device Support
+8.1.1 Development Support
+8.1.1.1 Custom Design With WEBENCH® Tools
+Create a custom design with the TPS5683x using the WEBENCH® Power Designer.
+1. Start by entering the input voltage (VIN), output voltage (VOUT), and output current (IOUT) requirements.
+2. Optimize the design for key parameters such as efficiency, footprint, and cost using the optimizer dial.
+3. Compare the generated design with other possible solutions from Texas Instruments.
+The WEBENCH Power Designer provides a customized schematic along with a list of materials with real-time
+pricing and component availability.
+In most cases, these actions are available:
+•    Run electrical simulations to see important waveforms and circuit performance
+•    Run thermal simulations to understand board thermal performance
+•    Export customized schematic and layout into popular CAD formats
+•    Print PDF reports for the design, and share the design with colleagues
+Get more information about WEBENCH tools at www.ti.com/WEBENCH.
+8.2 Documentation Support
+8.2.1 Related Documentation
+For related documentation, see the following:
+Texas Instruments, Optimizing Transient Response of Internally Compensated DCDC Converters with Feed-
+forward Capacitor application report
+8.3 Receiving Notification of Documentation Updates
+To receive notification of documentation updates, navigate to the device product folder on ti.com. Click on
+Notifications to register and receive a weekly digest of any product information that has changed. For change
+details, review the revision history included in any revised document.
+8.4 Support Resources
+TI E2E™ support forums are an engineer's go-to source for fast, verified answers and design help — straight
+from the experts. Search existing answers or ask your own question to get the quick design help you need.
+Linked content is provided "AS IS" by the respective contributors. They do not constitute TI specifications and do
+not necessarily reflect TI's views; see TI's Terms of Use.
+8.5 Trademarks
+D-CAP3™, Out-of-Audio™, HotRod™, and TI E2E™ are trademarks of Texas Instruments.
+WEBENCH® is a registered trademark of Texas Instruments.
+All trademarks are the property of their respective owners.
+8.6 Electrostatic Discharge Caution
+                    This integrated circuit can be damaged by ESD. Texas Instruments recommends that all integrated circuits be handled
+                    with appropriate precautions. Failure to observe proper handling and installation procedures can cause damage.
+                    ESD damage can range from subtle performance degradation to complete device failure. Precision integrated circuits may
+                    be more susceptible to damage because very small parametric changes could cause the device not to meet its published
+                    specifications.
+
+
+8.7 Glossary
+ TI Glossary             This glossary lists and explains terms, acronyms, and definitions.
+
+
+
+Copyright © 2024 Texas Instruments Incorporated                                                          Submit Document Feedback         25
+                                              Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 26 ===
+TPS56836, TPS56837, TPS56838
+SLVSGM3B – MARCH 2023 – REVISED JANUARY 2024                                                                                       www.ti.com
+
+
+
+9 Revision History
+NOTE: Page numbers for previous revisions may differ from page numbers in the current version.
+Changes from Revision A (October 2023) to Revision B (January 2024)                                                                   Page
+• Added the TPS56838 throughout the document................................................................................................ 1
+• Added the TPS56836 throughout the document................................................................................................ 1
+• Added the WEBENCH Power Designer link for TPS5683x................................................................................1
+
+
+
+Changes from Revision * (March 2023) to Revision A (October 2023)                                                      Page
+• Changed document status from Advance Information to Production Data.........................................................1
+
+
+
+10 Mechanical, Packaging, and Orderable Information
+The following pages include mechanical, packaging, and orderable information. This information is the most
+current data available for the designated devices. This data is subject to change without notice and revision of
+this document. For browser-based versions of this data sheet, refer to the left-hand navigation.
+
+
+
+
+26    Submit Document Feedback                                                                    Copyright © 2024 Texas Instruments Incorporated
+
+                                           Product Folder Links: TPS56836 TPS56837 TPS56838
+
+=== PAGE 27 ===
+                                                                                                                                                                      PACKAGE OPTION ADDENDUM
+
+       www.ti.com                                                                                                                                                                                                    9-Nov-2025
+
+
+
+
+PACKAGING INFORMATION
+
+       Orderable part number          Status     Material type      Package | Pins      Package qty | Carrier        RoHS             Lead finish/              MSL rating/               Op temp (°C)          Part marking
+                                        (1)            (2)                                                             (3)            Ball material             Peak reflow                                           (6)
+                                                                                                                                            (4)                      (5)
+
+          TPS56836RPAR                Active      Production     VQFN-HR (RPA) | 10      5000 | LARGE T&R             Yes                  SN             Level-2-260C-1 YEAR              -40 to 150              T56836
+         TPS56836RPAR.A               Active      Production     VQFN-HR (RPA) | 10      5000 | LARGE T&R             Yes                  SN             Level-2-260C-1 YEAR              -40 to 150              T56836
+          TPS56837RPAR                Active      Production     VQFN-HR (RPA) | 10      3000 | LARGE T&R             Yes                  SN             Level-2-260C-1 YEAR              -40 to 150              T56837
+         TPS56837RPAR.A               Active      Production     VQFN-HR (RPA) | 10      3000 | LARGE T&R             Yes                  SN             Level-2-260C-1 YEAR              -40 to 150              T56837
+          TPS56838RPAR                Active      Production     VQFN-HR (RPA) | 10      5000 | LARGE T&R             Yes                  SN             Level-2-260C-1 YEAR              -40 to 150              T56838
+         TPS56838RPAR.A               Active      Production     VQFN-HR (RPA) | 10      5000 | LARGE T&R             Yes                  SN             Level-2-260C-1 YEAR              -40 to 150              T56838
+
+(1)
+      Status: For more details on status, see our product life cycle.
+
+(2)
+   Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance,
+reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional
+waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.
+
+(3)
+      RoHS values: Yes, No, RoHS Exempt. See the TI RoHS Statement for additional information and value definition.
+
+(4)
+   Lead finish/Ball material: Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum
+column width.
+
+(5)
+  MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown.
+Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.
+
+(6)
+      Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.
+
+Multiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a "~" will appear on a part. If a line is indented then it is a continuation of the previous line and the two
+combined represent the entire part marking for that device.
+
+Important Information and Disclaimer:The information provided on this page represents TI's knowledge and belief as of the date that it is provided. TI bases its knowledge and belief on information provided by third parties, and
+makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. TI has taken and continues to take reasonable steps to provide representative
+and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers
+and other limited information may not be available for release.
+
+In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.
+
+
+
+                                                                                                          Addendum-Page 1
+
+=== PAGE 28 ===
+                               PACKAGE OPTION ADDENDUM
+
+www.ti.com                                       9-Nov-2025
+
+
+
+
+             Addendum-Page 2
+
+=== PAGE 29 ===
+                                                                               PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                                                    10-Sep-2026
+
+
+
+TAPE AND REEL INFORMATION
+
+       REEL DIMENSIONS                                                                      TAPE DIMENSIONS
+                                                                                       K0       P1
+
+
+
+                                                                                                                      B0 W
+                                        Reel
+                                      Diameter
+                                                                                    Cavity           A0
+                                                                A0   Dimension designed to accommodate the component width
+                                                                B0   Dimension designed to accommodate the component length
+                                                                K0   Dimension designed to accommodate the component thickness
+                                                                W    Overall width of the carrier tape
+                                                                P1   Pitch between successive cavity centers
+
+
+                                       Reel Width (W1)
+                              QUADRANT ASSIGNMENTS FOR PIN 1 ORIENTATION IN TAPE
+
+                                                                                                     Sprocket Holes
+
+
+                                                 Q1        Q2          Q1    Q2
+
+                                                 Q3        Q4          Q3    Q4                  User Direction of Feed
+
+
+
+                                                            Pocket Quadrants
+
+
+*All dimensions are nominal
+             Device           Package Package Pins              SPQ       Reel   Reel   A0                  B0         K0     P1     W     Pin1
+                               Type Drawing                             Diameter Width (mm)                (mm)       (mm)   (mm)   (mm) Quadrant
+                                                                          (mm) W1 (mm)
+     TPS56836RPAR             VQFN-     RPA           10        5000        330.0        12.4        3.3    3.3       1.1    8.0    12.0    Q2
+                               HR
+     TPS56837RPAR             VQFN-     RPA           10        3000        330.0        12.4        3.3    3.3       1.1    8.0    12.0    Q2
+                               HR
+     TPS56838RPAR             VQFN-     RPA           10        5000        330.0        12.4        3.3    3.3       1.1    8.0    12.0    Q2
+                               HR
+
+
+
+
+                                                                      Pack Materials-Page 1
+
+=== PAGE 30 ===
+                                                                PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                              10-Sep-2026
+
+
+
+ TAPE AND REEL BOX DIMENSIONS
+
+
+
+
+                                                               Width (mm)
+                                                                              H
+
+
+
+
+                      W                                   L
+
+
+
+
+*All dimensions are nominal
+             Device           Package Type   Package Drawing   Pins         SPQ    Length (mm)   Width (mm)   Height (mm)
+     TPS56836RPAR              VQFN-HR            RPA           10          5000      360.0        360.0         36.0
+     TPS56837RPAR              VQFN-HR            RPA           10          3000      360.0        360.0         36.0
+     TPS56838RPAR              VQFN-HR            RPA           10          5000      360.0        360.0         36.0
+
+
+
+
+                                                        Pack Materials-Page 2
+
+=== PAGE 31 ===
+                                                                                                             PACKAGE OUTLINE
+RPA0010A                                                                                      VQFN-HR - 1 mm max height
+                                                                                                             PLASTIC QUAD FLAT-NO LEAD
+                                                            3.1
+                                                            2.9                              A
+                                    B
+
+
+
+
+                                                                                            3.1
+         PIN 1 INDEX AREA                                                                   2.9
+
+
+
+
+                              1.00
+                              0.80                                                                C
+
+                                                                                                         SEATING PLANE
+                             0.05                                                                      0.08 C
+                             0.00                           PKG
+
+                                                                          0.37
+                                                                                    0.87
+                                         2X 0.93
+                                                      5                     7                                              (0.1) TYP
+
+
+                          5X 0.5
+                                         4                                                       1.6
+                                                                                                 1.4
+
+
+                                                                                                       PKG
+
+
+
+                              2                                                               3X 0.3
+                                                                                                 0.2
+                           2X 1.8
+                                                                                                      0.1     C A B
+                                         1                                                            0.05     C
+
+
+
+
+                                                     10                      8             REF (0.36)
+                           7X 0.5
+                              0.3                                  0.205
+                                        8X 0.3                                     0.945
+                                           0.2                    2X 0.45
+                                                                     0.35
+                                             0.1    C A B
+                                             0.05    C             0.1     C A B
+                                                                   0.05     C
+                                                                                                                         4224047/A 01/2018
+NOTES:
+
+ 1.   All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+      per ASME Y14.5M.
+ 2.   This drawing is subject to change without notice.
+
+
+
+
+                                                                  www.ti.com
+
+=== PAGE 32 ===
+                                                                                                     EXAMPLE BOARD LAYOUT
+RPA0010A                                                                                                     VQFN-HR - 1 mm max height
+                                                                                                                  PLASTIC QUAD FLAT-NO LEAD
+
+                                                                                            (1.42)
+                                                                (1.4)
+                                                                                         (0.95)
+                                                                (0.21)
+                                                                                       2X (0.93)
+                                                                                       2X (0.4)
+                                                           10                                            8
+
+
+
+                                                                                                                      (0.56)
+
+
+                              2X              1                                                                         3X (0.25)
+                             (2.1)
+                                       2X
+                                     (0.65)
+                                                                                                                                   PKG
+                     (2.8)
+
+
+                                                                                                                  (0.85)
+
+                                              4                                                                            (1.7)
+                             5X (0.5)
+
+
+                     (R0.05) TYP
+
+                                                            5           (0.37)                       7         7X
+                                              8X (0.25)                                                       (0.6)
+                                                                                        (0.87)
+                                                                                 PKG
+
+
+
+
+                                                             LAND PATTERN EXAMPLE
+                                                                  EXPOSED METAL SHOWN
+                                                                       SCALE: 20X
+
+
+                                                                                                  SOLDER MASK
+                                                            0.07 MIN                              OPENING
+                                                          ALL AROUND
+
+                                                                                                    METAL EDGE
+
+
+                                                                                                 EXPOSED METAL
+
+                                                                    NON SOLDER MASK
+                                                                        DEFINED
+
+                                                                                                                                         4224047/A 01/2018
+
+NOTES: (continued)
+
+ 3.   For more information, see Texas Instruments literature number SLUA271 (www.ti.com/lit/slua271).
+ 4.   Solder mask tolerances between and around signal pads can vary based on board fabrication site.
+
+
+
+
+                                                                          www.ti.com
+
+=== PAGE 33 ===
+                                                                                               EXAMPLE STENCIL DESIGN
+RPA0010A                                                                                               VQFN-HR - 1 mm max height
+                                                                                                                PLASTIC QUAD FLAT-NO LEAD
+                                                                                      (1.42)
+                                                          (1.4)
+                                                                                   (0.95)
+                                                           (0.21)
+                                                                                 2X (0.93)
+                                                                                 2X (0.4)
+                                                     10                                            8            METAL
+                                                                                                                TYP
+
+
+                             2X                                                                             (0.56)
+                           (0.95)
+                                         1                                                                        3X (0.25)
+                                    (1.15)
+
+                                                                                                                             PKG
+                   (2.8)
+
+
+                                                                                                                            (0.38)
+                           (0.08)
+                                         4
+                             5X (0.5)                                                                                    2X (0.75)
+
+
+                                                                                                                        (0.95)
+               (R0.05) TYP
+                                                      5           (0.37)                       7         7X
+                                         8X (0.25)                                                      (0.6)
+                                                                                  (0.87)
+                                                                           PKG
+
+
+
+
+                                                          SOLDER PASTE EXAMPLE
+                                                      BASED ON 0.1 mm THICK STENCIL
+
+                                                               EXPOSED PAD
+                                                 PADS 6 and 9: 89% PRINTED COVERAGE BY
+                                                                   AREA
+                                                                 SCALE: 20X
+
+
+
+
+                                                                                                                                     4224047/A 01/2018
+
+NOTES: (continued)
+
+5.    Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+design recommendations.
+
+
+
+
+                                                                      www.ti.com
+
+=== PAGE 34 ===
+                                         IMPORTANT NOTICE AND DISCLAIMER
+TI PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATASHEETS), DESIGN RESOURCES (INCLUDING REFERENCE
+DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, WEB TOOLS, SAFETY INFORMATION, AND OTHER RESOURCES “AS IS”
+AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING WITHOUT LIMITATION ANY
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF THIRD
+PARTY INTELLECTUAL PROPERTY RIGHTS.
+These resources are intended for skilled developers designing with TI products. You are solely responsible for (1) selecting the appropriate
+TI products for your application, (2) designing, validating and testing your application, and (3) ensuring your application meets applicable
+standards, and any other safety, security, regulatory or other requirements.
+These resources are subject to change without notice. TI grants you permission to use these resources only for development of an
+application that uses the TI products described in the resource. Other reproduction and display of these resources is prohibited. No license
+is granted to any other TI intellectual property right or to any third party intellectual property right. TI disclaims responsibility for, and you fully
+indemnify TI and its representatives against any claims, damages, costs, losses, and liabilities arising out of your use of these resources.
+TI’s products are provided subject to TI’s Terms of Sale, TI’s General Quality Guidelines, or other applicable terms available either on
+ti.com or provided in conjunction with such TI products. TI’s provision of these resources does not expand or otherwise alter TI’s applicable
+warranties or warranty disclaimers for TI products. Unless TI explicitly designates a product as custom or customer-specified, TI products
+are standard, catalog, general purpose devices.
+TI objects to and rejects any additional or different terms you may propose.
+IMPORTANT NOTICE
+
+                                                Copyright © 2026, Texas Instruments Incorporated
+                                                                Last updated 10/2025

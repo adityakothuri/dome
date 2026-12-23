@@ -1,0 +1,59 @@
+POSITION LIST U2_2pack_b_D118: outline U2 (band Xb 0..174, Yb 0..118; legs Xb -16..27 and 147..190, Yb -60..0), two battery inputs, one-sided. WORKING NUMBERS OF A LAYOUT THAT FAILS THE FULL CHECK (corridors, returns, flow, fields, shared nets): not for the enclosure build. Frame: Xb 0 = right end of the band, Yb 0 = band's lower edge.
+
+modules (lower / right corner Xb, Yb of the box, rotation; none mirrored; all on top):
+  conn_pv        conn_pv            Xb  -15.25  Yb  -25.25  rot 180  right leg PV header on the right leg's top edge where it overhangs the band, plug pointing up
+  pv             b02_pv             Xb   -4.15  Yb  -43.50  rot  90  right leg PV block below the PV header, turned so that protected PV leaves its upper edge into the strip along the band's right en
+  charger        b01_charger_a      Xb    0.81  Yb   65.25  rot 180  band      charger across the top right: PV in at its lower right corner, output at its lower left corner beside the bank bar's shu
+  port1          b04_port:1         Xb    8.30  Yb    0.80  rot 270  band      port 1 upright in the band's right end over the right leg: bank feed in at its top end, PORT+ out at its lower end
+  conn_pi        conn_pi            Xb   27.75  Yb    4.50  rot   0  band      Pi harness header on the lower stretch right of the battery headers
+  pi             b10_pi_a           Xb   30.00  Yb   21.20  rot   0  band      Pi regulator directly behind (above) the Pi harness header, set 2 mm to the left of it so that its through-hole test poi
+  pisig          b11_pi_sig         Xb   59.35  Yb    1.00  rot  90  band      Pi harness signal cluster directly beside the Pi harness header
+  conn_battery   conn_battery:1     Xb   69.28  Yb    3.00  rot   0  band      battery A1 header
+  aon            b07_aon            Xb   78.50  Yb   88.02  rot 180  band      always-on 3.3 V above the bank bar, left of the charger's output corner
+  conn_battery2  conn_battery:2     Xb   80.54  Yb    3.00  rot   0  band      battery A2 header (PROVISIONAL J321)
+  in1            b03_in:1           Xb   82.00  Yb   35.50  rot 180  band      battery A1 input stage above the headers
+  bar            b03_bar            Xb   82.00  Yb   61.32  rot 180  band      bank bar above the stages, shunt at its right end beside the charger's output corner
+  conn_starlink  conn_starlink_mf2  Xb   91.80  Yb    3.00  rot   0  band      Starlink header (PROVISIONAL module: 2-circuit Mini-Fit, starlink_direct.md) at the left end of the lower plug stretch, 
+  ntc2           b03_ntc:2          Xb   99.50  Yb    1.00  rot   0  band      pack A2 NTC header (PROVISIONAL J102) on the lower edge left of the Starlink header
+  ts2            b01_ts2            Xb   99.50  Yb    9.00  rot   0  band      PROVISIONAL pack A2 comparator strip above the two NTC headers
+  in2            b03_in:2           Xb  104.96  Yb   35.50  rot 180  band      battery A2 input stage (PROVISIONAL)
+  ntc1           b03_ntc:1          Xb  107.20  Yb    1.00  rot   0  band      pack A1 NTC header beside it
+  switch         b12_switch         Xb  116.72  Yb   80.02  rot 180  band      Starlink input switch above the bar's left end: load bus in at its right end
+  port2          b04_port:2         Xb  140.60  Yb    0.80  rot 180  band      port 2 along the lower edge at the left end: PORT+ end toward the left leg and the dock L header, bank feed in at its ri
+  shared         b04_shared         Xb  142.00  Yb   20.20  rot   0  band      port references in the band directly above port 2, at the top of the left leg
+  audiomoth      ui_audiomoth       Xb  142.75  Yb   35.40  rot   0  band      AudioMoth port across the left end above port 2
+  coin           ui_coin            Xb  143.00  Yb   99.75  rot   0  band      coin cell clip in the upper left corner, its 20 mm slide path below it (lid off)
+  usb            ui_usb             Xb  148.00  Yb  -26.60  rot  90  left leg  service USB-C (vertical, lid off) above the MCU in the left leg
+  mcu            b08_mcu            Xb  150.00  Yb  -52.40  rot   0  left leg  MCU in the left leg (the foot row below it is left to the two screw posts): no switch node within 10 mm, no power return
+  button         ui_button          Xb  161.29  Yb   48.60  rot   0  band      button header at the left end
+  sht            b15_sht40          Xb  169.60  Yb   63.30  rot   0  band      humidity sensor on the left short edge above the button header
+  conn_dockL     conn_dock:L        Xb  182.85  Yb  -25.25  rot 180  left leg  dock L header on the left leg's top edge where it overhangs the band, plug pointing up
+
+connector spans, tall parts and lid blocks: see out/U2_2pack_b_D118_check.txt ('connector spans', 'parts counting over 5.0 mm', 'lid blocks').
+soldered dock R pads: Xb 11.3..20.5, Yb -9.0..-4.8, + at [13.4, -6.9], - at [18.4, -6.9], hole 1.7, pad 3.2
+
+screws / posts (M3, 6.5 mm keep-out on top, 7 mm post under; PROPOSED):
+  H1   Xb   11.50  Yb  -15.50  pattern position (3.5, 3.5), MOVED 20.6 mm to a free place
+  H3   Xb  117.83  Yb    3.50  pattern position (114.8, 3.5), MOVED 3.0 mm to a free place
+  H4   Xb  169.50  Yb   -3.00  pattern position (170.5, 3.5), MOVED 6.6 mm to a free place
+  H6   Xb   67.17  Yb   68.00  pattern position (59.2, 59.0), MOVED 12.0 mm to a free place
+  H8   Xb  166.00  Yb   66.50  pattern position (170.5, 59.0), MOVED 8.7 mm to a free place
+  H9   Xb    3.50  Yb  114.50  pattern position
+  H10  Xb   59.17  Yb  114.50  pattern position
+  H11  Xb  114.83  Yb  114.50  pattern position
+  H12  Xb  170.50  Yb  114.50  pattern position
+  H13  Xb  -12.50  Yb  -56.50  pattern position
+  H14  Xb   23.50  Yb  -56.50  pattern position
+  H15  Xb  150.50  Yb  -56.50  pattern position
+  H16  Xb  186.50  Yb  -56.50  pattern position
+  P1   Xb   26.00  Yb   45.50  ADDED post for the 45 mm reach rule (worst point was (0, 49) at 65.5 mm)
+  P2   Xb   63.00  Yb   39.00  ADDED post for the 45 mm reach rule (worst point was (63, 5) at 54.9 mm)
+  P3   Xb  144.00  Yb   55.00  ADDED post for the 45 mm reach rule (worst point was (116, 55) at 50.5 mm)
+rests (4 mm): R1 (95.30, 27.65) for conn_starlink; R2 (68.28, 20.25) for conn_battery; R3 (52.25, 10.67) for conn_pi; R4 (-7.75, -11.25) for conn_pv; R5 (185.85, -5.75) for conn_dockL
+lid bosses (top 7 mm): Xb 22.75..31.75 and 122.75..131.75
+pedestals: Xb 30.7..45.7, Yb 81.9..95.7 (charger inductor L101: pedesta)
+stepped lid blocks: charger: charger buck leg Q101 + Q102 outer Xb 10.4..30.1, Yb 80.2..95.1; charger: charger boost leg Q103 + Q104 outer Xb 46.2..66.2, Yb 80.2..95.1
+star ground: Xb 83.49, Yb 17.57 (battery A1 minus pin)
+lead headers: J1401 (audiomoth) lead arrives at [195.0, 27.0]; J1402 (audiomoth) lead arrives at [110.0, 0.0]; J432 (port2) lead arrives at [186.05, 0.0]; J402 (port1) lead arrives at [186.05, 0.0]; J101 (ntc1) lead arrives at [74.41, 0.0]; J102 (ntc2) lead arrives at [85.67, 0.0]; J1701 (button) lead arrives at [195.0, 54.0]
+
+leg top / neck crossings as drawn (top layer): right: PV_POS 7.0 mm at Xb 0.5..7.5 (7.3 A); port 1 output to the pads NOT drawn. left: port 2 output NOT drawn.

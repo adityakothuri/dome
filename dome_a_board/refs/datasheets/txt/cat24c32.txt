@@ -1,0 +1,1119 @@
+
+=== PAGE 1 ===
+                                                                          Share Feedback                      DATA SHEET
+                                                                          Your Opinion Matters            www.onsemi.com
+
+
+EEPROM Serial 32-Kb I2C
+CAT24C32                                                                           SOIC-8
+                                                                                  W SUFFIX
+                                                                                                         UDFN8
+                                                                                                       HU4 SUFFIX
+                                                                                 CASE 751BD            CASE 517AZ
+Description
+  The CAT24C32 is a EEPROM Serial 32-Kb I2C devices, internally
+organized as 4096 words of 8 bits each.
+  It features a 32-byte page write buffer and supports the Standard
+(100 kHz), Fast (400 kHz) and Fast-Plus (1 MHz) I2C protocol.                    SOIC-8 WIDE                TSSOP-8
+                                                                                  X SUFFIX                  Y SUFFIX
+  External address pins make it possible to address up to eight                  CASE 751BE                CASE 948AL
+CAT24C32 devices on the same bus.
+
+Features
+                                                                                   WLCSP5                   WLCSP4
+ Supports Standard, Fast and Fast-Plus I2C Protocol                              C5A SUFFIX               C4C SUFFIX
+ 1.7 V to 5.5 V Supply Voltage Range                                             CASE 567JQ               CASE 567JY
+ 32-Byte Page Write Buffer
+ Hardware Write Protection for Entire Memory                               PIN CONFIGURATIONS (Top Views)
+ Schmitt Triggers and Noise Suppression Filters on I2C Bus Inputs                                           1    2     3
+  (SCL and SDA)
+ Low Power CMOS Technology                                                 1           2
+                                                                                                                                A
+ 1,000,000 Program/Erase Cycles                                          VCC       VSS         A           VCC       VSS
+ 100 Year Data Retention                                                                                                       B
+ Industrial and Extended Temperature Range                               SCL       SDA         B
+                                                                                                                 SDA
+ PDIP, SOIC, TSSOP, UDFN, US 8-lead, WLCSP 4-ball and 5-ball                                                                   C
+  Packages                                                              WLCSP4 (C4C)                        WP         SCL
+ This Device is Pb-Free, Halogen Free/BFR Free, and RoHS                                                 WLCSP5 (C5A)
+  Compliant                                                                                 1
+                                                                                   A0                             VCC
+                                                                                   A1                             WP
+                                                                                   A2                             SCL
+                                                                                 VSS                              SDA
+                                                                                PDIP (L), SOIC (W), TSSOP (Y),
+                                                                                    US (US), UDFN (HU4)
+
+                                                                            For the location of Pin 1, please consult the
+                                                                            corresponding package drawing.
+                                                                        * In Development; please contact factory for availability
+
+
+
+                                                                                 ORDERING INFORMATION
+                                                                      See detailed ordering and shipping information page 10 of
+                                                                      this data sheet.
+                                                                      NOTE: Some of the devices on this data sheet have been
+                                                                      DISCONTINUED. Please refer to the table on page 10.
+
+
+
+
+ Semiconductor Components Industries, LLC, 2015          1                                         Publication Order Number:
+July, 2025 − Rev. 28                                                                                             CAT24C32/D
+
+=== PAGE 2 ===
+                                                           CAT24C32
+
+                                                      DEVICE MARKINGS
+                     (SOIC-8)
+                                                                                     (WLCSP-4)
+
+                                                                                          B
+                        24C32F                                                           YM
+                       AYMXXX
+                                                                        B    = Specific Device Code
+                                                                        Y    = Production Year (Last Digit)
+                                                                        M    = Production Month (1−9, O, N, D)
+       24C32F = Specific Device Code
+       A      = Assembly Location
+       Y      = Production Year (Last Digit)                                        (UDFN-8)
+       M      = Production Month (1−9, O, N, D)
+       XXX    = Last Three Digits of Assembly Lot Number
+                                                                                         C5U
+                                                                                         AXX
+                                                                                          YM
+
+
+                     (WLCSP-5)                                        C5U       = Specific Device Code
+                                                                      A         = Assembly Location
+                        XYM                                           XX        = Last Two Digits of Assembly Lot Number
+                                                                      Y         = Production Year (Last Digit)
+                                                                      M         = Production Month (1−9, O, N, D)
+       X      = Specific Device Code
+       Y      = Production Year (Last Digit)
+       M      = Production Month (1−9, O, N, D)
+
+
+
+                     (TSSOP-8)
+
+
+                       C32F
+                     AYMXXX
+
+
+
+       C32F      = Specific Device Code
+       A         = Assembly Location
+       Y         = Production Year (Last Digit)
+       M         = Production Month (1−9, O, N, D)
+       XXX       = Last Three Digits of Assembly Lot Number
+
+                          VCC
+                                                                                   PIN FUNCTION
+                                                                   Pin Name                     Function
+      SCL
+                                                                   A0, A1, A2         Device Address
+                                                                        SDA           Serial Data
+A2, A1, A0             CAT24C32               SDA
+                                                                        SCL           Serial Clock
+      WP                                                                WP            Write Protect
+                                                                        VCC           Power Supply
+                                                                        VSS           Ground
+                          VSS
+
+             Figure 1. Functional Symbol
+
+
+
+
+                                                       www.onsemi.com                                      Share Feedback
+                                                              2                                            Your Opinion Matters
+
+=== PAGE 3 ===
+                                                                CAT24C32
+
+ Table 1. ABSOLUTE MAXIMUM RATINGS
+                                       Parameters                                                         Ratings                   Units
+ Storage Temperature                                                                                     –65 to +150                 C
+ Voltage on any Pin with Respect to Ground (Note 1)                                                      –0.5 to +6.5                V
+Stresses exceeding those listed in the Maximum Ratings table may damage the device. If any of these limits are exceeded, device functionality
+should not be assumed, damage may occur and reliability may be affected.
+1. The DC input voltage on any pin should not be lower than −0.5 V or higher than VCC + 0.5 V. During transitions, the voltage on any pin may
+   undershoot to no less than −1.5 V or overshoot to no more than VCC + 1.5 V, for periods of less than 20 ns.
+
+
+ Table 2. RELIABILITY CHARACTERISTICS (Note 2)
+     Symbol                                      Parameter                                         Min                      Units
+  NEND (Note 3)     Endurance                                                                   1,000,000          Program/Erase Cycles
+       TDR          Data Retention                                                                 100                      Years
+2. These parameters are tested initially and after a design or process change that affects the parameter according to appropriate AEC-Q100
+   and JEDEC test methods.
+3. Page Mode, VCC = 5 V, 25 C.
+
+
+ Table 3. D.C. OPERATING CHARACTERISTICS
+ (VCC = 1.8 V to 5.5 V, TA = −40 C to +125 C and VCC = 1.7 V to 5.5 V, TA = −40 C to +85 C, unless otherwise specified.)
+
+  Symbol            Parameter                                Test Conditions                              Min             Max        Units
+    ICCR      Read Current              Read, fSCL = 400 kHz                                                               1          mA
+    ICCW      Write Current             Write, fSCL = 400 kHz                                                              2          mA
+     ISB      Standby Current           All I/O Pins at GND or VCC        TA = −40 C to +85 C                            1          mA
+                                                                          VCC  3.3 V
+                                                                          TA = −40 C to +85 C                            3
+                                                                          VCC > 3.3 V
+
+                                                                          TA = −40 C to +125 C                           5
+     IL       I/O Pin Leakage           Pin at GND or VCC                                                                  2          mA
+     VIL      Input Low Voltage                                                                           −0.5          VCC x 0.3      V
+     VIH      Input High Voltage        SCL, SDA Inputs                                               VCC x 0.7            6.5         V
+                                        WP, A0, A1, A2 Inputs                                         VCC x 0.7         VCC + 0.5
+    VOL1      Output Low Voltage        VCC  2.5 V, IOL = 3.0 mA                                                          0.4         V
+    VOL2      Output Low Voltage        VCC < 2.5 V, IOL = 1.0 mA                                                          0.2         V
+Product parametric performance is indicated in the Electrical Characteristics for the listed test conditions, unless otherwise noted. Product
+performance may not be indicated by the Electrical Characteristics if operated under different conditions.
+
+
+
+
+                                                            www.onsemi.com                                              Share Feedback
+                                                                     3                                                  Your Opinion Matters
+
+=== PAGE 4 ===
+                                                                 CAT24C32
+
+ Table 4. PIN IMPEDANCE CHARACTERISTICS
+ (VCC = 1.8 V to 5.5 V, TA = −40 C to +125 C and VCC = 1.7 V to 5.5 V, TA = −40 C to +85 C, unless otherwise specified.)
+
+     Symbol                       Parameter                                         Conditions                           Max             Units
+   CIN (Note 4)     SDA I/O Pin Capacitance                  VIN = 0 V, TA = 25 C, f = 1.0 MHz                            8              pF
+   CIN (Note 4)     Input Capacitance (other pins)           VIN = 0 V, TA = 25 C, f = 1.0 MHz                            6              pF
+   IWP (Note 5)     WP Input Current                         VIN < VIH, VCC = 5.5 V                                       130             mA
+                                                             VIN < VIH, VCC = 3.3 V                                       120
+                                                             VIN < VIH, VCC = 1.7 V                                       80
+                                                             VIN > VIH                                                     2
+    IA (Note 5)     Address Input Current                    VIN < VIH, VCC = 5.5 V                                       50              mA
+                    (A0, A1, A2)
+                    Product Rev F                            VIN < VIH, VCC = 3.3 V                                       35
+                                                             VIN < VIH, VCC = 1.7 V                                       25
+                                                             VIN > VIH                                                     2
+4. These parameters are tested initially and after a design or process change that affects the parameter according to appropriate AEC-Q100
+   and JEDEC test methods.
+5. When not driven, the WP, A0, A1 and A2 pins are pulled down to GND internally. For improved noise immunity, the internal pull-down is relatively
+   strong; therefore the external driver must be able to supply the pull-down current when attempting to drive the input HIGH. To conserve power,
+   as the input level exceeds the trip point of the CMOS input buffer (~ 0.5 x VCC), the strong pull-down reverts to a weak current source.
+
+
+ Table 5. A.C. CHARACTERISTICS
+ (VCC = 1.8 V to 5.5 V, TA = −40 C to +125 C and VCC = 1.7 V to 5.5 V, TA = −40 C to +85 C.) (Note 6)
+
+                                                                                                                Fast-Plus (Note 9)
+                                                                 Standard                      Fast             VCC = 2.5 V − 5.5 V
+                                                             VCC = 1.7 V − 5.5 V        VCC = 1.7 V − 5.5 V    TA = −40 5C to +85 5C
+
+     Symbol                      Parameter                     Min           Max          Min        Max          Min           Max       Units
+       FSCL         Clock Frequency                                          100                     400                        1,000      kHz
+     tHD:STA        START Condition Hold Time                    4                        0.6                    0.25                       ms
+       tLOW         Low Period of SCL Clock                     4.7                       1.3                    0.45                       ms
+      tHIGH         High Period of SCL Clock                     4                        0.6                    0.40                       ms
+     tSU:STA        START Condition Setup Time                  4.7                       0.6                    0.25                       ms
+     tHD:DAT        Data In Hold Time                            0                         0                       0                        ms
+     tSU:DAT        Data In Setup Time                          250                       100                     50                        ns
+    tR (Note 7)     SDA and SCL Rise Time                                    1,000                   300                        100         ns
+    tF (Note 7)     SDA and SCL Fall Time                                    300                     300                        100         ns
+     tSU:STO        STOP Condition Setup Time                    4                        0.6                    0.25                       ms
+       tBUF         Bus Free Time Between STOP and              4.7                       1.3                     0.5                       ms
+                    START
+        tAA         SCL Low to Data Out Valid                                 3.5                    0.9                        0.40        ms
+   tDH (Note 7)     Data Out Hold Time                          100                       100                     50                        ns
+    Ti (Note 7)     Noise Pulse Filtered at SCL and                          100                     100                        100         ns
+                    SDA Inputs
+      tSU:WP        WP Setup Time                                0                         0                       0                        ms
+      tHD:WP        WP Hold Time                                2.5                       2.5                      1                        ms
+       tWR          Write Cycle Time                                          5                       5                          5          ms
+ tPU (Notes 7, 8)   Power-up to Ready Mode                                    1                       1                          1          ms
+6. Test conditions according to “A.C. Test Conditions” table.
+7. Tested initially and after a design or process change that affects this parameter.
+8. tPU is the delay between the time VCC is stable and the device is ready to accept commands.
+9. Fast-Plus (1 MHz) speed class available for product revision “F”. The die revision “F” is identified by letter “F” or a dedicated marking code
+   on top of the package.
+
+
+                                                              www.onsemi.com                                               Share Feedback
+                                                                         4                                                 Your Opinion Matters
+
+=== PAGE 5 ===
+                                                       CAT24C32
+
+Table 6. A.C. TEST CONDITIONS
+Input Drive Levels              0.2 x VCC to 0.8 x VCC
+Input Rise and Fall Time         50 ns
+Input Reference Levels          0.3 x VCC, 0.7 x VCC
+Output Reference Level          0.5 x VCC
+Output Test Load                Current Source IOL = 3 mA (VCC  2.5 V); IOL = 1 mA (VCC < 2.5 V); CL = 100 pF
+
+
+
+
+                                                 www.onsemi.com                                           Share Feedback
+                                                           5                                              Your Opinion Matters
+
+=== PAGE 6 ===
+                                                            CAT24C32
+
+POWER-ON RESET (POR)                                                   I2C Bus Protocol
+   Each CAT24C32 incorporates Power-On Reset (POR)                        The 2-wire I2C bus consists of two lines, SCL and SDA,
+circuitry which protects the internal logic against powering           connected to the VCC supply via pull-up resistors. The
+up in the wrong state. The device will power up into Standby           Master provides the clock to the SCL line, and either the
+mode after VCC exceeds the POR trigger level and will                  Master or the Slaves drive the SDA line. A ‘0’ is transmitted
+power down into Reset mode when VCC drops below the                    by pulling a line LOW and a ‘1’ by letting it stay HIGH. Data
+POR trigger level. This bi-directional POR behavior                    transfer may be initiated only when the bus is not busy (see
+protects the device against ‘brown-out’ failure following a            A.C. Characteristics). During data transfer, SDA must
+temporary loss of power.                                               remain stable while SCL is HIGH.
+
+PIN DESCRIPTION                                                        START/STOP Condition
+SCL: The Serial Clock input pin accepts the clock signal                 An SDA transition while SCL is HIGH creates a START
+generated by the Master.                                               or STOP condition (Figure 2). The START consists of a
+                                                                       HIGH to LOW SDA transition, while SCL is HIGH. Absent
+SDA: The Serial Data I/O pin accepts input data and delivers           the START, a Slave will not respond to the Master. The
+output data. In transmit mode, this pin is open drain. Data is         STOP completes all commands, and consists of a LOW to
+acquired on the positive edge, and is delivered on the                 HIGH SDA transition, while SCL is HIGH.
+negative edge of SCL.
+A0, A1 and A2: The Address inputs set the device address               Device Addressing
+that must be matched by the corresponding Slave address                   The Master addresses a Slave by creating a START
+bits. The Address inputs are hard-wired HIGH or LOW                    condition and then broadcasting an 8-bit Slave address. For
+allowing for up to eight devices to be used (cascaded) on the          the CAT24C32, the first four bits of the Slave address are set
+same bus. When left floating, these pins are pulled LOW                to 1010 (Ah); the next three bits, A2, A1 and A0, must match
+internally. The Address inputs are not available for use with          the logic state of the similarly named input pins. The devices
+WLCSP 4-ball and 5-ball.                                               in WLCSP (C5A and C4C) respond only to the Slave
+                                                                       Address with A2 A1 A0 = 0 0 0. The R/W bit tells the Slave
+WP: When pulled HIGH, the Write Protect input pin
+                                                                       whether the Master intends to read (1) or write (0) data
+inhibits all write operations. When left floating, this pin is
+                                                                       (Figure 3).
+pulled LOW internally. The WP input is not available for the
+WLCSP 4-ball, therefore all write operations are allowed for           Acknowledge
+the device in this package.                                               During the 9th clock cycle following every byte sent to the
+                                                                       bus, the transmitter releases the SDA line, allowing the
+FUNCTIONAL DESCRIPTION                                                 receiver to respond. The receiver then either acknowledges
+   The CAT24C32 supports the Inter-Integrated Circuit                  (ACK) by pulling SDA LOW, or does not acknowledge
+(I2C) Bus protocol. The protocol relies on the use of a Master         (NoACK) by letting SDA stay HIGH (Figure 4). Bus timing
+device, which provides the clock and directs bus traffic, and          is illustrated in Figure 5.
+Slave devices which execute requests. The CAT24C32
+operates as a Slave device. Both Master and Slave can transmit
+or receive, but only the Master can assign those roles.
+
+
+
+
+                        SCL
+
+
+
+
+                       SDA
+
+
+                                       START                                                  STOP
+                                     CONDITION                                              CONDITION
+
+                                                  Figure 2. Start/Stop Timing
+
+
+                                           1      0     1     0       A2   A1    A0   R/W
+
+                                                                  DEVICE ADDRESS*
+                  * The devices in WLCSP 4-ball and 5-ball respond only to Slave Address byte with A2 A1 A0 = 0 0 0
+
+                                                 Figure 3. Slave Address Bits
+
+
+                                                        www.onsemi.com                                           Share Feedback
+                                                                  6                                              Your Opinion Matters
+
+=== PAGE 7 ===
+                                                                 CAT24C32
+
+                             BUS RELEASE DELAY (TRANSMITTER)                                         BUS RELEASE DELAY (RECEIVER)
+
+             SCL FROM                  1                                8               9
+              MASTER
+
+
+      DATA OUTPUT
+ FROM TRANSMITTER
+
+
+       DATA OUTPUT
+     FROM RECEIVER
+
+                        START                                                               ACK SETUP ( tSU:DAT)
+                                                    ACK DELAY ( tAA)
+
+                                                  Figure 4. Acknowledge Timing
+
+
+                                tF                       tHIGH                     tR
+                                           tLOW                     tLOW
+
+          SCL
+
+                  tSU:STA                               tHD:DAT
+                                       tHD:SDA                                    tSU:DAT                    tSU:STO
+
+       SDA IN
+                                                                                                             tBUF
+                                                  tAA                       tDH
+
+     SDA OUT
+
+
+                                                         Figure 5. Bus Timing
+
+
+
+                                                        WRITE OPERATIONS
+
+Byte Write                                                              Acknowledge Polling
+  To write data to memory, the Master creates a START                     As soon (and as long) as internal Write is in progress, the
+condition on the bus and then broadcasts a Slave address                Slave will not acknowledge the Master. This feature enables
+with the R/W bit set to ‘0’. The Master then sends two                  the Master to immediately follow-up with a new Read or
+address bytes and a data byte and concludes the session by              Write request, rather than wait for the maximum specified
+creating a STOP condition on the bus. The Slave responds                Write time (tWR) to elapse. Upon receiving a NoACK
+with ACK after every byte sent by the Master (Figure 6). The            response from the Slave, the Master simply repeats the
+STOP starts the internal Write cycle, and while this                    request until the Slave responds with ACK.
+operation is in progress (tWR), the SDA output is tri-stated
+and the Slave does not acknowledge the Master (Figure 7).               Hardware Write Protection
+                                                                           With the WP pin held HIGH, the entire memory is
+Page Write                                                              protected against Write operations. If the WP pin is left
+   The Byte Write operation can be expanded to Page Write,              floating or is grounded, it has no impact on the Write
+by sending more than one data byte to the Slave before                  operation. The state of the WP pin is strobed on the last
+issuing the STOP condition (Figure 8). Up to 32 distinct data           falling edge of SCL immediately preceding the 1st data byte
+bytes can be loaded into the internal Page Write Buffer                 (Figure 9). If the WP pin is HIGH during the strobe interval,
+starting at the address provided by the Master. The page                the Slave will not acknowledge the data byte and the Write
+address is latched, and as long as the Master keeps sending             request will be rejected.
+data, the internal byte address is incremented up to the end
+of page, where it then wraps around (within the page). New              Delivery State
+data can therefore replace data loaded earlier. Following the               The CAT24C32 is shipped erased, i.e., all bytes are FFh.
+STOP, data loaded during the Page Write session will be
+written to memory in a single internal Write cycle (tWR).
+
+
+
+
+                                                           www.onsemi.com                                           Share Feedback
+                                                                    7                                               Your Opinion Matters
+
+=== PAGE 8 ===
+                                                                    CAT24C32
+
+                   BUS ACTIVITY: S
+                                 T                                   ADDRESS             ADDRESS                  DATA              S
+                                 A           SLAVE                     BYTE                BYTE                   BYTE              T
+                        MASTER R            ADDRESS                                                                                 O
+                                 T                                    a15 − a8                a7 − a0             d7 − d0           P
+                                      S                            * * * *                                                          P
+
+                                                               A                   A                      A                     A
+                           SLAVE                               C                   C                      C                     C
+                                                               K                   K                      K                     K
+                   *a15 − a12 are don’t care bits
+                                                    Figure 6. Byte Write Sequence
+
+
+
+
+       SCL
+
+
+
+
+       SDA                        8th Bit           ACK
+                                  Byte n
+                                                                                             tWR
+                                                                             STOP                             START                 ADDRESS
+                                                                             CONDITION                        CONDITION
+
+                                                        Figure 7. Write Cycle Timing
+
+
+  BUS
+ACTIVITY: S
+          T                                                                        DATA                   DATA                          DATA       S
+          A     SLAVE             ADDRESS                 ADDRESS                  BYTE                   BYTE                          BYTE       T
+ MASTER R      ADDRESS              BYTE                    BYTE                    n                     n+1                           n+P        O
+          T                                                                                                                                        P
+           S                                                                                                                                       P
+
+  SLAVE                      A                      A                        A                     A                   A    A                  A
+                             C                      C                        C                     C                   C    C                  C
+          n=1                K                      K                        K                     K                   K    K                  K
+          P  31
+                                                    Figure 8. Page Write Sequence
+
+
+                                            ADDRESS                                                    DATA
+                                              BYTE                                                     BYTE
+
+                                  1                        8                 9           1                        8
+                      SCL
+
+
+
+                      SDA        a7                       a0                           d7                         d0
+                                                                      tSU:WP
+
+                       WP
+
+                                                                                   tHD:WP
+
+                                                           Figure 9. WP Timing
+
+
+
+
+                                                               www.onsemi.com                                                   Share Feedback
+                                                                             8                                                  Your Opinion Matters
+
+=== PAGE 9 ===
+                                                                CAT24C32
+
+                                                       READ OPERATIONS
+
+Immediate Read                                                              Write sequence by sending data, the Master then creates a
+  To read data from memory, the Master creates a START                      START condition and broadcasts a Slave address with the
+condition on the bus and then broadcasts a Slave address                    R/W bit set to ‘1’. The Slave responds with ACK after every
+with the R/W bit set to ‘1’. The Slave responds with ACK                    byte sent by the Master and then sends out data residing at
+and starts shifting out data residing at the current address.               the selected address. After receiving the data, the Master
+After receiving the data, the Master responds with NoACK                    responds with NoACK and then terminates the session by
+and terminates the session by creating a STOP condition on                  creating a STOP condition on the bus (Figure 11).
+the bus (Figure 10). The Slave then returns to Standby mode.
+                                                                            Sequential Read
+Selective Read                                                                 If, after receiving data sent by the Slave, the Master
+  To read data residing at a specific address, the selected                 responds with ACK, then the Slave will continue
+address must first be loaded into the internal address register.            transmitting until the Master responds with NoACK
+This is done by starting a Byte Write sequence, whereby the                 followed by STOP (Figure 12). During Sequential Read the
+Master creates a START condition, then broadcasts a Slave                   internal byte address is automatically incremented up to the
+address with the R/W bit set to ‘0’ and then sends two                      end of memory, where it then wraps around to the beginning
+address bytes to the Slave. Rather than completing the Byte                 of memory.
+
+                                                                                                 N
+                                     BUS ACTIVITY      S                                         O
+                                                       T                                           S
+                                                       A         SLAVE                           A T
+                                          MASTER       R        ADDRESS                          CO
+                                                       T                                         K P
+                                                       S                                             P
+
+                                                                              A
+                                               SLAVE                          C       DATA
+                                                                              K       BYTE
+
+
+                  SCL                              8                              9
+
+
+
+                  SDA                             8th Bit
+                                                 DATA OUT                      NO ACK                     STOP
+                                      Figure 10. Immediate Read Sequence and Timing
+
+       BUS ACTIVITY: S                                                                    S                               N
+                     T                                                                    T                               OS
+                     A        SLAVE              ADDRESS              ADDRESS             A    SLAVE                      A T
+            MASTER R         ADDRESS               BYTE                 BYTE              R   ADDRESS                     CO
+                     T                                                                    T                               K P
+                        S                                                                 S                                 P
+
+               SLAVE                       A                     A                    A                  A
+                                           C                     C                    C                  C       DATA
+                                           K                     K                    K                  K       BYTE
+
+                                               Figure 11. Selective Read Sequence
+
+                                                                                                                         N
+           BUS ACTIVITY:                                                                                                 O S
+                             SLAVE                          A                     A                  A                   A T
+                MASTER      ADDRESS                         C                     C                  C                   CO
+                                                            K                     K                  K                   K P
+                                                                                                                           P
+
+                                      A
+                  SLAVE               C        DATA                  DATA                 DATA                DATA
+                                      K        BYTE                  BYTE                 BYTE                BYTE
+                                                n                     n+1                  n+2                 n+x
+
+                                               Figure 12. Sequential Read Sequence
+
+
+
+
+                                                            www.onsemi.com                                          Share Feedback
+                                                                      9                                             Your Opinion Matters
+
+=== PAGE 10 ===
+                                                              CAT24C32
+
+ ORDERING INFORMATION
+                                    Specific
+                                    Device          Package                                      Lead
+     Device Order Number            Marking          Type           Temperature Range            Finish              Shipping†
+ CAT24C32HU4I-GT3                     C5U            UDFN8              I = Industrial          NiPdAu           3,000 / Tape & Reel
+                                                                     (−40 C to +85 C)
+ CAT24C32C5ATR                          2           WLCSP5              I = Industrial          SnAgCu           5,000 / Tape & Reel
+                                                                     (−40 C to +85 C)
+ CAT24C32C5CTR                          P         WLCSP5 with           I = Industrial          SnAgCu           5,000 / Tape & Reel
+                                                   Die Coat          (−40 C to +85 C)
+ CAT24C32C4CTR                          B         WLCSP4 with           I = Industrial           SnAg            5,000 / Tape & Reel
+                                                   Die Coat          (−40 C to +85 C)
+ CAT24C32XI-T2 (Note 13)              TBD            SOIC-8             I = Industrial         Matte-Tin         2,000 / Tape & Reel
+                                                                     (−40 C to +85 C)
+ CAT24C32WI-GT3                      24C32F         SOIC-8,             I = Industrial          NiPdAu           3,000 / Tape & Reel
+                                                    JEDEC            (−40 C to +85 C)
+ CAT24C32YI-GT3                       C32F          TSSOP-8             I = Industrial          NiPdAu           3,000 / Tape & Reel
+                                                                     (−40 C to +85 C)
+
+
+ DISCONTINUED (Note 14)
+ CAT24C32USI-T3                       TBD             US8               I = Industrial         Matte-Tin         3,000 / Tape & Reel
+                                                                     (−40 C to +85 C)
+† For information on tape and reel specifications, including part orientation and tape sizes, please refer to our Tape and Reel Packaging
+    Specifications Brochure, BRD8011/D.
+10. All packages are RoHS-compliant (Lead-free, Halogen-free).
+11. The standard lead finish is NiPdAu.
+12. Caution: The EEPROM devices delivered in WLCSP must never be exposed to ultraviolet light. When exposed to ultraviolet light
+    the EEPROM cells lose their stored data.
+13. In development.
+14. DISCONTINUED: This device is not available. Please contact your onsemi representative for information. The most current information on
+    this device may be available on www.onsemi.com.
+
+
+
+
+                                                          www.onsemi.com                                            Share Feedback
+                                                                   10                                               Your Opinion Matters
+
+=== PAGE 11 ===
+                                                               CAT24C32
+
+ REVISION HISTORY
+   Revision                                          Description of Changes                                                  Date
+       28         CAT24C32USI-T3 OPN Marked as Discontinued.                                                              07/14/2025
+This document has undergone updates prior to the inclusion of this revision history table. The changes tracked here only reflect updates made
+on the noted approval dates.
+
+
+
+
+                                                           www.onsemi.com                                             Share Feedback
+                                                                     11                                               Your Opinion Matters
+
+=== PAGE 12 ===
+                                                       CAT24C32
+
+                                                 PACKAGE DIMENSIONS
+
+                                                    SOIC−8, 208 mils
+                                                     CASE 751BE
+                                                       ISSUE O
+                                                                                                 DATE 19 DEC 2008
+
+
+
+
+                                                                   SYMBOL   MIN        NOM         MAX
+
+                                                                       A                           2.03
+                                                                       A1   0.05                   0.25
+                                                                       b    0.36                   0.48
+                                                                       c    0.19                   0.25
+                                          E1 E
+                                                                       D    5.13                   5.33
+                                                                       E    7.75                   8.26
+                                                                       E1   5.13                   5.38
+                                                                       e              1.27 BSC
+                                                                       L    0.51                   0.76
+                                                                       θ     0º                     8º
+
+
+PIN#1 IDENTIFICATION
+
+
+               TOP VIEW
+
+
+
+                  D
+
+
+
+
+                                             A                q
+
+
+
+          e            b                                           L                                             c
+                                        A1
+
+               SIDE VIEW                                                           END VIEW
+
+
+  Notes:
+  (1) All dimensions are in millimeters. Angles in degrees.
+  (2) Complies with EIAJ EDR-7320.
+
+
+
+
+                                                    www.onsemi.com                                Share Feedback
+                                                              12                                  Your Opinion Matters
+
+=== PAGE 13 ===
+                                                                                                                    MECHANICAL CASE OUTLINE
+                                                                                                                                                   PACKAGE DIMENSIONS
+
+
+                                                                       UDFN8, 2x3 EXTENDED PAD
+                                                                              CASE 517AZ
+    1                                                                           ISSUE A
+SCALE 2:1                                                                                                                                                      DATE 23 MAR 2015
+
+                                 D              A     B                                      L                    L
+                                                                                                                                     NOTES:
+                                                                                                                                      1. DIMENSIONING AND TOLERANCING PER
+                                                                                                                                         ASME Y14.5M, 1994.
+                                                                                                                                      2. CONTROLLING DIMENSION: MILLIMETERS.
+                                                                       L1                                                             3. DIMENSION b APPLIES TO PLATED
+                                                                                                                                         TERMINAL AND IS MEASURED BETWEEN
+
+
+
+                      ÇÇ
+                                                                                       DETAIL A                                          0.15 AND 0.25MM FROM THE TERMINAL TIP.
+                                                                                      ALTERNATE                                       4. COPLANARITY APPLIES TO THE EXPOSED
+                                                      E
+
+                      ÇÇ
+    PIN ONE                                                                         CONSTRUCTIONS                                        PAD AS WELL AS THE TERMINALS.
+ REFERENCE
+                                                                                                                                                  MILLIMETERS
+
+
+
+                      ÇÇ
+                                                                                                                                           DIM    MIN     MAX
+            0.10 C                                                                                                                          A     0.45     0.55
+                                                                                                                            A3
+
+                                                                                    ÉÉ                      ÉÉÉ
+                                                                                                            ÇÇÇ
+                                                                                                                                           A1     0.00     0.05
+                                                                    EXPOSED Cu             MOLD CMPD
+                                                                                                                                           A3       0.13 REF
+
+
+
+                                                                                    ÇÇ                      ÇÇÇ
+               0.10 C TOP VIEW                                                                                                              b     0.20     0.30
+                                                                                                                                            D       2.00 BSC
+                                                                                                                                           D2     1.35     1.45
+                                      DETAIL B
+                                                      A                                                     A1                              E       3.00 BSC
+                                                                                                                                           E2     1.25     1.35
+           0.10 C                                          A3                               DETAIL B                                        e       0.50 BSC
+                                                                                           ALTERNATE                                        L     0.25     0.35
+                                                                                         CONSTRUCTIONS                                     L1      −−−     0.15
+           0.08 C
+                                   A1
+   NOTE 4
+                          SIDE VIEW                          C SEATING
+                                                               PLANE
+                                                                                                                                        GENERIC
+                                                                                                                                    MARKING DIAGRAM*
+        DETAIL A                                                                                                                            1
+                                D2               L                                                                                                XXXXX
+                          1              4
+                                                                                                                                                 AWLYWG
+
+                                                                                                                                 XXXXX = Specific Device Code
+                                                                                                                                 A     = Assembly Location
+                                                E2
+                                                                                                                                 WL    = Wafer Lot
+                                                                                                                                 Y     = Year
+                                                                                                                                 W     = Work Week
+                            8           5                                                                                        G     = Pb−Free Package
+                                               8X b
+                                                                                                                         *This information is generic. Please refer to
+                        e                            0.10 M C A B                                                         device data sheet for actual part marking.
+                       BOTTOM VIEW
+                                                     0.05 M C NOTE 3                                                      Pb−Free indicator, “G” or microdot “ G”,
+                                                                                                                          may or may not be present.
+                                                                               RECOMMENDED
+                                                                            SOLDERING FOOTPRINT*
+                                                                                             1.56
+
+
+
+                                                                  8X 0.68
+
+
+
+                                                                                                               1.45 3.40
+
+
+
+
+                                                                                   1
+                                                                                                               8X
+                                                                                                               0.30
+                                                                             0.50
+                                                                             PITCH               DIMENSIONS: MILLIMETERS
+                                                     *For additional information on our Pb−Free strategy and soldering
+                                                      details, please download the onsemi Soldering and Mounting
+                                                      Techniques Reference Manual, SOLDERRM/D.
+                                                                                         Electronic versions are uncontrolled except when accessed directly from the Document Repository.
+ DOCUMENT NUMBER:                            98AON42552E                                 Printed versions are uncontrolled except when stamped “CONTROLLED COPY” in red.
+
+             DESCRIPTION:                    UDFN8, 2X3 EXTENDED PAD                                                                                                   PAGE 1 OF 1
+
+ onsemi and               are trademarks of Semiconductor Components Industries, LLC dba onsemi or its subsidiaries in the United States and/or other countries. onsemi reserves
+ the right to make changes without further notice to any products herein. onsemi makes no warranty, representation or guarantee regarding the suitability of its products for any particular
+ purpose, nor does onsemi assume any liability arising out of the application or use of any product or circuit, and specifically disclaims any and all liability, including without limitation
+ special, consequential or incidental damages. onsemi does not convey any license under its patent rights nor the rights of others.
+
+
+
+© Semiconductor Components Industries, LLC, 2011                                                                                                                       www.onsemi.com
+
+=== PAGE 14 ===
+                                                                                                                   MECHANICAL CASE OUTLINE
+                                                                                                                                                   PACKAGE DIMENSIONS
+
+
+
+                                                                               WLCSP5, 1.34x0.91
+                                                                                 CASE 567JQ
+                                                                                  ISSUE A
+ SCALE 4:1
+                                                                                                                                                                DATE 09 JUN 2015
+
+                                             E             A B                                                         NOTES:
+
+
+
+                                   ÈÈ
+                                                                                                                        1. DIMENSIONING AND TOLERANCING PER ASME
+                    PIN A1                                                                                                 Y14.5M, 1994.
+                REFERENCE                                                                                               2. CONTROLLING DIMENSION: MILLIMETERS.
+                                                                                                                        3. COPLANARITY APPLIES TO THE SPHERICAL
+                                                                                                                           CROWNS OF THE SOLDER BALLS.
+                                                               D                                                        4. DIMENSION b IS MEASURED AT THE MAXIMUM
+                                                                                                                           BALL DIAMETER PARALLEL TO DATUM C.
+              2X                                                          DIE COAT
+                         0.10 C                                         (OPTIONAL)                    A3                              MILLIMETERS
+                                                                                                            A2                DIM     MIN      MAX
+                                                                                                                               A       −−−     0.35
+               2X           0.10 C                                                                                            A1      0.08     0.12
+                                       TOP VIEW
+                                                                                                                              A2        0.23 REF
+                                                                                                                              A3       0.025 REF
+                                  DETAIL A                 A2                                                                  b      0.16     0.20
+                                                                                                                               D        1.34 BSC
+                                                                                       DETAIL A                                E        0.91 BSC
+                         0.10 C
+                                                                                                                               e        0.40 BSC
+                                                           A                                                                  e1       0.693 BSC
+                        0.05 C
+                                        A1
+                   NOTE 3              SIDE VIEW                    C SEATING
+                                                                      PLANE
+                                                                                                                            GENERIC
+                                                                                                                        MARKING DIAGRAM*
+
+                                                                                                                                       XYW
+                       5X     b                        e
+             0.05 C A B                                        e1                                                     X      = Specific Device Code
+                                   C
+             0.03 C                                                                                                   Y      = Year
+                                   B                                                                                  W      = Work Week
+                                   A
+                                                                                                          *This information is generic. Please refer to
+                                                                                                           device data sheet for actual part marking.
+                                           1 2 3                                                           Pb−Free indicator, “G” or microdot “ G”,
+                                   BOTTOM VIEW                                                             may or may not be present.
+
+                                                                                                                      RECOMMENDED
+                                                                                                                   SOLDERING FOOTPRINT*
+                                                                                                                                                           PACKAGE
+                                                                                                                                                           OUTLINE
+                                                                                                                          A1
+                                                                                                                                                         5X
+                                                                                                                0.69                                          0.18
+                                                                                                               PITCH
+
+
+
+
+                                                                                                                                                    0.40
+                                                                                                                                                    PITCH
+                                                                                                                                      DIMENSIONS: MILLIMETERS
+
+                                                                                             *For additional information on our Pb−Free strategy and soldering
+                                                                                              details, please download the ON Semiconductor Soldering and
+                                                                                              Mounting Techniques Reference Manual, SOLDERRM/D.
+
+
+
+
+                                                                                         Electronic versions are uncontrolled except when accessed directly from the Document Repository.
+ DOCUMENT NUMBER:                          98AON82067F                                   Printed versions are uncontrolled except when stamped “CONTROLLED COPY” in red.
+
+             DESCRIPTION:                  WLCSP5, 1.34X0.91                                                                                                           PAGE 1 OF 1
+
+ onsemi and               are trademarks of Semiconductor Components Industries, LLC dba onsemi or its subsidiaries in the United States and/or other countries. onsemi reserves
+ the right to make changes without further notice to any products herein. onsemi makes no warranty, representation or guarantee regarding the suitability of its products for any particular
+ purpose, nor does onsemi assume any liability arising out of the application or use of any product or circuit, and specifically disclaims any and all liability, including without limitation
+ special, consequential or incidental damages. onsemi does not convey any license under its patent rights nor the rights of others.
+
+
+
+© Semiconductor Components Industries, LLC, 2014                                                                                                                       www.onsemi.com
+
+=== PAGE 15 ===
+                                                                                                                      MECHANICAL CASE OUTLINE
+                                                                                                                                                    PACKAGE DIMENSIONS
+
+
+
+                                                                                       WLCSP4, 0.77x0.77
+                                                                                         CASE 567JY
+                                                                                          ISSUE C
+ SCALE 4:1                                                                                                                                                      DATE 07 MAR 2017
+
+
+                                                                                                                             NOTES:
+                                                  E             A     B                                                       1. DIMENSIONING AND TOLERANCING PER ASME
+
+
+
+                                   ÈÈ
+                      PIN A1                                                                                                     Y14.5M, 1994.
+                  REFERENCE                                                                                                   2. CONTROLLING DIMENSION: MILLIMETERS.
+                                                                                                                              3. DATUM C, THE SEATING PLANE, IS DEFINED BY THE
+                                                                                                                                 SPHERICAL CROWNS OF THE SOLDER BALLS.
+                                                                      D                                                       4. COPLANARITY APPLIES TO SPHERICAL CROWNS OF
+                                                                                                                                 THE SOLDER BALLS.
+                                                                                                                              5. DIMENSION b IS MEASURED AT THE MAXIMUM
+                                          TOP VIEW                                                                               CONTACT BALL DIAMETER PARALLEL TO DATUM C.
+                                                                                 NOTE 6                                       6. BACKSIDE COATING IS OPTIONAL.
+                                                                                   DIE COAT                A3                                  MILLIMETERS
+                                 DETAIL A
+                                                                                 (OPTIONAL)                      A2                 DIM     MIN     NOM    MAX
+                                                                A2                                                                   A      −−−      −−−   0.35
+                          0.05 C                                                                                                    A1      0.04     0.06   0.08
+                                                                                                                                    A2           0.23 REF
+                                                                A                              DETAIL A                             A3           0.025 REF
+                                                                                                                                     b      0.15   0.155   0.16
+                          0.05 C                                             NOTE 3                                                  D      0.75    0.77   0.79
+                                                                             SEATING                                                 E      0.75    0.77   0.79
+                   NOTE 4        A1                                      C   PLANE                                                   e           0.40 BSC
+                                          SIDE VIEW
+                                                                                                                                       GENERIC
+                                                                                                                                   MARKING DIAGRAM*
+     NOTE 5
+                                                            e
+                     4X      b                                       e                                                                             X
+            0.05 C A B                                                                                                                             YW
+                                      B
+            0.03 C
+                                      A
+                                                                                                                                  X       = Specific Device Code
+                                              1       2                                                                           Y       = Year
+                                  BOTTOM VIEW                                                                                     W       = Work Week
+
+                                                                                                                       *This information is generic. Please refer to
+                             RECOMMENDED                                                                                device data sheet for actual part marking.
+                          SOLDERING FOOTPRINT*                                                                          Pb−Free indicator, “G” or microdot “ G”,
+                                                                                                                        may or may not be present.
+                                          1                     PACKAGE
+                                                                OUTLINE
+                                 A
+
+
+
+                                                                4X
+                      0.40                                           0.16
+                      PITCH                               0.40
+                                                          PITCH
+                                          DIMENSIONS: MILLIMETERS
+
+  *For additional information on our Pb−Free strategy and soldering
+   details, please download the ON Semiconductor Soldering and
+   Mounting Techniques Reference Manual, SOLDERRM/D.
+
+
+
+
+                                                                                              Electronic versions are uncontrolled except when accessed directly from the Document Repository.
+ DOCUMENT NUMBER:                             98AON85186F                                     Printed versions are uncontrolled except when stamped “CONTROLLED COPY” in red.
+
+             DESCRIPTION:                     WLCSP4, 0.77X0.77                                                                                                        PAGE 1 OF 1
+
+ onsemi and               are trademarks of Semiconductor Components Industries, LLC dba onsemi or its subsidiaries in the United States and/or other countries. onsemi reserves
+ the right to make changes without further notice to any products herein. onsemi makes no warranty, representation or guarantee regarding the suitability of its products for any particular
+ purpose, nor does onsemi assume any liability arising out of the application or use of any product or circuit, and specifically disclaims any and all liability, including without limitation
+ special, consequential or incidental damages. onsemi does not convey any license under its patent rights nor the rights of others.
+
+
+
+© Semiconductor Components Industries, LLC, 2014                                                                                                                       www.onsemi.com
+
+=== PAGE 16 ===
+                                                                                                                    MECHANICAL CASE OUTLINE
+                                                                                                                                                   PACKAGE DIMENSIONS
+
+
+                                                                                 SOIC−8, 150 mils
+                                                                                  CASE 751BD
+                                                                                    ISSUE O
+                                                                                                                                                                DATE 19 DEC 2008
+
+
+
+                                                                                                                    SYMBOL               MIN              NOM               MAX
+
+                                                                                                                        A                1.35                                1.75
+                                                                                                                       A1                0.10                                0.25
+                                                                                                                        b                0.33                                0.51
+                                                                                                                         c               0.19                                0.25
+                                                                    E1      E                                           D                4.80                                5.00
+                                                                                                                        E                5.80                                6.20
+                                                                                                                       E1                3.80                                4.00
+                                                                                                                        e                              1.27 BSC
+                                                                                                                        h                0.25                                0.50
+                                                                                                                        L                0.40                                1.27
+        PIN # 1
+        IDENTIFICATION                                                                                                  θ                 0º                                  8º
+
+                              TOP VIEW
+
+
+
+
+                                    D                                                                                            h
+
+
+                                                                   A1                                           θ
+                                                                            A
+
+                                                                                                                                                                                    c
+                         e                            b                                                                 L
+
+
+                              SIDE VIEW                                                                                                      END VIEW
+
+
+      Notes:
+      (1) All dimensions are in millimeters. Angles in degrees.
+      (2) Complies with JEDEC MS-012.
+
+
+
+
+                                                                                         Electronic versions are uncontrolled except when accessed directly from the Document Repository.
+ DOCUMENT NUMBER:                          98AON34272E                                   Printed versions are uncontrolled except when stamped “CONTROLLED COPY” in red.
+
+             DESCRIPTION:                  SOIC−8, 150 MILS                                                                                                            PAGE 1 OF 1
+
+ onsemi and               are trademarks of Semiconductor Components Industries, LLC dba onsemi or its subsidiaries in the United States and/or other countries. onsemi reserves
+ the right to make changes without further notice to any products herein. onsemi makes no warranty, representation or guarantee regarding the suitability of its products for any particular
+ purpose, nor does onsemi assume any liability arising out of the application or use of any product or circuit, and specifically disclaims any and all liability, including without limitation
+ special, consequential or incidental damages. onsemi does not convey any license under its patent rights nor the rights of others.
+
+
+
+© Semiconductor Components Industries, LLC, 2008                                                                                                                       www.onsemi.com
+
+=== PAGE 17 ===
+                                                                                                                   MECHANICAL CASE OUTLINE
+                                                                                                                                                   PACKAGE DIMENSIONS
+
+
+                                                                            TSSOP8, 4.4x3.0, 0.65P
+                                                                                CASE 948AL
+                                                                                 ISSUE A
+                                                                                                                                                                DATE 20 MAY 2022
+
+
+
+
+                                                                                                               q
+
+
+
+
+                                                                                                                                         q
+
+                     GENERIC
+                 MARKING DIAGRAM*
+
+                              XXX
+                              YWW
+                               AG
+
+
+              XXX      = Specific Device Code
+              Y        = Year
+              WW       = Work Week
+              A        = Assembly Location
+              G        = Pb−Free Package
+   *This information is generic. Please refer to
+    device data sheet for actual part marking.
+    Pb−Free indicator, “G” or microdot “G”, may
+    or may not be present. Some products may
+    not follow the Generic Marking.
+
+
+
+
+                                                                                         Electronic versions are uncontrolled except when accessed directly from the Document Repository.
+ DOCUMENT NUMBER:                          98AON34428E                                   Printed versions are uncontrolled except when stamped “CONTROLLED COPY” in red.
+
+             DESCRIPTION:                  TSSOP8, 4.4X3.0, 0.65P                                                                                                      PAGE 1 OF 1
+
+ onsemi and               are trademarks of Semiconductor Components Industries, LLC dba onsemi or its subsidiaries in the United States and/or other countries. onsemi reserves
+ the right to make changes without further notice to any products herein. onsemi makes no warranty, representation or guarantee regarding the suitability of its products for any particular
+ purpose, nor does onsemi assume any liability arising out of the application or use of any product or circuit, and specifically disclaims any and all liability, including without limitation
+ special, consequential or incidental damages. onsemi does not convey any license under its patent rights nor the rights of others.
+
+
+
+© Semiconductor Components Industries, LLC, 2011                                                                                                                       www.onsemi.com
+
+=== PAGE 18 ===
+ onsemi,                , and other names, marks, and brands are registered and/or common law trademarks of Semiconductor Components Industries, LLC dba “onsemi” or its affiliates
+ and/or subsidiaries in the United States and/or other countries. onsemi owns the rights to a number of patents, trademarks, copyrights, trade secrets, and other intellectual property.
+ A listing of onsemi’s product/patent coverage may be accessed at www.onsemi.com/site/pdf/Patent−Marking.pdf. onsemi reserves the right to make changes at any time to any
+ products or information herein, without notice. The information herein is provided “as−is” and onsemi makes no warranty, representation or guarantee regarding the accuracy of the
+ information, product features, availability, functionality, or suitability of its products for any particular purpose, nor does onsemi assume any liability arising out of the application or use
+ of any product or circuit, and specifically disclaims any and all liability, including without limitation special, consequential or incidental damages. Buyer is responsible for its products
+ and applications using onsemi products, including compliance with all laws, regulations and safety requirements or standards, regardless of any support or applications information
+ provided by onsemi. “Typical” parameters which may be provided in onsemi data sheets and/or specifications can and do vary in different applications and actual performance may
+ vary over time. All operating parameters, including “Typicals” must be validated for each customer application by customer’s technical experts. onsemi does not convey any license
+ under any of its intellectual property rights nor the rights of others. onsemi products are not designed, intended, or authorized for use as a critical component in life support systems
+ or any FDA Class 3 medical devices or medical devices with a same or similar classification in a foreign jurisdiction or any devices intended for implantation in the human body. Should
+ Buyer purchase or use onsemi products for any such unintended or unauthorized application, Buyer shall indemnify and hold onsemi and its officers, employees, subsidiaries, affiliates,
+ and distributors harmless against all claims, costs, damages, and expenses, and reasonable attorney fees arising out of, directly or indirectly, any claim of personal injury or death
+ associated with such unintended or unauthorized use, even if such claim alleges that onsemi was negligent regarding the design or manufacture of the part. onsemi is an Equal
+ Opportunity/Affirmative Action Employer. This literature is subject to all applicable copyright laws and is not for resale in any manner.
+
+
+ADDITIONAL INFORMATION
+    TECHNICAL PUBLICATIONS:                                                                               ONLINE SUPPORT: www.onsemi.com/support
+    Technical Library: www.onsemi.com/design/resources/technical−documentation                            For additional information, please contact your local Sales Representative at
+    onsemi Website: www.onsemi.com                                                                        www.onsemi.com/support/sales
+
+
+
+

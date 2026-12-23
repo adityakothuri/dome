@@ -1,0 +1,192 @@
+SEEDED FAULTS, checker version V7c (scripts/pack_seed_faults_v7.py), 2 Dec 2026
+
+PART 1: faults for the checks pack_checks7.py adds or replaces, seeded into state/placement/layout_V7_D112.json; checker V7c (2 Dec 2026, pack isolation V4, underside table)
+unseeded: 36 checks, FAIL: balance, corridors, fields, flow, lanes, metal, reach, returns, shared nets, zones
+check        result   fault -> what the check then says
+-- flow V4, balance V4, isolation
+isolation    CAUGHT   SKIP THE CELL: the strip from stage 1's output FET (pack node PK_A1) re-entered as BAT_BANK copper and sent to the bank bar's lane, as the layouts before V4 had it (the cell of A1 is by-passed) -> ...BANK_A1 (BAT_BANK) is joined to PK_A1: rect 0 lies on / touches pad Q302.5 in in1; rect 0 lies on / touches pad JP302.1 in isoA1; rect 2 lies on / touches the lane 'pk' of isoA1. These nets may meet only through the diode FETs of a cell (D-026 item 2, pack_iso...
+flow         CAUGHT   SKIP THE CELL, as `flow` sees it: no pack-node bus reaches the cell of A1 any more -> ...ths; V4 buses inherit theirs); chain 'pack A1 to Starlink': no run of PK_A1 strips joins in1 and isoA1 (by the ends the layout enters, strips that touch, junctions): the bus is not drawn; bus BANKL_A1 (BAT_BANK) is entered at 7.0 A: the design current of this copper is 10.0 A (netlist `i` of PK_A1); chain 'pack A1 to S...
+balance      CAUGHT   SKIP THE CELL, as `balance` sees it -> ...pack A1: no run of PK_A1 strips joins in1 and isoA1 (by the ends the layout enters, strips that touch, junctions): the bus is not drawn; pack A1: bus BANKL_A1 (BAT_BANK) is entered at 7.0 A: the design current of this copper is 10.0 A (netlist `i` of PK_A1); p...
+isolation    CAUGHT   SKIP THE CELL, second form: the pack-node strip of A1 (still entered as PK_A1) drawn on past its cell onto the bank bar's BAT_BANK lane -> ..._BANK: rect 3 lies on / touches pad Q305.5 in isoA1; rect 3 lies on / touches the lane 'bank' of bar; rect 4 lies on / touches the lane 'bank' of bar. These nets may meet only through the diode FETs of a cell (D-026 item 2, pack_isolation_a2.md 1.1)...
+isolation    CAUGHT   SKIP THE CELL, third form: the pack-node strip of A1 ended on a junction (a via) from which a BAT_BANK strip on the bottom leaves for the bank bar -> ...SEED_BANK (BAT_BANK) is joined to PK_A1: it shares the junction J_SEED with BANK_A1 (PK_A1). These nets may meet only through the diode FETs of a cell (D-026 item 2, pack_isolation_a2.md 1.1)...
+isolation    CAUGHT   CELL REMOVED: the isolation cell of A1 taken off the board -> ...pack A1: its diode FET Q305 is not placed; pack A1: its diode FET Q306 is not placed; pack A1: its diode FET Q307 is not placed; pack A1: no charge path through the FITTED parts (J201 PV_CONN_P to J301 BATA1_P): the pack is not connected through its cell; pack A1: no d...
+flow         CAUGHT   CELL REMOVED, as `flow` sees it: with the cell gone the only parts left between PK_A1 and the bank are not-fitted links, which are no path -> ...parts of the placed pad nets: the chain cannot be followed; chain 'pack A1 to the Pi': no series path from BATA1_P to +5V_PI through the FITTED parts of the placed pad nets: the chain cannot be followed; bus BANKL_A2 (BAT_BANK) is entered at 7.0 A: the design current of this copper is 10.0 A (netlist `i` of PK_A2); pac...
+isolation    CAUGHT   CELL NOT FITTED: both discharge FETs of the A cells marked `dnp` in the module file (the fallback link JP302 beside them is not fitted either: it may not become the path) -> ...pack A1: its diode FET Q305 is marked not fitted in its module file; pack A1: its diode FET Q306 is marked not fitted in its module file; pack A2: its diode FET Q325 is marked not fitted in its module file; pack A2: its diode FET Q326 is marked not fitted in its module...
+balance      CAUGHT   CELL NOT FITTED, as `balance` sees it: the only fitted path left from PK_A1 to the bank runs backwards through its charge diode, the charger rail and a dock's cell (the older derivation would have followed the not-fitted link JP302 and said nothing) -> ...pack A1: its path to the bank node does not pass a discharge diode FET of the pack (Q305 / Q306, source on PK_A1, drain on BAT_BANK in the netlist): the pack node is joined to the bank without its cell; pack A1: its path to the bank node passes CHG_BUS: a load...
+isolation    CAUGHT   NETLIST RENAME: the net BATA1_P renamed BATAX_P in the netlist the checker reads (what happened to BATA_P on 2 Dec): the pack table must fail by name -> ...pack table: header J301 has no pin on net BATA1_P in the netlist (pack A1): the chain table is stale...
+flow         CAUGHT   CHG_BUS MISSING TO ONE PACK: the charger-rail strip CHG_BUS_A1 to the cell of pack A1 deleted -> ...e (the nearest, AON_PV, ends 19 mm short of the two boxes); chain 'PV to pack A1': no run of CHG_BUS strips joins charger and isoA1 (by the ends the layout enters, strips that touch, junctions): the bus is not drawn; bus BANK_A1 (PK_A1) is entered at 7.0 A: the design current of this copper is 10.0 A (netlist `i` of PK...
+flow         CAUGHT   CHG_BUS MISSING TO ONE PACK: the charger-rail strip CHG_BUS_P1 to the cell of dock R pack deleted -> ...e (the nearest, AON_PV, ends 19 mm short of the two boxes); chain 'PV to dock R pack': no run of CHG_BUS strips joins charger and isoP1 (by the ends the layout enters, strips that touch, junctions): the bus is not drawn; bus R_P1_PK_port1 (P1_PK) is entered at 0.0 A: the design current of this copper is 12.0 A (netlist...
+flow         CAUGHT   STARVED CHG_BUS: the charger-rail strip to the cell of A1 narrowed to 1.5 mm, still entered at 8.5 A -> ...e (the nearest, AON_PV, ends 19 mm short of the two boxes); bus CHG_BUS_A1 (CHG_BUS) is 1.50 mm wide at its narrowest: 8.5 A needs 3.8 mm (trace_widths.md, 1 oz outer, 20 C); bus BANK_A1 (PK_A1) is entered at 7.0 A: the design current of this copper is 10.0 A (netlist `i` of PK_A1); bus BANK_A1 (PK_A1) is 3.00 mm wide ...
+corridors    CAUGHT   STARVED CHG_BUS, as the older `corridors` width test sees it -> ...bus BAT_BANK_P2 is missing; required bus SL_VIN is missing; CHG_BUS_A1 rect 0 is 1.50 mm wide and carries 8.5 A: needs 3.8 mm; CHG_BUS_A1 rect 1 is 1.50 mm wide and carries 8.5 A: needs 3.8 mm; CHG_BUS_A1 rect 1 does not touch rect 0; CHG_BUS_A1: nearest CHG_BUS pad of rail is 1.2 mm from the corridor end; CHG_BUS_A1: ...
+flow         CAUGHT   STARVED CHG_BUS, second form: the charger's output strip entered at 4.0 A and drawn 2.0 mm wide (the older width test follows the entered current and passes it) -> ...e (the nearest, AON_PV, ends 19 mm short of the two boxes); bus CHG_BUS_R (CHG_BUS) is entered at 4.0 A: the design current of this copper is 8.5 A (netlist `i` of CHG_BUS); bus CHG_BUS_R (CHG_BUS) is 2.00 mm wide at its narrowest: 8.5 A needs 3.8 mm (trace_widths.md, 1 oz outer, 20 C); bus BANK_A1 (PK_A1) is entered a...
+flow         CAUGHT   STARVED CHG_BUS, second form: its width against the design current -> ...n current of this copper is 8.5 A (netlist `i` of CHG_BUS); bus CHG_BUS_R (CHG_BUS) is 2.00 mm wide at its narrowest: 8.5 A needs 3.8 mm (trace_widths.md, 1 oz outer, 20 C); bus BANK_A1 (PK_A1) is entered at 7.0 A: the design current of this copper is 10.0 A (netlist `i` of PK_A1); bus BANK_A1 (PK_A1) is 3.00 mm wide a...
+flow         CAUGHT   CHG_BUS BUDGET: the charger-rail strip to the dock R cell made about 60 mm longer by a detour (both ends kept): over the 30 mm target -> ...t: 12.0 A needs 6.1 mm (trace_widths.md, 1 oz outer, 20 C); charger rail to dock R pack (all CHG_BUS bus copper from JP101 to its charge diode) is 11.86 mohm (CHG_BUS_R 0.49 + CHG_BUS_P1 11.36), its target is 3.88 mohm (30 mm at the 3.8 mm of trace_widths.md for 8.5 A; plan target INHERITED from PACKING.md R10.1, see p...
+flow         CAUGHT   NODE + BANK BUDGET: the bank branch of A1 (BANKL_A1) made about 60 mm longer by a detour: pack node bus + bank branch together further over their one 30 mm target (the unseeded layout is already over it; caught = the printed figure grows) -> ...RITED from PACKING.md R10.1, see pack_checks7.py); pack A1: pack node bus + bank branch (PK_A1) is 3.28 mohm (BANK_A1 3.28), its target is 3.14 mohm (30 mm at the 4.7 mm of trace_widths.md for 10.0 A; plan target INHERITED from PACKING.md R10.1, see pack_checks7.py); chain 'PV to pack A1': drawn bus copper drops 114 mV...
+balance      CAUGHT   BALANCE, two A packs: the pack-node strip of A2 narrowed to 0.05 mm (A2 then takes too little, A1 over 64 %) -> ...t: 12.0 A needs 6.1 mm (trace_widths.md, 1 oz outer, 20 C); worst A-pack share with the drawn copper is 88.3 % (A1 has 190.29 mohm less copper than the other), limit 64 % (two_pack_a.md line 182); four sources: worst share of pack A1 with the drawn copper is 65.1 % (59.1 % without board copper), limit 64 % (7 A pack li...
+balance      CAUGHT   BALANCE, four sources: the pack-node strip of A2 and both dock port strips narrowed to 0.05 mm (three sources throttled; A1 then carries over 64 % with all four on the bank) -> ...opper than the other), limit 64 % (two_pack_a.md line 182); four sources: worst share of pack A1 with the drawn copper is 72.8 % (59.1 % without board copper), limit 64 % (7 A pack limit at 10.9 A: two_pack_a.md line 182; model of mixed_bank.md section 1, path corners of its tables)...
+balance      CAUGHT   BALANCE: the dock L header taken off the board (the netlist has four pack inputs) -> ...J431 is not placed: the netlist has four pack inputs and the bank shunt, the balance of the sources cannot be tested without it; pack A1: bus BANK_A1 (PK_A1) is entered at 7.0 A: the design current of this copper is 10.0 A (netlist `i` of PK_A1); pack A1: bus ...
+-- underside (CAD_SYNC exchange 75, state/placement/underside_V6.json)
+underside    CONTROL  test module (R9901 0.4 mm, C9901 0.9 mm, U9901 1.45 mm; 6 x 6 mm) under the board at Xb 14.0..20.0, Yb 44.0..50.0 (candidate 1 of 631): `underside` PASS (3 underside parts in seed_u: each 1.5 mm or lower, 5.0 mm or more from every post centre, 1.0 mm clear of the two 2.1 mm zones, outside Yb 0..3, passives only on the legs, on no bottom bus, lane or ground-return strip; bottom grou); `under` PASS (underside: seed_u 1.4 mm (5.0 mm or lower, 1 A or less, no connector, clear of the rail bands or within the height the outline fil); failing checks the same as unseeded
+underside    CAUGHT   UNDERSIDE: the IC of the test module entered 2.0 mm tall in the module file (limit 1.5) -> ...U9901 (seed_u, underside) is 2.00 mm tall in its module file, limit 1.5 mm (CAD_SYNC exchange 75)...
+underside    CAUGHT   UNDERSIDE: the test module moved so that its resistor's courtyard is 3.0 mm from the centre of post S13 (limit 5.0) -> ...R9901 (seed_u, underside) is 3.00 mm from the centre of post S13 (105.5, 29.5), limit 5.0 mm (CAD_SYNC exchange 75); U9901 (seed_u, underside) is 4.35 mm from the centre of post S13 (105.5, 29.5), limit 5.0 mm (CAD_SYNC exchange 75)...
+underside    CAUGHT   UNDERSIDE: the test module moved so that its resistor's courtyard is 4.5 mm from the centre of post S13 (limit 5.0; the older rules ask 3.5 mm for a part and 4.0 mm for the box: this one they pass) -> ...R9901 (seed_u, underside) is 4.50 mm from the centre of post S13 (105.5, 29.5), limit 5.0 mm (CAD_SYNC exchange 75)...
+posts        CAUGHT   UNDERSIDE, older rule still alive: the same module 3.0 mm from the post centre, as `posts` sees its box -> ...t S13 at (105.50, 29.50), 7 mm round, stands 0.50 mm inside the under-board box of seed_u (Xb 108.5..114.5, Yb 29.0..35.0); nearest part courtyard -0.50 mm; 0.5 mm clear of the box wanted...
+underside    CAUGHT   UNDERSIDE: the test module (it holds an IC) moved under the left leg (Xb 165, Yb -30): leg undersides take passives only -> ...side) sits on the bottom-layer bus 5V_PI_B (+5V_PI, 2.5 A); U9901 (seed_u, underside, SOT23_5) is on a leg (courtyard down to Yb -27.70): leg undersides take passives only (CAD_SYNC exchange 75); U9901 (seed_u, underside) sits on the bottom-layer bus 5V_PI_B (+5V_PI, 2.5 A)...
+underside    CAUGHT   UNDERSIDE: the test module moved to Yb 1.5 (its resistor in the Yb 0..3 strip along the lower edge) -> ...R9901 (seed_u, underside) stands in Yb 0..3 along the lower edge (its courtyard Yb 1.50..2.44): nothing may be there (CAD_SYNC exchange 75); R9901 (seed_u, underside) sits on the bottom-layer lane R_3V3_AON_conn_starlink (+3V3_AON, 0.0 A); C9901 (seed_u, under...
+underside    CAUGHT   UNDERSIDE: the test module moved onto the bottom-layer bus CHG_BUS_P1 (CHG_BUS, 8.5 A) -> ...R9901 (seed_u, underside) sits on the bottom-layer bus CHG_BUS_P1 (CHG_BUS, 8.5 A); C9901 (seed_u, underside) sits on the bottom-layer bus CHG_BUS_P1 (CHG_BUS, 8.5 A); U9901 (seed_u, underside) sits on the bottom-layer bus CHG_BUS_P1 (CHG_BUS, 8.5 A)...
+underside    CAUGHT   UNDERSIDE: the test module moved onto the bottom ground-return strip GND_BATA2 (return of BATA2) -> ...R9901 (seed_u, underside) sits on the bottom ground-return strip GND_BATA2 (return of BATA2): it cuts the return; C9901 (seed_u, underside) sits on the bottom ground-return strip GND_BATA2 (return of BATA2): it cuts the return; U9901 (seed_u, underside) sits on the bottom ground-return...
+underside    CAUGHT   UNDERSIDE: a row of 22 resistors (passives, 0.4 mm) put under the right leg from edge to edge at Yb -40: every other underside rule is met, the bottom ground fill of the leg is cut in two -> ...the underside parts cut the bottom ground fill into 7 regions of 25 mm2 or more (6 without them; courtyards taken as cut-outs, 1 mm grid of the `returns` check): 11507 mm2 round (134, 40); 7954 mm2 round (25, 39); 762 mm2 round (6, -49); 273 mm2 round (64, 108...
+underside    CAUGHT   UNDERSIDE: the test module moved so that its capacitor's courtyard is 0.5 mm from the AudioMoth strain-relief zone (1.0 needed) -> ...C9901 (seed_u, underside) is 0.50 mm from the 2.1 mm zone 'AudioMoth strain relief' (Xb 170.8..174.0, Yb 27.5..33.5), 1.0 mm margin needed (CAD_SYNC exchange 75)...
+under        CAUGHT   UNDERSIDE, older rule still alive: the control with the layout's `one_sided` flag left true -> ...one-sided option has underside boxes: seed_u...
+underside    CAUGHT   UNDERSIDE: the test module's IC marked `side: bottom` inside the module file (the checker places whole modules on one side) -> ...seed_u: its module file marks U9901 as side != top; the checker places whole modules on one side (layout `side`), so these parts would be judged on the wrong side: split the module...
+under parts  CAUGHT   UNDERSIDE, older rule still alive: the test module put directly under the charger's inductor L101 -> ...seed_u sits under the inductor L101 of charger...
+PART 1: 34 of 34 seeded faults caught
+
+PART 2 (a) layout_G2_192x112.json with the round-18 module set (out/tmp/r19/modules_R18)
+  unseeded, older checker: 33 checks, FAIL: balance, flow
+  unseeded, V7c:           35 checks, FAIL: balance, flow, isolation
+  check        older checker   V7c             fault
+  inside       CAUGHT          CAUGHT          POLYGON: button header moved into the notch between the legs (Xb 80, Yb -30)
+  inside       NOT APPLICABLE  NOT APPLICABLE  POLYGON: Pi regulator pushed 4 mm over the right leg's inner edge
+  inside       NOT APPLICABLE  NOT APPLICABLE  POLYGON: humidity sensor moved 3 mm over the band's left end
+  stretch      REPLACED        REPLACED        POLYGON: Starlink header moved to Xb 110 on the lower edge (over the Pi sockets: no plug edge there)
+  stretch      CAUGHT          CAUGHT          POLYGON: battery A2 header moved onto the foot of the left leg (no leg edge takes a plug)
+  rests        CAUGHT          CAUGHT          POLYGON: a rest moved into the notch between the legs
+  screws       CAUGHT          CAUGHT          POLYGON: first screw moved into the notch between the legs
+  reach        NOT APPLICABLE  NOT APPLICABLE  POLYGON: every screw on the left leg (Yb < 0, Xb > 140) removed
+  corridors    CAUGHT          CAUGHT          POLYGON: first rectangle of bus VBAT_SYS moved into the notch
+  modules      CAUGHT          CAUGHT          module 'switch' mirrored
+  overlap      CAUGHT          CAUGHT          button header moved onto port 2
+  screws       CAUGHT          CAUGHT          first screw moved onto the charger's FETs
+  pedestal     CAUGHT          CAUGHT          pedestal of L101 stretched over a 12 mm capacitor (C107)
+  lid blocks   CAUGHT          CAUGHT          one lid block deleted from the layout
+  lid steps    CAUGHT          CAUGHT          2.0 mm step of the first stepped block shortened by 4 mm
+  bosses       CAUGHT          CAUGHT          lid bosses 20 mm apart
+  access       NOT APPLICABLE  NOT APPLICABLE  humidity sensor moved 10 mm in from the edge
+  ground       CAUGHT          CAUGHT          star ground deleted
+  corridors    CAUGHT          CAUGHT          bus VBAT_SYS deleted
+  returns      CAUGHT          CAUGHT          ground return of VBAT_SYS deleted
+  leads        CAUGHT          CAUGHT          button header moved 60 mm right
+  leads        CAUGHT          CAUGHT          pack A2 NTC header (PROVISIONAL) moved 50 mm left of its plug
+  fields       CAUGHT          CAUGHT          the first via field deleted
+  under bus    NOT APPLICABLE  NOT APPLICABLE  port 1 bank feed moved under the charger's buck FETs
+  quiet lanes  CAUGHT          CAUGHT          quiet lane L_charger_mcu moved under the charger inductor
+  spacing      NOT APPLICABLE  NOT APPLICABLE  lane 3V3_AON moved 0.05 mm beside lane AON_BAT
+  metal        CAUGHT          CAUGHT          a rest moved 1 mm beside the PV header's PV_NEG joint
+  stretch      NOT APPLICABLE  NOT APPLICABLE  POLYGON: PV header slid 3 mm along the overhang, past its end at Xb 0
+  metal        NOT APPLICABLE  NOT APPLICABLE  TAILS: the Pi-regulator test loop TP1001 (tail not on file) moved over the right rail band (module 'pi' to Xb 5, Yb 2)
+  zones        CAUGHT          CAUGHT          ZONES: hot block 'aon' moved to 2.9 mm from hot block 'charger' (limit 3.0)
+  zones        CAUGHT          CAUGHT          ZONES: block 'shared' moved so the port ADC U465 stands 9.9 mm from the inductor L1001 (limit 10.0; another switch-node part of that block may then be
+  zones        CAUGHT          CAUGHT          ZONES: button header J1701 moved so its nearest pad stands 2.9 mm from the PV-voltage pad F201.1 (PV_CONN_P) (limit 3.0)
+  spacing      CAUGHT          CAUGHT          SPACING: a rectangle of PV_NEG put 0.10 mm beside PV_CONN_P on top (limit 0.15)
+  spacing      CAUGHT          CAUGHT          SPACING: screw H1 moved so its hole wall is 0.4 mm from the copper of L_charger_mcu (limit 0.5)
+  inside       CAUGHT          CAUGHT          G1: humidity sensor pushed 2 mm over the lower edge
+  reach        CAUGHT          CAUGHT          G1: every screw within 60 mm of the upper left corner (Xb 192, Yb 112) removed
+  access       CAUGHT          CAUGHT          G1: humidity sensor moved 10 mm up from the lower edge
+  under bus    CAUGHT          CAUGHT          G1: a rectangle of the bottom-layer bus 5V_PI_B put under the charger FET Q101
+  stretch      REPLACED        REPLACED        G1: PV header moved 3 mm in from its edge
+  flow         REPLACED        REPLACED        FLOW: bank feed of port 1 made 90 mm longer (the chains to dock R then drop more than their budget)
+  flow         REPLACED        REPLACED        FLOW: load bus to the Pi regulator made 150 mm longer at 1.0 mm (loss over the chain's budget)
+  flow         REPLACED        REPLACED        FLOW: +5V_PI strip narrowed to 5.97 mm (6.27 mm is 2.0 mohm over its 25.5 mm; 5 % past the limit)
+  flow         CAUGHT          CAUGHT          FLOW: the 5 V ground return made 8 mm longer (over 2.0 mohm back)
+  flow         CAUGHT          CAUGHT          FLOW: switch output SL_VIN deleted
+  under        CAUGHT          CAUGHT          G1: always-on block put under the board (the layout is one-sided)
+  posts        CAUGHT          CAUGHT          G1: always-on block put under the board and screw H1 moved to 0.4 mm from its box (0.5 wanted)
+  shared nets  CAUGHT          CAUGHT          G1: sense lane P1_SENSE deleted
+  channels     CAUGHT          CAUGHT          G1: a 3 mm wall of foreign copper drawn round the button header on the top, inner 2 and bottom
+  pads         CAUGHT          CAUGHT          PADS: a rectangle of the top bus VBAT_SYS laid over a pad of another net (LOAD_EN) inside the bank bar, a module the bus ends in
+  pads         CAUGHT          CAUGHT          PADS: the last rectangle of PORT1 moved 40 mm away from the dock R pin (the end touches no pad)
+  pads         CAUGHT          CAUGHT          PADS: a ground via field put 0.3 mm beside the PV-voltage strip PV_POS (0.5 needed)
+  corridors    CAUGHT          CAUGHT          THROUGH: a rectangle of the top bus VLOAD_SL drawn across the box of a battery stage, a module it does not end in (the layout's `through` list names i
+  lanes        CAUGHT          CAUGHT          LANES: a ground via field put in the middle of the bank bar's 15 A lane (review C1: G_BANK_A1_1)
+  fields       CAUGHT          CAUGHT          LANES: the same via field, as the `fields` check sees it
+  lanes        CAUGHT          CAUGHT          LANES: a rectangle of the top bus VBAT_SYS drawn across the bank bar's load-exit lane
+  lanes        CAUGHT          CAUGHT          LANES: the bank bar's lane narrowed to 6.0 mm in the module file's declaration (8.3 mm is the trace_widths.md width for 15 A)
+  lanes        CAUGHT          CAUGHT          LANES: the bank bar's lane declared for 30 A (the lane is 8.3 mm: twice the current needs more)
+  flow         CAUGHT          CAUGHT          FLOW: PV_CONN_P made 20 mm longer at its width (over its OWN plan target; its chain as a whole stays inside the pooled budget)
+  flow         CAUGHT          CAUGHT          FLOW: switch output SL_VIN made 60 mm longer (bank node to the dish header and back over 15 mohm, starlink_direct.md line 217)
+  flow         CAUGHT          CAUGHT          FLOW: the +5V_PI strip(s) narrowed to 1.0 mm (over 2.0 mohm each way with the copper inside the regulator module)
+  flow         CAUGHT          CAUGHT          FLOW: the 5 V ground return narrowed to a quarter of its width
+  flow         CAUGHT          CAUGHT (V4 name) FLOW, second pack: the second stage's bank strip BANK_A2 and every other BAT_BANK strip but the first stage's deleted (the A2 chains are FOLLOWED now:
+  balance      REPLACED        REPLACED        BALANCE: the second stage's bank strip BANK_A2 made 160 mm longer (its pack then takes too little, the other over 64 %)
+  routes       CAUGHT          CAUGHT          ROUTES: the saved routes removed from the layout file
+  routes       CAUGHT          CAUGHT          ROUTES: the saved route of AM_EN removed
+  routes       CAUGHT          CAUGHT          ROUTES: the middle third of the saved route of AM_EN removed (its ends are no longer joined)
+  channels     CAUGHT          CAUGHT          ROUTES: the saved route of AM_EN copied onto forty other nets (grid edges over their capacity)
+  routes       CAUGHT          CAUGHT          RAILS: the +3V3_AON trunk narrowed to 0.15 mm (the 0.15 mm track of round 11; 0.3 mm is the trace_widths.md figure)
+  routes       CAUGHT          CAUGHT          RAILS: the +3V3_AON branch to shared deleted (R_3V3_AON_shared)
+  fields       CAUGHT          CAUGHT          FIELDS: a second ground via field put half over G_BATA_1 (their vias cannot both be there)
+  depth        CAUGHT          CAUGHT          DEPTH: the layout checked against a copy of its outline file that limits the depth to 1 mm less than the board (outline G1 itself sets no limit)
+  under parts  CAUGHT          CAUGHT          UNDER PARTS: the humidity sensor block put under the board directly under the charger's inductor L101
+  stretch      CAUGHT          CAUGHT          STRETCH: the Starlink header's edge given a no-plug stretch (room 0, nothing allowed, like the U's 'Pi sockets: no plug') where the header stands (out
+  stretch      CAUGHT          CAUGHT          STRETCH: PV header moved 3 mm in, square to its edge (its mating face 3 mm short of the set-back connectors.md states)
+  stretch      CAUGHT          CAUGHT          STRETCH: a raised neighbour (4 x 4 mm, 5 mm high) put 5 mm in front of the PV header's face, inside its plug room (outline copy)
+  leads        CAUGHT          CAUGHT          LEADS: button header moved 45 mm along the edge it stands on (inside the board; the nearest-edge rule passed this; limit 40)
+  leads        CAUGHT          CAUGHT          LEADS: the outline's declared arrival point of the button lead removed (the test must fail, not pass vacuously)
+  flow         MISSED          MISSED          FLOW: bank feed of port 1 made about 90 mm longer by a detour (both ends kept; the chains to dock R then drop more than their budget)
+  flow         CAUGHT          CAUGHT          FLOW: load bus to the Pi regulator made about 150 mm longer by a detour (both ends kept; loss over the chain's budget)
+  counts (older checker, V7c): CAUGHT / CAUGHT: 63; CAUGHT / CAUGHT (V4 name): 1; MISSED / MISSED: 1; NOT APPLICABLE / NOT APPLICABLE: 8; REPLACED / REPLACED: 6
+  CAUGHT (V4 name): the older words "chain 'battery A2 to dock R': no corridor of BAT_BANK" name a chain V7c no longer has; V7c says "chain 'pack A2 to Starlink': no run of BAT_BANK strips joins in2 and bar"
+  caught by the older checker: 64; of these caught by V7c: 64; lost: 0
+
+PART 2 (b) layout_V7_D112.json with the module files of today
+  unseeded, older checker: 34 checks, FAIL: balance, corridors, fields, flow, lanes, metal, reach, returns, shared nets, zones
+  unseeded, V7c:           36 checks, FAIL: balance, corridors, fields, flow, lanes, metal, reach, returns, shared nets, zones
+  check        older checker   V7c             fault
+               NOT BUILT       NOT BUILT       LIST
+  inside       CAUGHT          CAUGHT          POLYGON: button header moved into the notch between the legs (Xb 80, Yb -30)
+  inside       NOT APPLICABLE  NOT APPLICABLE  POLYGON: Pi regulator pushed 4 mm over the right leg's inner edge
+  inside       NOT APPLICABLE  NOT APPLICABLE  POLYGON: humidity sensor moved 3 mm over the band's left end
+  stretch      REPLACED        REPLACED        POLYGON: Starlink header moved to Xb 110 on the lower edge (over the Pi sockets: no plug edge there)
+  stretch      CAUGHT          CAUGHT          POLYGON: battery A2 header moved onto the foot of the left leg (no leg edge takes a plug)
+  rests        CAUGHT          CAUGHT          POLYGON: a rest moved into the notch between the legs
+  screws       CAUGHT          CAUGHT          POLYGON: first screw moved into the notch between the legs
+  reach        NOT APPLICABLE  NOT APPLICABLE  POLYGON: every screw on the left leg (Yb < 0, Xb > 140) removed
+  modules      CAUGHT          CAUGHT          module 'switch' mirrored
+  overlap      CAUGHT          CAUGHT          button header moved onto port 2
+  screws       CAUGHT          CAUGHT          first screw moved onto the charger's FETs
+  pedestal     CAUGHT          CAUGHT          pedestal of L101 stretched over a 12 mm capacitor (C107)
+  lid blocks   CAUGHT          CAUGHT          one lid block deleted from the layout
+  lid steps    CAUGHT          CAUGHT          2.0 mm step of the first stepped block shortened by 4 mm
+  bosses       MISSED          MISSED          lid bosses 20 mm apart
+  access       NOT APPLICABLE  NOT APPLICABLE  humidity sensor moved 10 mm in from the edge
+  ground       CAUGHT          CAUGHT          star ground deleted
+  leads        CAUGHT          CAUGHT          button header moved 60 mm right
+  leads        CAUGHT          CAUGHT          pack A2 NTC header (PROVISIONAL) moved 50 mm left of its plug
+  fields       MISSED          MISSED          the first via field deleted
+  under bus    NOT APPLICABLE  NOT APPLICABLE  port 1 bank feed moved under the charger's buck FETs
+  quiet lanes  CAUGHT          CAUGHT          quiet lane CHG_BUS_R moved under the charger inductor
+  spacing      NOT APPLICABLE  NOT APPLICABLE  lane 3V3_AON moved 0.05 mm beside lane AON_BAT
+  metal        CAUGHT          CAUGHT          a rest moved 1 mm beside the PV header's PV_NEG joint
+  stretch      NOT APPLICABLE  NOT APPLICABLE  POLYGON: PV header slid 3 mm along the overhang, past its end at Xb 0
+  metal        NOT APPLICABLE  NOT APPLICABLE  TAILS: the Pi-regulator test loop TP1001 (tail not on file) moved over the right rail band (module 'pi' to Xb 5, Yb 2)
+  zones        CAUGHT          CAUGHT          ZONES: hot block 'charger' moved to 2.9 mm from hot block 'pi' (limit 3.0)
+  zones        CAUGHT          CAUGHT          ZONES: block 'shared' moved so the port ADC U465 stands 9.9 mm from the inductor L1001 (limit 10.0; another switch-node part of that block may then be
+  zones        CAUGHT          CAUGHT          ZONES: button header J1701 moved so its nearest pad stands 2.9 mm from the PV-voltage pad F201.1 (PV_CONN_P) (limit 3.0)
+  spacing      CAUGHT          CAUGHT          SPACING: a rectangle of CHG_BUS_R put 0.10 mm beside PV_NEG on top (limit 0.15)
+  spacing      CAUGHT          CAUGHT          SPACING: screw S1 moved so its hole wall is 0.4 mm from the copper of VLOAD_PI (limit 0.5)
+  inside       MISSED          MISSED          G1: humidity sensor pushed 2 mm over the lower edge
+  reach        MISSED          MISSED          G1: every screw within 60 mm of the upper left corner (Xb 174, Yb 112) removed
+  access       MISSED          MISSED          G1: humidity sensor moved 10 mm up from the lower edge
+  under bus    CAUGHT          CAUGHT          G1: a rectangle of the bottom-layer bus CHG_BUS_P1 put under the charger FET Q101
+  stretch      REPLACED        REPLACED        G1: PV header moved 3 mm in from its edge
+  flow         REPLACED        REPLACED        FLOW: bank feed of port 1 made 90 mm longer (the chains to dock R then drop more than their budget)
+  flow         REPLACED        REPLACED        FLOW: load bus to the Pi regulator made 150 mm longer at 1.0 mm (loss over the chain's budget)
+  flow         REPLACED        REPLACED        FLOW: +5V_PI strip narrowed to 6.49 mm (6.82 mm is 2.0 mohm over its 27.8 mm; 5 % past the limit)
+  flow         MISSED          MISSED          FLOW: the 5 V ground return made 8 mm longer (over 2.0 mohm back)
+  flow         ERROR           ERROR           FLOW: switch output SL_VIN deleted
+  under        CAUGHT          CAUGHT          G1: always-on block put under the board (the layout is one-sided)
+  posts        CAUGHT          CAUGHT          G1: always-on block put under the board and screw S1 moved to 0.4 mm from its box (0.5 wanted)
+  shared nets  CAUGHT          CAUGHT          G1: sense lane P1_SENSE deleted
+  channels     CAUGHT          CAUGHT          G1: a 3 mm wall of foreign copper drawn round the button header on the top, inner 2 and bottom
+  stretch      CAUGHT          CAUGHT          STRETCH: the Starlink header's edge given a no-plug stretch (room 0, nothing allowed, like the U's 'Pi sockets: no plug') where the header stands (out
+  stretch      CAUGHT          CAUGHT          STRETCH: PV header moved 3 mm in, square to its edge (its mating face 3 mm short of the set-back connectors.md states)
+  stretch      CAUGHT          CAUGHT          STRETCH: a raised neighbour (4 x 4 mm, 5 mm high) put 5 mm in front of the PV header's face, inside its plug room (outline copy)
+  leads        MISSED          MISSED          LEADS: button header moved 45 mm along the edge it stands on (inside the board; the nearest-edge rule passed this; limit 40)
+  leads        CAUGHT          CAUGHT          LEADS: the outline's declared arrival point of the button lead removed (the test must fail, not pass vacuously)
+  flow         MISSED          MISSED          FLOW: bank feed of port 1 made about 90 mm longer by a detour (both ends kept; the chains to dock R then drop more than their budget)
+  flow         MISSED          CAUGHT          FLOW: load bus to the Pi regulator made about 150 mm longer by a detour (both ends kept; loss over the chain's budget)
+  counts (older checker, V7c): CAUGHT / CAUGHT: 29; ERROR / ERROR: 1; MISSED / CAUGHT: 1; MISSED / MISSED: 8; NOT APPLICABLE / NOT APPLICABLE: 8; NOT BUILT / NOT BUILT: 1; REPLACED / REPLACED: 5
+  caught by the older checker: 29; of these caught by V7c: 29; lost: 0
+
+RESULT: part 1 every fault caught; part 2 no fault the older checker catches is lost

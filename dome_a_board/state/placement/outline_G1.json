@@ -1,0 +1,105 @@
+{
+ "name": "G1",
+ "status": "Round 11 (30 Nov 2026): the IDEAL one-sided rectangle, to find the size the board needs before any enclosure shape is chosen. Not an enclosure outline. The scripts read this file since round 11 (scripts/outline.py: W and D from the layout's board.w / board.h; Outline.env). See PACKING.md Round 11.",
+ "frame": "Xb 0 = right end seen from the part side, Yb 0 = lower edge, mm; width W and depth D both come from the layout (board.w, board.h)",
+ "rects": [
+  [
+   0,
+   0,
+   "W",
+   "D"
+  ]
+ ],
+ "band": [
+  0,
+  0,
+  "W",
+  "D"
+ ],
+ "rules": {
+  "one_sided": true,
+  "clear_above_mm": 15.5,
+  "plug_edges": "any edge, any stretch; room in front of every face as connectors.md asks (23.4 Mini-Fit, 20.35 Micro-Fit, 26.75 Micro-Fit 14)",
+  "screws": "anywhere on the board; 45 mm reach rule; 6.5 mm keep-out on top",
+  "below": "no keep-outs, no rail bands, no tunnel, no Pi post, no hole",
+  "leads": "ideal: a lead arrives where `lead_points` declares (round 14; was: the board edge nearest its header); the vent is at the edge nearest the humidity sensor",
+  "underside_variant": "a zone of the packer's choosing for blocks of 5 mm or lower, 1 A or less, no connector"
+ },
+ "aspect_ratios": [
+  "2:1",
+  "1.5:1",
+  "1.2:1"
+ ],
+ "step_mm": 2,
+ "scope": "reduced (no environment port, no spares) with two battery inputs and the comparator; then what full scope adds",
+ "envelope": "none",
+ "envelope_note": "none = no rail bands, no tunnel, no Pi post, no lead zone, no lower-edge stretches; a lead arrives at the board edge nearest its header; the vent is cut at the edge nearest the humidity sensor (rules.below, rules.leads)",
+ "polygon": [
+  [
+   0,
+   0
+  ],
+  [
+   "W",
+   0
+  ],
+  [
+   "W",
+   "D"
+  ],
+  [
+   0,
+   "D"
+  ]
+ ],
+ "plug_edges": [
+  {
+   "id": "lower edge",
+   "side": "S",
+   "at": 0,
+   "from": 0,
+   "to": "W",
+   "room": 30.0
+  },
+  {
+   "id": "upper edge",
+   "side": "N",
+   "at": "D",
+   "from": 0,
+   "to": "W",
+   "room": 30.0
+  },
+  {
+   "id": "right end",
+   "side": "XMIN",
+   "at": 0,
+   "from": 0,
+   "to": "D",
+   "room": 30.0
+  },
+  {
+   "id": "left end",
+   "side": "XMAX",
+   "at": "W",
+   "from": 0,
+   "to": "D",
+   "room": 30.0
+  }
+ ],
+ "plug_edges_note": "rules.plug_edges as data: every edge, its whole length; room 30 mm = free space outside the ideal board (more than the 26.75 mm the largest plug asks); no `allow` list = any connector",
+ "lead_points": {
+  "J1401": [
+   "W",
+   44.2
+  ],
+  "J1402": [
+   "W",
+   59.8
+  ],
+  "J1701": [
+   21.0,
+   0
+  ]
+ },
+ "lead_points_note": "Round 14 (seeded-fault gap c): the nearest-edge rule let a lead header moved anywhere along an edge pass, so every lead header now needs a DECLARED arrival point. G1 is ideal (the enclosure follows the board), so the points are the grommet positions the G2 arrangement chose (layout_G2_192x112.json): AudioMoth M8 and the Pi-USB cable at the left end, button on the lower edge near the right end. Declared by the board side, not by the enclosure."
+}

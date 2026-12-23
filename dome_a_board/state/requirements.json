@@ -1,0 +1,1782 @@
+[
+ {
+  "id": "PWR-001",
+  "category": "power",
+  "requirement": "Charger accepts series string up to the calculated cold Voc with margin; ACOV set above it, below TVS standoff.",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": "PARTIAL (Phase 2, intent level, 4 Dec 2026): calcs/charger_bq25756.md 4d (ACOV 52.34 to 53.52 V between the 51.64 V cold Voc and the 54 V stand-off), overnight/checks/intent_rules_d062.txt (R4 ACOV row, R29). Still owed by verify_by: schematic review, netlist diff, critic pass. passes stays false",
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-002",
+  "category": "power",
+  "requirement": "Charger configured for 4S LiFePO4; FB divider gives 14.2 to 14.4 V \u00b10.5%.",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-003",
+  "category": "power",
+  "requirement": "ICHG resistor sets an 8 A hard ceiling; RBAT_SNS = 5 m\u03a9 per datasheet.",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-004",
+  "category": "power",
+  "requirement": "Charger output lands on battery side of load disconnect.",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-005",
+  "category": "power",
+  "requirement": "System load in parallel with battery (MPPT requirement).",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-006",
+  "category": "power",
+  "requirement": "Pack NTC wired to TS pin; charge blocked < 0 \u00b0C and > 45 \u00b0C.",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-007",
+  "category": "power",
+  "requirement": "Pi 5 V rail 5.1 V \u00b12% at 0 to 5 A; ripple within Pi spec.",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-008",
+  "category": "power",
+  "requirement": "Starlink rail 30 V at \u2265 2.2 A from a 10.5 V bus.",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-009",
+  "category": "power",
+  "requirement": "Starlink boost input switched by high-side switch, EN default low.",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-010",
+  "category": "power",
+  "requirement": "Always-on 3.3 V IQ budget: whole board idle with Pi off < 1 mA.",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-011",
+  "category": "power",
+  "requirement": "MCU powered from battery OR solar (diode-OR).",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PRT-001",
+  "category": "protection",
+  "requirement": "PV TVS standoff/clamp calc saved and within charger abs max.",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": "PARTIAL (Phase 2): calcs/pv_input.md 2, calcs/pv_surge_board.md, calcs/pv_common_mode.md (D201 / D204 / D205 / D206), intent_rules_d062.txt R29. NOT within the charger abs max at full TVS rating (87.1 V > 85 V at 57.5 A: PLAN exception 19). Owed: critic pass, schematic review. passes stays false",
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PRT-002",
+  "category": "protection",
+  "requirement": "PV reverse-polarity and night backfeed blocked.",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": "PARTIAL (Phase 2): calcs/pv_input.md 3 (Q201 reverse polarity), 4 (night back-feed), calcs/pv_common_mode.md 3 (D205 / D206 with a reversed string: no loop), calcs/charge_ovp_barrier.md (second ideal-diode stage). Back-feed rests on an inference: bench measurement owed. passes stays false",
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PRT-003",
+  "category": "protection",
+  "requirement": "Battery port fuse 15 A; TVS on battery bus.",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PRT-004",
+  "category": "protection",
+  "requirement": "Each B port current-limited and reverse-protected; contacts dead when unmated.",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PRT-005",
+  "category": "protection",
+  "requirement": "Short on Starlink, spare or USB output does not brown out the MCU.",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PRT-006",
+  "category": "protection",
+  "requirement": "eFuse blocks backfeed from Pi USB-C into the 5 V rail.",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MCU-001",
+  "category": "mcu",
+  "requirement": "RP2350 minimal design per Raspberry Pi hardware guide (cite).",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MCU-002",
+  "category": "mcu",
+  "requirement": "SWD pads and BOOTSEL accessible; USB-C flashing works.",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MCU-003",
+  "category": "mcu",
+  "requirement": "RTC on I2C with CR2032 backup.",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MCU-004",
+  "category": "mcu",
+  "requirement": "GPIOs: Pi heartbeat in, Pi shutdown request out, every EN out, every port voltage ADC in, button in, LED out, charger INT/STAT in, INA228 alert in.",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MCU-005",
+  "category": "mcu",
+  "requirement": "Watchdog path can power-cycle the Pi.",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "SNS-001",
+  "category": "sensing",
+  "requirement": "INA228 measures net battery current with Kelvin shunt connections.",
+  "verify_by": "schematic review + datasheet page + I2C address table script",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "SNS-002",
+  "category": "sensing",
+  "requirement": "SHT40 thermally isolated per Sensirion design guide.",
+  "verify_by": "schematic review + datasheet page + I2C address table script",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "SNS-003",
+  "category": "sensing",
+  "requirement": "Env sensor port has switched 3.3 V and Qwiic pinout.",
+  "verify_by": "schematic review + datasheet page + I2C address table script",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "SNS-004",
+  "category": "sensing",
+  "requirement": "I2C address table: no collisions across BQ25756, INA228, RV-3028, SHT40, BME688, SHTC3, HAT EEPROM bus.",
+  "verify_by": "schematic review + datasheet page + I2C address table script",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MEC-001",
+  "category": "mechanical",
+  "requirement": "Board outline fits inside `refs/pcb_envelope` with \u2265 1 mm clearance to the shell everywhere, checked by script against the envelope DXF/STEP.",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MEC-001b",
+  "category": "mechanical",
+  "requirement": "Side-carrier outline approved at Gate 1 (plan view + side section inside the envelope).",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MEC-001c",
+  "category": "mechanical",
+  "requirement": "Pi harness \u2264 100 mm, keyed, latching at the board end, retained at the Pi end; voltage at the Pi header \u2265 5.0 V at 5 A (calc in calcs/).",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "INT-001",
+  "category": "connector",
+  "requirement": "No Wagos, screw-terminal splices, butt splices, inline fuse holders or soldered pigtails anywhere in Dome A. All wiring is crimped, keyed, latching connectors.",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "INT-002",
+  "category": "connector",
+  "requirement": "Battery bus, star ground, shunt and fusing are on the PCB; every amp in or out passes through the INA228 shunt.",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "INT-003",
+  "category": "connector",
+  "requirement": "Every power circuit's terminal current \u2264 80% of the manufacturer's derated rating for its wire gauge at 45 \u00b0C (table in calcs/).",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "INT-004",
+  "category": "connector",
+  "requirement": "No two harnesses can be plugged into the wrong socket (different pin count or key, checked by a table in calcs/).",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "INT-005",
+  "category": "connector",
+  "requirement": "One field-replaceable fuse on the main battery path; all other protection electronic.",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "INT-006",
+  "category": "connector",
+  "requirement": "Env sensor reaches the outside through an M8 4-pin IP67 bulkhead; AudioMoth through an IP67 USB bulkhead; button is an IP67 panel part.",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "INT-007",
+  "category": "connector",
+  "requirement": "`out/HARNESS.md` complete: every harness with connector and terminal part numbers, gauge, colour, length, pinout, rating, routing and strain relief, plus the crimp tools list.",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "INT-008",
+  "category": "connector",
+  "requirement": "Pi EEPROM/HAT+ config allows 5 A (`PSU_MAX_CURRENT=5000` or HAT+ declaration), documented in BRINGUP.md.",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MEC-002",
+  "category": "mechanical",
+  "requirement": "Top power-stage height \u2264 5 mm; connector heights listed.",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MEC-003",
+  "category": "mechanical",
+  "requirement": "Every connector at the edge position given to the CAD agent.",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "MEC-004",
+  "category": "mechanical",
+  "requirement": "STEP and board_for_cad.json exported and consistent.",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "THM-001",
+  "category": "thermal",
+  "requirement": "Worst-case temp rise per hot part computed at 45 \u00b0C ambient in a sealed box.",
+  "verify_by": "calc in state/calcs/thermal + layout render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "THM-002",
+  "category": "thermal",
+  "requirement": "Thermal vias per datasheet under every exposed pad.",
+  "verify_by": "calc in state/calcs/thermal + layout render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "DFM-001",
+  "category": "dfm",
+  "requirement": "Every BOM line LCSC-numbered and in stock.",
+  "verify_by": "fab_export result + BOM stock script + kicad-cli DRC",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "DFM-002",
+  "category": "dfm",
+  "requirement": "fab_export succeeds with no blocks.",
+  "verify_by": "fab_export result + BOM stock script + kicad-cli DRC",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "DFM-003",
+  "category": "dfm",
+  "requirement": "Silkscreen: polarity on every polarized part/connector; board name + rev.",
+  "verify_by": "fab_export result + BOM stock script + kicad-cli DRC",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "FWH-001",
+  "category": "firmware-hook",
+  "requirement": "Charger EN_TERM can be cleared over I2C (MCU-managed termination).",
+  "verify_by": "schematic review of the MCU net + datasheet register/pin page",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "FWH-002",
+  "category": "firmware-hook",
+  "requirement": "Charge current writable per number of connected packs.",
+  "verify_by": "schematic review of the MCU net + datasheet register/pin page",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "FWH-003",
+  "category": "firmware-hook",
+  "requirement": "Every load EN reachable by MCU; every EN has hardware default OFF.",
+  "verify_by": "schematic review of the MCU net + datasheet register/pin page",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-001",
+  "category": "reliability",
+  "requirement": "Every part rated -40 to +85 \u00b0C or better (BOM column proves it).",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-002",
+  "category": "reliability",
+  "requirement": "Voltage and current derating per 16.1 met for every part (derating table in calcs/).",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-003",
+  "category": "reliability",
+  "requirement": "No wet electrolytic capacitors on the board.",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-004",
+  "category": "reliability",
+  "requirement": "Anti-sulfur resistors in all sense/feedback/divider paths (or logged reason why not).",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-005",
+  "category": "reliability",
+  "requirement": "ESD/TVS protection on every line that leaves the enclosure.",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-006",
+  "category": "reliability",
+  "requirement": "Every power block isolatable by a 0 \u03a9 link or solder jumper.",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-007",
+  "category": "reliability",
+  "requirement": "Solar charger fallback (external charger landing pads + disable jumper) present and tested in bring-up doc.",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-008",
+  "category": "reliability",
+  "requirement": "Starlink boost bypass option present.",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-009",
+  "category": "reliability",
+  "requirement": "Force-on jumper runs the station without MCU firmware.",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-010",
+  "category": "reliability",
+  "requirement": "Every hot part junction \u2265 20 \u00b0C below max at 45 \u00b0C ambient, full load.",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-011",
+  "category": "reliability",
+  "requirement": "Every LCSC part has \u2265 500 units in stock at order time.",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "REL-012",
+  "category": "reliability",
+  "requirement": "Test point on every rail, EN, I2C bus and sense line; pads \u2265 1.0 mm.",
+  "verify_by": "derating table script + BOM columns + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "SHO-001",
+  "category": "showcase",
+  "requirement": "Purple mask + ENIG ordered (or logged fallback colour with reason).",
+  "verify_by": "files in out/showcase + silkscreen render",
+  "severity": "LOW",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "SHO-002",
+  "category": "showcase",
+  "requirement": "Block labels, wordmark, revision and serial box on silkscreen; no silk on pads.",
+  "verify_by": "files in out/showcase + silkscreen render",
+  "severity": "LOW",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "SHO-003",
+  "category": "showcase",
+  "requirement": "Rail LEDs present and MCU-switchable (or jumper-disabled) for zero field power.",
+  "verify_by": "files in out/showcase + silkscreen render",
+  "severity": "LOW",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "SHO-004",
+  "category": "showcase",
+  "requirement": "out/showcase/ complete: renders, layer renders, schematic PDF, block diagram, DESIGN_RATIONALE.md, VERIFICATION_SUMMARY.md, live-demo script.",
+  "verify_by": "files in out/showcase + silkscreen render",
+  "severity": "LOW",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "SHO-005",
+  "category": "showcase",
+  "requirement": "Adi's teach-back answers recorded at every gate.",
+  "verify_by": "files in out/showcase + silkscreen render",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "RDB-001",
+  "category": "readability",
+  "requirement": "Sheet 1 block diagram and sheet 2 power tree exist and match the design.",
+  "verify_by": "style checker script output + cold-read subagent report",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "RDB-002",
+  "category": "readability",
+  "requirement": "Every sheet passes the style checker with zero violations (or each waived in DECISIONS.md with reason).",
+  "verify_by": "style checker script output + cold-read subagent report",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "RDB-003",
+  "category": "readability",
+  "requirement": "Every sheet passes the cold-read comprehension test with all answers correct.",
+  "verify_by": "style checker script output + cold-read subagent report",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "RDB-004",
+  "category": "readability",
+  "requirement": "Every IC drawn like its datasheet reference schematic, with notes and equations on the sheet.",
+  "verify_by": "style checker script output + cold-read subagent report",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PLC-001",
+  "category": "placement",
+  "requirement": "Floorplan approved at Gate 1 before any placement.",
+  "verify_by": "placement metric scripts + floorplan overlay render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PLC-002",
+  "category": "placement",
+  "requirement": "Every part inside its block region; every connector on its zoned edge.",
+  "verify_by": "placement metric scripts + floorplan overlay render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PLC-003",
+  "category": "placement",
+  "requirement": "Every decoupling cap \u2264 2 mm from its pin; hot loops \u2264 1.2 \u00d7 EVM.",
+  "verify_by": "placement metric scripts + floorplan overlay render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PLC-004",
+  "category": "placement",
+  "requirement": "No autoplacement used; placement_plan.json has a reason for every part.",
+  "verify_by": "placement metric scripts + floorplan overlay render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PLC-005",
+  "category": "placement",
+  "requirement": "Layer-count justification approved.",
+  "verify_by": "placement metric scripts + floorplan overlay render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "AUD-001",
+  "category": "audit",
+  "requirement": "Pin-by-pin audit 100% of pins, done by a non-author subagent.",
+  "verify_by": "report file in state/audits or state/CRITIC",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "AUD-002",
+  "category": "audit",
+  "requirement": "Footprint audit 100% of parts against package drawings.",
+  "verify_by": "report file in state/audits or state/CRITIC",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "AUD-003",
+  "category": "audit",
+  "requirement": "N-version re-derivation of the 3 highest-risk blocks, all differences resolved.",
+  "verify_by": "report file in state/audits or state/CRITIC",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "AUD-004",
+  "category": "audit",
+  "requirement": "Seeded-fault test: all 10 injected faults caught.",
+  "verify_by": "report file in state/audits or state/CRITIC",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "AUD-005",
+  "category": "audit",
+  "requirement": "All 6 review personas' CRITICAL/HIGH findings closed.",
+  "verify_by": "report file in state/audits or state/CRITIC",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "AUD-006",
+  "category": "audit",
+  "requirement": "Human hardware engineer sign-off at Gate 2 and Gate 3.",
+  "verify_by": "report file in state/audits or state/CRITIC",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "SCH-001",
+  "category": "schedule",
+  "requirement": "Order placed with JLCPCB by Dec 8 (or human informed of slip with new date by Dec 5).",
+  "verify_by": "dated entry in state/PROGRESS.md / DECISIONS.md",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "section 9 seed"
+ },
+ {
+  "id": "PWR-012",
+  "category": "power",
+  "requirement": "Always-on 3.3 V regulator input never exceeds 80% of its voltage rating from either diode-OR source, including the solar leg at cold string Voc plus TVS clamp",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-013",
+  "category": "power",
+  "requirement": "Charger ACUV divider set so charging starts only at a useful PV voltage; value from a saved calc",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": "PARTIAL (Phase 2, 4 Dec 2026): calcs/charger_bq25756.md 4d (ACUV 8.10 to 8.21 V, floor 8.86 to 9.07 V: one shaded panel at 80 m still charges, D-064), intent_rules_d062.txt R4 floor row. Owed: schematic review, netlist diff. passes stays false",
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-014",
+  "category": "power",
+  "requirement": "Charger input current limit (ILIM) set from panel Imp and the 10 A PV fuse; calc saved",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": "PARTIAL (Phase 2): calcs/charger_bq25756.md section 3 (ILIM 6.62 to 7.32 A above the 6 A Isc, under 8 A), intent_rules_d062.txt R4 ILIM row. Owed: schematic review, netlist diff. passes stays false",
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-015",
+  "category": "power",
+  "requirement": "Charger inductor saturation current >= 1.25 x worst-case peak inductor current; calc saved",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": "PARTIAL (Phase 2): calcs/charger_bq25756.md section 6 (L101 13.1 A needed at 1.25 x the 8 A capability against 15.5 A Isat). Owed: schematic review, netlist diff. passes stays false",
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-016",
+  "category": "power",
+  "requirement": "Charger power FETs VDS rating >= 1.25 x (cold string Voc + TVS clamp) on the PV side and >= 1.25 x max battery voltage on the battery side",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": "FAILS as worded (Phase 2): calcs/pv_input.md 2: 1.25 x (52 + 87.1) V = 174 V; the FETs are 100 V and the charger itself stops at 85 V; requirement conflict for the owner (PLAN exceptions). passes false",
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-017",
+  "category": "power",
+  "requirement": "Hardware allows charge to 14.2 to 14.4 V then hold at about 13.5 V (register or pin path cited)",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-018",
+  "category": "power",
+  "requirement": "Pi buck feedback divider calc saved; setpoint may be raised for harness drop only within the Pi 5 input limits (cited)",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-019",
+  "category": "power",
+  "requirement": "Boost inductor saturation current >= 1.25 x peak inductor current at 10.5 V in, 30 V 2.2 A out; calc saved",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-020",
+  "category": "power",
+  "requirement": "30 V rail ceramic capacitors used at <= 50% of rated voltage after DC-bias derating",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-021",
+  "category": "power",
+  "requirement": "With the Starlink switch off, the Starlink connector sits at 0 V (no battery pass-through via the boost diode path)",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-022",
+  "category": "power",
+  "requirement": "Load disconnect blocks current in both directions when off and is controlled by the MCU with hardware default OFF",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-023",
+  "category": "power",
+  "requirement": "Load disconnect FET pair carries worst-case load current at <= 80% of rating at 45 C; conduction loss calc saved",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-024",
+  "category": "power",
+  "requirement": "All battery-side copper, fuse holder and connectors rated for 15 A continuous with derating",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-025",
+  "category": "power",
+  "requirement": "Two spare 12 V outputs, each switched, current-sensed to an MCU-readable channel, default OFF",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-026",
+  "category": "power",
+  "requirement": "AudioMoth USB VBUS switched by a USB power switch with resistor-set current limit (calc saved), default OFF",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-027",
+  "category": "power",
+  "requirement": "Env sensor port 3.3 V switched by a load switch, default OFF",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-028",
+  "category": "power",
+  "requirement": "Each B port has port-side voltage sense with resolution good enough to confirm the pack is within 0.2 V of the bus before closing; calc saved",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-029",
+  "category": "power",
+  "requirement": "B-port switch reverse-current behaviour (port higher than bus) is documented from the datasheet and handled in hardware",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-030",
+  "category": "power",
+  "requirement": "Charger can charge the battery with the load disconnect open",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-031",
+  "category": "power",
+  "requirement": "Worst-case analysis saved for every rail: min/max input, min/max load, -10 C and 60 C board temperature",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-032",
+  "category": "power",
+  "requirement": "Charger, boost and buck component values cross-checked against the TI design calculator or datasheet design procedure; comparison saved",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-033",
+  "category": "power",
+  "requirement": "Starlink input high-side switch carries boost input current at 10.5 V bus at <= 80% of its rating",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-034",
+  "category": "power",
+  "requirement": "RP2350 core supply implemented exactly as the hardware design guide reference (cited)",
+  "verify_by": "schematic review + datasheet page in state/datasheets + calc in state/calcs + netlist diff",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-007",
+  "category": "protection",
+  "requirement": "PV fuse rated 10 A with DC voltage rating >= cold string Voc",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": "PARTIAL (Phase 2): calcs/f201_justification.md (0451010.MRL 10 A, 125 V DC against the 51.64 V cold Voc; littelfuse_451_453.txt lines 125 to 127), intent_rules_d062.txt R19. Owed: critic pass, schematic review. passes stays false",
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-008",
+  "category": "protection",
+  "requirement": "Battery-bus TVS standoff above 14.6 V and clamp voltage below the abs max of every IC on the bus; calc saved",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-009",
+  "category": "protection",
+  "requirement": "Reverse-connected battery at port A does not damage the board; path analysed and saved",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-010",
+  "category": "protection",
+  "requirement": "ESD protection on the env sensor I2C lines and its switched 3.3 V",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-011",
+  "category": "protection",
+  "requirement": "Low-capacitance ESD protection on AudioMoth USB D+/D- and VBUS",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-012",
+  "category": "protection",
+  "requirement": "ESD protection on the button and LED lines",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-013",
+  "category": "protection",
+  "requirement": "ESD protection on B-port sense lines",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-014",
+  "category": "protection",
+  "requirement": "No Pi GPIO sees more than 3.3 V, and no board signal back-powers the Pi through a GPIO when the Pi 5 V rail is off",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-015",
+  "category": "protection",
+  "requirement": "A short on any B port is current-limited by its switch without blowing the main battery fuse",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-016",
+  "category": "protection",
+  "requirement": "PV nets keep >= 0.5 mm clearance and meet IPC-2221 creepage for 60 V coated",
+  "verify_by": "DRC net-class rule + kicad-cli DRC report",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PRT-017",
+  "category": "protection",
+  "requirement": "Spare outputs survive a short circuit and an inductive load turn-off",
+  "verify_by": "schematic review + rating calc in state/calcs + critic pass",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MCU-006",
+  "category": "mcu",
+  "requirement": "QSPI flash wired per the RP2350 hardware design guide (cited), with the BOOTSEL circuit",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MCU-007",
+  "category": "mcu",
+  "requirement": "12 MHz crystal circuit and load capacitors per the hardware design guide; load-cap calc saved",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MCU-008",
+  "category": "mcu",
+  "requirement": "With a blank or absent MCU every load stays OFF (pull-down on every EN net) unless the force-on jumper is fitted",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MCU-009",
+  "category": "mcu",
+  "requirement": "Enough ADC channels exist for every port voltage and current-sense signal (MCU ADC count from datasheet, or an added mux/ADC); channel map saved",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MCU-010",
+  "category": "mcu",
+  "requirement": "Service USB-C wired for device mode with CC resistors and ESD protection",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MCU-011",
+  "category": "mcu",
+  "requirement": "I2C topology defined: which bus the MCU masters, how the Pi reaches devices, no multi-master conflict; documented in the I2C table",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MCU-012",
+  "category": "mcu",
+  "requirement": "RUN (reset) accessible on a pad or button",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MCU-013",
+  "category": "mcu",
+  "requirement": "MCU reaches every block EN and sense line so self-test firmware can exercise each block",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MCU-014",
+  "category": "mcu",
+  "requirement": "GPIO map saved; no pin double-booked; pin functions checked against the RP2350 datasheet function table",
+  "verify_by": "schematic review against RP2350 hardware design guide pages + GPIO map",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "SNS-005",
+  "category": "sensing",
+  "requirement": "INA228 shunt dissipation at 15 A is <= 50% of its power rating; calc saved",
+  "verify_by": "schematic review + datasheet page + I2C address table script",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "SNS-006",
+  "category": "sensing",
+  "requirement": "INA228 ALERT routed to the MCU; address strap documented",
+  "verify_by": "schematic review + datasheet page + I2C address table script",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "SNS-007",
+  "category": "sensing",
+  "requirement": "Pack NTC path defined end to end: which pack, which connector pins, harness wire; documented in HARNESS.md",
+  "verify_by": "schematic review + datasheet page + I2C address table script",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "SNS-008",
+  "category": "sensing",
+  "requirement": "PV voltage and charge current readable by the MCU (charger ADC registers or a divider)",
+  "verify_by": "schematic review + datasheet page + I2C address table script",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "SNS-009",
+  "category": "sensing",
+  "requirement": "Starlink and spare switch current-sense outputs readable by the MCU",
+  "verify_by": "schematic review + datasheet page + I2C address table script",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-001",
+  "category": "connector",
+  "requirement": "Battery A connector is a Mini-Fit Jr 4-pin with 2 circuits per polarity",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-002",
+  "category": "connector",
+  "requirement": "B-port board connectors per the approved port count, each behind its own high-side switch",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-003",
+  "category": "connector",
+  "requirement": "PV connector is keyed so it cannot accept a battery, Starlink or spare plug",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-004",
+  "category": "connector",
+  "requirement": "Starlink connector differs in pin count or key from the PV connector",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-005",
+  "category": "connector",
+  "requirement": "Two spare 12 V connectors present",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-006",
+  "category": "connector",
+  "requirement": "Pi harness board connector carries 5.1 V on 2 circuits, GND on >= 3, SDA, SCL, ID_SD, ID_SC, heartbeat, shutdown request and power button",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-007",
+  "category": "connector",
+  "requirement": "Env sensor JST GH 4-pin in Qwiic pin order",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-008",
+  "category": "connector",
+  "requirement": "Button + LED JST GH 4-pin connector present",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-009",
+  "category": "connector",
+  "requirement": "USB-A receptacle (switched power) plus JST GH 4-pin USB data input present",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-010",
+  "category": "connector",
+  "requirement": "Each mating pair uses one plating (gold or tin), never mixed",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-011",
+  "category": "connector",
+  "requirement": "No unlatched or friction-fit connector on anything leaving the board except the Pi-end 2x20 housing, which has a retention method",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-012",
+  "category": "connector",
+  "requirement": "CR2032 holder with a retention clip",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-013",
+  "category": "connector",
+  "requirement": "Any through-hole housing JLCPCB cannot assemble is logged in DECISIONS.md with a hand-fit plan",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "CON-014",
+  "category": "connector",
+  "requirement": "Field-replaceable mini blade fuse holder directly behind the battery connector",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "HAT-001",
+  "category": "connector",
+  "requirement": "HAT+ ID EEPROM on ID_SD/ID_SC with pull-ups and write protection per the HAT+ spec (cited)",
+  "verify_by": "connector table in state/calcs + out/HARNESS.md + schematic review",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MEC-005",
+  "category": "mechanical",
+  "requirement": "Mounting holes sit on the enclosure bosses from bosses.json (M2.5 or M3, plated)",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MEC-006",
+  "category": "mechanical",
+  "requirement": "Outline corners rounded >= 1 mm; one straight edge or breakaway rails for assembly",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MEC-007",
+  "category": "mechanical",
+  "requirement": "No connector faces a wall closer than its plug length plus the wire minimum bend radius",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MEC-008",
+  "category": "mechanical",
+  "requirement": "Every part taller than 5 mm listed with its position",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MEC-009",
+  "category": "mechanical",
+  "requirement": "Provisions for a Rev B CM5 board recorded in DECISIONS.md",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "LOW",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MEC-010",
+  "category": "mechanical",
+  "requirement": "No part of the board or its parts sits over the battery",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MEC-011",
+  "category": "mechanical",
+  "requirement": "Conformal-coat keep-outs drawn on a user layer over connectors, test points, SHT40, CR2032 holder and USB-C",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "MEC-012",
+  "category": "mechanical",
+  "requirement": "Heat-path area marked on a fab layer and passed to the CAD agent",
+  "verify_by": "script check against refs/pcb_envelope + out/board_for_cad.json + render",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "THM-003",
+  "category": "thermal",
+  "requirement": "Charger stage, boost and buck are spread apart and away from the SHT40, RTC crystal and MCU",
+  "verify_by": "calc in state/calcs/thermal + layout render",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "THM-004",
+  "category": "thermal",
+  "requirement": "No hot part sits where it would heat the Pi SoC region",
+  "verify_by": "calc in state/calcs/thermal + layout render",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DFM-004",
+  "category": "dfm",
+  "requirement": "Stack-up Signal / GND / Power / Signal with 2 oz outer copper confirmed as a JLCPCB option, with cost",
+  "verify_by": "fab_export result + BOM stock script + kicad-cli DRC",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DFM-005",
+  "category": "dfm",
+  "requirement": "ENIG finish specified",
+  "verify_by": "fab_export result + BOM stock script + kicad-cli DRC",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DFM-006",
+  "category": "dfm",
+  "requirement": "Board rules per section 5.6: signal track/space >= 0.15 mm, default via 0.3/0.6 mm, copper to edge >= 0.5 mm",
+  "verify_by": "kicad-cli DRC with the custom rules file",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DFM-007",
+  "category": "dfm",
+  "requirement": "No via in pad unless filled and capped by the fab and costed",
+  "verify_by": "fab_export result + BOM stock script + kicad-cli DRC",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DFM-008",
+  "category": "dfm",
+  "requirement": "Fiducials present if JLCPCB assembly needs them",
+  "verify_by": "fab_export result + BOM stock script + kicad-cli DRC",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DFM-009",
+  "category": "dfm",
+  "requirement": "Gerber viewer render matches the KiCad render layer by layer",
+  "verify_by": "fab_export result + BOM stock script + kicad-cli DRC",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DFM-010",
+  "category": "dfm",
+  "requirement": "No silkscreen on pads; refdes readable from one direction",
+  "verify_by": "fab_export result + BOM stock script + kicad-cli DRC",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DFM-011",
+  "category": "dfm",
+  "requirement": "Every BOM line in stock at 5 assemblies + 20% on the day of the Gate 3 check",
+  "verify_by": "fab_export result + BOM stock script + kicad-cli DRC",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "FWH-004",
+  "category": "firmware-hook",
+  "requirement": "Pi shutdown-request output and Pi heartbeat input wired between the MCU and the Pi harness",
+  "verify_by": "schematic review of the MCU net + datasheet register/pin page",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "FWH-005",
+  "category": "firmware-hook",
+  "requirement": "Pi 5 V enable controllable by the MCU (buck EN or eFuse EN), default OFF",
+  "verify_by": "schematic review of the MCU net + datasheet register/pin page",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "FWH-006",
+  "category": "firmware-hook",
+  "requirement": "RTC interrupt wired to the MCU so a schedule can wake it",
+  "verify_by": "schematic review of the MCU net + datasheet register/pin page",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "FWH-007",
+  "category": "firmware-hook",
+  "requirement": "Charger enable/disable controllable by the MCU and by the fallback jumper",
+  "verify_by": "schematic review of the MCU net + datasheet register/pin page",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "FWH-008",
+  "category": "firmware-hook",
+  "requirement": "Rail LEDs can be switched off by the MCU or one solder jumper",
+  "verify_by": "schematic review of the MCU net + datasheet register/pin page",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DOC-001",
+  "category": "documentation",
+  "requirement": "out/BRINGUP.md: block-by-block power-on, expected voltage and current at every test point, failure actions",
+  "verify_by": "file exists in out/ and is reviewed by critic",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DOC-002",
+  "category": "documentation",
+  "requirement": "out/ACCEPTANCE_TEST.md: pass/fail checklist per board",
+  "verify_by": "file exists in out/ and is reviewed by critic",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DOC-003",
+  "category": "documentation",
+  "requirement": "out/FIELD_SERVICE.md: board swap, LED codes, fuse checks, labelled renders",
+  "verify_by": "file exists in out/ and is reviewed by critic",
+  "severity": "MEDIUM",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DOC-004",
+  "category": "documentation",
+  "requirement": "Serial number box on silkscreen and a serial field in the HAT EEPROM",
+  "verify_by": "file exists in out/ and is reviewed by critic",
+  "severity": "LOW",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "DOC-005",
+  "category": "documentation",
+  "requirement": "out/review/ package complete for the human hardware engineer (section 20.8)",
+  "verify_by": "file exists in out/ and is reviewed by critic",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "expansion, iteration 1"
+ },
+ {
+  "id": "PWR-035",
+  "category": "power",
+  "requirement": "No battery pack can charge another pack: with any combination of packs fitted, at any state of charge, with the MCU blank or running, no current flows from one pack into another (hardware guarantee, not firmware).",
+  "verify_by": "pack-to-pack path search on the netlist (every path listed as nodes) + bench: two packs at a known voltage difference, current into the lower pack measured at each position, MCU held in reset; pass = below the FET leakage figure in the calc",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "DECISIONS D-024, D-026 item 2 (Adi, 1 Dec 2026)"
+ },
+ {
+  "id": "PWR-036",
+  "category": "power",
+  "requirement": "Every pack can still be charged from the BQ25756 and can supply the loads while PWR-035 holds, including recovery of a pack from its protection cut-off.",
+  "verify_by": "calc state/calcs/pack_isolation_a2.md + bench on a BQ25756EVM (procedure section 5.3): charger starts and regulates on a rail with no battery; a cut-off pack recovers",
+  "severity": "CRITICAL",
+  "passes": false,
+  "evidence": null,
+  "source": "DECISIONS D-024, D-026; critic 2026-12-02 pack isolation a2 H3, H4"
+ },
+ {
+  "id": "PRT-018",
+  "category": "protection",
+  "requirement": "A negative-going surge on the PV input in daylight does not take any BQ25756 pin outside its absolute limits, up to the surge level the owner sets for the PV lead.",
+  "verify_by": "calc state/calcs/pv_negative_surge.md + bench shot (capacitor bank reversed into the running input), PV_POS at the VAC pin never below -0.3 V",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "critic 2026-12-01 M5; critic 2026-12-02 H4"
+ },
+ {
+  "id": "PRT-019",
+  "category": "protection",
+  "requirement": "A dead short at the far end of the Starlink lead does not take any LM74910 pin outside its absolute limits.",
+  "verify_by": "calc state/calcs/starlink_kick.md + bench test B4 (ten shots at room temperature, ten near 0 C), OUT never below -1 V, sense pins inside +/-0.3 V",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "critic 2026-12-02 H2"
+ },
+ {
+  "id": "PRT-020",
+  "category": "protection",
+  "requirement": "Every electronic breaker's maximum trip level, added to the other loads on the same fuse, stays inside that fuse's hot rating, and inside the full rating of every connector contact and wire it feeds.",
+  "verify_by": "table in calcs: breaker max + other bus loads against each fuse (hot) and each contact; script-checked",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "critic 2026-12-02 C1 (B12), H1 (round 2)"
+ },
+ {
+  "id": "AUD-007",
+  "category": "dfm",
+  "requirement": "The stored intent netlist is the one the block files build, and the schematic netlist matches it pin for pin including fitted / not-fitted state and value.",
+  "verify_by": "scripts/intent_check.py --check PASS + scripts/netlist_diff.py exit 0 on the kicad-cli netlist",
+  "severity": "HIGH",
+  "passes": false,
+  "evidence": null,
+  "source": "critic 2026-12-02 rule checks H3; fallbacks review H3"
+ }
+]

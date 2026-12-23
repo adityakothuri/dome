@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Seeded faults for checker V10 (round 29, 4 Dec 2026). A fault counts as CAUGHT when the named check FAILS with a line that holds every expected
+text and the unseeded run of that check does not hold it (the rule of the older seed scripts). Faults are made in memory only: a temporary copy of
+the layout, an in-memory edit of the netlist (pack_checks9._EXTRA_NL) or of a module (a copy of the loaded module table). No file of the checker,
+the netlist, the modules or the layout is written.
+
+  .venv/bin/python scripts/pack_seed_faults_v10.py state/placement/layout_V17_D88.25.json > out/V17_seeded_faults.txt
+
+Kept from V8 / V9 (same faults, re-targeted where the V17 layout names differ):
+  F1 TS lane deleted · F2 5V_AM lane deleted · F3 / F4 / F5 the netlist holds U701 / U402 / J1801 again
+  N1 dock R charge path one FET (Q408 removed, Q405 drain on P1_PK) · N2 dock R EN pull-down R429 removed · N3 stack-up 1 oz / 0.5 oz
+  N4 2 mm plane slot under BAT_BANK_P1 · N5 Pi buck GND field removed · N6 charger low-side GND field G_Q102 removed (V9's G_Q201 does not exist on V17: re-targeted) · N7 signal lane TS on the plane layer
+The placement audit's cases (state/CRITIC/2026-12-04_overnight_5_placement.md H1, C1, M3, M4) and the V10 additions:
+  S1 R501 deleted from the bank bar module         S5 bank-bar ceramic C507 deleted (C503 of the audit is no longer in the netlist, D-055)
+  S6 U501 deleted from the bank bar module         S7 C112 moved onto Q101 inside the charger module
+  S8 C309 moved onto U302 inside the A-cell module S9 R1212 (a new part) left out of the ADC module: an unplaced netlist part
+  S10 shunt R317 left out of the A-cell module     S11 shunt R317 missing from the netlist (Q307's source net left on its own)
+  S12 the old AudioMoth module placed again (R1403, not in the netlist)
+  S13 the OV barrier bypassed in the netlist (Q108 / Q109 removed, JP101 pin 2 on CHG_BUS)
+  S14 the L1001 pedestal moved 8 mm off its inductor
+  S15 a PV_POS strip 0.75 mm from a foreign pad (passes the old 0.5 mm rule, fails D-054's 1.0 mm)
+"""
+import copy
+import io
+import json
+import os
+import sys
+import tempfile
+from contextlib import redirect_stdout
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import floorplan_pack as fp  # noqa: E402
+import pack_checks8 as c8  # noqa: E402
+import pack_checks9 as c9  # noqa: E402
+import pack_checks10 as c10  # noqa: E402
+
+
+def lanes_for(extra_refs=()):
+    real = c8.netlist_refs
+    c8.netlist_refs = lambda: real() | set(extra_refs)
+    try:
+        fp.SMALL_LANES[:] = [(lid, what) for lid, what, parts, keep in c8.lane_table() if keep]
+    finally:
+        c8.netlist_refs = real
+
+
+def run(L, extra_refs=(), nl_edit=None, mods=None):
+    lanes_for(extra_refs)
+    c9._EXTRA_NL.clear()
+    if nl_edit:
+        c9._EXTRA_NL.update(nl_edit)
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, dir=HERE) as f:
+        json.dump(L, f)
+        tmp = f.name
+    buf = io.StringIO()
+    try:
+        with redirect_stdout(buf):
+            fp.check(tmp, mods or fp.load_modules())
+    finally:
+        os.unlink(tmp)
+        c9._EXTRA_NL.clear()
+    out = {}
+    for ln in buf.getvalue().splitlines():
+        k = ln[:11].strip()
+        if ln[12:16] in ("PASS", "FAIL") and k:
+            out[k] = ln
+    return out
+
+
+def mods_edit(fn):
+    M = copy.deepcopy(fp.load_modules())
+    fn(M)
+    return M
+
+
+def drop_part(mod, ref):
+    def f(M):
+        n0 = len(M[mod]["parts"])
+        M[mod]["parts"] = [p for p in M[mod]["parts"] if p["ref"] != ref]
+        assert len(M[mod]["parts"]) == n0 - 1, (mod, ref)
+    return f
+
+
+def move_onto(mod, ref, onto):
+    def f(M):
+        ps = {p["ref"]: p for p in M[mod]["parts"]}
+        dx, dy = ps[onto]["x"] - ps[ref]["x"], ps[onto]["y"] - ps[ref]["y"]
+        ps[ref]["x"] += dx
+        ps[ref]["y"] += dy
+        for q in ps[ref].get("pads", []):
+            q["x"] += dx
+            q["y"] += dy
+    return f
+
+
+def main():
+    path = sys.argv[1]
+    c10.install()
+    fp.OUT = os.path.join(fp.ROOT, "out", "tmp", "seeds_v10")
+    os.environ["PACK_MAXBAD"] = "999"
+    fp.MAXBAD = 999
+    L = json.load(open(path))
+    base = run(L)
+    print("checker %s; layout %s" % (c10.VERSION, os.path.relpath(path, fp.ROOT)))
+    print("unseeded: %s" % ", ".join("%s %s" % (k, v[12:16]) for k, v in base.items()))
+    faults = []
+    for fid, lane in (("F1", "TS"), ("F2", "5V_AM")):
+        L2 = copy.deepcopy(L)
+        L2["corridors"] = [c for c in L2["corridors"] if c["id"] != lane]
+        faults.append((fid, "lane %s deleted" % lane, L2, (), None, None, "corridors", ["required lane %s is missing" % lane]))
+    for fid, ref, lanes in (("F3", "U701", ("AON_PV", "AON_BAT", "3V3_AON")), ("F4", "U402", ("P1_SENSE",)), ("F5", "J1801", ("USB",))):
+        faults.append((fid, "netlist holds %s again (in memory)" % ref, L, (ref,), None, None, "corridors", ["required lane %s is missing" % x for x in lanes]))
+    faults.append(("N1", "dock R charge path a single FET (Q408 removed, Q405 D on P1_PK)", L, (), dict(drop={"Q408"}, pin={("Q405", "D"): "P1_PK"}), None,
+                   "isolation", ["still conducts CHG_BUS -> P1_PK through the body diode"]))
+    faults.append(("N2", "dock R EN pull-down R429 removed (in memory)", L, (), dict(drop={"R429"}), None, "isolation", ["the EN pin of U407 (LM74800QDRRRQ1) has no default-off pull-down"]))
+    L3 = copy.deepcopy(L)
+    L3["stackup"] = dict(outer_oz=1, inner_oz=0.5, source="seed N3: V8's copper")
+    faults.append(("N3", "stack-up 1 oz outer / 0.5 oz inner", L3, (), None, None, "flow", ["is 2.50 mm wide at its narrowest: 8.5 A needs 3.8 mm", "1 oz outer"]))
+    L4 = copy.deepcopy(L)
+    bb = next(c for c in L4["corridors"] if c["id"] == "BAT_BANK_P1")
+    r0 = bb["rects"][0]
+    xc = (r0["xb0"] + r0["xb1"]) / 2
+    L4["gnd_plane"]["cuts"] = L4["gnd_plane"].get("cuts", []) + [dict(xb0=xc - 1.0, yb0=r0["yb0"] - 30.0, xb1=xc + 1.0, yb1=r0["yb1"] + 30.0, what="seed N4: slot across the plane under BAT_BANK_P1")]
+    faults.append(("N4", "2 mm plane slot across BAT_BANK_P1", L4, (), None, None, "returns", ["plane cut under BAT_BANK_P1"]))
+    for fid, fld, want in (("N5", "G_U1001", ["switching stage pi: its switch U1001", "block pi returns"]), ("N6", "G_Q102", ["its switch Q102 (low-side switch of CHG_SW1"])):
+        L5 = copy.deepcopy(L)
+        n0 = len(L5["via_fields"])
+        L5["via_fields"] = [f for f in L5["via_fields"] if f.get("id") != fld]
+        L5["junctions"].pop(fld, None)
+        faults.append((fid, "GND via field %s removed (%d field(s))" % (fld, n0 - len(L5["via_fields"])), L5, (), None, None, "returns", want))
+    L7 = copy.deepcopy(L)
+    sig = next(c for c in L7["corridors"] if c["id"] == "TS")
+    sig["layer"] = "inner1"
+    faults.append(("N7", "signal lane TS moved onto the plane layer inner1", L7, (), None, None, "returns", ["TS (CHG_TS_LEAD) runs on the plane layer inner1"]))
+    # ---- the audit's cases and the V10 additions
+    faults.append(("S1", "R501 deleted from b03_bar_v8 (module edit in memory)", L, (), None, mods_edit(drop_part("b03_bar_v8", "R501")), "coverage", ["placed in no module", "R501"]))
+    faults.append(("S5", "bank-bar ceramic C507 deleted from b03_bar_v8", L, (), None, mods_edit(drop_part("b03_bar_v8", "C507")), "coverage", ["placed in no module", "C507"]))
+    faults.append(("S6", "U501 deleted from b03_bar_v8", L, (), None, mods_edit(drop_part("b03_bar_v8", "U501")), "coverage", ["placed in no module", "U501"]))
+    faults.append(("S7", "C112 moved onto Q101 inside b01_charger_a_v8", L, (), None, mods_edit(move_onto("b01_charger_a_v8", "C112", "Q101")), "parts", ["C112", "Q101", "courtyards overlap by"]))
+    faults.append(("S8", "C309 moved onto U302 inside b03_iso_v8", L, (), None, mods_edit(move_onto("b03_iso_v8", "C309", "U302")), "parts", ["C309", "U302", "courtyards overlap by"]))
+    faults.append(("S9", "R1212 left out of b04_adc_v8 (an unplaced netlist part)", L, (), None, mods_edit(drop_part("b04_adc_v8", "R1212")), "coverage", ["placed in no module", "R1212"]))
+    faults.append(("S10", "charge shunt R317 left out of b03_iso_v8 (both A cells lose it)", L, (), None, mods_edit(drop_part("b03_iso_v8", "R317")), "isolation", ["its charge shunt R317 is not placed"]))
+    faults.append(("S10b", "  same fault, coverage row", L, (), None, mods_edit(drop_part("b03_iso_v8", "R317")), "coverage", ["placed in no module", "R317", "R337"]))
+    faults.append(("S11", "charge shunt R317 missing from the netlist (in memory)", L, (), dict(drop={"R317"}), None, "isolation", ["PK_A1 of pack A1 has 2 discharge FET(s) and 0 charge element(s)"]))
+    L12 = copy.deepcopy(L)
+    for d in L12["modules"]:
+        if d["module"] == "ui_audiomoth_v8":
+            d["module"] = "ui_audiomoth"
+    L12["dropped"] = [m for m in L12.get("dropped", []) if m != "ui_audiomoth"] + ["ui_audiomoth_v8"]
+    faults.append(("S12", "the old AudioMoth module (with R1403) placed again", L12, (), None, None, "coverage", ["not in the netlist", "R1403"]))
+    faults.append(("S13", "OV barrier bypassed in the netlist (Q108 / Q109 removed, JP101.2 on CHG_BUS)", L, (), dict(drop={"Q108", "Q109"}, pin={("JP101", "2"): "CHG_BUS"}), None,
+                   "isolation", ["charger link (D-046)", "the barrier is bypassed"]))
+    L14 = copy.deepcopy(L)
+    pd = next(p for p in L14["pedestals"] if p.get("ref") == "L1001")
+    for k in ("xb0", "xb1"):
+        pd[k] = round(pd[k] + 8.0, 2)
+    faults.append(("S14", "L1001 pedestal moved 8 mm along Xb (the enclosure reader's M3 error)", L14, (), None, None, "enclosure", ["pedestal over L1001", "does not cover the body of L1001"]))
+    # S15: a short PV_POS rect 0.75 mm beside a foreign top pad near the PV_POS strip (passes 0.5, fails 1.0)
+    L15 = copy.deepcopy(L)
+    pv = next(c for c in L15["corridors"] if c["id"] == "PV_POS")
+    X = c9._ST.get("X")
+    best = None
+    for p, q, d in X.pads:
+        if p.side != "top" or d["th"] or d["net"] in ("PV_POS",) or p.id not in ("charger", "pv"):
+            continue
+        for r in pv["rects"]:
+            g = fp.rect_gap((r["xb0"], r["yb0"], r["xb1"], r["yb1"]), d["r"])
+            if best is None or g < best[0]:
+                best = (g, d, q["ref"])
+    g0, d, ref = best
+    pr = d["r"]
+    nr = dict(xb0=round(pr[2] + 0.75, 3), yb0=round(pr[1], 3), xb1=round(pr[2] + 1.75, 3), yb1=round(pr[3], 3), flow="x")
+    pv["rects"].append(nr)
+    faults.append(("S15", "PV_POS rect 0.75 mm from pad %s.%s (%s)" % (ref, d["n"], d["net"]), L15, (), None, None, "pads", ["PV_POS", "is 0.75 mm from it (1.00 needed)", "%s.%s" % (ref, d["n"])]))
+    caught = 0
+    for fid, what, L2, refs, nle, mods, chk, wants in faults:
+        res = run(L2, refs, nle, mods)
+        line = res.get(chk, "")
+        ok = line[12:16] == "FAIL" and all(w in line and w not in base.get(chk, "") for w in wants)
+        caught += ok
+        print("%-4s %-74s %-10s %s  (%s)" % (fid, what, chk, "CAUGHT" if ok else "MISSED", "; ".join(wants)))
+        if not ok:
+            print("    %s" % line[:700])
+    lanes_for(())
+    print("seeded faults V10: %d of %d caught (V8's F1 to F5, V9's N1 to N7, the audit's S1, S5 to S8 and V10's S9 to S15)" % (caught, len(faults)))
+    return 0 if caught == len(faults) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

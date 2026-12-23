@@ -1,0 +1,26 @@
+# TI E2E thread 1400818, fetched 2026-12-02 with curl (browser user agent; the plain fetch tool got HTTP 403). Text extracted from the HTML: page chrome removed, thread text unchanged. Forum posts, not a datasheet.
+This thread has been locked.
+If you have a related question, please click the "Ask a related question" button in the top right corner. The newly created question will be automatically linked to this question.
+ Original question:
+ BQ25756E: can BQ25756E be used as a purely buck-boost control (no battery)
+BQ25756E: Behaviour without a Battery
+ Robin Prillwitz
+ Prodigy
+ 20 points
+Part Number: BQ25756E
+Other Parts Discussed in Thread: BQ25756, BQ25570,
+Tool/software: 
+My device should be able to operate even when there is no battery connected:
+What happens when I apply an Input voltage without a battery? Will the BQ25756 turn its Buck-Boost-Converter on and supply an output voltage?
+I know the BQ25570 and others with a Direct-Power-Path products exist, however this is not what I want as those don't regulate the input voltage (My input voltage varies, as it's provided by USB PD or an Auxiliary Input. I don't want the subsequent power circuitry to be subjected to this wide input range (approx 5V-36V) and would like to regulate it first (to around 4S, 16.8V) ). I was hoping the BQ25756 could both regulate an Input Voltage when no battery is present and charge the battery when it's connected.
+Is this possible with a single BQ25756 or should I pre-regulate my input voltage and then use a Direct-Power-Path charger?
+ over 2 years ago
+ Ethan Galloway
+ over 2 years ago
+ TI__Mastermind
+ 42256 points
+Hello Robin,
+I would recommend using a DC/DC converter and then using a direct power path charger.
+The BQ25756E can regulate a steady DC-DC output though. You'll need to set EN_TERM=0, EN_PRECHG=0, and you'll need to make sure the system load doesn't exceed charge current set. You'll also want to make sure your battery can handle being hot plugged into the circuit.
+Best Regards,
+Ethan Galloway

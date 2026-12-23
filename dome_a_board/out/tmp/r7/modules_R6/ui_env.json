@@ -1,0 +1,987 @@
+{
+ "module": "ui_env",
+ "block": "B16",
+ "title": "Env sensor port: lead header, ESD, I2C isolator, 3.3 V switch",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B16_env.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "J1601",
+   "part": "BM04B-GHS-TBT",
+   "kind": "GH_4",
+   "dnp": false,
+   "w": 8.25,
+   "l": 4.05,
+   "h": 4.25,
+   "courtyard_w": 9.46,
+   "courtyard_l": 6.6,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "connectors.md slot 7 (GH p.3): top entry 4.25 high, 4.05 deep; width B = (n - 1) x 1.25 + 4.5 (jst_gh.txt table, as CRITIC C3); land depth +1.0 assumed; courtyard 9.46 x 6.60 = KiCad footprint JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.73,
+   "y": 19.895,
+   "rot": 0,
+   "side": "top",
+   "why": "env sensor lead header, top entry, at the module's N end",
+   "role": "env sensor cable to the M8 bulkhead (BME688 + SHTC3)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 2.855,
+     "y": 17.945,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "ENV_3V3",
+     "x": 4.105,
+     "y": 17.945,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "ENV_SDA",
+     "x": 5.355,
+     "y": 17.945,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "ENV_SCL",
+     "x": 6.605,
+     "y": 17.945,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 1.005,
+     "y": 21.295,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 8.455,
+     "y": 21.295,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_JST.pretty/JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D1601",
+   "part": "USBLC6-2SC6",
+   "kind": "SOT23_5",
+   "dnp": false,
+   "w": 1.6,
+   "l": 3.05,
+   "h": 1.45,
+   "courtyard_w": 4.1,
+   "courtyard_l": 3.4,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tps2553.md / tps3840.md section 1: DBV body 2.75-3.05 long, 1.45 max; land 2.6 row spacing + 1.1 pads (tps2553 p.37); courtyard 4.10 x 3.40 = KiCad footprint SOT-23-6 (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.05,
+   "y": 14.795,
+   "rot": 0,
+   "side": "top",
+   "why": "ESD array on SDA / SCL / 3.3 V directly at the header (16.2)",
+   "role": "ESD array on ENV_SDA, ENV_SCL and ENV_3V3, at J1601 (same part as D1401 and D1801)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_SDA",
+     "x": 0.913,
+     "y": 15.745,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 0.913,
+     "y": 14.795,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "ENV_SCL",
+     "x": 0.913,
+     "y": 13.845,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "ENV_SCL",
+     "x": 3.187,
+     "y": 13.845,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "ENV_3V3",
+     "x": 3.187,
+     "y": 14.795,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "ENV_SDA",
+     "x": 3.187,
+     "y": 15.745,
+     "w": 1.325,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_TO_SOT_SMD:SOT-23-6 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_TO_SOT_SMD.pretty/SOT-23-6.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "U1602",
+   "part": "PCA9306DCTR",
+   "kind": "DCT8",
+   "dnp": false,
+   "w": 2.8,
+   "l": 3.1,
+   "h": 1.3,
+   "courtyard_w": 5.36,
+   "courtyard_l": 3.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pca9306.md section 1: DCT body 2.9-3.1 long, lead span 3.95-4.25, 1.3 max (p.28); courtyard 5.36 x 3.70 = KiCad footprint SM8_L3.2-W2.9-P0.65-LS4.3-BL (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.85,
+   "y": 8.415,
+   "rot": 90,
+   "side": "top",
+   "why": "I2C isolating switch after the series resistors. rot 90: pins 1-4 S, 5-8 N",
+   "role": "isolating switch between bus A and the sensor cable",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 0.875,
+     "y": 6.59,
+     "w": 0.4,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "ENV_3V3",
+     "x": 1.525,
+     "y": 6.59,
+     "w": 0.4,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "ENV_SCL_SW",
+     "x": 2.175,
+     "y": 6.59,
+     "w": 0.4,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "ENV_SDA_SW",
+     "x": 2.825,
+     "y": 6.59,
+     "w": 0.4,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "I2C_A_SDA",
+     "x": 2.825,
+     "y": 10.24,
+     "w": 0.4,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "I2C_A_SCL",
+     "x": 2.175,
+     "y": 10.24,
+     "w": 0.4,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "ENV_VREF2",
+     "x": 1.525,
+     "y": 10.24,
+     "w": 0.4,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "ENV_ISO_EN",
+     "x": 0.875,
+     "y": 10.24,
+     "w": 0.4,
+     "h": 1.2,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:SM8_L3.2-W2.9-P0.65-LS4.3-BL (kicad/dome-a-core/libs/copper-lcsc.pretty/SM8_L3.2-W2.9-P0.65-LS4.3-BL.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1604",
+   "part": "100 pF 50 V C0G 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.525,
+   "y": 12.005,
+   "rot": 90,
+   "side": "top",
+   "why": "VREF2 filter AT pin 7, pad to pin (pca9306.md p.18, p.22)",
+   "role": "U1602 VREF2 filter, as close to the pin as possible (p.18, p.22)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_VREF2",
+     "x": 1.525,
+     "y": 11.525,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 1.525,
+     "y": 12.485,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "U1601",
+   "part": "TPS2553DBVR",
+   "kind": "SOT23_5#2",
+   "dnp": false,
+   "w": 1.6,
+   "l": 3.05,
+   "h": 1.45,
+   "courtyard_w": 4.3,
+   "courtyard_l": 3.61,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tps2553.md / tps3840.md section 1: DBV body 2.75-3.05 long, 1.45 max; land 2.6 row spacing + 1.1 pads (tps2553 p.37); courtyard 4.30 x 3.61 = KiCad footprint SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.65,
+   "y": 1.805,
+   "rot": 0,
+   "side": "top",
+   "why": "env port 3.3 V switch. pins 1-3 W, 4-6 E",
+   "role": "env port 3.3 V switch, active-high enable, constant-current limit",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 2.3,
+     "y": 2.75,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 2.3,
+     "y": 1.8,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "ENV_EN",
+     "x": 2.3,
+     "y": 0.85,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "AUX_FLT_N",
+     "x": 5.0,
+     "y": 0.85,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "ENV_ILIM",
+     "x": 5.0,
+     "y": 1.8,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "ENV_3V3",
+     "x": 5.0,
+     "y": 2.75,
+     "w": 1.1,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR (kicad/dome-a-core/libs/copper-lcsc.pretty/SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR.kicad_mod), turned 180",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1601",
+   "part": "100 nF 16 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.04,
+   "y": 2.7,
+   "rot": 90,
+   "side": "top",
+   "why": "IN bypass at pin 1",
+   "role": "U1601 IN bypass, at the pin (pin 1 row, p.4)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 1.04,
+     "y": 2.22,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 1.04,
+     "y": 3.18,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1607",
+   "part": "47 ohm 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.0,
+   "y": 8.995,
+   "rot": 0,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "SDA series resistor between connector / ESD and isolator (see header)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_SDA",
+     "x": 4.49,
+     "y": 8.995,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "ENV_SDA_SW",
+     "x": 5.51,
+     "y": 8.995,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1608",
+   "part": "47 ohm 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.0,
+   "y": 9.935,
+   "rot": 0,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "SCL series resistor between connector / ESD and isolator (see header)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_SCL",
+     "x": 4.49,
+     "y": 9.935,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "ENV_SCL_SW",
+     "x": 5.51,
+     "y": 9.935,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1606",
+   "part": "4.7k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.0,
+   "y": 8.055,
+   "rot": 0,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "cable-side SDA pull-up to ENV_3V3",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_SDA",
+     "x": 4.49,
+     "y": 8.055,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "ENV_3V3",
+     "x": 5.51,
+     "y": 8.055,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1609",
+   "part": "4.7k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.4,
+   "y": 8.995,
+   "rot": 90,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "cable-side SCL pull-up to ENV_3V3",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_SCL",
+     "x": 6.4,
+     "y": 8.485,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "ENV_3V3",
+     "x": 6.4,
+     "y": 9.505,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1604",
+   "part": "200k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.0,
+   "y": 10.875,
+   "rot": 0,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "U1602 VREF2 resistor, mandatory, never direct (p.11, p.21)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_3V3",
+     "x": 4.49,
+     "y": 10.875,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "ENV_VREF2",
+     "x": 5.51,
+     "y": 10.875,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1605",
+   "part": "10k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.0,
+   "y": 7.115,
+   "rot": 0,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "U1602 EN from ENV_3V3 (see header)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_3V3",
+     "x": 4.49,
+     "y": 7.115,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "ENV_ISO_EN",
+     "x": 5.51,
+     "y": 7.115,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1602",
+   "part": "10 uF 10 V X7R 0805",
+   "kind": "C0805",
+   "dnp": false,
+   "w": 2.0,
+   "l": 1.25,
+   "h": 1.35,
+   "courtyard_w": 3.4,
+   "courtyard_l": 1.96,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0805 size code; no datasheet file in the repo gives it; courtyard 3.40 x 1.96 = KiCad footprint C_0805_2012Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.85,
+   "y": 8.995,
+   "rot": 90,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "U1601 IN local bulk: holds the MCU rail during a cable short. My addition",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+3V3_AON",
+     "x": 7.85,
+     "y": 8.045,
+     "w": 1.45,
+     "h": 1.0,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.85,
+     "y": 9.945,
+     "w": 1.45,
+     "h": 1.0,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0805_2012Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0805_2012Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1603",
+   "part": "1 uF 16 V X7R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.0,
+   "y": 12.075,
+   "rot": 0,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "ENV_3V3 output capacitor. Kept small: no discharge in the switch. My value, the datasheet ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_3V3",
+     "x": 4.225,
+     "y": 12.075,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 5.775,
+     "y": 12.075,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1601",
+   "part": "210k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.4,
+   "y": 7.135,
+   "rot": 90,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "U1601 current-limit resistor, about 0.13 A (see header)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_ILIM",
+     "x": 6.4,
+     "y": 6.625,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 6.4,
+     "y": 7.645,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1602",
+   "part": "4.7k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.0,
+   "y": 6.175,
+   "rot": 0,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "ENV_EN pull-down: port OFF with a blank MCU (MCU-008, gpio_map.md GPIO32)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_EN",
+     "x": 4.49,
+     "y": 6.175,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 5.51,
+     "y": 6.175,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1603",
+   "part": "10k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.41,
+   "y": 11.165,
+   "rot": 0,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "ENV_3V3 bleed, so the rail and the isolator enable fall in a defined time (see header)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_3V3",
+     "x": 6.9,
+     "y": 11.165,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.92,
+     "y": 11.165,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1601",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.12,
+   "y": 6.045,
+   "rot": 0,
+   "side": "top",
+   "why": "series resistors between ESD array and isolator, cable-side pull-ups, VREF2 / EN resistors, switch bulk and output capacitor, ILIM resistor, bleed, test pad",
+   "role": "test point ENV_3V3",
+   "pads": [
+    {
+     "n": "1",
+     "net": "ENV_3V3",
+     "x": 8.12,
+     "y": 6.045,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C1604",
+   "ic": "U1602",
+   "pin": "7 VREF2",
+   "side": "E",
+   "max_mm": 2.0
+  },
+  {
+   "cap": "C1601",
+   "ic": "U1601",
+   "pin": "1 IN",
+   "side": "W",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "I2C_A, ENV_EN, +3V3_AON",
+   "x": 4.73,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "J1601: plug from above, 7.3 mm mated (connectors.md slot 7); coating keep-out",
+   "x0": 0.0,
+   "y0": 16.59,
+   "x1": 9.46,
+   "y1": 23.2
+  }
+ ],
+ "bounding_box": {
+  "w": 9.46,
+  "h": 23.2,
+  "area_mm2": 219.4
+ },
+ "courtyard_area_sum_mm2": 148.1,
+ "max_height": {
+  "mm": 4.25,
+  "part": "J1601",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "J1601 at the end where the env sensor lead arrives; 7.3 mm mated height."
+ ],
+ "problems": [],
+ "notes": [
+  "The enclosure has no env sensor socket any more (enclosure answer 4, 30 Nov): this header has no lead in the enclosure and the whole block (B16) may be dropped; that is a netlist decision, not made here."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

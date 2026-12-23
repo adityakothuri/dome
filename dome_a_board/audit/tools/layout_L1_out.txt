@@ -1,0 +1,259 @@
+/Users/sandhyakothuri/dome-a-pcb/audit/tools/l1_solve.py:285: RuntimeWarning: divide by zero encountered in divide
+  wfac = 1.0 / (np.abs(gxa / nz) + np.abs(gya / nz)); wfac[~np.isfinite(wfac)] = 1
+L1_layout_power audit: geometric checks of the routed board (read-only).
+Stage 1 (KiCad python):   timeout 300 kipython audit/tools/layout_L1_export.py      -> audit/tools/_L1_cache/geom.json
+Stage 2 (this file):      timeout 600 .venv/bin/python audit/tools/layout_L1.py > audit/tools/layout_L1_out.txt
+Stage 3 (current paths):  timeout 900 .venv/bin/python audit/tools/layout_L1_paths.py > audit/tools/layout_L1_paths_out.txt
+Sections: A stack-up and layer use, B hot loops, C switch nodes, D gate drive, E current sense (incl. Kelvin error by
+DC solve), F exposed pads / ground pins, G ground return solve, H plane continuity under fast signals, J 4- and 2-layer
+counterfactual (crossings).
+Every printed line starts with a tag [A..J-nn] that the review cites.
+
+[A-01] stack-up from kicad/dome-a-core/dome-a-core.kicad_pcb (setup/stackup): F.Paste Top Solder Paste 0.0000 mm; F.Mask Top Solder Mask 0.0100 mm; F.Cu copper 0.0700 mm; dielectric 1 prepreg 0.2104 mm; In1.Cu copper 0.0152 mm; dielectric 2 core 0.3000 mm; In2.Cu copper 0.0152 mm; dielectric 3 prepreg 0.3584 mm; In3.Cu copper 0.0152 mm; dielectric 4 core 0.3000 mm; In4.Cu copper 0.0152 mm; dielectric 5 prepreg 0.2104 mm; B.Cu copper 0.0700 mm; B.Mask Bottom Solder Mask 0.0100 mm; B.Paste Bottom Solder Paste 0.0000 mm
+[A-02] copper layers 6; copper thickness: F.Cu 70.0 um, In1.Cu 15.2 um, In2.Cu 15.2 um, In3.Cu 15.2 um, In4.Cu 15.2 um, B.Cu 70.0 um; sum of stack 1.580 mm; board thickness setting 1.6 mm
+[A-03] inner copper in the file 15.2 um vs 17.5 um (0.5 oz) quoted by the brief / ORDER_NOTES; outer 70 um = 2 oz
+[A-04] board area (In1 GND zone outline) 21687 mm2; bbox [19.975, 20.225, 226.025, 170.025]
+[A-05] F.Cu: zone fill 5215 mm2 in 37 nets (GND 470 mm2 = 2 % of board); 2375 track segments, 2461 mm, 197 nets; via pads flashed 870
+[A-06] F.Cu: largest pours: BAT_BANK 541, GND 470, VBAT_SYS 454, PV_POS 389, P2_PK 300, PK_A2 293, PK_A1 285, CHG_BUS 243, P1_PK 227, CHG_VIN 155
+[A-07] F.Cu: longest track nets (mm): GND 236, PI_3V3 196, BAT_BANK 128, VBAT_SYS 99, +5V_PI 73, CHG_REGN 70, PV_POS 58, CHG_BUS 51, CHG_VIN 49, AM_VBUS 48, PK_A1 45, PK_A2 40
+[A-05] In1.Cu: zone fill 20144 mm2 in 1 nets (GND 20144 mm2 = 93 % of board); 0 track segments, 0 mm, 0 nets; via pads flashed 870
+[A-06] In1.Cu: largest pours: GND 20144
+[A-07] In1.Cu: longest track nets (mm): 
+[A-05] In2.Cu: zone fill 0 mm2 in 0 nets (GND 0 mm2 = 0 % of board); 383 track segments, 2508 mm, 67 nets; via pads flashed 870
+[A-06] In2.Cu: largest pours: 
+[A-07] In2.Cu: longest track nets (mm): PI_3V3 241, PWRBTN_B 164, CHG_VABS 163, P1_CHG_EN 145, I2C_A_SCL 128, CHG_TS_LEAD 126, I2C_A_SDA 113, P2_CHG_EN 99, CHG_DRV_SUP 98, ICHG_A_EN 90, PWRBTN_A 86, A1_CHG_EN 63
+[A-05] In3.Cu: zone fill 0 mm2 in 0 nets (GND 0 mm2 = 0 % of board); 327 track segments, 819 mm, 59 nets; via pads flashed 870
+[A-06] In3.Cu: largest pours: 
+[A-07] In3.Cu: longest track nets (mm): A2_CHG_EN 109, BTN_LED 87, SL_SW_EN 49, BAT_BANK 38, A1_CHG_EN 35, CHG_BUS 24, P1_SNS_N 24, CHG_OVP_MID 23, CHG_ACP 23, I2C_A_SDA 20, CHG_VACP 20, CHG_ACUV 19
+[A-05] In4.Cu: zone fill 20178 mm2 in 1 nets (GND 20178 mm2 = 93 % of board); 0 track segments, 0 mm, 0 nets; via pads flashed 870
+[A-06] In4.Cu: largest pours: GND 20178
+[A-07] In4.Cu: longest track nets (mm): 
+[A-05] B.Cu: zone fill 2730 mm2 in 8 nets (GND 414 mm2 = 2 % of board); 438 track segments, 1694 mm, 61 nets; via pads flashed 870
+[A-06] B.Cu: largest pours: CHG_BUS 1000, GND 414, BAT_BANK 348, VBAT_SYS 288, CHG_LINK 251, +5V_PI 179, PV_CONN_P 141, PV_NEG 110
+[A-07] B.Cu: longest track nets (mm): I2C_A_SDA 107, ICHG_A_EN 103, I2C_A_SCL 100, BAT_BANK 98, CHG_TS2_LEAD 87, P2_CHG_EN 86, SL_IMON 79, P1_NTC_ADC 63, PK_A1 58, VBAT_SYS 52, PV_POS 50, P2_SNS_P 44
+[A-08] power-net tracks on In2.Cu (0.5 oz): P1_PK 9.8 mm, w 0.40..0.40 mm; CHG_BAT 27.8 mm, w 0.25..0.25 mm; CHG_VIN 22.3 mm, w 0.25..0.25 mm; PK_A1 8.5 mm, w 0.40..0.40 mm; BAT_BANK 24.7 mm, w 0.40..0.40 mm; CHG_OVP_MID 6.2 mm, w 0.40..0.40 mm; CHG_BUS 17.3 mm, w 0.30..0.80 mm; P2_PK 19.3 mm, w 0.40..0.40 mm; CHG_OUT 25.1 mm, w 0.25..0.40 mm; VBAT_SYS 10.7 mm, w 0.40..0.40 mm; PV_POS 35.2 mm, w 0.25..0.40 mm
+[A-08] power-net tracks on In3.Cu (0.5 oz): BAT_BANK 38.4 mm, w 0.30..0.40 mm; CHG_OVP_MID 23.3 mm, w 0.40..0.40 mm; CHG_BUS 24.2 mm, w 0.80..0.80 mm; CHG_OUT 8.6 mm, w 1.00..1.00 mm; PI_5V_BUCK 16.7 mm, w 0.20..0.20 mm
+[B-01] Q101 side F at (190.21,52.36) rot 180
+[B-01] Q102 side F at (182.81,52.36) rot 0
+[B-01] Q103 side F at (159.59,52.36) rot 0
+[B-01] Q104 side F at (153.49,52.36) rot 180
+[B-01] U101 side F at (171.80,35.69) rot 180
+[B-01] L101 side F at (171.80,51.34) rot 180
+[B-01] U1001 side F at (30.29,130.10) rot -90
+[B-01] L1001 side F at (36.67,138.54) rot 0
+[B-02] buck input loop with C112 (100 nF 10% 100 V X7R 0603): loop through C112.1 CHG_VIN(187.29,56.81) -> Q101 D pins(189.58,55.18) -> Q101 S pins(190.85,49.34) -> Q102 D tab(182.76,51.56) -> Q102 S pins(182.17,55.38) -> C112.2 GND(185.74,56.81); enclosed area 43.2 mm2, perimeter 26.4 mm
+[B-02] buck input loop with C112 (100 nF 10% 100 V X7R 0603): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-02] buck input loop with C108 (2.2 uF 10% 100 V X7R 1210): loop through C108.1 CHG_VIN(187.98,62.35) -> Q101 D pins(189.58,55.18) -> Q101 S pins(190.85,49.34) -> Q102 D tab(182.76,51.56) -> Q102 S pins(182.17,55.38) -> C108.2 GND(185.03,62.35); enclosed area 72.9 mm2, perimeter 36.1 mm
+[B-02] buck input loop with C108 (2.2 uF 10% 100 V X7R 1210): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-02] buck input loop with C109 (2.2 uF 10% 100 V X7R 1210): loop through C109.1 CHG_VIN(187.97,59.15) -> Q101 D pins(189.58,55.18) -> Q101 S pins(190.85,49.34) -> Q102 D tab(182.76,51.56) -> Q102 S pins(182.17,55.38) -> C109.2 GND(185.02,59.15); enclosed area 56.4 mm2, perimeter 30.2 mm
+[B-02] buck input loop with C109 (2.2 uF 10% 100 V X7R 1210): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-02] buck input loop with C110 (2.2 uF 10% 100 V X7R 1210): loop through C110.1 CHG_VIN(182.35,64.08) -> Q101 D pins(189.58,55.18) -> Q101 S pins(190.85,49.34) -> Q102 D tab(182.76,51.56) -> Q102 S pins(182.17,55.38) -> C110.2 GND(182.35,61.13); enclosed area 68.2 mm2, perimeter 38.4 mm
+[B-02] buck input loop with C110 (2.2 uF 10% 100 V X7R 1210): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-02] buck input loop with C111 (2.2 uF 10% 100 V X7R 1210): loop through C111.1 CHG_VIN(179.15,64.08) -> Q101 D pins(189.58,55.18) -> Q101 S pins(190.85,49.34) -> Q102 D tab(182.76,51.56) -> Q102 S pins(182.17,55.38) -> C111.2 GND(179.15,61.13); enclosed area 72.6 mm2, perimeter 41.4 mm
+[B-02] buck input loop with C111 (2.2 uF 10% 100 V X7R 1210): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-02] buck input loop with C156 (2.2 uF 10% 100 V X7R 1210): loop through C156.1 CHG_VIN(175.95,64.08) -> Q101 D pins(189.58,55.18) -> Q101 S pins(190.85,49.34) -> Q102 D tab(182.76,51.56) -> Q102 S pins(182.17,55.38) -> C156.2 GND(175.95,61.13); enclosed area 77.0 mm2, perimeter 45.9 mm
+[B-02] buck input loop with C156 (2.2 uF 10% 100 V X7R 1210): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-02] buck input loop with C157 (2.2 uF 10% 100 V X7R 1210): loop through C157.1 CHG_VIN(172.75,64.08) -> Q101 D pins(189.58,55.18) -> Q101 S pins(190.85,49.34) -> Q102 D tab(182.76,51.56) -> Q102 S pins(182.17,55.38) -> C157.2 GND(172.75,61.13); enclosed area 81.4 mm2, perimeter 51.2 mm
+[B-02] buck input loop with C157 (2.2 uF 10% 100 V X7R 1210): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-02] buck input loop with C158 (2.2 uF 10% 100 V X7R 1210): loop through C158.1 CHG_VIN(196.23,60.45) -> Q101 D pins(189.58,55.18) -> Q101 S pins(190.85,49.34) -> Q102 D tab(182.76,51.56) -> Q102 S pins(182.17,55.38) -> C158.2 GND(193.28,60.45); enclosed area 63.9 mm2, perimeter 41.9 mm
+[B-02] buck input loop with C158 (2.2 uF 10% 100 V X7R 1210): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-02] buck input loop with C159 (2.2 uF 10% 100 V X7R 1210): loop through C159.1 CHG_VIN(194.77,63.65) -> Q101 D pins(189.58,55.18) -> Q101 S pins(190.85,49.34) -> Q102 D tab(182.76,51.56) -> Q102 S pins(182.17,55.38) -> C159.2 GND(197.72,63.65); enclosed area 56.0 mm2, perimeter 48.7 mm
+[B-02] buck input loop with C159 (2.2 uF 10% 100 V X7R 1210): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-03] boost output loop with C126 (100 nF 10% 100 V X7R 0603): loop through C126.1 CHG_OUT(155.76,56.81) -> Q104 D pins(152.85,55.18) -> Q104 S pins(154.13,49.34) -> Q103 D tab(159.54,51.56) -> Q103 S pins(158.95,55.38) -> C126.2 GND(157.31,56.81); enclosed area 34.7 mm2, perimeter 22.8 mm
+[B-03] boost output loop with C126 (100 nF 10% 100 V X7R 0603): In1.Cu GND plane covers 97 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-03] boost output loop with C123 (10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)): loop through C123.1 CHG_OUT(155.06,58.70) -> Q104 D pins(152.85,55.18) -> Q104 S pins(154.13,49.34) -> Q103 D tab(159.54,51.56) -> Q103 S pins(158.95,55.38) -> C123.2 GND(158.02,58.70); enclosed area 44.3 mm2, perimeter 26.2 mm
+[B-03] boost output loop with C123 (10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)): In1.Cu GND plane covers 98 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-03] boost output loop with C122 (10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)): loop through C122.1 CHG_OUT(155.06,61.00) -> Q104 D pins(152.85,55.18) -> Q104 S pins(154.13,49.34) -> Q103 D tab(159.54,51.56) -> Q103 S pins(158.95,55.38) -> C122.2 GND(158.01,61.00); enclosed area 54.7 mm2, perimeter 30.6 mm
+[B-03] boost output loop with C122 (10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)): In1.Cu GND plane covers 98 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-03] boost output loop with C124 (10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)): loop through C124.1 CHG_OUT(155.06,63.30) -> Q104 D pins(152.85,55.18) -> Q104 S pins(154.13,49.34) -> Q103 D tab(159.54,51.56) -> Q103 S pins(158.95,55.38) -> C124.2 GND(158.02,63.30); enclosed area 65.2 mm2, perimeter 35.0 mm
+[B-03] boost output loop with C124 (10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)): In1.Cu GND plane covers 98 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-03] boost output loop with C125 (10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)): loop through C125.1 CHG_OUT(155.07,65.60) -> Q104 D pins(152.85,55.18) -> Q104 S pins(154.13,49.34) -> Q103 D tab(159.54,51.56) -> Q103 S pins(158.95,55.38) -> C125.2 GND(158.02,65.60); enclosed area 75.6 mm2, perimeter 39.6 mm
+[B-03] boost output loop with C125 (10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V)): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-04] TPS56837 input loop with C1010 (0.1 uF 50 V X7R 0603): loop through C1010.1 VBAT_SYS(31.67,127.41) -> U1001.8 VIN(31.50,129.59) -> U1001.9 PGND(30.14,129.45) -> C1010.2 GND(30.12,127.41); enclosed area 3.1 mm2, perimeter 7.1 mm
+[B-04] TPS56837 input loop with C1010 (0.1 uF 50 V X7R 0603): In1.Cu GND plane covers 100 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-04] TPS56837 input loop with C1009 (10 uF 50 V X7R 1206): loop through C1009.1 VBAT_SYS(30.25,122.89) -> U1001.8 VIN(31.50,129.59) -> U1001.9 PGND(30.14,129.45) -> C1009.2 GND(30.25,125.84); enclosed area 4.3 mm2, perimeter 14.7 mm
+[B-04] TPS56837 input loop with C1009 (10 uF 50 V X7R 1206): In1.Cu GND plane covers 100 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-04] TPS56837 input loop with C1015 (10 uF 50 V X7R 1206): loop through C1015.1 VBAT_SYS(32.55,122.89) -> U1001.8 VIN(31.50,129.59) -> U1001.9 PGND(30.14,129.45) -> C1015.2 GND(32.55,125.85); enclosed area 1.1 mm2, perimeter 15.4 mm
+[B-04] TPS56837 input loop with C1015 (10 uF 50 V X7R 1206): In1.Cu GND plane covers 100 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-04] TPS56837 input loop with C1008 (10 uF 50 V X7R 1206): loop through C1008.1 VBAT_SYS(27.95,122.89) -> U1001.8 VIN(31.50,129.59) -> U1001.9 PGND(30.14,129.45) -> C1008.2 GND(27.95,125.84); enclosed area 7.5 mm2, perimeter 16.1 mm
+[B-04] TPS56837 input loop with C1008 (10 uF 50 V X7R 1206): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-04] TPS56837 input loop with C1007 (10 uF 50 V X7R 1206): loop through C1007.1 VBAT_SYS(25.65,122.89) -> U1001.8 VIN(31.50,129.59) -> U1001.9 PGND(30.14,129.45) -> C1007.2 GND(25.65,125.84); enclosed area 10.8 mm2, perimeter 19.0 mm
+[B-04] TPS56837 input loop with C1007 (10 uF 50 V X7R 1206): In1.Cu GND plane covers 100 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-04] TPS56837 input loop with C1016 (10 uF 50 V X7R 1206): loop through C1016.1 VBAT_SYS(35.12,124.37) -> U1001.8 VIN(31.50,129.59) -> U1001.9 PGND(30.14,129.45) -> C1016.2 GND(38.07,124.37); enclosed area 3.7 mm2, perimeter 20.1 mm
+[B-04] TPS56837 input loop with C1016 (10 uF 50 V X7R 1206): In1.Cu GND plane covers 99 % of the loop area (plane 0.21 mm under F.Cu, A-01)
+[B-05] edge gap C1010.1 to U1001.8: 0.51 mm
+[B-05] edge gap C1009.1 to U1001.8: 4.93 mm
+[B-05] edge gap C1002.1 to L1001.2: 4.46 mm
+[B-06] polymer C104 + pad centre is 15.5 mm from the FET pins it serves
+[B-06] polymer C107 + pad centre is 25.3 mm from the FET pins it serves
+[B-06] polymer C127 + pad centre is 15.7 mm from the FET pins it serves
+[B-06] polymer C137 + pad centre is 14.2 mm from the FET pins it serves
+[C-01] CHG_SW1 copper on F.Cu: 123.3 mm2; In1 GND under it 98 %
+[C-01] CHG_SW1 copper on In1.Cu: 1.1 mm2
+[C-01] CHG_SW1 copper on In2.Cu: 1.1 mm2
+[C-01] CHG_SW1 copper on In3.Cu: 1.1 mm2
+[C-01] CHG_SW1 copper on In4.Cu: 1.1 mm2
+[C-01] CHG_SW1 copper on B.Cu: 9.6 mm2
+[C-02] CHG_SW1 total copper 137.4 mm2; pads on the node: [('U101', '28', 0.2), ('Q101', '1', 0.7), ('Q101', '2', 0.7), ('Q101', '3', 0.7), ('L101', '1', 17.5), ('C118', '2', 0.8), ('R135', '1', 1.9), ('TP102', '1', 1.8), ('Q102', '5', 1.0), ('Q102', '6', 1.0), ('Q102', '7', 1.0), ('Q102', '8', 18.8), ('Q102', '8', 18.8), ('D103', '3', 22.7)]
+[C-03] nets routed on In2/In3/B.Cu under the CHG_SW1 F.Cu copper: ['CHG_ACOV', 'CHG_ACUV', 'CHG_DRV_SUP', 'CHG_HIDRV1', 'CHG_LODRV1', 'CHG_SW1', 'CHG_VIN', 'PV_POS']
+[C-01] CHG_SW2 copper on F.Cu: 94.5 mm2; In1 GND under it 96 %
+[C-01] CHG_SW2 copper on In1.Cu: 2.3 mm2
+[C-01] CHG_SW2 copper on In2.Cu: 2.3 mm2
+[C-01] CHG_SW2 copper on In3.Cu: 2.3 mm2
+[C-01] CHG_SW2 copper on In4.Cu: 2.3 mm2
+[C-01] CHG_SW2 copper on B.Cu: 17.2 mm2
+[C-02] CHG_SW2 total copper 120.7 mm2; pads on the node: [('U101', '18', 0.2), ('L101', '2', 17.5), ('Q103', '5', 1.0), ('Q103', '6', 1.0), ('Q103', '7', 1.0), ('Q103', '8', 18.8), ('Q103', '8', 18.8), ('D104', '1', 1.7), ('D104', '2', 1.7), ('TP103', '1', 1.8), ('Q104', '1', 0.7), ('Q104', '2', 0.7), ('Q104', '3', 0.7), ('C119', '2', 0.8), ('R136', '1', 1.9)]
+[C-03] nets routed on In2/In3/B.Cu under the CHG_SW2 F.Cu copper: ['CHG_BAT', 'CHG_BST_A', 'CHG_DRV_SUP', 'CHG_HIDRV2', 'CHG_LODRV2', 'CHG_OUT', 'CHG_REGN', 'CHG_SW2', 'ICHG_A_EN']
+[C-01] PI_SW copper on F.Cu: 38.8 mm2; In1 GND under it 100 %
+[C-02] PI_SW total copper 38.8 mm2; pads on the node: [('U1001', '6', 0.5), ('L1001', '1', 16.8), ('C1011', '2', 0.3)]
+[C-03] nets routed on In2/In3/B.Cu under the PI_SW F.Cu copper: ['PI_5V_BUCK', 'PI_FORCE']
+[C-04] D103 (Schottky 12 A 100 V, TO-277) pads 1:GND 1.7 mm2, 2:GND 1.7 mm2, 3:CHG_SW1 22.7 mm2
+[C-04] D104 (Schottky 12 A 100 V, TO-277) pads 1:CHG_SW2 1.7 mm2, 2:CHG_SW2 1.7 mm2, 3:CHG_OUT 22.7 mm2
+[C-04] R135 (3.3R 0.75 W 1206, placeholder value) pads 1:CHG_SW1 1.9 mm2, 2:CHG_SNB1 1.9 mm2
+[C-04] R136 (3.3R 0.75 W 1206, placeholder value) pads 1:CHG_SW2 1.9 mm2, 2:CHG_SNB2 1.9 mm2
+[C-04] C132 (33 pF 100 V C0G 0603, placeholder value) pads 1:CHG_SNB1 0.8 mm2, 2:GND 0.8 mm2
+[C-04] C133 (33 pF 100 V C0G 0603, placeholder value) pads 1:CHG_SNB2 0.8 mm2, 2:GND 0.8 mm2
+[C-04] TP102 (TestPoint) pads 1:CHG_SW1 1.8 mm2
+[C-04] TP103 (TestPoint) pads 1:CHG_SW2 1.8 mm2
+[D-01] CHG_HIDRV1: 19.4 mm of track on ['B.Cu', 'F.Cu'], width 0.20..0.50 mm, 19.4 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 2 vias
+[D-01] CHG_LODRV1: 24.6 mm of track on ['F.Cu', 'In2.Cu'], width 0.25..0.50 mm, 24.6 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 2 vias
+[D-01] CHG_HIDRV2: 22.6 mm of track on ['B.Cu', 'F.Cu'], width 0.25..0.50 mm, 22.6 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 2 vias
+[D-01] CHG_LODRV2: 21.5 mm of track on ['F.Cu', 'In2.Cu'], width 0.20..0.50 mm, 21.5 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 2 vias
+[D-01] CHG_Q101_G: 1.6 mm of track on ['F.Cu'], width 0.50..0.50 mm, 1.6 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 0 vias
+[D-01] CHG_Q102_G: 2.1 mm of track on ['F.Cu'], width 0.30..0.50 mm, 2.1 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 0 vias
+[D-01] CHG_Q103_G: 2.0 mm of track on ['F.Cu'], width 0.30..0.50 mm, 2.0 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 0 vias
+[D-01] CHG_Q104_G: 1.8 mm of track on ['F.Cu'], width 0.30..0.50 mm, 1.8 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 0 vias
+[D-01] CHG_BTST1: 2.7 mm of track on ['F.Cu'], width 0.20..0.20 mm, 2.7 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 0 vias
+[D-01] CHG_BTST1_C: 7.7 mm of track on ['F.Cu'], width 0.30..0.30 mm, 7.7 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 0 vias
+[D-01] CHG_BTST2: 3.2 mm of track on ['F.Cu'], width 0.30..0.30 mm, 3.2 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 0 vias
+[D-01] CHG_BTST2_C: 5.9 mm of track on ['F.Cu'], width 0.30..0.30 mm, 5.9 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 0 vias
+[D-01] CHG_DRV_SUP: 117.1 mm of track on ['F.Cu', 'In2.Cu', 'In3.Cu'], width 0.20..0.50 mm, 117.1 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 5 vias
+[D-01] CHG_REGN: 135.3 mm of track on ['B.Cu', 'F.Cu', 'In2.Cu', 'In3.Cu'], width 0.30..0.40 mm, 135.3 mm narrower than 0.508 mm (20 mil, bq25756.pdf p.71/p.72), 7 vias
+[D-02] CHG_HIDRV1: distance from points along its track to any CHG_SW1 copper: median 0.50 mm, max 1.00 mm; CHG_SW1 pin-trace segments (w<1 mm): 8, length 26.4 mm on ['B.Cu', 'F.Cu']
+[D-03] CHG_HIDRV1 to CHG_LODRV1: closest copper edge gap 0.64 mm; parallel length within 1 mm: 1.2 mm (approx.)
+[D-02] CHG_HIDRV2: distance from points along its track to any CHG_SW2 copper: median 0.56 mm, max 0.89 mm; CHG_SW2 pin-trace segments (w<1 mm): 19, length 43.2 mm on ['B.Cu', 'F.Cu']
+[D-03] CHG_HIDRV2 to CHG_LODRV2: closest copper edge gap 0.70 mm; parallel length within 1 mm: 0.5 mm (approx.)
+[D-04] CHG_LODRV1: In1 GND plane under its F.Cu track 55 %
+[D-04] CHG_LODRV2: In1 GND plane under its F.Cu track 62 %
+[D-05] U101.27 to Q101.4 gate pin straight-line 18.5 mm
+[D-05] U101.25 to Q102.4 gate pin straight-line 21.1 mm
+[D-05] U101.21 to Q103.4 gate pin straight-line 19.4 mm
+[D-05] U101.19 to Q104.4 gate pin straight-line 21.1 mm
+[E-01] CHG_ACP: track per layer F.Cu 9.3 mm, In3.Cu 23.0 mm; widths [0.3]; closest SW1/SW2 copper (any layer) 0.00 mm
+[E-01] CHG_ACN: track per layer F.Cu 9.2 mm, B.Cu 8.7 mm, In3.Cu 14.4 mm; widths [0.15, 0.2, 0.3]; closest SW1/SW2 copper (any layer) 0.00 mm
+[E-01] CHG_SRP: track per layer F.Cu 4.5 mm; widths [0.15]; closest SW1/SW2 copper (any layer) 1.39 mm
+[E-01] CHG_SRN: track per layer F.Cu 2.9 mm, B.Cu 13.2 mm; widths [0.15]; closest SW1/SW2 copper (any layer) 2.23 mm
+[E-02] CHG_ACP vs CHG_ACN (filtered, R103/R104 to U101): F.Cu: 9.3 mm, gap to partner median 1.34 max 3.66 mm; In3.Cu: 23.0 mm, gap to partner median 1.33 max 7.02 mm
+[E-02] CHG_ACN vs CHG_ACP: F.Cu: 9.2 mm, gap to partner median 1.56 max 3.16 mm; In3.Cu: 14.4 mm, gap to partner median 1.09 max 4.60 mm; B.Cu: 8.7 mm, partner absent on this layer
+[E-03] CHG_SRP vs CHG_SRN: F.Cu: 4.5 mm, gap to partner median 1.37 max 3.00 mm
+[E-03] CHG_SRN vs CHG_SRP: F.Cu: 2.9 mm, gap to partner median 0.94 max 1.55 mm; B.Cu: 13.2 mm, partner absent on this layer
+[E-04] PV_POS: at 7.4 A the sense pad R103.1 sits +0.000 mV from the shunt pad R101.1 (+0.0 % of the 2.0 mohm shunt drop 14.8 mV); terminal voltages mV: F201.2 91.690, R103.1 0.000, R101.1 0.000
+[E-04] CHG_VIN: at 7.4 A the sense pad R104.1 sits -1.463 mV from the shunt pad R101.2 (-9.9 % of the 2.0 mohm shunt drop 14.8 mV); terminal voltages mV: R101.2 2.941, R104.1 1.477, Q101.D 0.000
+[E-04] CHG_OUT: at 8.5 A the sense pad R105.1 sits +2.331 mV from the shunt pad R102.1 (+5.5 % of the 5.0 mohm shunt drop 42.5 mV); terminal voltages mV: Q104.D 2.646, R105.1 2.331, R102.1 0.000
+[E-04] CHG_BAT: at 8.5 A the sense pad R106.1 sits -0.000 mV from the shunt pad R102.2 (-0.0 % of the 5.0 mohm shunt drop 42.5 mV); terminal voltages mV: R102.2 26.601, R106.1 26.601, JP101.1 0.000
+[E-05] FB divider top R110.1 (CHG_BAT) copper contacts: see E-06
+[E-06] R110 at (166.3,32.7); R102 at (147.3,54.9); JP101 at (136.8,75.8); thin CHG_BAT tracks 11
+[F-01] U101.37 (GND) pad area 15.8 mm2: 16 vias inside (drills [0.3]), 0 plated holes in the footprint pad; layers reached: ['B.Cu', 'F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu']
+[F-01] U1001.9 (GND) pad area 0.8 mm2: 0 vias inside (drills []), 0 plated holes in the footprint pad; layers reached: []
+[F-01] U1001.3 (GND) pad area 0.2 mm2: 0 vias inside (drills []), 0 plated holes in the footprint pad; layers reached: []
+[F-01] U1201.15 (VBAT_SYS) pad area 10.6 mm2: 0 vias inside (drills []), 6 plated holes in the footprint pad; layers reached: ['B.Cu', 'F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu']
+[F-01] U105.13 (unconnected-(U105-RTN-Pad13)) pad area 3.3 mm2: 0 vias inside (drills []), 0 plated holes in the footprint pad; layers reached: []
+[F-01] Q101.8 (CHG_VIN) pad area 18.8 mm2: 0 vias inside (drills []), 0 plated holes in the footprint pad; layers reached: []
+[F-01] Q102.8 (CHG_SW1) pad area 18.8 mm2: 0 vias inside (drills []), 0 plated holes in the footprint pad; layers reached: []
+[F-01] Q103.8 (CHG_SW2) pad area 18.8 mm2: 0 vias inside (drills []), 0 plated holes in the footprint pad; layers reached: []
+[F-01] Q104.8 (CHG_OUT) pad area 18.8 mm2: 0 vias inside (drills []), 0 plated holes in the footprint pad; layers reached: []
+[F-01] Q305.5 (BAT_BANK) pad area 20.0 mm2: 1 vias inside (drills [0.3]), 0 plated holes in the footprint pad; layers reached: ['B.Cu', 'F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu']
+[F-01] Q306.5 (BAT_BANK) pad area 20.0 mm2: 0 vias inside (drills []), 0 plated holes in the footprint pad; layers reached: []
+[F-01] Q1001.8 (+5V_PI) pad area 20.4 mm2: 0 vias inside (drills []), 0 plated holes in the footprint pad; layers reached: []
+[F-02] R117.2 GND pad: nearest GND via 0.00 mm
+[F-02] R118.2 GND pad: nearest GND via 1.56 mm
+[F-02] C120.2 GND pad: nearest GND via 0.55 mm
+[F-02] C121.2 GND pad: nearest GND via 0.36 mm
+[F-02] C130.2 GND pad: nearest GND via 0.00 mm
+[F-02] C131.2 GND pad: nearest GND via 0.00 mm
+[F-02] C135.2 GND pad: nearest GND via 0.00 mm
+[F-02] C1012.2 GND pad: nearest GND via 0.52 mm
+[F-02] R1003.2 GND pad: nearest GND via 0.92 mm
+[F-02] R1007.2 GND pad: nearest GND via 3.10 mm
+[F-02] R1001.2 GND pad: nearest GND via 2.76 mm
+[F-03] U101 EP at (171.80,35.68); PGND pins 17/22: 17: 0.40 mm to EP, 22: 0.40 mm to EP
+[F-04] U1001.3: 2 GND tracks touch it; vias in pad 0; GND F.Cu pour touches: True
+[F-04] U1001.9: 3 GND tracks touch it; vias in pad 0; GND F.Cu pour touches: True
+[H-01] AM_DP: 16 segments; samples over a reference-plane void 0/223
+[H-01] AM_DM: 22 segments; samples over a reference-plane void 0/352
+[H-01] CHG_LODRV1: 14 segments; samples over a reference-plane void 23/257; e.g. [(172.8, 39.0, 'F.Cu'), (172.8, 39.1, 'F.Cu'), (172.8, 39.2, 'F.Cu'), (172.8, 39.4, 'F.Cu'), (172.8, 39.4, 'In2.Cu'), (172.9, 39.4, 'In2.Cu')]
+[H-01] CHG_LODRV2: 10 segments; samples over a reference-plane void 21/223; e.g. [(163.3, 51.5, 'In2.Cu'), (163.3, 51.6, 'In2.Cu'), (163.3, 51.7, 'In2.Cu'), (163.3, 51.8, 'In2.Cu'), (163.3, 51.9, 'F.Cu'), (163.3, 51.9, 'In2.Cu')]
+[H-01] CHG_HIDRV1: 12 segments; samples over a reference-plane void 62/203; e.g. [(173.8, 38.8, 'F.Cu'), (173.9, 38.9, 'F.Cu'), (174.0, 39.0, 'F.Cu'), (174.1, 39.1, 'F.Cu'), (174.2, 39.2, 'F.Cu'), (174.3, 39.2, 'F.Cu')]
+[H-01] CHG_HIDRV2: 7 segments; samples over a reference-plane void 20/233; e.g. [(151.6, 44.4, 'B.Cu'), (151.6, 44.4, 'F.Cu'), (151.6, 44.5, 'F.Cu'), (151.6, 44.6, 'F.Cu'), (151.6, 44.7, 'F.Cu'), (151.6, 44.8, 'F.Cu')]
+[H-01] CHG_SDA: 12 segments; samples over a reference-plane void 17/131; e.g. [(171.0, 22.7, 'B.Cu'), (171.0, 22.7, 'F.Cu'), (171.1, 22.8, 'B.Cu'), (171.2, 22.8, 'B.Cu'), (171.2, 22.9, 'B.Cu'), (171.3, 29.6, 'B.Cu')]
+[H-01] CHG_SCL: 15 segments; samples over a reference-plane void 33/164; e.g. [(173.4, 23.2, 'F.Cu'), (173.5, 23.2, 'F.Cu'), (173.6, 23.2, 'F.Cu'), (173.7, 23.2, 'B.Cu'), (173.7, 23.2, 'F.Cu'), (173.7, 23.3, 'B.Cu')]
+[H-01] I2C_A_SDA: 58 segments; samples over a reference-plane void 99/2581; e.g. [(49.1, 133.4, 'In2.Cu'), (49.2, 133.3, 'In2.Cu'), (49.3, 133.2, 'In2.Cu'), (49.4, 133.1, 'In2.Cu'), (49.5, 133.0, 'In2.Cu'), (49.6, 132.9, 'In2.Cu')]
+[H-01] I2C_A_SCL: 56 segments; samples over a reference-plane void 90/2399; e.g. [(49.1, 136.4, 'In2.Cu'), (49.2, 136.3, 'In2.Cu'), (49.3, 136.2, 'In2.Cu'), (49.4, 136.1, 'In2.Cu'), (49.5, 136.0, 'In2.Cu'), (49.6, 135.9, 'In2.Cu')]
+[H-01] CHG_SRP: 5 segments; samples over a reference-plane void 0/49
+[H-01] CHG_SRN: 7 segments; samples over a reference-plane void 9/165; e.g. [(155.2, 40.1, 'B.Cu'), (155.3, 40.0, 'B.Cu'), (155.4, 39.9, 'B.Cu'), (165.6, 34.6, 'B.Cu'), (165.7, 34.5, 'B.Cu'), (165.7, 34.6, 'B.Cu')]
+[H-01] CHG_ACP: 21 segments; samples over a reference-plane void 109/339; e.g. [(176.2, 37.5, 'F.Cu'), (176.3, 37.5, 'F.Cu'), (176.5, 37.5, 'F.Cu'), (176.6, 37.5, 'F.Cu'), (176.7, 37.5, 'F.Cu'), (176.7, 37.6, 'F.Cu')]
+[H-01] CHG_ACN: 21 segments; samples over a reference-plane void 134/339; e.g. [(174.8, 37.4, 'F.Cu'), (174.9, 37.5, 'F.Cu'), (174.9, 37.6, 'F.Cu'), (175.0, 37.7, 'F.Cu'), (175.1, 37.7, 'F.Cu'), (175.2, 37.8, 'F.Cu')]
+[H-01] PI_FB: 14 segments; samples over a reference-plane void 19/139; e.g. [(25.9, 127.6, 'F.Cu'), (26.0, 127.5, 'F.Cu'), (26.1, 127.4, 'F.Cu'), (26.1, 127.4, 'In3.Cu'), (26.2, 127.4, 'In3.Cu'), (26.2, 127.5, 'In3.Cu')]
+[H-02] CHG_SW1: F.Cu node area 123.3 mm2, area with no In1 GND beneath 2.33 mm2
+[H-02] CHG_SW2: F.Cu node area 94.5 mm2, area with no In1 GND beneath 3.87 mm2
+[H-02] PI_SW: F.Cu node area 38.8 mm2, area with no In1 GND beneath 0.00 mm2
+[H-03] In1.Cu: GND covers 92.9 % of the board; largest voids (mm2, centroid, longest side): 308.9 at (125.0,94.1) 206.0 mm, 20.6 at (77.3,62.3) 7.0 mm, 20.6 at (113.0,89.1) 6.9 mm, 20.4 at (23.3,152.2) 8.8 mm, 19.5 at (24.5,32.7) 5.0 mm, 19.5 at (221.5,32.7) 5.0 mm
+[H-03] In4.Cu: GND covers 93.0 % of the board; largest voids (mm2, centroid, longest side): 308.9 at (125.0,94.1) 206.0 mm, 20.6 at (77.3,62.3) 7.0 mm, 20.6 at (113.0,89.1) 6.9 mm, 20.4 at (23.3,152.2) 8.8 mm, 19.2 at (206.8,135.1) 6.5 mm, 18.5 at (210.6,126.9) 4.9 mm
+[J-01] In2 and In3 tracks of different nets that overlap in plan (would short if merged on one layer): 96 net pairs
+[J-02] In3 tracks moved onto B.Cu would cross B.Cu tracks/pours of other nets: 77 net pairs
+[J-03] In2 tracks moved onto F.Cu would cross F.Cu tracks/pours of other nets: 381 net pairs
+[K-01] U101.24 -> C120.1 (CHG_REGN): pad edge gap 1.50 mm; net routed 135.3 mm on ['B.Cu', 'F.Cu', 'In2.Cu', 'In3.Cu'], 7 vias
+[K-01] U101.23 -> C121.1 (CHG_DRV_SUP): pad edge gap 1.30 mm; net routed 117.1 mm on ['F.Cu', 'In2.Cu', 'In3.Cu'], 5 vias
+[K-01] U101.32 -> C113.1 (CHG_VACP): pad edge gap 1.12 mm; net routed 27.8 mm on ['F.Cu', 'In3.Cu'], 3 vias
+[K-01] U101.33 -> C114.1 (CHG_VACP): pad edge gap 0.54 mm; net routed 27.8 mm on ['F.Cu', 'In3.Cu'], 3 vias
+[K-01] U101.30 -> C115.1 (CHG_ACP): pad edge gap 0.55 mm; net routed 32.3 mm on ['F.Cu', 'In3.Cu'], 2 vias
+[K-01] U101.29 -> C115.2 (CHG_ACN): pad edge gap 1.23 mm; net routed 32.3 mm on ['B.Cu', 'F.Cu', 'In3.Cu'], 4 vias
+[K-01] U101.30 -> C116.1 (CHG_ACP): pad edge gap 9.90 mm; net routed 32.3 mm on ['F.Cu', 'In3.Cu'], 2 vias
+[K-01] U101.29 -> C117.1 (CHG_ACN): pad edge gap 8.34 mm; net routed 32.3 mm on ['B.Cu', 'F.Cu', 'In3.Cu'], 4 vias
+[K-01] U101.14 -> C129.1 (CHG_SRP): pad edge gap 0.77 mm; net routed 4.5 mm on ['F.Cu'], 0 vias
+[K-01] U101.13 -> C129.2 (CHG_SRN): pad edge gap 0.77 mm; net routed 16.1 mm on ['B.Cu', 'F.Cu'], 2 vias
+[K-01] U101.14 -> C130.1 (CHG_SRP): pad edge gap 2.57 mm; net routed 4.5 mm on ['F.Cu'], 0 vias
+[K-01] U101.13 -> C131.1 (CHG_SRN): pad edge gap 13.69 mm; net routed 16.1 mm on ['B.Cu', 'F.Cu'], 2 vias
+[K-01] U101.26 -> R129.1 (CHG_BTST1): pad edge gap 1.85 mm; net routed 2.7 mm on ['F.Cu'], 0 vias
+[K-01] U101.20 -> R130.1 (CHG_BTST2): pad edge gap 1.39 mm; net routed 3.2 mm on ['F.Cu'], 0 vias
+[K-01] U101.10 -> R117.1 (CHG_ILIM): pad edge gap 1.82 mm; net routed 22.4 mm on ['B.Cu', 'F.Cu', 'In2.Cu'], 4 vias
+[K-01] U101.36 -> R118.1 (CHG_FSW): pad edge gap 1.63 mm; net routed 2.2 mm on ['F.Cu'], 0 vias
+[K-01] U101.12 -> R111.1 (CHG_FB): pad edge gap 4.15 mm; net routed 22.4 mm on ['B.Cu', 'F.Cu', 'In3.Cu'], 5 vias
+[K-01] U101.11 -> R111.2 (CHG_FBG): pad edge gap 3.37 mm; net routed 5.9 mm on ['B.Cu', 'F.Cu'], 2 vias
+[K-01] U101.12 -> R110.2 (CHG_FB): pad edge gap 1.26 mm; net routed 22.4 mm on ['B.Cu', 'F.Cu', 'In3.Cu'], 5 vias
+[K-01] U101.34 -> R107.2 (CHG_ACUV): pad edge gap 7.82 mm; net routed 21.0 mm on ['F.Cu', 'In3.Cu'], 3 vias
+[K-01] U101.35 -> R108.2 (CHG_ACOV): pad edge gap 8.98 mm; net routed 29.0 mm on ['B.Cu', 'F.Cu', 'In3.Cu'], 4 vias
+[K-01] U101.9 -> R181.1 (CHG_ICHG): pad edge gap 0.68 mm; net routed 12.2 mm on ['B.Cu', 'F.Cu'], 2 vias
+[K-01] U101.8 -> R171.2 (CHG_TS): pad edge gap 5.30 mm; net routed 45.3 mm on ['B.Cu', 'F.Cu', 'In3.Cu'], 3 vias
+[K-01] U101.7 -> R142.2 (CHG_CE_PIN): pad edge gap 8.72 mm; net routed 48.2 mm on ['B.Cu', 'F.Cu', 'In2.Cu'], 6 vias
+[K-01] U101.28 -> C118.2 (CHG_SW1): pad edge gap 5.17 mm; net routed 26.4 mm on ['B.Cu', 'F.Cu'], 2 vias
+[K-01] U101.18 -> C119.2 (CHG_SW2): pad edge gap 5.91 mm; net routed 43.2 mm on ['B.Cu', 'F.Cu'], 4 vias
+[K-01] U1001.7 -> R1006.1 (PI_BOOT): pad edge gap 0.56 mm; net routed 1.1 mm on ['F.Cu'], 0 vias
+[K-01] U1001.5 -> C1012.1 (PI_SS): pad edge gap 7.48 mm; net routed 10.1 mm on ['F.Cu', 'In2.Cu'], 2 vias
+[K-01] U1001.2 -> R1003.1 (PI_FB): pad edge gap 2.92 mm; net routed 12.8 mm on ['F.Cu', 'In3.Cu'], 2 vias
+[K-01] U1001.2 -> C1001.2 (PI_FB): pad edge gap 4.64 mm; net routed 12.8 mm on ['F.Cu', 'In3.Cu'], 2 vias
+[K-01] U1001.10 -> R1001.1 (PI_MODE): pad edge gap 3.84 mm; net routed 4.7 mm on ['F.Cu', 'In3.Cu'], 2 vias
+[K-01] U1001.1 -> C1018.1 (PI_5V_EN): pad edge gap 2.52 mm; net routed 26.1 mm on ['F.Cu', 'In2.Cu', 'In3.Cu'], 5 vias
+[K-01] U1001.4 -> R1008.1 (PI_5V_PG): pad edge gap 3.76 mm; net routed 13.1 mm on ['F.Cu', 'In2.Cu'], 2 vias
+[K-01] U1001.8 -> C1010.1 (VBAT_SYS): pad edge gap 0.51 mm; net routed 161.7 mm on ['B.Cu', 'F.Cu', 'In2.Cu'], 22 vias
+[K-01] U1001.6 -> C1011.2 (PI_SW): pad edge gap 3.52 mm; net routed 0.0 mm on [], 0 vias
+[K-02] J301.1 (GND) on F.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 0.00 mm of width (full ring 11.0 mm)
+[K-02] J301.1 (GND) on In1.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 3.23 mm of width (full ring 11.0 mm)
+[K-02] J301.1 (GND) on In4.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 3.23 mm of width (full ring 11.0 mm)
+[K-02] J301.1 (GND) on B.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 0.00 mm of width (full ring 11.0 mm)
+[K-02] J321.1 (GND) on F.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 0.00 mm of width (full ring 11.0 mm)
+[K-02] J321.1 (GND) on In1.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 3.23 mm of width (full ring 11.0 mm)
+[K-02] J321.1 (GND) on In4.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 3.23 mm of width (full ring 11.0 mm)
+[K-02] J321.1 (GND) on B.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 0.00 mm of width (full ring 11.0 mm)
+[K-02] J401.1 (GND) on F.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 0.00 mm of width (full ring 10.1 mm)
+[K-02] J401.1 (GND) on In1.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 3.23 mm of width (full ring 10.1 mm)
+[K-02] J401.1 (GND) on In4.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 3.23 mm of width (full ring 10.1 mm)
+[K-02] J401.1 (GND) on B.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 0.00 mm of width (full ring 10.1 mm)
+[K-02] J431.1 (GND) on F.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 0.00 mm of width (full ring 10.1 mm)
+[K-02] J431.1 (GND) on In1.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 3.23 mm of width (full ring 10.1 mm)
+[K-02] J431.1 (GND) on In4.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 3.23 mm of width (full ring 10.1 mm)
+[K-02] J431.1 (GND) on B.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 0.00 mm of width (full ring 10.1 mm)
+[K-02] J1201.1 (GND) on F.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 0.00 mm of width (full ring 10.1 mm)
+[K-02] J1201.1 (GND) on In1.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 2.42 mm of width (full ring 10.1 mm)
+[K-02] J1201.1 (GND) on In4.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 2.42 mm of width (full ring 10.1 mm)
+[K-02] J1201.1 (GND) on B.Cu: copper crossing a ring 0.15..0.35 mm outside the pad = 0.00 mm of width (full ring 10.1 mm)

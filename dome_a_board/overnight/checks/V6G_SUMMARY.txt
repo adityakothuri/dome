@@ -1,0 +1,43 @@
+NETLIST V6g SUMMARY (3 Dec 2026). Built on V6f. Acts on the netlist side of state/CRITIC/2026-12-03_plan_freeze.md (fixes 1 to 4, M2).
+No new circuit; no net `i` changed. Not committed; nothing approved.
+
+FIX 1 / FIX 3 (copper, plane rules)
+- DECISIONS D-031 (agent's pick, needs Adi): 4 layers, 1.6 mm, 2 oz outer / 1 oz inner. JLCPCB capability lines quoted in state/datasheets/jlcpcb_capabilities.md
+  (multilayer outer 1 / 2 oz; inner 0.5 / 1 / 2 oz, 0.5 oz default; inner via hole to copper 0.2 mm; 2 oz track / space 0.15 / 0.15; 2 oz PTH ring 0.254 mm).
+  Price and lead time: NOT ON FILE (no quote). A named JLC 2 / 1 oz stack-up: NOT ON FILE (confirm at order).
+- state/calcs/layer_count.md re-issued (STALE banner removed): layer table (inner 1 GND only, inner 2 slow signals + PI_3V3, no power net inside),
+  plane rules: non-GND via fields at >= 1.3 mm pitch with unused inner pads removed (0.7 mm antipad, 0.6 mm web); 0.96 A per 0.3 mm via
+  (18 um plating, IPC-2221 internal) -> vias per pad / layer change 9 (charger), 11 (Pi buck), 14 (bank, pack node), 12, 8, 7; vias 0.3 / 0.85 mm at 2 oz
+  (ring rule; 5.6 default 0.3 / 0.6 needs Adi); high-current minus pins solid on inner 1, 4 x >= 0.5 mm reliefs on the 2 oz outer layers.
+  The inner-1 GND-only check in the floorplan checker is OWED (checker scripts outside this task).
+- trace_widths re-run at 2 oz: bank / load bus / pack nodes 3.2 mm one layer, bank rule 2.0 mm per side doubled (I2t), CHG_BUS 1.9 mm, Pi rail 2.3 mm.
+
+FIX 2 (soft-termination MLCCs)
+- 17 capacitors changed to Murata GCJ soft-termination parts, same value / voltage / dielectric / size (16 fitted + C136 not fitted):
+  GCJ188R71H104KA12D C161115 x11, GCJ188R71H224KA01D C354388 x1, GCJ188R71H223KA01D C161116 x1, GCJ188R72A104KA01D C161117 x3, GCJ32DR72A225KA01L C388903 x1.
+  Maker statement: Murata GCJ series page p.1 "Soft Termination", resin external electrodes (refs/datasheets/mlcc_soft/murata_GCJ_series.pdf); note
+  state/datasheets/mlcc_soft_termination.md.
+- 36 fitted capacitors OPEN (standard part kept): 10 uF 50 V X7R 1206 x13 (C122-C125, C503-C506, C1007-C1009, C1015, C1016), 4.7 uF 100 V X7S 1210 x5,
+  0.47 uF 50 V 0603 x12, 1 uF 50 V X5R 0603 x4, 1 uF 100 V 0805 x1, 0.1 uF 50 V 0402 x1. H2 is NOT closed: the bank / VLOAD bulk is still standard.
+- Placement note on all 53 in-scope capacitors; rule R26 checks part numbers, LCSC numbers, value match and the OPEN list.
+
+FIX 4 (typing gate)
+- trace_widths.py reads the bus load list from the netlist and STOPS on any part on BAT_BANK / VBAT_SYS / HUB_LD_SRC / VLOAD without a declared limiter.
+  --self-test: 6 seeds caught + control passes (overnight/checks/trace_widths_selftest_v6g.txt). Load sum unchanged 12.59 A.
+
+HARNESS (M2)
+- J1001 back to TWO +5 V circuits (19, 20); 9 and 10 empty; one 22 AWG wire per Pi 5 V header pin. Owner exception: 2.5 A per contact at 5 A
+  (83 % of the C-Grid III 3 A distributor figure), 4.9 A at the 9.8 A buck limit. ARCHITECTURE_V6.md paragraph; J1001 table updated (critic L2).
+
+PARTS / NETS: 390 parts / 177 nets (unchanged). intent_check.py PASS; --check: stored netlist identical to a fresh build (intent_check_v6g.txt).
+
+CALCS
+- trace_widths: 3 nets flagged (unchanged: CHG_BUS, CHG_OUT, CHG_BAT vs the 20 A firmware defect).
+- protection_coordination: 54 rows 28 PASS / 14 FAIL / 12 UNVERIFIED (was 29 / 13 / 12): C7-lim now FAILS (J1001 two circuits, the exception above).
+- thermal: re-run, unchanged.
+
+RULE FAILURES (intent_rules_v6g.txt): 38 (was 31). R4 5, R6 18, R8 5, R15 1, R18 3 (+1 J1001), R26 6 (new: one line per OPEN value group). Structural errors 0.
+
+SEEDED FAULTS (intent_seed_faults_v6g.txt): 204 of 204 caught; 13 blind spots (+1 V6g8, owned by trace_widths.py --self-test); self-tests failed 0.
+
+STALE, not touched: pi_rail.py, derating.py (J1001 rows say two circuits, now true again, but on 20 AWG), wake_timer.md, idle_budget.md.

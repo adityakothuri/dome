@@ -1,0 +1,12 @@
+# Round 2 (8 Dec 2026): sch_read pins U101 (unit B, sheet 05) + kicadxml net.xml nodes for the discretes. Nets identical to round 1; Q101-Q104 now dome-a-local:BSC070N10LS5 (critic r1 M1); KiCad suffixes duplicate pin names (S_1 ...).
+U101 (sch_read): 17 PGND=GND 18 SW2=CHG_SW2 19 HIDRV2=CHG_HIDRV2 20 BTST2=CHG_BTST2 21 LODRV2=CHG_LODRV2 22 PGND=GND 23 DRV_SUP=CHG_DRV_SUP 24 REGN(power_out)=CHG_REGN 25 LODRV1=CHG_LODRV1 26 BTST1=CHG_BTST1 27 HIDRV1=CHG_HIDRV1 28 SW1=CHG_SW1 37 PGND=GND
+D101 Device:D_Schottky 1:K_1=CHG_BTST1_C 2:A_2=CHG_BST_A
+D102 Device:D_Schottky 1:K_1=CHG_BTST2_C 2:A_2=CHG_BST_A
+D103 Device:D_Schottky_AAK 1:A_1=GND 2:A_2=GND 3:K_3=CHG_SW1
+D104 Device:D_Schottky_AAK 1:A_1=CHG_SW2 2:A_2=CHG_SW2 3:K_3=CHG_OUT
+L101 Device:L 1:1_1=CHG_SW1 2:2_2=CHG_SW2
+Q101 dome-a-local:BSC070N10LS5 1:S_1=CHG_SW1 2:S_2=CHG_SW1 3:S_3=CHG_SW1 4:G_4=CHG_Q101_G 5:D_5=CHG_VIN 6:D_6=CHG_VIN 7:D_7=CHG_VIN 8:D_8=CHG_VIN
+Q102 dome-a-local:BSC070N10LS5 1:S_1=GND 2:S_2=GND 3:S_3=GND 4:G_4=CHG_Q102_G 5:D_5=CHG_SW1 6:D_6=CHG_SW1 7:D_7=CHG_SW1 8:D_8=CHG_SW1
+Q103 dome-a-local:BSC070N10LS5 1:S_1=GND 2:S_2=GND 3:S_3=GND 4:G_4=CHG_Q103_G 5:D_5=CHG_SW2 6:D_6=CHG_SW2 7:D_7=CHG_SW2 8:D_8=CHG_SW2
+Q104 dome-a-local:BSC070N10LS5 1:S_1=CHG_SW2 2:S_2=CHG_SW2 3:S_3=CHG_SW2 4:G_4=CHG_Q104_G 5:D_5=CHG_OUT 6:D_6=CHG_OUT 7:D_7=CHG_OUT 8:D_8=CHG_OUT
+VERDICT (8 Dec 2026, round 2): U101 unit B pins 17 PGND, 18 SW2, 19 HIDRV2, 20 BTST2, 21 LODRV2, 22 PGND, 23 DRV_SUP, 24 REGN, 25 LODRV1, 26 BTST1, 27 HIDRV1, 28 SW1, 37 PGND (thermal pad) = datasheets/bq25756.md section 2 (Table 4-1, p.3-p.5), each on its intent net. Q101-Q104 dome-a-local:BSC070N10LS5 1-3 S, 4 G, 5-8 D = bsc070n10ls5.md section 2 (p.1). D101 / D102 1 K, 2 A = pmeg10010elr.md section 2 (Table 2, p.1). D103 / D104 1, 2 A, 3 K = fsv12100v.md section 2 (p.1). L101 2 terminals no polarity = srp1265a.md section 2. All MATCH.

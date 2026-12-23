@@ -1,0 +1,17 @@
+SEEDED FAULTS, outline V4 (round 15, 1 Dec 2026)
+
+NOT RUN as a full set: there is no passing V4 layout to seed (out/V4_D94_check.txt, V4_D96_check.txt, V4_D98_check.txt all end in RESULT ... FAIL).
+scripts/pack_seed_faults_v4.py was NOT written. The count for the round-13 set on V4 is therefore 0 of 0, not N of N.
+
+What WAS seeded, because the round added outline data and one check (placement only, corridors removed, on layout_V4_D94.json):
+  1. heights (new check): pack A2 NTC header moved under the button's leads (Xb 176.2, Yb 60.5)
+       CAUGHT  heights FAIL  J102 (ntc2) counts 12.3 mm at Xb 180.9..184.0, Yb 62.0..66.0: under the button's leads (from 3.4 mm above the board), limit 3.0 mm
+  2. screws_fixed read from the outline file with "D-3.5" values: top post S4 moved 8 mm down
+       CAUGHT  screws FAIL   no screw within 5 mm of the enclosure's position (30.0, 90.5); 2 extra posts, one ninth post is allowed; 12 of the enclosure's 13 screws are in the layout; C113 (charger) is 0.35 mm inside the keep-out of S4 ...
+  3. the same arrangement on the outline AS DRAWN (outline_V4.json: no PV plug relief, posts where the envelope file has them)
+       CAUGHT  stretch FAIL  conn_pv plug span Xb -15.2..-0.4 is outside its stretch PV overhang top edge (-22.0..-10.0)
+       CAUGHT  screws FAIL   J432 (port2) is 2.20 mm inside the keep-out of S1; TP101 (charger) is 1.85 mm inside the keep-out of S2; L1001 (pi) is 0.38 mm inside the keep-out of S11; ...
+       CAUGHT  metal FAIL    PV-voltage pad of TP101 (CHG_VIN) is -1.18 mm from the head of S2 (3 wanted) ...
+3 of 3 caught. Every other check has NO V4 seed. The 68 seeds of out/seeded_faults_G2.txt stand for the checker on G2 only.
+
+Regression: layout_G2_192x112.json re-checked with the round-15 scripts: output identical to out/G2_192x112_check.txt (diff 0 lines), drawing byte-identical, RESULT G2_192x112: PASS.

@@ -1,0 +1,757 @@
+{
+ "option": "U1_min_ii",
+ "arrangement": "P",
+ "board": {
+  "w": 174.0,
+  "h": 92.0
+ },
+ "one_sided": false,
+ "title": "outline U1, variant ii, band depth 92 mm (reduced scope)",
+ "modules": [
+  {
+   "id": "conn_pv",
+   "module": "conn_pv",
+   "xb": 3.0,
+   "yb": 2.5,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "PV header on the right short end (plug leaves toward Xb < 0), Yb 2.5..17.3 of the 0..18 plug-clear stretch; 2.5 mm up so that the +5V_PI bus can pass between it and the leg corner"
+  },
+  {
+   "id": "pv",
+   "module": "b02_pv",
+   "xb": 0.75,
+   "yb": 21.5,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "PV protection directly above the PV header and under the charger's PV corner. It cannot stand on the right leg: no 3.25 mm strip passes the corner between the PV header and the leg's inner edge"
+  },
+  {
+   "id": "charger",
+   "module": "b01_charger_a",
+   "xb": 0.8,
+   "yb": 44.25,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "charger across the top right, in the band: PV in at its right end, output at its lower left corner"
+  },
+  {
+   "id": "pi",
+   "module": "b10_pi_a",
+   "xb": -3.85,
+   "yb": -29.85,
+   "rot": 270,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi regulator at the top of the right leg: +5V_PI leaves at its upper left corner, 20 mm from the Pi header's pins"
+  },
+  {
+   "id": "conn_pi",
+   "module": "conn_pi",
+   "xb": 27.0,
+   "yb": 4.5,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi harness header at the right end of the lower stretch, 20 mm from the Pi regulator on the right leg"
+  },
+  {
+   "id": "conn_starlink",
+   "module": "conn_starlink",
+   "xb": 61.56,
+   "yb": 0.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Starlink header on the lower stretch"
+  },
+  {
+   "id": "conn_battery",
+   "module": "conn_battery",
+   "xb": 76.9,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A1 header",
+   "instance": "1"
+  },
+  {
+   "id": "conn_battery2",
+   "module": "conn_battery",
+   "xb": 88.16,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A2 header (PROVISIONAL J321), 1 mm from A1; ends at Xb 98.42",
+   "instance": "2"
+  },
+  {
+   "id": "pisig",
+   "module": "b11_pi_sig",
+   "xb": 63.0,
+   "yb": 20.95,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi harness signal cluster upright under the charger, left of the Pi harness header (outside the rail band: it holds a through-hole jumper)"
+  },
+  {
+   "id": "in1",
+   "module": "b03_in",
+   "xb": 78.7,
+   "yb": 29.4,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A1 input stage above its header",
+   "instance": "1"
+  },
+  {
+   "id": "in2",
+   "module": "b03_in",
+   "xb": 101.66,
+   "yb": 29.4,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A2 input stage (PROVISIONAL) beside the first",
+   "instance": "2"
+  },
+  {
+   "id": "bar",
+   "module": "b03_bar",
+   "xb": 78.7,
+   "yb": 55.22,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "bank bar above the stages: both bank nodes land on its lane from below, shunt at its right end toward the charger output"
+  },
+  {
+   "id": "switch",
+   "module": "b12_switch",
+   "xb": 83.7,
+   "yb": 77.45,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "Starlink input switch directly above the bank bar's load exit"
+  },
+  {
+   "id": "boost",
+   "module": "b12_boost_a",
+   "xb": 116.9,
+   "yb": 61.85,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "30 V boost across the top left: input at its right end beside the switch"
+  },
+  {
+   "id": "ntc1",
+   "module": "b03_ntc",
+   "xb": 98.8,
+   "yb": 0.8,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "pack A1 NTC header left of the battery headers",
+   "instance": "1"
+  },
+  {
+   "id": "ntc2",
+   "module": "b03_ntc",
+   "xb": 98.8,
+   "yb": 7.65,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "pack A2 NTC header (PROVISIONAL J102) above it",
+   "instance": "2"
+  },
+  {
+   "id": "port2",
+   "module": "b04_port",
+   "xb": 154.75,
+   "yb": -19.2,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "port 2 at the top of the left leg: bank feed in at its right end from the feed lane along the leg's inner edge, PORT+ out at its left end onto the soldered lead pads under it",
+   "instance": "2"
+  },
+  {
+   "id": "port1",
+   "module": "b04_port",
+   "xb": 154.75,
+   "yb": -43.4,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "port 1 under it on the left leg, same way; its feed runs in the same lane on the other outer layer",
+   "instance": "1"
+  },
+  {
+   "id": "aon",
+   "module": "b07_aon",
+   "xb": 107.0,
+   "yb": 0.8,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "always-on 3.3 V at the lower edge left of the NTC headers"
+  },
+  {
+   "id": "mcu",
+   "module": "b08_mcu",
+   "xb": -13.5,
+   "yb": -59.2,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "MCU on TOP at the foot of the right leg (lanes only pass the leg corner)"
+  },
+  {
+   "id": "shared",
+   "module": "b04_shared",
+   "xb": 36.0,
+   "yb": 29.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "port references in the free zone under the charger"
+  },
+  {
+   "id": "ts2",
+   "module": "b01_ts2",
+   "xb": 36.0,
+   "yb": 38.3,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "PROVISIONAL pack A2 comparator strip in the free zone under the charger (its TS pin is on the charger's top edge: lanes of about 50 mm)"
+  },
+  {
+   "id": "button",
+   "module": "ui_button",
+   "xb": 161.2,
+   "yb": 31.6,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "button header at the left end"
+  },
+  {
+   "id": "audiomoth",
+   "module": "ui_audiomoth",
+   "xb": 160.3,
+   "yb": 0.8,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "AudioMoth port at the lower left end of the band"
+  },
+  {
+   "id": "coin",
+   "module": "ui_coin",
+   "xb": 124.7,
+   "yb": 21.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "coin cell clip left of the second stage, its 20 mm slide path below it down to the lower edge"
+  },
+  {
+   "id": "usb",
+   "module": "ui_usb",
+   "xb": 150.0,
+   "yb": -59.2,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "service USB-C at the foot of the left leg"
+  },
+  {
+   "id": "sht",
+   "module": "b15_sht40",
+   "xb": 169.6,
+   "yb": 56.5,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "humidity sensor on the left short edge, 5 mm above the vent"
+  }
+ ],
+ "reserved": [
+  {
+   "id": "pads_port2",
+   "xb0": 178.2,
+   "yb0": -23.8,
+   "xb1": 187.4,
+   "yb1": -19.6,
+   "side": "top",
+   "h": 0,
+   "relays": null,
+   "what": "dock L lead soldered here: two plated holes 1.7 mm in 3.2 mm pads at 5.0 mm pitch for 16 AWG (+ pad at the port's PORT+ end); hole and pad are MY figures"
+  },
+  {
+   "id": "pads_port1",
+   "xb0": 178.2,
+   "yb0": -48.0,
+   "xb1": 187.4,
+   "yb1": -43.8,
+   "side": "top",
+   "h": 0,
+   "relays": null,
+   "what": "dock R lead soldered here: two plated holes 1.7 mm in 3.2 mm pads at 5.0 mm pitch for 16 AWG (+ pad at the port's PORT+ end); hole and pad are MY figures"
+  }
+ ],
+ "dropped": [
+  "ui_env",
+  "b13_spares",
+  "conn_spare",
+  "conn_dock"
+ ],
+ "unplaced": [],
+ "no_lead": [],
+ "screws": [
+  {
+   "id": "H2",
+   "xb": 14.5,
+   "yb": -56.5,
+   "nominal": [
+    23.5,
+    -56.5
+   ],
+   "moved_mm": 9.0,
+   "note": "offered (23.5, -56.5), MOVED 9.0 mm to a free place"
+  },
+  {
+   "id": "H4",
+   "xb": 186.5,
+   "yb": -56.5,
+   "nominal": [
+    186.5,
+    -56.5
+   ],
+   "moved_mm": 0.0,
+   "note": "offered position"
+  },
+  {
+   "id": "H7",
+   "xb": 15.5,
+   "yb": 88.5,
+   "nominal": [
+    3.5,
+    88.5
+   ],
+   "moved_mm": 12.0,
+   "note": "offered (3.5, 88.5), MOVED 12.0 mm to a free place"
+  },
+  {
+   "id": "H8",
+   "xb": 80.5,
+   "yb": 88.5,
+   "nominal": [
+    87.0,
+    88.5
+   ],
+   "moved_mm": 6.5,
+   "note": "offered (87.0, 88.5), MOVED 6.5 mm to a free place"
+  },
+  {
+   "id": "H9",
+   "xb": 170.5,
+   "yb": 82.0,
+   "nominal": [
+    170.5,
+    88.5
+   ],
+   "moved_mm": 6.5,
+   "note": "offered (170.5, 88.5), MOVED 6.5 mm to a free place"
+  },
+  {
+   "id": "H6",
+   "xb": 102.0,
+   "yb": 22.5,
+   "nominal": [
+    102.0,
+    22.5
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (111, 0) at 93.6 mm)"
+  },
+  {
+   "id": "H7",
+   "xb": 3.5,
+   "yb": -1.0,
+   "nominal": [
+    3.5,
+    -1.0
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (0, 16) at 73.9 mm)"
+  },
+  {
+   "id": "H8",
+   "xb": 157.0,
+   "yb": 12.0,
+   "nominal": [
+    157.0,
+    12.0
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (172, 12) at 70.0 mm)"
+  },
+  {
+   "id": "H9",
+   "xb": 41.5,
+   "yb": 28.5,
+   "nominal": [
+    41.5,
+    28.5
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (46, 39) at 58.1 mm)"
+  },
+  {
+   "id": "H10",
+   "xb": 118.0,
+   "yb": 61.0,
+   "nominal": [
+    118.0,
+    61.0
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (124, 66) at 48.7 mm)"
+  },
+  {
+   "id": "H11",
+   "xb": 150.5,
+   "yb": -33.0,
+   "nominal": [
+    150.5,
+    -33.0
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (147, -33) at 46.0 mm)"
+  },
+  {
+   "id": "H12",
+   "xb": 20.5,
+   "yb": 40.5,
+   "nominal": [
+    20.5,
+    40.5
+   ],
+   "moved_mm": 0.0,
+   "note": "ADDED post for the 45 mm reach rule (worst point was (0, 46) at 45.0 mm)"
+  }
+ ],
+ "rests": [
+  {
+   "id": "R1",
+   "xb": 51.5,
+   "yb": 10.67,
+   "for": "conn_pi"
+  },
+  {
+   "id": "R2",
+   "xb": 67.06,
+   "yb": 18.17,
+   "for": "conn_starlink"
+  }
+ ],
+ "lid_blocks": [
+  {
+   "name": "charger: charger buck leg Q101 + Q102",
+   "xb0": 17.11,
+   "yb0": 63.74,
+   "xb1": 29.86,
+   "yb1": 69.84,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q101",
+    "Q102"
+   ],
+   "area_mm2": 77.8
+  },
+  {
+   "name": "charger: charger boost leg Q103 + Q104",
+   "xb0": 47.73,
+   "yb0": 63.74,
+   "xb1": 59.18,
+   "yb1": 69.84,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q103",
+    "Q104"
+   ],
+   "area_mm2": 69.8
+  },
+  {
+   "name": "boost: boost pair Q1203 + Q1204",
+   "xb0": 137.53,
+   "yb0": 62.3,
+   "xb1": 143.69,
+   "yb1": 73.61,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q1203",
+    "Q1204"
+   ],
+   "area_mm2": 69.6
+  }
+ ],
+ "lid_steps": [
+  {
+   "name": "charger: charger buck leg Q101 + Q102",
+   "fets": [
+    "Q101",
+    "Q102"
+   ],
+   "inner": {
+    "xb0": 17.11,
+    "yb0": 63.73,
+    "xb1": 29.87,
+    "yb1": 69.84,
+    "clear_mm": 2.0,
+    "pad_mm": 0.8,
+    "touches": "the tops of Q101 and Q102 (1.20 mm)",
+    "area_mm2": 77.8
+   },
+   "outer": {
+    "xb0": 10.11,
+    "yb0": 59.24,
+    "xb1": 30.11,
+    "yb1": 74.09,
+    "clear_mm": 3.5,
+    "pad_mm": 1.4,
+    "touches": "the ceramics beside the FETs (tallest 2.10 mm) and the copper between them",
+    "area_mm2": 297.0
+   },
+   "what": "ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"
+  },
+  {
+   "name": "charger: charger boost leg Q103 + Q104",
+   "fets": [
+    "Q103",
+    "Q104"
+   ],
+   "inner": {
+    "xb0": 47.73,
+    "yb0": 63.73,
+    "xb1": 59.19,
+    "yb1": 69.84,
+    "clear_mm": 2.0,
+    "pad_mm": 0.8,
+    "touches": "the tops of Q103 and Q104 (1.20 mm)",
+    "area_mm2": 69.9
+   },
+   "outer": {
+    "xb0": 46.23,
+    "yb0": 59.24,
+    "xb1": 66.19,
+    "yb1": 74.09,
+    "clear_mm": 3.5,
+    "pad_mm": 1.7,
+    "touches": "the ceramics beside the FETs (tallest 1.80 mm) and the copper between them",
+    "area_mm2": 296.3
+   },
+   "what": "ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"
+  },
+  {
+   "name": "boost: boost pair Q1203 + Q1204",
+   "fets": [
+    "Q1203",
+    "Q1204"
+   ],
+   "inner": {
+    "xb0": 137.53,
+    "yb0": 62.3,
+    "xb1": 143.69,
+    "yb1": 73.62,
+    "clear_mm": 2.0,
+    "pad_mm": 0.9,
+    "touches": "the tops of Q1203 and Q1204 (1.10 mm)",
+    "area_mm2": 69.7
+   },
+   "outer": {
+    "xb0": 137.28,
+    "yb0": 58.05,
+    "xb1": 152.19,
+    "yb1": 77.86,
+    "clear_mm": 3.5,
+    "pad_mm": 1.4,
+    "touches": "the ceramics beside the FETs (tallest 2.10 mm) and the copper between them",
+    "area_mm2": 295.4
+   },
+   "what": "ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"
+  }
+ ],
+ "via_fields": [],
+ "pedestals": [
+  {
+   "xb0": 30.7,
+   "yb0": 60.89,
+   "xb1": 45.7,
+   "yb1": 74.69,
+   "clear": 7.5,
+   "what": "charger inductor L101: pedestal underside 7.5 mm above the board, 1.0 mm pad on the 6.5 mm inductor (thermal.md assumes 1.0); the FET pairs have their own stepped lid blocks"
+  },
+  {
+   "xb0": 121.54,
+   "yb0": 61.52,
+   "xb1": 136.54,
+   "yb1": 75.33,
+   "clear": 7.5,
+   "what": "boost inductor L1201: pedestal underside 7.5 mm above the board, 1.0 mm pad on the 6.5 mm inductor (thermal.md assumes 1.0); the FET pairs have their own stepped lid blocks"
+  }
+ ],
+ "bosses": [
+  [
+   28.75,
+   37.75
+  ],
+  [
+   128.75,
+   137.75
+  ]
+ ],
+ "star_ground": {
+  "xb": 79.85,
+  "yb": 17.57,
+  "why": "at the battery minus pin (back row): every return meets here (CRITIC H2)"
+ },
+ "leads": [
+  {
+   "module": "audiomoth",
+   "ref": "J1401",
+   "what": "AudioMoth M8 lead",
+   "start": [
+    195.0,
+    27.0
+   ]
+  },
+  {
+   "module": "audiomoth",
+   "ref": "J1402",
+   "what": "Pi-USB cable to the AudioMoth port",
+   "start": [
+    110.0,
+    0.0
+   ]
+  },
+  {
+   "module": "port2",
+   "ref": "J432",
+   "what": "wing L NTC pair (with the dock L lead)",
+   "start": [
+    185.3,
+    -21.7
+   ]
+  },
+  {
+   "module": "port1",
+   "ref": "J402",
+   "what": "wing R NTC pair (with the dock R lead)",
+   "start": [
+    185.3,
+    -45.9
+   ]
+  },
+  {
+   "module": "in1",
+   "ref": "J101",
+   "what": "pack-A NTC pair (with the battery leads)",
+   "start": [
+    82.03000000000002,
+    0.0
+   ]
+  },
+  {
+   "module": "in2",
+   "ref": "J102",
+   "what": "pack-A2 NTC pair (with the second pack's leads; PROVISIONAL header)",
+   "start": [
+    93.29,
+    0.0
+   ]
+  },
+  {
+   "module": "button",
+   "ref": "J1701",
+   "what": "panel button lead",
+   "start": [
+    195.0,
+    54.0
+   ]
+  }
+ ],
+ "corridors": [],
+ "chains": [],
+ "junctions": {},
+ "unrouted": [],
+ "notes": [
+  "offered screw (-12.5, -56.5): NO free place within 12 mm",
+  "offered screw (150.5, -56.5): NO free place within 12 mm",
+  "offered screw (3.5, 22.0): NO free place within 12 mm",
+  "offered screw (170.5, 22.0): NO free place within 12 mm"
+ ],
+ "outline_file": "state/placement/outline_U1.json",
+ "variant": "ii",
+ "lead_pads": [
+  {
+   "port": "port2",
+   "lead": "dock L",
+   "xb0": 178.2,
+   "yb0": -23.8,
+   "xb1": 187.4,
+   "yb1": -19.6,
+   "plus": [
+    185.3,
+    -21.7
+   ],
+   "minus": [
+    180.3,
+    -21.7
+   ],
+   "hole": 1.7,
+   "pad": 3.2,
+   "pitch": 5.0,
+   "awg": 16
+  },
+  {
+   "port": "port1",
+   "lead": "dock R",
+   "xb0": 178.2,
+   "yb0": -48.0,
+   "xb1": 187.4,
+   "yb1": -43.8,
+   "plus": [
+    185.3,
+    -45.9
+   ],
+   "minus": [
+    180.3,
+    -45.9
+   ],
+   "hole": 1.7,
+   "pad": 3.2,
+   "pitch": 5.0,
+   "awg": 16
+  }
+ ],
+ "bosses_note": "enclosure's pair is Xb 42.50..51.50 and 122.50..131.50; this is the nearest pair 100 to 130 mm apart with nothing too tall under it, 3 mm from lid blocks and clear of the screw heads"
+}

@@ -1,0 +1,498 @@
+[B1_pv_entry_run1] B1-001 MAJOR | B1 / 03, 04 / D201, D204, D205, D206; U101.29, .30, .32, .33; C101-C107, C160, D207, Q201,
+  FACT: D201/D204 (5.0SMDJ54CA) and D206 (5.0SMDJ54A) clamp PV_POS. Datasheet: VRWM 54 V, VBR 60.0 to 66.3 V, VC 87.1 V at IPP 57.5 A (10/1000 us), 25 C (5.0smdj_brightking.pdf p.3); IPP derates linearly to 0 at 150 C (p.4 Fig. 2). BQ25756 VAC, ACP, ACN abs max 85 V (bq25756.pdf p.6). VAC, ACP, ACN reach PV_POS through 10 ohm + 100 nF / 1 uF (time constants 1 to 10 us), so they follow the clamp for a 10/1000 or 8/20 us pulse
+  FIX: Design the clamp for the site, not for a -10 C burn-in. After the real panel datasheet confirms Voc(STC) <= 46.0 V: D201, D204, D205 -> 5.0SMDJ51CA; D206 -> 5.0SMDJ51A (same SMC footprint; p.3: VRWM 51 V, VBR 56.7 to 62.7 V, VC 82.4 V at 60.7 A). One part then
+[B1_pv_entry_run1] B1-002 BLOCKER | B1 / 03, 04 / F201, Q201, D201, D204, D206, D207, C101-C107, C160, C113, C114, C116, C117 
+  FACT: The string is a current source capped at Isc (about 6 A, FACTS F4). F201 is 10 A (littelfuse_451_453.pdf p.2); 100 % of rating = 4 h minimum opening time (p.1). Q201's gate is fed only from PV_POS (R201 100k / R202 1M / D202), so when PV_POS is shorted to GND the gate is at 0 V and the return current GND -> PV_NEG flows in Q201's body diode (source = GND, drain = PV_NEG; bsc070n10ls5.pdf p.1). VSD at 6 A read from Di
+  FIX: The protective element must open the string loop on a voltage criterion, because the fault current equals the normal current. Required function: when PV_POS - GND stays below about 5 V for more than about 1 s while the string is present, the PV return path blo
+[B1_pv_entry_run1] B1-003 MINOR | B1 / 03 / F201
+  FACT: 0451010.MRL: 10 A, 125 V, interrupting 50 A at 125 VDC / 400 A at 32 VDC, melting I2t 26.46 A2s (littelfuse_451_453.pdf p.2); "standard derating of 25 % for continuous operation" plus the temperature re-rating curve (p.3; about 97 % at 50 C read from the graph).
+  FIX: Keep F201 (voltage and interrupt ratings are right) but put the Littelfuse pulse-cycle derating chart on file and state F201's real role (battery/bench-fed faults only). If the panel datasheet shows Isc(STC) > 5.8 A, set ILIM (R117) so input current stays at o
+[B1_pv_entry_run1] B1-004 MINOR | B1 / 04 / D111, D112, R103, R104, U101.29/.30
+  FACT: D111 (ACP) and D112 (ACN) sit behind 10 ohm each. PMEG10010ELR leakage: 150 nA max at 100 V 25 C, 500 uA max at 100 V 125 C (pmeg10010elr.pdf p.5); no 85 C maximum on file. 1 mV of ACP-ACN = 0.5 A at 2 mohm.
+  FIX: None in hardware unless the bench shows > 1 mV: then fit D111/D112 from the same reel and place them on one shared copper island (thermal match), or replace both with a lower-leakage 100 V Schottky with a hot maximum on file.
+[B1_pv_entry_run1] B1-005 MINOR | B1 / 03, 04 / U101 (EN_REV), Q101/Q104 (sheet 05), Q201
+  FACT: No blocking part between the bank and PV_POS. Battery -> PV is blocked only by Q104's body diode (S = SW2, D = CHG_OUT: anode on SW2) with the converter stopped (ALL.txt Q104 pins), and by EN_REV = 0 (reset value 0x0; reset by REG_RESET, WATCHDOG, adapter plug-in; bq25756.pdf p.45). Reverse mode runs whenever EN_REV = 1, SRN > 3.8 V, DRV_SUP valid and TS in range (p.30). Q201's gate follows PV_POS, so if anything hol
+  FIX: Firmware rule: never write EN_REV (REG0x19 bit 0), and verify it reads 0 after each boot; log it in ARCHITECTURE_V7. No hardware change.
+[B1_pv_entry_run1] B1-006 MINOR | B1 / 04 / C113 (U101.32/.33 VAC)
+  FACT: CVAC 1 uF minimum (bq25756.pdf p.7); "Connect a 1 uF capacitor from pin to PGND" (p.5). C113 = GCJ31CR72A105KA01L, 1 uF 100 V X7R 1206 (Murata line-up listing in refs/datasheets/txt/gcm32dc72a475ke02.txt L9161: "3.2x1.6mm X7R 1.0uF +/-10% GCJ31CR72A105KA01#"). No DC-bias curve for this part is on file. At 52 V the part sits at 52 % of rating.
+  FIX: Change C113 to GCJ32DR72A225KA01L (2.2 uF 100 V X7R 1210 soft termination, already on the BOM as C108 to C111, LCSC C388903), or put the Murata SimSurfing DC-bias curve for GCJ31CR72A105KA01L at 52 V on file showing >= 1 uF.
+[B1_pv_entry_run1] B1-007 MINOR | B1 / 04 / R107, R108, R109, U101.34
+  FACT: The input-regulation floor set by ACUV is 8.81 to 9.11 V [C5] (VACUV_DPM 1.198 to 1.222 V, p.10). Below the point where the load exceeds what the panel can give, the device regulates VAC at that floor (p.20). MPPT is off at POR (sheet 04 note 10; EN_MPPT = 0 cited there as p.45). With no Pi (dead-bank recovery) MPPT stays off.
+  FIX: Owner ruling on the trade: keep the 9 V floor (shaded-panel case) or raise it to about 0.8 x Vmp of the string. If kept, state in the energy budget that no-Pi recovery harvests ~27 % below the panel's power.
+[B1_pv_entry_run1] B1-008 MINOR | B1 / 03 / J201, TP202 (PCB silkscreen)
+  FACT: Sheet 03 note 2 says silkscreen at J201 reads 'PV SERIES STRING, 52 V MAX' (D-064) and note 12 says TP202 carries silkscreen 'PV-, NOT GND' (D-066). The PCB has only gr_text "PV-", "PV+", "PV IN" near J201; "PV- probe, NOT GND" exists only as a hidden F.Fab property of TP202. No text containing "MAX" or "NOT GND" is on any silkscreen layer (dome-a-core.kicad_pcb, gr_text list).
+  FIX: Add F.SilkS text beside J201 "PV STRING 52 V MAX" (or the B1-001 value) and beside TP202 "PV- NOT GND".
+[B1_pv_entry_run1] B1-009 MINOR | B1 / 04 / C101-C107, C160 (footprint copper-lcsc:CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD)
+  FACT: DRC reports 32 silk_over_copper warnings: the silkscreen outlines of all eight polymers are clipped by their own pads (audit/raw/drc.json). A reversed OS-CON is in the maker's short-circuit list ("Applying reverse voltage", oscon_sxv_100sxv15m.pdf p.5).
+  FIX: Move the polarity bar/"+" outside the pad mask on the footprint; add pad-1 "+" text; make polymer polarity a first-article check item in ORDER_NOTES.
+[B1_pv_entry_run1] B1-010 MINOR | B1 / 03, 04 / design inputs (cross-ref B2): CHG_OUT parts during battery-absent operation
+  FACT: With the battery disconnected and PV present, CHG_OUT is held only by BAT_OVP: converter stops when FB > VBAT_OV, 102.5 to 105.5 % of VFB_REG (bq25756.pdf p.11; p.33 "such as occurs when the load is removed or the battery is disconnected"). BAT_OVP is sensed on FB only. CHG_OUT carries 35 V polymers C127/C137 (35SVPF39M) and 50 V MLCCs C122 to C125 (ALL.txt). PV_POS can supply up to 52 V (cold) into the buck-boost.
+  FIX: For B2 to decide: a second, independent output OV sense (e.g. a resistor from CHG_OUT/SRN into the ACOV-style comparator, or a TVS/crowbar on CHG_OUT rated under 35 V) or 50 V+ output polymers.
+[B1_pv_entry_run1] B1-011 NIT | B1 / 04 / R107, U101.32/.33 (PCB CHG_VACP route); sheet notes 1, 5, 6
+  FACT: (a) Note 6: "layout routes the divider top from the pin 33 pad only". PCB: R107 pad 1 -> via (185.51, 39.44) -> In3.Cu -> joins the R182 feed at (181.44, 29.64) -> via (176.75, 29.635) -> F.Cu -> C113 pad -> pins 32/33, which are tied by a 0.3 mm stub at the pads. (b) Note 5 cites the Yageo RT table (50 V precision mode) for R107 and leaves its rating OPEN; R107 is TNPW12061M00BEEA, Umax 200 V (vishay_tnpw_e3.pdf p.1
+  FIX: Correct notes 1, 5, 6 (and the RISKS 33 V line); close the R107 rating item with the TNPW citation; pick one Voc(25 C) basis (44 or 46 V) everywhere.
+[B1_pv_entry_run2] B1-001 MAJOR | B1 / 03_pv_input, 04_charger_input / D201, D204, D206, U101.29/.30/.32/.33, C101-C107, C16
+  FACT: D201 || D204 (5.0SMDJ54CA) are the only line-to-line clamp. Datasheet: VBR 60.0-66.3 V at 1 mA, VC 87.1 V at IPP 57.5 A (10/1000 us), VRWM 54 V (5.0smdj_brightking.pdf p.3). BQ25756 VAC/ACP/ACN abs max 85 V (bq25756.pdf p.6); SW1/SW2 also 85 V. No arrester is fitted and the box has no earth (FACTS, DECISIONS line 524). The VAC/ACP/ACN pins are behind 10 ohm + 0.1-1.1 uF (tau about 1-11 us), which does not attenuate a
+  FIX: (1) owner writes the design surge (waveform, peak) into SPEC; (2) for any figure above about 100 A, add parallel 5.0SMDJ54CA at J201 (3 parts: 85 V at 155 A, 4 parts: 207 A, calc C4.9) with matched short loops to J201.1/J201.3; (3) if an earth rod is possible 
+[B1_pv_entry_run2] B1-002 MAJOR | B1 / 03_pv_input, 04_charger_input / Q201, F201, D206, D207, C101-C107, C160 (and every PV
+  FACT: PV source current is limited to the string Isc (6 A, ASSUMED, FACTS F4); F201 is 10 A (littelfuse_451_453.pdf p.2). In any PV_POS-to-GND or CHG_VIN-to-GND short (shorted D206 or D207 after a surge, shorted polymer, cracked input MLCC) the Q201 gate is pulled to 0 V (R201 from PV_POS) and the string current returns GND -> Q201 body diode -> PV_NEG. Q201 VSD up to 1.1 V (at 40 A, p.5); RthJA 50 C/W (p.3); Tj max 150 C.
+  FIX: (a) minimum: FSV12100V (100 V 12 A, VF 0.485 V typ at 5 A, fsv12100v.pdf p.2) anode GND, cathode PV_NEG, directly across Q201 on its maximum land (RthJA 40 C/W, p.2): the fault then costs about 3 W in a part rated for it (calc C3.3) instead of destroying Q201;
+[B1_pv_entry_run2] B1-003 MAJOR | B1 / 04_charger_input / R101, R103, R182, U101.30 (ACP), U101.32/33 (VAC); layout
+  FACT: In the PCB, the ACP sense line starts at R101 pad 1's inner edge (196.35, 54.23 mm), runs 0.25 mm wide on F.Cu (2.7 mm) and In2.Cu (22.2 mm, 0.5 oz) to a small PV_POS island (zone PWR_PV_POS_F.Cu_5, 178.1-184.2 x 31.1-38.7 mm). That island carries BOTH R103.1 (ACP) and R182.1 (the VAC feed). No other PV_POS copper reaches the island (only via 180.11/37.655). U101 pin 33 powers the IC and its REGN LDO, which feeds DRV
+  FIX: feed R182.1 from the PV_POS power copper by its own track (for example from the C160 / zone PWR_PV_POS_F.Cu_6 area, or a separate trace from R101 pad 1's outer half) and leave the island with R103.1 only, so the ACP trace carries only the ACP pin current; take
+[B1_pv_entry_run2] B1-004 MINOR | B1 / 03, 04 / D207, D110, D111, D112, R182, R103, R104, U101.29/.30/.32/.33
+  FACT: In a negative common-mode surge PV_POS is held by D207 (VF 0.598/0.670 V typ/max at 12 A, more at higher current; fsv12100v.pdf p.2); each pin net is held by a PMEG10010ELR behind 10 ohm, VF 505/565 mV typ/max at 0.1 A (pmeg10010elr.pdf p.5). BQ25756 VAC/ACP/ACN minimum -0.3 V (bq25756.pdf p.6).
+  FIX: use a Schottky with VF < 0.3 V at 0.1 A at each pin net (a larger-die 100 V trench part; choose from a datasheet showing VF at 100 mA), or raise R103/R104 to 22-47 ohm only after checking the ACP/ACN filter time constant against p.61-62.
+[B1_pv_entry_run2] B1-005 MINOR | B1 / 04 / R107, R108, R109, U101.34
+  FACT: VDPM floor (ACUV pin) 8.86-9.07 V (calc C1.4). EN_MPPT = 0 at POR (bq25756.pdf p.45); VAC_DPM register at minimum code by default so the ACUV pin sets the floor (p.29). Without a running Pi (the black-start case) MPPT is off.
+  FIX: owner decision: keep D-064 and make the Pi set VAC_DPM / EN_MPPT on every boot and after every BQ25756 watchdog reset; or raise the ACUV floor (for example R108 to place VACUV_DPM near 24-26 V) and accept no charging with one panel shaded.
+[B1_pv_entry_run2] B1-006 MINOR | B1 / 04 / C113 (GCJ31CR72A105KA01L 1 uF 100 V X7R 1206), U101.32/33
+  FACT: CVAC minimum 1 uF (bq25756.pdf p.7; the row does not say "after derating", unlike CIN/COUT). C113 is 1 uF nominal, -10 %, X7R at 36-52 V DC. No Murata DC-bias curve for this part is on file (refs/datasheets/mlcc_soft/murata_GCJ_series.pdf has no part-level data).
+  FIX: fit a 2.2 uF 100 V X7R 1210 (the GCJ32DR72A225 already in the BOM) in C113's place, or file the Murata curve and show >= 1 uF at 52 V.
+[B1_pv_entry_run2] B1-007 MINOR | B1 / 03, 04 / D201, D204, D205, D206, R107-R109, Q201, J201 silkscreen
+  FACT: All PV-voltage margins rest on ASSUMED panel data (FACTS F4; R-002): ACOV minimum 52.34 V vs cold Voc 51.64 V = 0.70 V (calc C1.8); TVS VRWM 54 V vs 52 V = 2 V (C4.7).
+  FIX: put the panel datasheet on file; purchase spec "per-panel STC Voc <= 25.0 V, Voc tempco on file"; re-run C1.8/C1.9.
+[B1_pv_entry_run2] B1-008 MINOR | B1 / 03, 04 / no test pad on CHG_ACP, CHG_ACN, CHG_VACP, CHG_ACUV, CHG_ACOV, PV_Q_G
+  FACT: Test points exist only on PV_POS (TP201), PV_NEG (TP202), CHG_VIN (TP101). Sheet 4 note 12 lists the missing ones as OPEN.
+  FIX: add 1.0 mm test pads on CHG_ACP, CHG_ACN (adjacent, for a differential probe), CHG_VACP, CHG_ACUV, PV_Q_G.
+[B1_pv_entry_run2] B1-009 MINOR | B1 / 03 / J201, harness (out/HARNESS.md lines 22, 87)
+  FACT: J201 takes HCS 45750-3112 terminals, 16 AWG only (molex_ps-45750 p.8; HARNESS line 87); the field cable is 10 AWG; the 10->16 AWG transition at the MC4 bulkhead is not specified (HARNESS "Still open"). J201 rating: 10 A per circuit, dual-row 6-circuit wire-to-board, 16 AWG, all circuits powered, 30 C rise over room temperature (molex_ps-45750 p.9); used at 6-7.32 A = 60-73 % (calc C10.1), only 2 of 6 powered: OK. Key
+  FIX: specify the bulkhead pigtail (MC4 bulkhead with 16 AWG leads, or a 10-to-16 AWG butt splice with adhesive heat-shrink) in HARNESS.md.
+[B1_pv_entry_run2] B1-010 NIT | B1 / 04 / R107, U101.33, sheet 4 note 6
+  FACT: Note 6 says "layout routes the divider top from the pin 33 pad only". In the PCB R107.1 joins CHG_VACP at the R182 output tee (In3.Cu 181.44, 29.64 mm), not at pin 33.
+  FIX: correct the note (or route R107's track from the pin 33 pad).
+[B1_pv_entry_run2] B1-011 NIT | B1 / 04 / R107, sheet 4 note 5
+  FACT: Note 5 rates R107 from the Yageo RT datasheet (50 V precision mode, "OPEN") but the BOM part is Vishay TNPW12061M00BEEA; TNPW1206 operating voltage is 200 V (vishay_tnpw_e3.pdf p.1).
+  FIX: correct the note and close the RISKS item.
+[B1_pv_entry_run2] B1-012 NIT | B1 / 04 / C101-C107, C160 silkscreen
+  FACT: DRC reports silk_over_copper (silkscreen clipped by solder mask) on every polymer outline (drc.json).
+  FIX: check the Gerber silk; enlarge the "+" if clipped.
+[B2_charger_run1] B2_charger-001 MAJOR | B2 / sheet 07 / R181, R114, Q110, Q111, Q115, Q116 (dock legs), P1_CHG_EN, P2_CHG_EN; U101
+  FACT: With either dock line high the ICHG pin sees R181 alone: 6.803 to 6.827 k, ICHG 7.03 / 7.34 / 7.64 A (calc C03, KICHG 48/50/52 A*kohm bq25756.pdf p.8, ICHG = KICHG/RICHG p.4). This is one limit on the whole charger output. Every pack whose charge path is open shares it; A1/A2 paths are opened by the NTC comparators only, not by the Pi. 7.64 A = 222 % of the LF-H maximum 3.45 A (FACTS F1), 116 % of the wing pack 6.6 A
+  FIX: Put a hardware per-pack current ceiling where the pack is: either a hardware current limit on each charge path, or make the dock legs raise the pin ceiling only to the wing maximum (6.6 A gives RICHG 7.58 k at KICHG 50, choose so 52/R <= 6.6 A: R >= 7.88 k) an
+[B2_charger_run1] B2_charger-002 MAJOR | B2 / sheets 06, 07 / U101 pin 9, R181, R137 + C134 (DNP, on CHG_ICHG_N)
+  FACT: Pin 9 net = pin 9, R181 and TP118 only (sheet 07 note). No capacitor is on the pin. R137 1.8 k + C134 100 nF are DNP and sit on CHG_ICHG_N, behind R181 6.81 k. The pin resistance is 22.6 k (no line), 8.44 k (A pair) or 6.81 k (dock) (calc C03/C04). The TI EVM fits R201 1.8 k + C201 100 nF directly on the ICHG pin and R200 + C202 on ILIM_HIZ (bq25756evm_ug.pdf p.17). A TI applications engineer: "I recommend installing
+  FIX: Add a footprint on pin 9 for the EVM RC, but with the capacitor in series with a resistor sized so a shorted capacitor cannot drop the ceiling below the dock maximum: e.g. 1.8 k + 100 nF + a second 100 nF in series (two capacitors must fail) or a resistor of >
+[B2_charger_run1] B2_charger-003 MAJOR | B2 / sheet 05 / Q101 (buck high side), Q102, Q104 BSC070N10LS5
+  FACT: At 45 C ambient (sealed box, as the task requires) with the datasheet RthJA 50 C/W (6 cm2 single layer, bsc070n10ls5.pdf p.3), TI's loss equations (bq25756.pdf p.63 to p.64, eq.18 to eq.34) give for Q101 at the dock-line ceiling 7.64 A: 1.47 W / Tj 118 C at 36 V, 250 kHz; 1.67 W / 128 C at 44 V; 1.91 W / 141 C at 44 V, 288 kHz; 1.92 to 2.22 W / 141 to 156 C at 53.5 V (calc C11). The loss is dominated by the turn-on o
+  FIX: Either cap ICHG_REG in firmware and the hardware dock ceiling at a current where Q101 Tj < 110 C on a measured RthJA, or lower switching loss (fsw towards 212 kHz with RFSW per p.22 eq.3, a gate driver supply on DRV_SUP above 5 V per p.64, or a lower-Qsw FET),
+[B2_charger_run1] B2_charger-004 MINOR | B2 / sheet 07 / R114, R181, Q110 to Q117, R429, R459, R180
+  FACT: The no-Pi ceiling is 2.12 / 2.21 / 2.30 A (calc C03) at RICHG 22.6 k, but KICHG is characterised only at 10 k, 5 k and 3.33 k (bq25756.pdf p.8). The designer records that the ceiling is not proven hot: Pi GPIO boot pull-ups (RP1 reset state "varies") against NX138BK subthreshold leakage extrapolate to 3.4 to 4.1 A at 85 C (RISKS R-030). 2.30 A into one A pack (the other full) is 67 % of 3.45 A and 102 % of the 2.25 A
+  FIX: Stiffen the pull-downs (e.g. 1 k on the dock lines and ICHG_A_EN) or add a series pull-down FET gated by a Pi-alive signal; characterise KICHG at 22.6 k.
+[B2_charger_run1] B2_charger-005 MINOR | B2 / sheets 06, 08, 09 / U101 REGN, U104, U102, R177, R178, U106 VCCA, R174, R175
+  FACT: HIZ turns REGN off (bq25756.pdf p.21, p.22) and each MPPT full sweep "momentarily enters HIZ mode to measure input source open-circuit voltage" (p.29). REGN supplies the A-pack window comparators and their EN pull-ups, U106 VCCA and the charger I2C pull-ups (netlist CHG_REGN). With EN_MPPT = 1 and a 10 min sweep (ARCHITECTURE_V7 init) this happens up to 6 times an hour. The designer's power-up simulation shows A1_CHG
+  FIX: Gate the comparator outputs with a REGN-good delay (RC on the EN pull-up, or power the comparators from an always-on rail when REGN is down); firmware: no I2C writes in the sweep window, verify writes by read-back.
+[B2_charger_run1] B2_charger-006 MINOR | B2 / layout / R104 (ACN filter), R101 (RAC_SNS), Q101 pad 8; R103, R105, R106
+  FACT: R104.1 sense trace runs on In2.Cu to a via at (193.61, 55.45). From that via one F.Cu trace (0.25 mm x 2.60 mm) goes to the inner edge of R101 pad 2 (196.21, 55.45), and a second F.Cu trace (0.30 mm x 1.40 mm) goes to Q101 pad 8 (192.21, 55.45), which sits in CHG_VIN F.Cu zone 1. The input current R101 -> Q101 drain therefore has a parallel path through the sense trace. ACP (R103), SRP (R105) and SRN (R106) taps land
+  FIX: Delete the 0.30 mm F.Cu segment from the ACN via to Q101 pad 8 so the sense line touches only R101.2; delete the SRP stub; optionally move taps to pad centres per TI.
+[B2_charger_run1] B2_charger-007 MINOR | B2 / layout / U101 pins 19, 21, 25, 27, 18, 28; R131 to R134; Q101 to Q104; C118, C119
+  FACT: U101 sits about 20 to 24 mm from the FETs (U101 at 171.8, 35.7; Q101 190.2, 52.4; Q104 153.5, 52.4). Gate-drive nets from the pins: HIDRV1 19.4 mm (widths 0.2 and 0.5 mm, F.Cu and B.Cu, 2 vias), HIDRV2 22.6 mm (0.25 to 0.5 mm, 2 vias), LODRV1 24.6 mm, LODRV2 21.5 mm (0.2 to 0.5 mm, via In2.Cu); SW1 26.4 mm, SW2 43.2 mm; BTST caps C118/C119 8.9 mm from U101. Gate resistors are 0 ohm, snubbers DNP. TI: "Minimize gate d
+  FIX: Move U101 closer to the bridge or widen gate traces to >= 0.5 mm along their whole length with HIDRV/SW paired on adjacent layers; keep the 0 R footprints to fit 2.2 to 4.7 ohm if ringing shows.
+[B2_charger_run1] B2_charger-008 MINOR | B2 / sheet 06 / U101 POR register defaults (no-Pi mode)
+  FACT: With no Pi the charger runs on POR values (bq25756.pdf p.39 to p.47): VRECHG 97.6 % of VFB_REG, VBAT_LOWV 71.4 %, EN_TERM 1 with ITERM = lower of 10 % of the pin (0.22 A) and 2 A, EN_PFM 1, safety timer 12 h. TI's LiFePO4 note recommends VRECHG 93 % and VBAT_LOWV 55 % (audit/datasheets/sluaat5.pdf p.3; also bq25756.pdf p.25), and the datasheet recommends EN_PFM = 0 when termination is below 2 A (p.22). TI E2E 1494285
+  FIX: Accept and document for the no-Pi mode, or move the no-Pi defaults by hardware (not possible for these bits: they are register-only). Firmware already writes the LiFePO4 values; add a check that re-applies them after every charger watchdog expiry (they reset o
+[B2_charger_run1] B2_charger-009 MINOR | B2 / sheet 06 / Q105, R112, CHG_VABS
+  FACT: Absorb is 14.21 V nominal, hold 13.48 V (calc C01). The hold-mode VBAT_OV trip is 104 % of 13.48 V = 14.01 V nominal (13.71 to 14.33 V) (calc C02, VBAT_OV p.11). Switching CHG_VABS low with the pack still at absorb voltage puts VBAT above the hold-mode VBAT_OV threshold.
+  FIX: Firmware: stop charging (or lower ICHG_REG to 0.4 A) for a few minutes before dropping CHG_VABS, then clear the fault flag; or accept and document.
+[B2_charger_run1] B2_charger-010 MINOR | B2 / sheet 04 / R107, R108, R109 (ACOV), U101 VAC/ACP/ACN/SW1, Q101/Q102; D206 (B1)
+  FACT: ACOV trips at 52.34 / 53.15 / 53.52 V (calc C06, VREF_ACOV p.10). The cold-Voc design figure is 52 V, ASSUMED with no panel datasheet on file (FACTS F4): margin 0.34 V at the low corner. Above ACOV the converter does not switch (p.10, p.21). Separately, the PV-entry TVS D206 5.0SMDJ54A clamps at VC 87.1 V at 57.5 A (netlist value field); VAC/ACP/ACN/SW abs max is 85 V (p.6): 102 %. VAC is behind R182 10 ohm + C113 1 
+  FIX: Raise ACOV to about 56 V (R109 24.3 k gives 1.2 / (24.3 / 1154.3) = 57.0 V nominal; check the IC's 70 V VAC operating limit p.7) once the panel datasheet is on file; accept the surge corner or use a lower-clamp TVS.
+[B2_charger_run1] B2_charger-011 MINOR | B2 / sheet 06 / C127, C137 (CHG_OUT), C128, C138 (CHG_BAT) 35SVPF39M 35 V; C122 to C125 50
+  FACT: With Q101 and Q104 shorted (or HIDRV1 stuck) CHG_OUT and CHG_BAT follow the string, up to 52 V (ASSUMED): the 35 V polymers sit at 149 % and the 50 V X7R at 104 % of rating (calc C15). The OV barrier (U105, Q108/Q109, trip 15.98 to 17.01 V, calc C20) protects CHG_BUS and the packs, not these capacitors.
+  FIX: 50 V polymers on CHG_OUT/CHG_BAT (e.g. 50SVPF39M, same footprint family, 8 x 11.9 mm: footprint change), or accept as documented.
+[B2_charger_run1] B2_charger-012 MINOR | B2 / sheets 06, 08, 09 / R171, R172 (TS), R146, R147, R148 (shared window string), U104, U
+  FACT: The TS pin is on a fixed divider at 55.45 to 56.44 % of REGN, always in the normal band (calc C17); the charger's own NTC protection never acts. The A packs are temperature-gated by U104/U102 per path; the window is cold 1.7 to 5.7 C / hot 39.7 to 43.8 C over B 3380 to 3950 and tolerances (calc C18), inside 0 to 45 C. One shared string R146/R147/R148 sets both taps for both packs: R147 open puts the cold tap at REGN 
+  FIX: Split the string per pack (two strings) or add a plausibility check: the Pi reads both taps (or CHG_TS_HOT) through the ADS1115 and alarms; bring-up test of each cut.
+[B2_charger_run1] B2_charger-013 MINOR | B2 / sheets 04, 05, 06, 07, 10 / notes and fields
+  FACT: (a) Sheet 04 note: "TS reads the A1 pack NTC divider (sheet 08)" while TS is on the fixed R171/R172 divider (sheet 06, D-050). (b) C118, C119 (BTST) Value/Rating fields "25 V" and C135 "10 V" while the MPN CC0603KRX7R9BB104 is the 50 V part and the sheet text says 50 V. (c) TP111 / JP101 / intent texts still quote "8.44 A" (pre-D-068; designer's own RISKS entry). (d) FACTS F2 gives the wing pack "charge 1.32 A standa
+  FIX: Correct the notes and fields; put the LF-H datasheet on file; correct FACTS F2.
+[B2_charger_run1] B2_charger-014 NIT | B2 / layout / U101 footprint copper-lcsc:TQFN-36_L6.0-W5.0-P0.50-BL-EP-1
+  FACT: Board pads 0.3 x 0.7 mm at row centres +/-2.5 / +/-3.0 mm (5.0 / 6.0 mm apart); EP 4.5 x 3.5 mm. TI land (bq25756.pdf p.81): 0.25 x 0.6 mm at 4.8 / 5.8 mm, EP 4.6 x 3.6. Pad-to-pad gap 0.2 mm vs TI 0.25 mm; EP-to-pad gap 0.4 mm. The board copy has 12 paste apertures on the EP (about 72 %, matches TI p.82) while the library copy has full paste (DRC lib_footprint_mismatch).
+  FIX: Use TI's land (0.25 x 0.6 at 4.8 / 5.8) and update the library copy to match the board copy's paste.
+[B2_charger_run1] B2_charger-015 NIT | B2 / sheet 06 / U101 pins 3 to 6 (INT, STAT1, STAT2, PG)
+  FACT: All four open-drain status pins are no-connect. The Pi gets charger state only over I2C, which is dead whenever REGN is off (finding 005) and when the Pi is off.
+  FIX: A test pad on STAT1 and PG with a 100 k pull-up to REGN (PG may be pulled to up to 40 V, p.6).
+[B2_charger_run2] B2_charger-001 MAJOR | B2 / sheet 07 / R181, R114, R179, Q110, Q111, Q115, Q116; U101.9
+  FACT: With either dock line (P1_CHG_EN or P2_CHG_EN) high, the ICHG pin sees 6.81 k: 7.05 / 7.34 / 7.64 A (KICHG 48/50/52, bq25756.txt p.8, eq.4 p.24) [C3]. The ceiling is the charger's total output, not per pack. Wing pack (BatterySpace 266, 6.6 A max charge, state/datasheets/batteryspace_266.md, page-finding only) and LF-H (3.45 A max, FACTS F1). 7.64 A = 116 % of one wing and 221 % of one LF-H [C3]. A charger watchdog e
+  FIX: Size the dock-line leg so the ceiling with one dock line is at or under 80 % of 6.6 A (RICHG >= 52 / 5.28 = 9.85 k total, e.g. R181 and the dock leg re-cut so the dock state is about 10 k), and use the A-pair state only with R179 sized for 2 x 3.45 A shared; o
+[B2_charger_run2] B2_charger-002 MAJOR | B2 / sheets 06, 08, 09 / U106.1 VCCA, R174, R175, U104.8, U102.8, R177, R178 on CHG_REGN
+  FACT: U106 VCCA and the A-side pull-ups are on CHG_REGN. REGN is off when VAC is absent (night), in HIZ (p.22 line 1477: "disables switching and disables the REGN LDO"), and "before running a full panel sweep, the device momentarily enters HIZ mode" (p.30 line 1936). The TCA9517A datasheet only says the power-up circuit "keeps the output drivers turned off until VCCB is above 2.5V and the VCCA is above 0.8V" (p.16); behavi
+  FIX: Drive U106 EN from REGN (e.g. a divider CHG_REGN to about 3 V; EN VIH NOT VERIFIED here, read tca9517a p.6 first) instead of PI_3V3, so the repeater is disabled and its B side released whenever REGN is absent; keep ADC_EN = 1 while EN_MPPT = 1.
+[B2_charger_run2] B2_charger-003 MAJOR | B2 / sheets 05, 06, 10 / Q101, C127, C128, C137, C138, U105, Q109
+  FACT: A shorted Q101 connects the string (Voc up to 52 V design, Isc 6 A ASSUMED, FACTS F4) to CHG_OUT / CHG_BAT through L101. The four output polymers are 35SVPF39M, 35 V. The barrier opens only above 16.01 to 16.98 V [C5]. The designer accepts this as PLAN exception 20: "the four 35 V output polymers are over their rating until the PV plug is pulled" and RISKS R-017: "the string's Isc (ASSUMED 6 A) flows into the lowest 
+  FIX: 50 V (or higher) output polymers in the same footprint; and a PV-side disconnect the barrier's OV flag (or a separate comparator) can open.
+[B2_charger_run2] B2_charger-004 MINOR | B2 / sheet 06 / U106.6, U106.7; bus-A readers U501 INA237
+  FACT: The B-side low driven by U106 is 0.45 / 0.52 / 0.60 V (tca9517a.txt line 298, p.7). INA237 VIL max is 0.4 V (ina237.txt EC table line 310). PAC1954 0.8 V, ADS1115 0.3 VDD, Pi 0.8 V: those are fine [C14].
+  FIX: none required if the bench test passes; otherwise put the charger on its own Pi bus or use a buffer without static offset.
+[B2_charger_run2] B2_charger-005 MINOR | B2 / sheet 04 / R107, R108, R109; U101 EN_MPPT POR
+  FACT: With no Pi, EN_MPPT = 0 at POR (p.45) and VAC_DPM POR 4.2 V (p.40), so the input-regulation floor is the ACUV pin at VACUV_DPM: 8.87 / 8.96 / 9.05 V [C1]. The demand at the no-Pi ceiling is about 32.4 W [C2].
+  FIX: accept (no-Pi is a recovery mode) or add the designer's own rejected option (a floor that rises with no Pi).
+[B2_charger_run2] B2_charger-006 MINOR | B2 / sheet 04 / R107, R108, R109
+  FACT: ACOV trip 52.45 V minimum on the reference spread alone, 52.34 V with 0.1 % resistors (designer 4d table); cold Voc design 52 V (FACTS F4): 0.34 to 0.45 V margin [C1]. ACOV release is 50 mV under 1.2 V on the pin (p.8), about 4 % lower.
+  FIX: accept, or ACOV at about 55 V if the TVS stand-off allows.
+[B2_charger_run2] B2_charger-007 MINOR | B2 / sheets 04, 05 / U101 pins 18, 28, 29, 30, 32, 33
+  FACT: VAC, ACP, ACN, SW1, SW2 abs max 85 V (bq25756.txt p.6). The PV clamp on sheet 03 is 87.1 V at its rated pulse current. The designer records U101 at 102.5 % of abs max there and "inside its rating only below about 98 A (25 C) / 77 A (85 C)" of surge (RISKS.md line 534, D-089j), owner acceptance pending.
+  FIX: accept in DECISIONS, or a lower-clamp TVS (which collides with ACOV, finding 006).
+[B2_charger_run2] B2_charger-008 MINOR | B2 / sheets 06, 10 / C122 to C128, C137, C138
+  FACT: "When testing without a real battery, connect 2000 uF of capacitance across the input" of the load (bq25756evm_ug.txt line 405, p.9). This board has 138 uF on CHG_BAT [C8] and sits with no accepting pack at every dawn (before U105 and the pack paths close) and whenever every A pack is out of window with the docks off.
+  FIX: none until the bench test; if it rings, add bulk on CHG_BAT.
+[B2_charger_run2] B2_charger-009 MINOR | B2 / sheets 06, 07 / R181, R114, R179, R117
+  FACT: KICHG is specified at RICHG 10 k, 5 k, 3.33 k; KILIM at 5 k, 2.5 k, 1.67 k (bq25756.txt p.8, p.9). Netlist: RICHG 22.61 k / 8.44 k / 6.81 k, RILIM 7.15 k.
+  FIX: bench verify.
+[B2_charger_run2] B2_charger-010 MINOR | B2 / sheet 05 / L101
+  FACT: Ripple 3.46 A p-p (45 %) at 36 V typical, up to 6.17 A p-p (81 %) at 52 V with L -20 % and 212 kHz, against TI's 20 to 40 % (p.61) [C6].
+  FIX: accept or 15 uH in the same body if one exists.
+[B2_charger_run2] B2_charger-011 MINOR | B2 / sheets 08, 09 / U104, U102, A1_CHG_EN, A2_CHG_EN
+  FACT: TLV7022 outputs are released (high impedance) by the POR until VCC has been above 1.6 V for 20 us, and while VCC ramps down (p.8, p.15, as quoted on sheet 09 note 6). With the 4.7 ms input filters the designer computes a 5 to 17 ms release at every REGN start.
+  FIX: hold A1 / A2_CHG_EN low with a REGN-delayed open-drain (or RC on the U304 / U324 EN) so the paths cannot close before the comparators settle.
+[B2_charger_run2] B2_charger-012 MINOR | B2 / sheets 08, 09 / J101, J102 (and J402 / J432 in B3)
+  FACT: Four identical 2-pin JST GH headers on one edge take each other's leads (sheet 09 note 12, "RISKS sheet 09 round 2 item 3, owner").
+  FIX: keyed or different-pitch headers per pack, or colour-coded and length-limited leads (designer uses tags).
+[B2_charger_run2] B2_charger-013 NIT | state/calcs/charger_bq25756.md
+  FACT: The designer's charger calc of record describes a different circuit from the netlist: section 2 R114 22.6 k alone (netlist 15.8 k + 6.81 k + R179 ladder); section 3 RILIM 2.87 k with 5 mohm (netlist 7.15 k, 2 mohm); section 5 TS on the A1 NTC (netlist fixed 10.0 k / 12.7 k); section 6 window from a 13.54 V ACUV and an IHLP candidate (netlist ACUV 8.1 V, SRP1265A). dawn_start.md step 2 still quotes a 13.54 to 13.67 V 
+  FIX: regenerate the calc file from the netlist.
+[B2_charger_run2] B2_charger-014 NIT | C118, C119, C135, L101, JP101, TP111, sheet 04 note
+  FACT: C118 / C119 value field "25 V", C135 "10 V", spec field "50 V", MPN CC0603KRX7R9BB104 the same for all; L101 footprint name "SRP1265A-220M" on an -100M part; JP101 note "8.44 A / 0.8" and TP111 "3.03 A / 8.44 A" are old ceilings; sheet 04 note says TS reads the A1 NTC divider, the netlist has a fixed divider.
+  FIX: correct the fields.
+[B2_charger_run2] B2_charger-015 NIT | U101 pins 3 to 6
+  FACT: INT, STAT1, STAT2, PG unconnected.
+  FIX: TP or LED on STAT1 / PG.
+[B2_charger_run2] B2_charger-016 NIT | C113 (CVAC), C147 / C148 / C149 / C153
+  FACT: CVAC minimum 1 uF (p.7); C113 is 1 uF nominal 100 V X7R 1206 at up to 52 V; LM74800 caps 0.1 uF nominal. DC-bias curves not on file (designer RISKS line 334 says the same for the LM74800 caps).
+  FIX: 2.2 uF 100 V for C113.
+[B3_packs_docks_run1] B3-001 BLOCKER | sheets 11, 12, 13, 14 (and 10, 15): U304.9, U324.9, U407.9, U437.9 (LM74800 OUT); D306, D3
+  FACT: Each port node (PK_A1, PK_A2, P1_PK, P2_PK) carries a unidirectional SMDJ16A, K to the node, A to GND, as a reverse-polarity crowbar behind the 10 A fuse. The LM74800 OUT pin 9 of the port's charge pair is wired directly to the same node (netlist: U304.9 -> PK_A1, U407.9 -> P1_PK, no series part). A reversed pack (A pack on a mis-crimped plug: the packs arrive with bare leads and a shop fits the plug, HARNESS.md line
+  FIX: Stop the port node going negative instead of crowbarring it. Preferred: a low-side reverse-polarity N-FET in each port's return (J301.1, J321.1, J401.1, J431.1 to GND): NTMFS5C670NLT1G (already on the BOM), drain to the connector minus pin, source to GND, gate
+[B3_packs_docks_run1] B3-002 MAJOR | sheets 11 to 14 Dd pairs (Q305/306, Q325/326, Q403/404, Q433/434 with U302..U436); F301, F
+  FACT: The four packs join BAT_BANK only through ideal diodes (LM74700 regulate 20 mV forward, block at -11 mV, lm74700-q1.pdf p.6 V(AK REG), V(AK REV)). Nothing limits or measures discharge current per pack (U502 reads the charge shunts only; INA237 reads the bank total). With ideal-diode ORing the highest-voltage pack carries the load until its IR drop equals the voltage difference. Loads on file: 8.27 A continuous with t
+  FIX: Make per-pack discharge current visible and act on it. Move each 5 mohm shunt (R317, R337, R423, R453) from the charge branch to the pack lead, between the fuse (F301.2 / F321.2 / F401.2 / F431.2) and the port node, keep the net-tie Kelvin taps, set U502 to bi
+[B3_packs_docks_run1] B3-003 MINOR | sheet 13 / 14, D401 / D431 (and D306 / D326), F401 / F431, wing PCM
+  FACT: The wing pack is product 266 with PCM-LFP12.8V16A, "Overcurrent detection protection: 90~110A" (refs/datasheets/batteryspace_pcm_5175.pdf p.1). A reversed wing crowbar current is 49 to 188 A depending on loop resistance [C4]; below 90 A the PCM does not act and F401 (or the in-wing fuse) must clear it. SMDJ16A IFSM 300 A, 8.3 ms half sine (smdj_littelfuse p.1) = 374 A2s equivalent; the fuse at 600 % opens in 0.03 to 
+  FIX: Closed by the B3-001 preferred fix (no crowbar). If the crowbar stays: SMDJ16A -> a 5 kW part with higher IFSM in the same SMC footprint is not available; use 7.5 A fuses (0891007.5, I2t 53 A2s) only if B3-002 shows the dock never needs > 6 A.
+[B3_packs_docks_run1] B3-004 MINOR | FACTS.md F2 vs state/datasheets/batteryspace_266.md; sheets 13 / 14
+  FACT: FACTS F2 gives the wing as "PR-CU-R567 84 Wh 6.6 Ah, 7 A protection, charge 1.32 A standard / 3.3 A max". The repo (batteryspace_266.md, 6 Dec, D-082) says the wing is BatterySpace product 266: 16 A rate, PCM over-current trip 90 to 110 A, maximum charge 6.6 A, no NTC inside, and states it supersedes the PR-CU-R567 figures.
+  FIX: Owner to confirm product 266; update FACTS F2.
+[B3_packs_docks_run1] B3-005 MINOR | sheet 15, U502 VBUS; ARCHITECTURE_V7 "Charge-current loop"
+  FACT: All four U502 channels take VBUS from SENSE+ (-1 variant), and every SENSE+ is CHG_BUS (NT301, NT321, NT401, NT431). No pack-node voltage reaches any ADC (U465 inputs: two NTCs, SL_IMON, PI_3V3). ARCHITECTURE_V7 rule ICHG_A_EN: "both A paths read open (each A shunt reading at least 0.05 A, or the A pack voltages show a charging pack)".
+  FIX: Closed by the B3-002 shunt move (SENSE+ on the pack side makes VBUS = pack voltage). Otherwise delete the "A pack voltages" branch from ARCHITECTURE_V7.
+[B3_packs_docks_run1] B3-006 MINOR | sheet 15, R501 / R502 / U501.10 (layout)
+  FACT: R501's footprint has Kelvin sense pads (pad 1 at 100.45, 33.58; pad 2 at 102.5, 33.58). R503 (IN-) is routed to R501's sense pad 2 (layout parse). R502 pad 1 (IN+) has a 0.4 mm F.Cu track that ends at (101.95, 26.56) on the BAT_BANK pour, next to the BAT_BANK via at (100.925, 26.3), 7.2 mm from R501's sense pad 1; it does not reach that pad. The bank current reaches R501 from the Dd FETs at y 39 to 42.
+  FIX: Route R502.1 with a 0.25 mm track directly to R501's inner sense pad 1 (100.45, 33.58), mirroring R503; no other BAT_BANK copper on that track.
+[B3_packs_docks_run1] B3-007 MINOR | sheet 15, U502 SENSE pairs, R317 / R337 / R423 / R453 (5 mohm)
+  FACT: SENSE pins connect straight to the shunt pads through net ties (no series R, no clamp). Abs max |SENSE+ - SENSE-| 500 mV (pac195x p.5, txt 241) = 100 A in 5 mohm [C8]. A dock whose EN is already high when an empty wing (10 V) is put on CHG_BUS at 14.2 V draws up to 105 A through R423 at 40 mohm loop: 525 mV [C8]. PAC195x allows up to 1 k trace resistance (txt 319).
+  FIX: 10 ohm 0402 in series with each of the 8 SENSE pins (ISENSE 6 uA max -> 60 uV, 12 mA error) and a BAT54S-class anti-parallel pair across each pair at the IC side.
+[B3_packs_docks_run1] B3-008 MINOR | sheets 13 / 14, Maxnetic dock contacts, Dd pairs
+  FACT: Dead-bank hot plug of a full wing (13.4 V) into 19 to 51 uF through 40 to 160 mohm and 0.1 to 0.6 uH: 40 to 155 A peak for microseconds, I2t <= 0.09 % of the fuse, bank ring <= 20.8 V [C5]; with the bank held by the A packs (dV 0.5 to 1.5 V) <= 20 A [C5]. Body-diode current per FET <= 155 A vs IDM 440 A at 10 us (ntmfs p.1). Mill-Max gives no make or break current rating for Maxnetic contacts (PR710 p.1 gives only 7.
+  FIX: Bench-qualify, or document "swap wings only with the dish off" in FIELD_SERVICE.md (cuts the break current to Pi load only); correct load_inrush_v7 inputs.
+[B3_packs_docks_run1] B3-009 MINOR | sheets 11 to 14, J301 / J321 (39-30-1040), J401 / J431 (39-30-1020), J402 / J432 and J101 
+  FACT: The two A-pack headers are identical, the two dock power headers are identical, and the four NTC headers are identical GH 2-pin parts.
+  FIX: Use 3-pin GH (BM03B-GHS-TBT) for dock L NTC with pin 3 NC, or key by harness length and colour tags in HARNESS.md; firmware cross-check: a dock's NTC must change when its path current changes.
+[B3_packs_docks_run1] B3-010 MINOR | sheet 13 / 14, R429 / R459, U407.6 / U437.6
+  FACT: The dock EN default rests on one 2.7 k pull-down per dock. With a Pi pad pull-up of 37 to 100 k (ASSUMED; not in a Pi datasheet on file) EN is 91 to 236 mV, below V(ENF) min 0.30 V (lm7480-q1 p.5) [C12]. If R429 opens, EN follows the pad pull-up while the Pi boots or halts, above V(UVLOR) 1.267 V: the dock path turns on with no firmware and no NTC check [C12].
+  FIX: Second pull-down at the LM74800 side: 100 k from P1_CHG_ENP / P2_CHG_ENP to GND (with R430 33.2 k the on-level from a 3.3 V GPIO is 2.48 V, still above 1.267 V).
+[B3_packs_docks_run1] B3-011 NIT | D301, D306, D326, D401, D431 (SMDJ16A)
+  FACT: 14.6 V / VRWM 16.0 V = 91 % [C9]; the U105 OV trip lets CHG_BUS reach 15.98 to 17.01 V, under VBR min 17.8 V [C9]. Clamp 26.0 V at 115.4 A vs BTG7016A VS 28 V (93 %), TPS56837 VIN 32 V (81 %), LM74700 CATHODE 75 V, INA237 VBUS 85 V, NTMFS VDS 60 V, MLCC 50 V [C9].
+  FIX: None required; record as a PLAN exception.
+[B3_packs_docks_run2] B3-001 MAJOR | B3 / sheets 13, 14, 15, 10 / U407, U437, Q405, Q408, Q435, Q438, R423, R453, J401, J431, U
+  FACT: P1_CHG_EN (J1001.1, a Pi GPIO) alone drives U407 EN/UVLO through R430; no net links the wing-presence signal (P1_NTC / P1_NTC_ADC) to P1_CHG_ENP (sub-netlist NETS). Same for dock L. The sheet 13 J401 note says: "With P1_CHG_EN high and no wing, J401.2 is live from CHG_BUS: firmware enables a dock only with its wing seen on J402 (no hardware interlock)", and "a swapped harness gates dock 1 on wing 2's NTC (OPEN, RISKS
+  FIX: Add a hardware wing-presence interlock per dock: an NX138BKVL (already on the BOM as Q115) with drain on P1_CHG_ENP, source on GND, gate fed from P1_NTC through a divider sized so that it conducts at P1_NTC >= ~2.2 V (no NTC reads 2.64 V, -20 C reads 1.78 V, 0
+[B3_packs_docks_run2] B3-002 MAJOR | B3 / sheets 11 to 14 / U304.9, U324.9, U407.9, U437.9 (OUT), D306, D326, D401, D431, J301,
+  FACT: Each charge controller's OUT pin is on its pack node (PK_A1, PK_A2, P1_PK, P2_PK). On a reversed pack the unidirectional SMDJ16A on that node conducts forward; its maximum forward voltage is 3.5 V at 100 A (smdj_littelfuse.pdf p.1, line 48). LM74800 OUT absolute minimum is -0.3 V while V(A) > 0 and V(A) while V(A) <= 0 (lm7480-q1.pdf p.4). If the path is enabled, Q308 / Q408 conduct and VS and C follow the node: VS m
+  FIX: (1) Make the six-position Maxnetic pin map palindromic, positions 1 to 6 = +, -, NTC, NTC, -, + (or -, +, NTC, NTC, +, -), so a carrier rotated 180 degrees or built as the mirror still mates + to + (an NTC pair swap is harmless, the thermistor is non-polar). W
+[B3_packs_docks_run2] B3-003 MAJOR | B3 / sheets 11 to 14 (+ sheet 07 ceiling, B2) / U304, U324, U407, U437, R317, R337, R423, 
+  FACT: The LM74800 has no current-limit function: its pins and features are ideal diode (A, C, DGATE), load switch (HGATE, OUT) and OV cut (lm7480-q1.pdf p.1, Table 6-1 p.3). All four charge paths hang on one CHG_BUS, so the charger's single ICHG divides by pack voltage, and the lowest enabled pack takes almost all of it (case 5 above). The hardware ceiling is 2.30 A with no Pi, 7.64 A with a dock line high, 8.44 A worst ca
+  FIX: Make the hardware ceiling with every enable line latched high <= the smallest maximum charge current of any path that can be on at the same time (3.45 A while an A path can be on), i.e. remove the dock-line contribution to the ICHG pin ceiling (Q115 / Q116 leg
+[B3_packs_docks_run2] B3-004 MAJOR | B3 / sheets 11 to 15 / Dd pairs Q305+Q306, Q325+Q326, Q403+Q404, Q433+Q434 with U302 to U4
+  FACT: The discharge paths are ideal-diode ORed: each LM74700 regulates V(AK) at 13 to 29 mV and blocks below -11 mV (lm74700-q1.pdf p.6), so the pack with the highest voltage carries the load alone until its own IR drop closes the gap to the next. The designer's sharing calc carries a STALE banner since 2 Dec ("per-pack discharge / charge diodes (V4) change who carries the load ... re-run pending", state/calcs/mixed_bank.m
+  FIX: Re-run mixed_bank.py on the V4 netlist (Dd ORing, per-pack charge) and get the LF-H datasheet. If 7 A is a hard limit: bound the bank's worst case when only A packs are present (Starlink duty limit in firmware), or add per-pack current sensing of discharge (se
+[B3_packs_docks_run2] B3-005 MAJOR | B3 / sheets 13, 14 / J401, J431, F401, F431, Q403, Q404, Q433, Q434
+  FACT: Sheet 13 note 7: "One dock feeding every load at its limiter = 12.59 A = 101 % of J401's 12.5 A: ACCEPTED by the owner (D-083.1)"; "F401 holds 10.29 to 10.70 A indefinitely and is sure to open only above 12.6 to 13.1 A"; "Dd FET at 13.13 A = 109 % of 12 A: OPEN". 12.5 A is the 2-circuit 16 AWG HCS rating (molex_ps-45750 p.9 line 391); 12 A is the NTMFS ID at TA = 100 C on 650 mm2 2 oz (ntmfs5c670nl.pdf p.1). My calc:
+  FIX: Use two circuits per pole for the dock header (4-circuit Mini-Fit Jr, the 39-30-1040 already used for J301, 2+ / 2-, 16 AWG HCS): 11.5 A per circuit for a 4-circuit dual row at 16 AWG (molex_ps-45750-001-001 p.9), so 12.59 A splits to about 6.3 A per contact (
+[B3_packs_docks_run2] B3-006 MAJOR | B3 / sheets 11 to 15 / U502, U501, U465, F301, F321, F401, F431, all Dd pairs
+  FACT: U502's four SENSEn+ pins, which are also its VBUS inputs (pac195x.pdf p.18, section 3.1), all sit on CHG_BUS (NT301 / NT321 / NT401 / NT431), so all four VBUS readings equal CHG_BUS. U501 VBUS is BAT_BANK. No ADC input sees PK_A1, PK_A2, P1_PK or P2_PK (U465: AIN0 / AIN1 NTCs, AIN2 SL_IMON, AIN3 PI_3V3). Discharge current is measured only in total (R501). While a pack is being charged its node sits at CHG_BUS level, 
+  FIX: Add pack-node voltage sensing: a second ADS1115 at 0x49 (ADDR to VDD, ads1115.pdf p.20) on I2C bus A with four dividers 100 k / 15 k 0.1 % from PK_A1, PK_A2, P1_PK, P2_PK (26 V clamp -> 3.39 V, under VDD + 0.3 V; 14.6 V -> 1.90 V), 100 nF at each input. Divide
+[B3_packs_docks_run2] B3-007 MINOR | B3 / sheets 10 to 14 / C147, C148, C149, C153, C308, C310, C311, C312 and twins C328/C330/
+  FACT: LM74800 recommended minimum 0.1 uF for CAP to A, VS to GND and A to GND (lm7480-q1.pdf p.4) and 100 nF CAP to VS and VS to GND (p.3); LM74700 0.1 uF minimum for CATHODE and VCAP to ANODE (lm74700-q1.pdf p.5). These positions use 0.1 uF +/-10 % X7R 0603 (GCJ188R71H104KA12D 50 V; GCJ188R72A104KA01D 100 V for C148/C149) biased at up to 14.6 V (17 V for U105). The designer marks this OPEN (sheet 11 note 3: "a 0.1 uF +/-1
+  FIX: Replace the 50 V positions with 0.22 uF 50 V X7R 0603 GCJ188R71H224KA01D (C354388, already on the BOM as C309). Larger CAP slows turn-on only to 0.71 to 1.29 ms by lm7480 p.13 eq.1. For C148 / C149 choose a 0.22 uF 100 V 0603 and verify its MPN.
+[B3_packs_docks_run2] B3-008 MINOR | B3 / sheets 11, 12 (with B2 sheets 08, 09) / U304.6, U324.6, A1_CHG_EN, A2_CHG_EN
+  FACT: Sheet 11 note 4 (OPEN): "A1_CHG_EN is released for 5 to 17 ms at each REGN start before U104 pulls it low; the LM74800 EN-to-gate time is not on file". It is on file: tEN(dly)_DGATE 98 / 175 / 270 us (lm7480-q1.pdf p.6) and TDRV_EN = 175 us + C(CAP) x 6.6 V / I(CAP) = 0.42 to 0.68 ms with 0.1 uF and I(CAP) 2.7 / 1.3 mA (p.13 eq.1, p.6; out:L166-167).
+  FIX: Add 1 uF 16 V X7R 0603 from A1_CHG_EN and from A2_CHG_EN to GND: with R177 / R178 100 k the line needs about 0.27 x 100 ms = 27 ms to reach 1.267 V from a 5 V REGN (REGN value ASSUMED, B2); the open-drain comparator still pulls it low at once.
+[B3_packs_docks_run2] B3-010 MINOR | B3 / B4 cross-block / R501, VBAT_SYS, C1007, C1008, C1009, C1015, C1016, F301, F321, F401,
+  FACT: Nothing limits current between BAT_BANK and VBAT_SYS (R501 1 mohm only). VBAT_SYS carries five 10 uF 50 V X7R 1206 standard-termination MLCCs CL31B106KBHNNNE (ALL.txt), while 0603 positions on the same rail use soft-termination GCJ parts (C1010 "soft-term"). A VBAT_SYS short is fed by all four packs at once and is cleared only by their PCMs (wing 90 to 110 A trip, batteryspace_266.md; LF-H NOT ON FILE) or their 10 A 
+  FIX: Use soft-termination 10 uF 50 V 1206 parts on VBAT_SYS (select and verify an MPN; B4 owns the parts).
+[B3_packs_docks_run2] B3-011 MINOR | B3 / sheets 13, 14 / R429, R459
+  FACT: Sheet 13 note 4: "SINGLE FAULT: R429 open lets that pull-up lift EN over V(UVLOR) while the Pi boots: the dock charges (up to 7.64 A) with no firmware and no NTC check". With the designer's 37 k / 3.465 V pad pull-up bound the line rises to 3.465 V with R429 open (out:L183).
+  FIX: Replace R429 (and R459) by two 5.6 k 0603 in parallel: 0.244 V with both, 0.455 V with one open, both under V(UVLOR) 1.195 V min (out:L181-182); Pi load 1.18 mA. B3-001's interlock also covers this fault.
+[B3_packs_docks_run2] B3-012 NIT | B3 / sheet 11 vs 12, 13, 14 / TP308, TP309
+  FACT: Field text of TP308 "U302 EN: to GND = Q305 gate off" and TP309 "U303 EN: to GND = Q306 gate off" (sub-netlist PARTS), while the twins TP328 / TP329 / TP405 / TP406 / TP435 / TP436 read "gate drive off ONLY", with "body diode still conducts: NOT a shutoff" on sheets 12 to 14. This is the only twin difference found (netlist twins are identical, out:L8, L13).
+  FIX: Copy the A2 field text and caption to TP308 / TP309.
+[B3_packs_docks_run2] B3-013 MINOR | B3 / sheets 13, 14, 15 / R416, R446, U465.4, U465.5, PI_3V3
+  FACT: A wing NTC lead touching pack + (14.6 V) feeds 240 uA (Pi on) to 311 uA (Pi off) into PI_3V3 through R416 (out:L71-72) and, with the Pi off, drives AIN0 to about 2.57 V (designer, sheet 13 note 9) against ADS1115's VDD + 0.3 V absolute maximum (ads1115.pdf p.4); the current is limited by R418 150 k, under the 10 mA input-current maximum (p.4). TI asks for Schottky clamps where overdrive is possible (p.13).
+  FIX: Accept and document (low priority). If fixed: feed R416 / R446 from PI_3V3 through a series Schottky (anode on PI_3V3) so the rail cannot be back-fed, and re-run the NTC divider calc with the diode drop (firmware can use AIN3 for the reference); this needs a d
+[B4_pi_5v_run1] B4-001 MAJOR | B4 / 16_pi_supply / U1001.1 PI_5V_EN, R1023, R1007, C1018
+  FACT: The EN divider stops the Pi rail at VBAT_SYS 10.44 V typ, 9.36 to 10.83 V over resistor tolerance, VEN_OFF min and an ASSUMED +/-50 % on Ip/Ih (TPS p.5 gives Ip, Ih and VEN_OFF max as typ/blank) [C02.2], [C02.4]. The dock (wing) pack's PCM cuts at 2.3 +/- 0.08 V per cell = 8.88 to 9.52 V per pack (batteryspace_pcm_5175.pdf p.1; DECISIONS.md l.680) [C02.5]. The A packs (LF-H) are cut-off "set at >= 8 V" only (DECISION
+  FIX: Replace the EN-pin threshold with a precision detector: reference (REF33xx, on file) + comparator (TLV7022/TLV7032 on file) powered from VBAT_SYS through its own low-Iq supply, open-drain output on PI_5V_EN, resistor hysteresis; set STOP min >= 9.9 V (PCM max 
+[B4_pi_5v_run1] B4-002 MAJOR | B4 / 16_pi_supply / R1002, R1020, R1003, JP1002, Q1001, J1001.10/.20 + GND circuits, harne
+  FACT: PI_5V_BUCK is 5.071 / 5.158 / 5.245 V [C01.2]; FB senses ahead of JP1002 and Q1001 (no remote sense, TPS p.3). At 5 A the drop to the Pi pins is 174 mV with the Micro-Fit's own maximum contact + crimp at both ends (MF p.12 items 1-2; Pi end ASSUMED equal, no C-Grid III sheet on file) and 191 mV with the designer's 20 mohm Pi-end assumption [C09.2]: Pi pins 4.896 / 4.880 V worst. MEC-001c and SPEC.md l.83 require >= 5
+  FIX: Cut the uncompensated drop instead of the margins: (a) take the FB top (R1004) from +5V_PI at J1001 (after JP1002 and Q1001; keeps 49.9 R for loop injection) so 34 mV of link + FET drop is regulated out, and verify the loop with the Pi attached; (b) specify go
+[B4_pi_5v_run1] B4-003 MAJOR | B4 / 16_pi_supply / R1004, R1002, R1020 (FB top leg), R1003, U1001 high-side FET, U1002, +
+  FACT: U1001 sees its output only through FB (TPS p.3 Table 4-1); its OVP trips at 125 % of target measured at FB (TPS p.15 6.3.6). An open in any of the three series parts of the top leg (R1004 0402, R1002 0603, R1020 0402) or a short of R1003 holds FB low, so the converter drives to its 98 % duty limit (TPS p.16 6.3.11) and +5V_PI rises toward VBAT_SYS (up to 14.6 V, 26 V clamp) with no OVP trip. A shorted high-side FET d
+  FIX: Replace U1002 LM74700 with LM74910-Q1 (refs/datasheets/lm74910-q1.pdf: back-to-back FETs, OV cut-off, circuit breaker, 3 to 65 V) and add a second BSC014N04LS in common-drain; OV divider to trip at 5.6 to 5.8 V, circuit breaker at about 6.5 A (also closes B4-0
+[B4_pi_5v_run1] B4-004 MAJOR | B4 / 16_pi_supply / J1001 harness, Pi-end 2 x 20 crimp housing
+  FACT: out/HARNESS.md l.52: "The Pi's 40-pin header has no key, so this plug can go on rotated or shifted by a row, and either way puts 5 V on a ground or 3.3 V pin and kills the Pi." MEC-001c requires the harness "keyed". Rotated 180 deg, the +5 V cavities (Pi pins 2, 4) land on pins 39 (GND) and 37 (GPIO), GND cavities land on GPIO pins; GPIO pins are not 5 V tolerant (GPIO l.96). The only current limit is U1001's valley 
+  FIX: Pi end in a fully loaded-width 2 x 20 housing with a polarising rib that bears on a feature only one orientation allows (enclosure clip that captures the housing in one orientation), plus the LM74910-Q1 circuit breaker of B4-003 so a mis-mate trips in microsec
+[B4_pi_5v_run1] B4-005 MINOR | B4 / 16_pi_supply / U1001 (ILIM-1), L1001, J1001.10/.20
+  FACT: Between the design load (5.56 A: Pi 5 A + AudioMoth TPS2553 limit 562 mA max [C04.0]) and the valley limit band (6.58 A min [C04.3], up to 9.8 A) nothing limits current. At 9.8 A each +5 V circuit carries 4.9 A = 140 % of the Micro-Fit 3.5 A reference [C10.1]; L1001 exceeds its 9.5 A heat rating (MWSA p.8); fault peak 8.5 A + ripple = 11.0 A at 14.6 V and 11.6 A at the 26 V clamp = 86 to 91 % of the 12.8 A Isat befor
+  FIX: LM74910-Q1 circuit breaker at about 6.5 A (B4-003). Independently: IHLP4040DZER3R3M01 (3.3 uH row: 18.6 A Isat column, refs/datasheets/txt/ihlp4040dz-01.txt l.39) for L1001 if the breaker is not adopted.
+[B4_pi_5v_run1] B4-006 MINOR | B4 / Pi configuration (out/PI_SOFTWARE.md, out/BRINGUP.md)
+  FACT: INT-008 requires "Pi EEPROM/HAT+ config allows 5 A (PSU_MAX_CURRENT=5000 or HAT+ declaration), documented in BRINGUP.md"; SPEC.md l.83 says the same. out/PI_SOFTWARE.md l.14 sets only `usb_max_current_enable=1`; neither file contains PSU_MAX_CURRENT, and BRINGUP.md has no check of either. There is no HAT+ EEPROM (D-030). usb_max_current_enable=1 forces the USB high current limit (docs_configuration_reference.txt l.10
+  FIX: Add `PSU_MAX_CURRENT=5000` to the EEPROM list in PI_SOFTWARE.md section 1; add to BRINGUP.md: `vcgencmd get_config usb_max_current_enable` = 1 and `/proc/device-tree/chosen/power/max_current` = 5000.
+[B4_pi_5v_run1] B4-007 MINOR | B4 / 16_pi_supply / +5V_PI ceiling, U1001 Eco-mode
+  FACT: No-load Pi pin maximum is 5.245 V - 13 mV = 5.232 V [C09.4]. TPS56837 is Eco-mode; TI's 10 mA waveform shows about 50 mV p-p output ripple on the 2-cap EVM (TPS p.21 Fig.7-6, 100 mV/div, [curve]). The designer's 18 mV ceiling margin uses CCM ripple only (SCH16 note 5). The only published 5 V maximum on file is the CM5's 5.25 V (rpi5_cm5_datasheet.txt l.1113); the Pi 5's is not on file.
+  FIX: None needed if B4-002 (a) is adopted (set point can drop by ~30 mV); otherwise measure and record.
+[B4_pi_5v_run1] B4-008 MINOR | B4 / 16_pi_supply / C1013 (U1002.1 VCAP)
+  FACT: C1013 = 0.1 uF 10 % X7R (CC0603KRX7R9BB104). LM74700 recommended operating conditions: VCAP to ANODE 0.1 uF minimum (LM p.5); 10 x Ciss = 60 nF with Ciss 6020 pF max (BSC p.4; LM p.17) [C08.1].
+  FIX: C1013 = 0.22 uF 50 V X7R 0603. Gate-enable delay rises to 0.22 uF x 7.7 V / 162 uA + 0.11 ms = 10.6 ms worst (body diode carries the start-up current that long; check Q1001 body-diode energy at the Pi's inrush).
+[B4_pi_5v_run1] B4-009 MINOR | B4 / 16_pi_supply / sheet note 6, +5V_PI
+  FACT: SCH16 note 6 states "Nothing else sits on +5V_PI." NET: +5V_PI also has U1401.1 (TPS2553 IN), C1401, C1402.
+  FIX: Correct note 6 to list U1401, C1401, C1402 on +5V_PI and state the AudioMoth back-feed case.
+[B4_pi_5v_run1] B4-010 NIT | B4 / 16_pi_supply / Q1001 with U1002
+  FACT: LM p.17 advises 20 mV / I <= RDS(on) <= 50 mV / I, i.e. 4 to 10 mohm at 5 A; BSC014N04LS is 1.5 / 1.9 mohm (BSC p.4) [C08.4]. With the FET fully on, the fast reverse comparator (-17 to -2 mV, LM p.6) needs 1.3 to 11 A of reverse current [C08.5]. PRT-006 names an "eFuse"; the design uses an ideal diode.
+  FIX: none required; reword PRT-006 to "ideal diode".
+[B5_starlink_run1] B5-001 BLOCKER | B5, sheet 17, U1201, JP1201, J1201, dish lead; bus VBAT_SYS / BAT_BANK (R501); Pi software
+  FACT: The dish is rated 12-48 V, 60 W max, 25-40 W average (starlink_mini_spec_sheet.pdf p.3). It is fed straight from VBAT_SYS through U1201 (D-022, boost removed). U1201's only undervoltage cut is VS(UV) 2.0-2.75 V (btg p.26), so the board has NO hardware undervoltage cut for the dish. The series path bank -> dish is R501 1 mohm + RDS(on) 18 typ / 33 max mohm + JP1201 1 mohm + PCB + two JST VH contacts (10 / 20 mohm max 
+  FIX: (1) Software contract (ARCHITECTURE_V7, Measurements / Watchdogs): "Dish OFF (SL_SW_EN low) whenever V_dish_est = V_BANK(INA237) - I_dish(AIN2) x 0.14 ohm - 0.001 x I_bank < 12.0 V for 2 s; dish restart only when V_BANK >= 13.0 V at rest" (0.14 ohm = worst pat
+[B5_starlink_run1] B5-002 MAJOR | B5, layout, U1201 exposed pad (pad 15 = VBAT_SYS) and its 6 thermal vias at (107.63 +/- 0.
+  FACT: The datasheet's RthJA 34.8 K/W is a JEDEC 2s2p simulation "with a thermal via array under the exposed pad contacted the first inner copper layer" (btg p.12, Table 5 note 2). In dome-a-core.kicad_pcb the only filled copper at the EP and via points is a 129 mm2 VBAT_SYS pour on F.Cu; In1.Cu and In4.Cu there are GND planes (the VBAT_SYS vias are cleared from them) and In2, In3, B.Cu have no copper at those points (pytho
+  FIX: Add VBAT_SYS copper islands on In2.Cu, In3.Cu and B.Cu under U1201 (>= 10 x 10 mm each, more if room) stitched by the existing 6 EP vias plus 6-10 more 0.3 mm vias in the VBAT_SYS pour beside the package; keep In1/In4 GND clearances. Re-run thermal.py with a s
+[B5_starlink_run1] B5-003 MAJOR | B5, U1201 R1204 (OCT) / R1205 (I2t) against the A pack fuses F301 / F321 (sheets 11 / 12),
+  FACT: OCT with R1204 30.1 k trips at 9.1 A (hot, min part) to 20.0 A (cold, max part) (out L37-L44, eq. 2/3 p.40, Table 13 p.48; the eq. reading is checked against the table, out L36). Between the dish load and the OCT, only the I2t curve 3 acts: from cold it takes 2.2-7.5 s at 10 A and 1.5-4.7 s at 12 A (out L49-L50; eq. 4 and 6, p.50-p.51; Table 14 p.55). The A pack fuses are 10 A MINI (BOM F301 / F321). The designer's o
+  FIX: Firmware breaker in the software contract: sample AIN2 every 10 ms while the dish is on; I_dish > 6.0 A for 50 ms (or > 8 A for 10 ms) -> SL_SW_EN low, retry after 60 s, max 3 retries per hour. Hardware option: an inline field-replaceable blade fuse (e.g. 7.5 
+[B5_starlink_run1] B5-004 MAJOR | B5, sheet 17, D1201 SS54 (MDD, SMA) on SL_VIN, 6 mm from U1201 on the same SL_VIN copper
+  FACT: D1201 is reverse-biased at VBAT_SYS (up to 14.6 V) whenever the dish is on. Datasheet IR max: 1.0 mA at 25 C and 50 mA at 100 C at rated 40 V; RthJA 60 C/W typical "on 2.0 x 2.0 in copper"; Tj max 125 C for SS52..SS54 (ss54_mdd.pdf p.1). Fitting IR(max) through those two points gives a doubling every 13.3 C (out L140). The BTG7016A itself handles the wire-harness inductance "up to 10 uH with IL(NOM)_85" with its inte
+  FIX: DNP D1201 (keep the footprint). If a freewheel is still wanted for the link-out bench case, fit a low-leakage part instead (e.g. a planar fast-recovery or a trench Schottky with IR <= 1 mA at 125 C and 40 V, datasheet to refs/) and re-run the self-heating chec
+[B5_starlink_run1] B5-005 MAJOR | B5 / B7, SL_SW_EN (GPIO12), AM_EN (GPIO23); Pi halt state; ARCHITECTURE_V7.md l.70 ("Befor
+  FACT: The halt sequence in the software contract is "ICHG_REG = 2.80 A, dock lines low, ICHG_A_EN low, then WATCHDOG = 00b" (ARCHITECTURE_V7 l.70): it does not drop SL_SW_EN or AM_EN. The Pi halts at a bank of 11.0 V (l.74). POWER_OFF_ON_HALT defaults to 0 on Pi 5 (docs_raspberry-pi_eeprom-bootloader.txt l.62-72: "Default: 1 on Compute Modules since CM5 and Keyboard models; otherwise 0"); only with 1 does halt "switch off 
+  FIX: (1) ARCHITECTURE_V7 halt sequence: "SL_SW_EN low, AM_EN low, BTN_LED low" before WATCHDOG = 00b. (2) out/BRINGUP.md Pi image checklist: `POWER_OFF_ON_HALT=1` and `WAKE_ON_GPIO=0` in the EEPROM config, read back with `rpi-eeprom-config` ("If 1 and WAKE_ON_GPIO=
+[B5_starlink_run1] B5-006 MAJOR | B5 power budget against the A packs (sheets 11 / 12), U1201 CLS mode
+  FACT: The A pack (LF-H) discharge limit on record is "7 A protection + 7 A polyswitch"; its protection thresholds, delays, internal resistance and short-circuit behaviour are NOT FOUND (two_pack_a.md l.13, l.18; no pack datasheet in refs/). The packs are OR-ed by ideal diodes, so one pack can carry the whole load. Load through the bank: 60 W dish at 12 V = 5.0 A plus the Pi buck input at 5 A = 2.34 A (out L14 inputs; 7.3 A
+  FIX: (1) Get the LF-H pack datasheet (PCM thresholds, delays, polyswitch part) into refs/ and add a pack-protection row for "dish 60 W + Pi 5 A on one pack" and for "CLS into a short". (2) Software contract: CLS burst length 5 ms maximum (enough for 470 uF at the s
+[B5_starlink_run1] B5-007 MINOR | B5, sheet 17, D1205 / C1212 / R1213 / R1202 -> U1201.3 DEN; R1206
+  FACT: DEN steady-high at the device pin, referred to U1201 pin 1: VOH 2.9 V min (RP1 table, docs_raspberry-pi_gpio-on-raspberry-pi.txt l.595) - D1205 VF 0.24..0.32 V (bat54 p.2) - 25 uA x 4.7 k - IGND 7.4 mA x 47 ohm GND lift = 2.11..2.19 V against VDI(TH) max 2.0 V (p.19): margin +0.11..+0.19 V (out L98-L100). If DEN reads low while IN is high, the part enters I2t mode without diagnosis (IS = Z, the firmware reads 0 A) or
+  FIX: If the bench shows DEN under 2.3 V at pin 3 vs pin 1: change R1202 from 4.7 k to 2.2 k (still limits DEN current to < 2 mA abs max at a 7 V clamp, p.9) or feed the hold node through a PMEG-class lower-VF diode.
+[B5_starlink_run1] B5-008 MINOR | B5, sheet 17, D1202 BAT54HT1G (SL_IMON -> PI_3V3), U465 AIN2
+  FACT: D1202 is reverse-biased by about 3.2 V on the ADC node. Its leakage is specified only at 25 C (2 uA max at 25 V, bat54 p.2); hot leakage is not on file. The node's source resistance is 1.06 k; scale 26.9 mV/A (out L82).
+  FIX: Firmware: read AIN2 with SL_SW_EN low and DEN low (IS = Z, p.57) before every start and subtract it as offset.
+[B5_starlink_run1] B5-009 MINOR | B7 sheet 18, U1401.4 /FAULT (NC), AM_VBUS, J1401 to the IP67 bulkhead
+  FACT: /FAULT is not connected (nc list). TPS2553 (not -1) is auto-retry (p.3 table); a sustained short on AM_VBUS cycles in current limit / thermal shutdown (135 C in limit, p.7). The AudioMoth's peak current is not on file (sheet 18 note 2: NOT MEASURED); ILIM 448 mA min (out L130-L132).
+  FIX: Route /FAULT to a free Pi GPIO with a 10 k pull-up to PI_3V3 (J1401.5 / J1001 has no free circuit, so otherwise: firmware drops AM_EN when the AudioMoth does not enumerate within 10 s, bounded retries). Measure the AudioMoth peak before the order.
+[B5_starlink_run1] B5-010 MINOR | B5, J1201 JST B2PS-VH, the dish lead
+  FACT: J1201 posts are tin only (jst_vh p.3 per sheet note 12); ground truth 16.1 asks for gold (owner exception in RISKS). The lead's far end (barrel plug, length, wire colour) is "not specified" (HARNESS.md l.87); J1201 is keyed only at the board end, so a wrong-polarity barrel crimp puts SL_OUT on the dish's sleeve. Rating is fine: 5.0 / 6.7 A = 50 / 67 % of 10 A with 16 AWG (out L168-L170, jst_vh p.1). J1201 is the only
+  FIX: Specify the lead in HARNESS.md (16 AWG, <= 0.5 m, named 5.5 / 2.5 plug with a current rating, centre +), add the "meter the barrel polarity" step to BRINGUP, and apply contact grease on the VH mating per the enclosure humidity plan.
+[B5_starlink_run1] B5-011 MINOR | B5, REL-009 (force-on), sheet 17 note 4
+  FACT: There is no dish force-on; a plain IN high cannot start a dish with more than about 22 uF of input capacitance (out L59) and needs a 30 kHz CLS burst from the Pi. RISKS.md l.494 records "REL-009 not met for the dish, Gate 1 accepted"; DECISIONS.md l.154 still reads "OPEN, Adi to say whether REL-009 covers the Starlink"; requirements.json REL-009 "passes": false.
+  FIX: One DECISIONS entry closing D-012 F9 for the dish (owner exception) so the records agree.
+[B5_starlink_run1] B5-012 NIT | B5, SL_IS / SL_IMON -> U465 AIN2
+  FACT: If U1201's IS pin failed to VS during a 26 V bus surge, D1202 clamps AIN2 to 3.65-3.70 V, over the ADS1115 VDD + 0.3 V = 3.6 V (ads1115 txt l.186) (out L89). At 14.6 V the divider alone gives 3.16 V (out L88). Normal maxima: 2.79 V at IIS(SAT) 15 mA (out L87).
+  FIX: None needed; optionally R1212 1.30 k -> 1.21 k.
+[B5_starlink_run1] B5-013 NIT | B5 layout, SL_OUT between J1201.2 and JP1201.2; SL_IMON test access
+  FACT: The SL_OUT F.Cu fill narrows to 1.35 mm at x = 119.5 mm (filled-polygon scan); the designer's width table asks 1.4 mm for 6.7 A (trace_widths.md l.27). SL_IMON has no test pad (sheet 17 note 14: probe R1212 pin 1).
+  FIX: Widen the SL_OUT pour around J1201 pin 1 clearance to >= 1.6 mm; optional 1 mm pad on SL_IMON.
+[B7_i2c_usb_ui_run1] B7-001 MAJOR | B7, sheet 18. D1401, J1401 (bulkhead side), J1402 (Pi side). Nets AM_DP, AM_DM.
+  FACT: - Schematic p.18 note 8 says D1401 sits "at J1401 like ST Figure 14 … route the line through both pins, no stub". - ST says the tracks from data line to I/O pins and from GND to the GND pin "must be as short as possible". Their worked example shows 6 nH of track adding 144 V to the clamp voltage at IEC 61000-4-2 (`usblc6-2.pdf` p.4-5, l.192-265). - From the .kicad_pcb [C75, C76]: - **AM_DM:** main path J1401.2 → J140
+  FIX: Reroute both lines flow-through, with no stubs: - J1401.2 → D1401.3 → D1401.4 → J1402.2. - J1401.3 → D1401.1 → D1401.6 → J1402.3. - Move D1401 to within about 3 mm of J1401, with its pin 2 GND via at the pad. - Combine with B7-004's impedance fix.
+[B7_i2c_usb_ui_run1] B7-002 MAJOR | B7, sheets 6 and 16. U106, U101, CHG_REGN, I2C_A_SDA/SCL, out/PI_SOFTWARE.md.
+  FACT: - U106 EN is tied to PI_3V3 and VCCA to CHG_REGN [netlist pin table]. - TI: "EN should change state only when the global bus and repeater port are in an idle state" (`tca9517a.pdf` p.12). The drivers stay off until VCCA > 0.8 V and VCCB > 2.5 V (p.16), so a VCCA edge connects or disconnects the A side just as EN would. - REGN switches on only with VAC > VAC_OK and charge enabled, and switches off in HIZ (`bq25756.pdf
+  FIX: 
+[B7_i2c_usb_ui_run1] B7-003 MAJOR | B7, sheets 15 and 16. U501, U106, J1001 harness, Pi GPIO2/3.
+  FACT: - INA237 VIL is 0.4 V max (`ina237.pdf` p.6 l.309-311). - Pi (RP1) VOL is 0.4 V max (`rpi5_cm5_datasheet.pdf` p.26 Table 8). Sink current here is 2.03 mA [C09-C10]. - The ground offset between the Pi and the board at 5 A Pi return through six 22 AWG × 100 mm paths plus Micro-Fit contacts is 39 mV [C11-C12]. The contact values are 20 mΩ max from `molex_ps-43045-001` p.13; the Pi-end contact is ASSUMED. - U106 B-side b
+  FIX: Either replace U501 with a bank monitor whose VIL is at least 0.6 V, or keep the INA237 and move the charger off bus A: put U106 on a second Pi I2C bus (for example i2c3 on GPIO6/7, if free), so bus A has no buffered lows. U501 cannot go on U106's A side, beca
+[B7_i2c_usb_ui_run1] B7-004 MINOR | B7, sheet 18. AM_DP, AM_DM, J1401, J1402.
+  FACT: - Both lines are 0.15 mm on F.Cu over the In1 GND plane (zone fill check: GND under every sampled point). - Stackup: h 0.2104 mm, er 4.4, t 0.07 mm. - Closest edge gap is 1.13 mm. Single-ended Z0 ≈ 68 Ω; Zdiff ≈ 136 Ω (IPC-2141 approximation) [C78]. - Main-path mismatch is 1.78 mm (≈ 10 ps), against Raspberry Pi's 0.15 mm P/N match guideline [C77]. - D- also carries a 16.9 mm dead-end stub [C76]. - Schematic p.18 not
+  FIX: Reroute as a coupled pair, about w 0.25 / s 0.20 mm on F.Cu (≈ 90 Ω by IPC-2141 [C82]; confirm with the JLC impedance calculator for this stackup). Match to within 0.15 mm, with flow-through ESD (B7-001).
+[B7_i2c_usb_ui_run1] B7-005 MINOR | B7 layout. I2C_A_SCL/I2C_A_SDA vias at (167.983, 23.325) and (167.993, 22.675). BTN_LED vi
+  FACT: `audit/raw/drc.json`: "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4501 mm)" and "… actual 0.4931 mm". There is also a silk overlap between U106 and C154.
+  FIX: Spread each via pair to at least 0.5 mm hole-to-hole (move one via by ≥ 0.06 mm), then rerun DRC.
+[B7_i2c_usb_ui_run1] B7-006 MINOR | B7, sheet 18. R1701 100R 0603, Q1701, J1701.1/2.
+  FACT: - The PV0 button datasheet is not in refs. The LED VF values (2.8 V for B/G/W, 1.8 V for R/Y/O at 20 mA) come only from DECISIONS D-089d. - LED current would be 12.6-14.2 mA for red and 3.2-4.7 mA for white [C62-C65]. - With J1701.1 shorted to GND, R1701 dissipates 121 mW [C66]. The 0603WAF rating is not on file (typically 0.1 W at 70 °C, ASSUMED). Box air is 70 °C (sheet 18 note 7).
+  FIX: Get the PV0 datasheet into refs. Size R1701 for the chosen colour. Use a 0805 (≥ 0.125 W) or a 1206 part so a short is survivable.
+[B7_i2c_usb_ui_run1] B7-007 MINOR | B7, sheets 16 and 18. D1701, D1704, PWRBTN_A/B, J1001.14/15, J1701.3/4.
+  FACT: - Raspberry Pi documents only "a Normally Open momentary switch bridging the two pads" (`rpi5_docs_power_button.txt` l.31). No pad voltage or current is published. - The diodes have VRWM 5 V, leakage 100 nA max and Cd 35-45 pF (`pesd5v0s1bl.pdf` p.4). - The board traces are 118 mm (A) and 187 mm (B, mostly In2), plus the harness and the button lead. - A short press shuts the Pi down. With POWER_OFF_ON_HALT=1 and no w
+  FIX: Measure the J2 pads before order. If either pad exceeds 3.6 V or has an impedance above 100 kΩ, change the ESD part or add series R. Keep the routing as is otherwise.
+[B7_i2c_usb_ui_run1] B7-008 NIT | 
+  FACT: U1401.4 is NC [netlist]. The open-drain fault output is optional (`tps2553.pdf` p.4).
+  FIX: Optional. Route /FAULT to a spare GPIO with a 10 k pull-up to PI_3V3, or accept.
+[B7_i2c_usb_ui_run1] B7-009 NIT | 
+  FACT: R1404 4.7 k with C1403 150 uF (+20 %) gives tau 0.85 s; AM_VBUS reaches 0.5 V after about 2.0 s [C60]. PI_SOFTWARE.md has no AudioMoth power-cycle timing.
+  FIX: Add a rule to PI_SOFTWARE.md: AM_EN low for at least 3 s.
+[B7_i2c_usb_ui_run1] B7-010 NIT | 
+  FACT: - I2C_A_SDA/SCL have no TP [C93-C94]; they are reachable only at J1001.2/3 (Micro-Fit) or the device pins. - CHG_SDA/SCL have no TP; they are reachable only at the R174/R175 0402 pads. - Other rails have TPs (TP1003, TP105, TP1401-1403).
+  FIX: Add four TPs: I2C_A_SDA, I2C_A_SCL, CHG_SDA, CHG_SCL.
+[B7_i2c_usb_ui_run1] B7-011 NIT | 
+  FACT: - `state/calcs/charger_bq25756.md` l.217 has the REGN gate-drive budget over 1 W by up to 12 % (four FETs, 80 nC, 288 kHz, 52-53.45 V). - Table 6-1 (`bq25756.pdf` p.21-22): in buck mode only the buck HS and LS FETs switch, and the boost HS FET is on. - This audit's estimate is 0.81 W worst in buck at 53.45 V [C50]. Buck-boost occurs only with VAC near VBAT: 0.30 W [C52].
+  FIX: Correct the calc and pass it to block B2 for closure.
+[L1_layout_power_run1] L1_layout_power-001 MAJOR | packs and docks, pack-side nets PK_A1 (F301, Q305, Q306, Q308), PK_A2 (F321, Q325, Q326, Q
+  FACT: at the 12.6 A design current (intent_netlist `i`) the discharge current from the fuse to the two LM74800 FET sources passes an F.Cu neck of effective width 0.43 / 0.56 / 0.51 / 0.37 mm (2 oz). Copper loss in the net 1.02 / 0.79 / 0.80 / 1.15 W; drop fuse-to-FET 83 / 66 / 65 / 92 mV; IPC-2221B margin 0.26 / 0.28 / 0.29 / 0.22; local rise lower bound 11.3 / 8.5 / 11.3 / 20.7 K (P2_PK at (48.4,57.5), next to F431). PK_A
+  FIX: open each pour around the FET source pins and the fuse pad so that at least 2 mm of 2 oz copper (C-02: 3.25 mm for 12.6 A outer) joins them, or add a B.Cu copy of the pour with 6+ vias each side of the neck; drop the inner-layer PK tracks.
+[L1_layout_power_run1] L1_layout_power-002 MAJOR | charger bridge, U101 pins 19, 21, 25, 27; Q101-Q104; nets CHG_HIDRV1/2, CHG_LODRV1/2
+  FACT: U101 sits 18.5-21.1 mm (straight line) from each FET gate (D-05 lines 138-141). Gate tracks: HIDRV1 19.4 mm, LODRV1 24.6 mm, HIDRV2 22.6 mm, LODRV2 21.5 mm, all of it narrower than 0.508 mm (0.20-0.50 mm), two vias each, LODRV on F.Cu and In2 (D-01 lines 118-121). LODRV F.Cu track has the In1 plane under 55 % / 62 % of its length (D-04 lines 136-137), the rest over via antipads. TI asks: "Minimize gate drive length a
+  FIX: before order: move U101 to sit between Q101/Q102 and Q103/Q104 (EVM arrangement) or at least route each HIDRV/SW and LODRV/PGND pair at >= 0.5 mm on F.Cu over unbroken In1; if no re-placement, add gate resistor footprints at the FET gates for damping tuning.
+[L1_layout_power_run1] L1_layout_power-003 MAJOR | whole board in the sealed box
+  FACT: computed board dissipation: noon worst (charger 8.44 A, charge path to one pack, Pi 5 A, dish 5 A) 11.8 W; night worst (12.6 A from one pack) 9.7 W; night typical 1.5 W (calcs C-05 to C-08). The charger stage alone is 5.30 W (95.8 %, consistent with bq25756.pdf p.15 Fig 5-1 read as about 96 %); the charge path (two back-to-back ideal-diode pairs, shunt, fuse, copper) another 4.68 W. With natural convection plus radia
+  FIX: cap the charge current in firmware to what the box can shed (conduction losses scale with I squared: 5 A instead of 8.44 A cuts them by 65 %, switching loss by 41 %), or add copper/thermal vias under Q101-Q104, Q108/Q109 and spread the stage; decide with the s
+[L1_layout_power_run1] L1_layout_power-004 MINOR | charger bridge hot loops, C108-C112, C156-C159, C122-C126, Q101-Q104
+  FACT: buck input loop area through the smallest cap C112 (100 nF 0603) 43.2 mm2; through the 2.2 uF caps 56-81 mm2 (B-02 lines 44-61). Boost output loop C126 34.7 mm2, 10 uF caps 44-76 mm2 (B-03 lines 62-71). In1 GND under 97-99 % of every loop. Polymer bulk caps 14-25 mm from the FETs (B-06 lines 87-90). Q101 rotated 180 places its gate pin and R131 between the Q101 source pins and the Q102 drain tab, so the HS-to-LS conn
+  FIX: rotate Q101 so its source pins face Q102's drain tab (as Q103/Q104 mirrored pair), widen the strip to the full source-pin width.
+[L1_layout_power_run1] L1_layout_power-005 MINOR | R101 (2 mohm input shunt), R104 / CHG_ACN; R102 (5 mohm charge shunt), R105 / CHG_SRP
+  FACT: DC solve at 7.4 A puts the ACN sense point 1.463 mV below the R101.2 pad (-9.9 % of the 14.8 mV shunt drop): the sense via at (193.61,55.45) is tied by a 0.3 mm F.Cu track to the Q101 drain feed at (192.21,55.45) as well as to R101.2. At 8.5 A the SRP sense point sits 2.331 mV above R102.1 (+5.5 % of 42.5 mV): the R105 chain touches the CHG_OUT pour near Q104 / D104 / TP104 instead of the R102 pad. ACP (R103) and SRN
+  FIX: cut the extra joins so each sense track leaves its shunt pad on the pad's inner edge only; or correct ICHG / IAC limits in the Pi's charger configuration by the measured factor.
+[L1_layout_power_run1] L1_layout_power-006 MINOR | CHG_ACP, CHG_ACN (after R103/R104), CHG_SRN; C116, C117, C131
+  FACT: filtered ACP/ACN are not routed as a pair: median gap 1.1-1.6 mm, up to 7.02 mm, ACN changes to B.Cu where ACP is absent (E-02 lines 146-147); SRN runs 13.2 mm on B.Cu with no partner (E-03 line 149). Plan distance from ACP/ACN to SW1/SW2 copper on some layer 0.00 mm (E-01 lines 142-143; In1 or In4 GND lies between). 109/339 and 134/339 samples of ACP/ACN sit over plane voids near U101 (H-01 lines 194-195). The optio
+  FIX: route ACP/ACN and SRP/SRN side by side on one layer over In1; move C116/C117/C131 to the pins or DNP them.
+[L1_layout_power_run1] L1_layout_power-007 MINOR | CHG_SW1 / CHG_SW2; D103, D104 (Schottky, 22.7 mm2 tabs), TP102, TP103, R135/C132, R136/C13
+  FACT: CHG_SW1 copper 137.4 mm2 (F.Cu 123.3, B.Cu 9.6); CHG_SW2 120.7 mm2 (C-01/C-02 lines 91-105). The nodes include the D103 cathode tab (22.7 mm2) and D104 pads, test-point strips and snubber pads (C-04 lines 110-117). Nets on lower layers under SW1: ACOV, ACUV, DRV_SUP, HIDRV1, LODRV1, CHG_VIN, PV_POS; under SW2: CHG_BAT, BST_A, DRV_SUP, HIDRV2, LODRV2, CHG_OUT, REGN, ICHG_A_EN (C-03 lines 98, 106; In1 GND between, 2.3-
+  FIX: if D103/D104 stay DNP, shrink their tabs to the minimum or remove the footprints; take TP102/TP103 off the long strip.
+[L1_layout_power_run1] L1_layout_power-008 MINOR | vias of CHG_LINK (132.75,52.52), VBAT_SYS (32.75,127.85), BAT_BANK (100.65,37.57), GND nea
+  FACT: the solver puts 3.65 A, 3.04 A, 2.48 A and 2.54 A in one 0.3 mm via; segments > 1 A: CHG_LINK 5, VBAT_SYS 4, BAT_BANK from P1 10, GND charging 4 (paths_out lines 123, 390, 328 and the GND charging case at line 474 ff.). One 0.3 mm via with 18 um wall: 0.018 mm2 barrel, 1.0 A by IPC-2221B at 20 K, 1.77 mohm (calcs C-03, C-04); TI: 1 to 2 A per 10-mil via at 1 oz (bq25756.pdf p.71, txt 4510).
+  FIX: add 3-4 vias beside each listed via, or move the transition into a pour region with a via field.
+[L1_layout_power_run1] L1_layout_power-009 MINOR | other power pours under margin: VBAT_SYS (R501 to U1201/U1001), BAT_BANK, CHG_LINK, CHG_BA
+  FACT: worst IPC-2221B margins: BAT_BANK from P1 0.42 (F.Cu 0.98 mm at (100.2,37.4)), from P2 0.54, CHG_LINK B.Cu 0.68 (0.80 mm carrying 6.74 A), VBAT_SYS 0.75 (F.Cu 2.19 mm, 1.20 W, R501.2 132 mV above U1001.8, local 10.9 K at (106.5,56.7)), CHG_BAT 0.76, P1_CHG_IN 0.66, P2_CHG_IN 0.73, CHG_SW2 0.84, PV_POS 0.89 (paths_out summary lines 487-533). At 10 A VBAT_SYS reaches 0.94 and BAT_BANK 0.53 (C-12).
+  FIX: widen where the pour narrows; not needed if L1-003 soak passes.
+[L1_layout_power_run1] L1_layout_power-010 MINOR | R110 (FB top, 249k), R102, JP101, Q108/Q109, R317, Q307/Q308, F301
+  FACT: R110.1 is on CHG_BAT at R102.2 (E-05/E-06 lines 154-155). Between that point and pack A1: 64.8 mohm (JP101, two ideal-diode pairs, R317, fuse, copper) = 551 mV at 8.5 A, 259 mV at 4 A, 65 mV at 1 A (calcs C-13). TI: "Route the top of the divider point to the target regulation location" (bq25756.pdf p.72, txt 4568-4571).
+  FIX: document the drop; if the full charge is short, raise VREG by the drop at termination current (65 mV at 1 A), not at 8.5 A.
+[L1_layout_power_run1] L1_layout_power-011 MINOR | U1001 pin 6 SW, R1006 / C1011 (BOOT), L1001
+  FACT: PI_SW F.Cu effective width 0.42 mm at (31.4,131.0), between the VIN pad 8 and the BOOT parts; 9.8 A (TPS56837 valley-limit design current) gives margin 0.29, 200 mW, 10.7 K local (paths_out lines 392-400); at the 5 A Pi load margin 0.57, 52 mW, 2.8 K (C-12). TI: "Keep the SW trace as physically short and wide as practical" (tps56837.pdf p.23 item 6). Designer accepted 0.40 mm ("U1001 pin 6 is a 0.25 mm pad", D-102 e)
+  FIX: move R1006/C1011 off the SW copper side so the SW pour widens right at pin 6.
+[L1_layout_power_run1] L1_layout_power-012 MINOR | U1001 pins 3 (AGND) and 9 (PGND)
+  FACT: PGND pad 9: no via in the pad; nearest GND vias 0.99 mm and 1.33 mm away through the F.Cu pour (F-01 line 157, F-04 line 181). AGND pin 3 sits on the same F.Cu GND pour as PGND, nearest via 2.81 mm. TI: "Put at least two vias for PGND pad" (p.23 item 3); AGND to PGND plane at a single point (p.3 pin 3, p.23 item 13). EVM thermal figure 30 K/W is for 2-1-1-2 oz (p.23 item 1); this board's inner layers are 15.2 um.
+  FIX: add two vias inside or touching the PGND pad (POFV is in the order, D-097 a).
+[L1_layout_power_run1] L1_layout_power-013 MINOR | Q101-Q104 drain tabs, Q306, Q1001; Q305
+  FACT: no thermal vias in the drain tabs of Q101, Q102, Q103, Q104, Q306, Q1001; Q305 has one (F-01 lines 161-167). Q104 is held on during buck-mode charging: 0.85 W (C-05 line 11), +35 K by a 650 mm2 2 oz RthJA proxy (C-10 line 42).
+  FIX: add 4-6 filled vias into each drain tab (POFV is already ordered) where the tab net allows (not SW nodes Q102/Q103 if the SW area must stay small).
+[L1_layout_power_run1] L1_layout_power-014 MINOR | J301.1, J321.1, J401.1, J431.1, J1201.1 (pack/dish minus THT pins)
+  FACT: no F.Cu or B.Cu GND copper reaches these pins; on In1 and In4 they join the plane through thermal-relief spokes of 3.23 mm total width per layer (J1201.1: 2.42 mm) (K-02 lines 240-259). The GND discharge case returns 6.3 A per layer through them; spoke neck margin 0.33 (paths_out lines 452-461, short spokes, about 2 mW each). The designer's own rule (state/calcs/layer_count.md, rule 4) is a solid inner connection for
+  FIX: set the zone connection of these pads to solid (pad override), add F.Cu/B.Cu GND copper to the pins.
+[L1_layout_power_run1] L1_layout_power-015 MINOR | U1201 BTG7016A
+  FACT: at its 6.7 A design current and 33 mohm (max at 150 C) the switch dissipates 1.48 W; with the datasheet's 34.8 K/W (2s2p with 35 um inner layers and a via array) the junction is 52 K over local air (C-10 line 47). The board's EP has 6 plated holes into 15.2 um inner planes.
+  FIX: none in copper beyond the B.Cu VBAT_SYS pour already there; keep the OCT threshold at the 5 A need, not 6.7 A.
+[L1_layout_power_run1] L1_layout_power-016 NIT | stack-up
+  FACT: the .kicad_pcb stack-up gives inner copper 0.0152 mm (A-02, A-03 lines 13-14); ORDER_NOTES and the brief quote 0.5 oz as 0.0175 mm. DECISIONS D-097 a records 0.0152.
+  FIX: state 0.5 oz = 15.2 um finished (JLC) in ORDER_NOTES.
+[L2_dfm_mech_run1] L2-001 MAJOR | sheets 11-14; J401, J431 (dock), J301, J321 (A packs); F301/F321/F401/F431
+  FACT: J401/J431 are 2-circuit Mini-Fit Jr (39-30-1020), one circuit per pole. The maker's rating for an HCS 16 AWG terminal in a 2-circuit dual-row housing, wire-to-board, is 12.5 A at a 30 C rise over room ambient, for all circuits powered; 18 AWG in a 4-circuit housing is 9.5 A, 20 AWG 8.0 A. The designer's own dock current is 12.6 A (derating.md J401 row) = 101 %. Each pack path is one ideal-diode leg of an OR (FACTS F9
+  FIX: rev B: dock and pack headers 4-circuit with two circuits per pole (HCS 16 AWG 4-ckt 11.5 A per circuit, two in parallel), or Mini-Fit Plus HCS 2-ckt with 14 AWG-class Mega-Fit; now: specify 16 AWG HCS 45750-3112 on all four pack/dock harnesses (no 20 AWG), and
+[L2_dfm_mech_run1] L2-002 MAJOR | harness (out/HARNESS.md) vs enclosure build (~/dome/dome_cad/v2/refine/BOM_FLAT.md D6/D7, 
+  FACT: HARNESS.md specifies Mini-Fit Plus HCS terminals 45750-1112 / -3112 crimped on. The enclosure session's BOM (the list Adi buys from, 17 Dec) instead buys Molex 2153412124 / 2153411124 "Mini-Fit lead already crimped, 16 AWG, 300 mm" for 2 docks, 1 solar, 2 A packs, and the build guide butt-splices the A packs' own leads and the MC4 extension leads onto these pre-crimped leads. The terminal series in 215341-series lead
+  FIX: pick one harness spec and put it in both files: either buy HCS-terminated leads (Molex sells 45750-series pre-crimped leads; confirm the exact part number has "HCS" / 45750 in its drawing) or state in HARNESS.md that the pre-crimped lead's terminal is 45750. S
+[L2_dfm_mech_run1] L2-003 MAJOR | sheets 08, 09, 13, 14, 15; J301/J321, J401/J431, J101/J102/J402/J432
+  FACT: the four pairs of identical headers are J301/J321 (39-30-1040), J401/J431 (39-30-1020), J101/J102/J402/J432 (BM02B-GHS-TBT). Pin maps are identical within each group. A pack's power and its NTC go to two different connectors (e.g. wing R power J401, wing R NTC J402). The enclosure BOM buys four identical 1.5 m TEWA NTC leads (BOM_FLAT D17), so length does not stop a swap. The wing NTC is read only by the ADC (P1_NTC 
+  FIX: now (harness only): each pack's power lead and its NTC lead in one sleeve, one tag, cut to the same length, so they can only move as a pair; firmware: refuse to enable a dock path when its NTC reads open while the U502 channel shows a pack present, and log whi
+[L2_dfm_mech_run1] L2-004 MAJOR | sheet 16; J1001 harness Pi end; Pi J2 button lead
+  FACT: J1001 (board end) has a positive Micro-Fit latch. The Pi end is a 2x20 2.54 mm crimp housing on an unkeyed header, "held in place by a clip in the enclosure (the clip is not yet in the enclosure BOM: open)" (HARNESS.md lines 50, 86); BOM_FLAT.md has no such clip (grep: none). The J2 button lead is a 2-way crimp housing on two press-fit pins (HARNESS.md 72). +5 V reaches the Pi on two 22 AWG circuits: 2.5 A each = 71 
+  FIX: specify and model the Pi-end retention (a latching 2x20 IDC-style housing with a polarising key, or a printed clamp bar screwed to the Pi standoffs over the housing), and add a keyed blank (plug a cavity and cut the matching header pin, or use a housing with a
+[L2_dfm_mech_run1] L2-005 MAJOR | out/COATING.md; charger power stage Q101-Q104, R101, R131-R133, TP102 (sheets 04/05); all 
+  FACT: COATING.md "Mask first (do NOT coat these)" lists "the pads under the lid's thermal blocks (the rectangles on the User.2 layer), so the gap pads touch copper". The board has NO solder-mask opening there: no gr_ shape or zone on F.Mask / B.Mask (layout_L2 check), so the gap pads touch solder mask, not copper. The User.2 rectangles cover Q101, Q102, Q103, Q104, R101, R131, R132, R133, D103, TP102, with nets CHG_VIN, PV
+  FIX: rewrite COATING.md: coat the lid-block areas (there is no copper to expose; the gap pad sits on coating, which is thermally negligible at 25-75 um); coat every TP except the GND pads (TP110, TP305) and the dummy-load hole pairs; field probing goes through the 
+[L2_dfm_mech_run1] L2-006 MINOR | sheet 16; J1001 (43045-2001), all 20 pads
+  FACT: pads 1.50 mm on 1.02 mm holes: ring 0.24 mm. JLC-web: PTH annular ring, multilayer 2 oz: "0.254 mm or above".
+  FIX: pad 1.55 mm (ring 0.265) if the 3.0 mm pitch row clearance allows; otherwise ask JLC to confirm in writing before production.
+[L2_dfm_mech_run1] L2-007 MINOR | U106 (TCA9517A, I2C buffer), U101, U1201, U465, U501; all outer layers
+  FACT: U106 different-net pad gap 0.150 mm (pads 2/3 CHG_SCL / CHG_SDA). JLC-web: 2 oz soldermask "Min. pad spacing: 0.20 mm (any color)"; SMD pad to pad clearance 0.15 mm. U101, U1201, U465, U501 gaps are 0.200 mm, exactly the 2 oz limit. Minimum track / space is 0.150 mm on all layers (899 F.Cu segments at 0.150), exactly JLC's 2 oz multilayer 0.15 / 0.15.
+  FIX: none needed if JLC accepts; inspect U106 / U101 by AOI and X-ray (ask for it), then the I2C presence step of L2-009.
+[L2_dfm_mech_run1] L2-008 MINOR | Q101-Q104, Q108, Q109, Q201 (BSC070N10LS5, pad 8 4.56 x 4.00 mm), Q1001 pad 8 4.60 x 4.30 
+  FACT: these pads carry paste over 100 % of the pad (no reduction, no windows). U101 (72 %, = TI p.82) and U1201 (9.80 mm2, = Infineon Figure 56 p.80) follow their makers' stencils exactly.
+  FIX: get Infineon's PG-TDSON-8 footprint/stencil note; if it recommends windows, split pad 8 paste into 4 windows at about 70 %.
+[L2_dfm_mech_run1] L2-009 MAJOR | out/BRINGUP.md, out/ORDER_NOTES.md section 9; TP202
+  FACT: BRINGUP.md is a set of per-sheet notes ("the full block-by-block procedure is a Phase 7 deliverable", line 1); 9 sections are "PROPOSED, owner to confirm". There is no single ordered sequence from unpowered board to full load. Steps need a current-limited bench supply, an electronic load, a scope with ground spring, a micro-ammeter, thermocouples, an oven at 70 C and a hot plate. Several steps are hazardous if mis-do
+  FIX: write one numbered sequence: (1) unpowered resistance checks; (2) VBAT_SYS from a 0.2 A limited supply via TP501/TP305 with all harnesses off; (3) Pi buck T16; (4) I2C presence scan; (5) AudioMoth switch: AM_EN high, TP1401 5 V, short TP1401 to GND through 1 o
+[L2_dfm_mech_run1] L2-010 MINOR | TP110, TP305 (GND), TP111/112/203/1001/1202 (2-pad holes); whole board
+  FACT: the only dedicated GND test points are two flat 1.5 mm SMD pads (TP110, TP305). The 2-pad TPs have 1.3 mm holes with a GND pad but nothing fitted. There is no rail status LED anywhere (only the panel-button LED, through J1701).
+  FIX: solder a bare-wire loop into TP111.2 / TP1001.2 / TP1202.2 on every board at bring-up (no board change); rev B: two keystone-type GND loops near the charger and near the Pi buck.
+[L2_dfm_mech_run1] L2-011 MINOR | F301, F321, F401, F431 (Keystone 3557-2 with Littelfuse 0891010.NXS)
+  FACT: Keystone p.42 lists the 3557-2 as "LOW PROFILE MINI FUSE HOLDER For Littelfuse Low Profile Mini 897 series or equivalent", "Low insertion force", contacts tin-nickel plated brass; the fuse is the 0891 (58 V) series with "silver plated zinc" terminals (0891 p.1). Board pads match the holder (4 x 1.8 mm holes on 13.5 x 3.4 mm; Keystone 1.60 mm min). Seated height and retention force are on no drawing (designer's fuses_
+  FIX: buy the holders and fuses now (they are hand-fit parts), measure seated height and pull-out force; ship packs with fuses out; if retention is low, the lid clearance (17.1 mm) can be used as a stop only if seated height is above about 15 mm.
+[L2_dfm_mech_run1] L2-012 MINOR | mechanical; out/cad_V19/board_model_V19.json vs routed board; ~/dome/dome_cad/v2
+  FACT: routed board file dated 12 Dec 19:17. Against V19: outline identical (vertex offsets are the R 1.0 corner arcs), 8 holes 0.000 mm, 14 connector pin-1s 0.000-0.005 mm, nets identical. Six parts not in the V19 model (D403, D404, D433, D434, R152, R153), 16 small parts (<= 1.8 mm) moved outside their V19 boxes (largest R131 10.7 mm). None lands under a lid block above its limit, none in the MC4 / button height zones, no
+  FIX: regenerate board_model from the routed PCB (6 layers, all 460 footprints with heights) and have the enclosure session re-run kitF against it before any print.
+[L2_dfm_mech_run1] L2-013 MINOR | out/HARNESS.md vs enclosure BUILD_GUIDE_FLAT.md
+  FACT: HARNESS.md describes PV leads "from the MC4 bulkheads"; the enclosure now uses two glands with MC4 extension tails butt-spliced to 16 AWG Mini-Fit leads (BUILD_GUIDE_FLAT line 161). HARNESS.md says the panel button wiring is a GH lead (26-30 AWG, jst_gh p.1); the build guide solders 22 AWG to the button lugs and joins it to GH leads (line 166). HARNESS "Still open" lists the gauge step as unspecified.
+  FIX: one harness document, owned by the board session, updated to the kitF build.
+[L2_dfm_mech_run1] L2-014 NIT | silk; J301, J321, J401, J431, F301-F431
+  FACT: no "+" / "-" or cavity marks beside the pack and dock headers; the four fuses are labelled "10A" but not with the pack they protect.
+  FIX: rev B silk: "+ 3 / - 1" at J301/J321, "+ 2 / - 1" at J401/J431, "A1", "A2", "R", "L" beside each fuse.
+[B9_readability_run1] B9-001 MAJOR | sheet 3-18
+  FACT: Every circuit sheet carries 9 to 17 numbered note paragraphs in small type: 2,135 (sheet 8) to 3,299 (sheet 14) words per sheet, 46,347 words in the PDF. Notes take roughly the bottom 45-55 % of each A3 sheet. Value derivations, fault narratives, bring-up procedures and risk discussion all run together.
+  FIX: Keep at most about 250 words per sheet: a 3-line PURPOSE / IN / OUT, a "no Pi" line, and a PROTECTIONS list (copy the sheet 17/18 headers). Put each value's equation plus datasheet page as a 1-2 line callout next to the part. Move analysis, fault cases and bri
+[B9_readability_run1] B9-002 MAJOR | sheet 3-18
+  FACT: The notes cite 241 decision IDs (e.g. sheet 13: 26 `D-0xx`), 58 distinct repository paths (`calcs/pv_negative_surge.md 5 option C`, `state/intent/B02_pv_input.yaml`, `out/BRINGUP.md`), and internal shorthand: "PLAN exception 19", "AG 3", "critic 2026-12-08 r2 M1", "since V6", "REL-007". The title block says "Source of truth: state/intent".
+  FIX: Remove the IDs and paths from the face. The schematic must stand alone. One line in the sheet 1 title block can point to the design-notes document and revision.
+[B9_readability_run1] B9-003 MAJOR | sheet 3, 4, 5, 6, 10, 11-18
+  FACT: A Rev A drawing carries unresolved engineering items as prose: "OPEN" 57 times, "NOT ON FILE" 36, "ASSUMED" 31, "NOT ANALYSED" 3. For example, sheet 3 note 8: "that transition is NOT ANALYSED against Q201's SOA ... open item", and "Q201 (VDS 100 V) and D207 ... at 87 % of rating ... over the 80 % rule ... owner ruling open". Sheet 3 note 9: "Q201 overheats and fails, all day, unattended. Owner acceptance open". Sheet
+  FIX: Keep open items in an issue list. On the sheet, at most a one-word "OPEN-n" tag next to the affected part. A reader must be able to tell design intent apart from worry.
+[B9_readability_run1] B9-004 MAJOR | sheet 6
+  FACT: One sheet holds: output caps C122-C138, shunt R102, I2C level buffer U106 (TCA9517A), CE strap with R122/R142/R159/JP102, FB divider with Pi-driven absorb/hold switch Q105, TS bias, ILIM_HIZ RC, FSW resistor, and U101 unit C. A 25-line "FIRMWARE RULES" and "CE strap" text block sits inside the drawing area to the left of U106.
+  FIX: Split the sheet. Keep sheet 6 to the output power path, FB and sense. Move U106 to a "Pi I2C bus" sheet with J1001. Move CE and VABS control to a "charger control" sheet. Move the firmware rules out of the schematic.
+[B9_readability_run1] B9-005 MAJOR | sheet 16
+  FACT: U1001 (TPS56837) is drawn "turned 90 degrees": every pin on the top or bottom edge with vertical pin names. FB pin 2 goes to a label stub (PI_FB), and the divider sits about 120 mm away on the right. The sheet also holds the ideal diode Q1001/U1001 and J1001, the 20-pin Pi harness that carries every GPIO and I2C line for the board, described in a 300-word paragraph.
+  FIX: Redraw U1001 with VIN on the left, SW/BOOT on the right, EN/FB/SS on the bottom, and horizontal pin names. Wire the FB divider directly to pin 2. Move J1001 to its own "Pi interface" sheet with U106.
+[B9_readability_run1] B9-006 MINOR | sheet 3
+  FACT: Net PV_Q_D is labelled on the D203 cathode / R203 node, with a note saying "PV_Q_D = D203 K / R203 node, not Q201 drain". The name says "drain" and the note has to deny it.
+  FIX: Rename it to something like PV_TOFF_K. Delete the note.
+[B9_readability_run1] B9-007 MINOR | sheet 17
+  FACT: SL_VIN is U1201's OUT pins 8-14. The power tree reads "U1201 -> SL_VIN -> JP1201". A net called VIN that is a switch output misleads a cold reader.
+  FIX: Rename it to SL_SW_OUT or SL_OUT_PRE.
+[B9_readability_run1] B9-008 MINOR | sheet 9
+  FACT: The local comparator feedback node is CHG_TS_COLDF. Twin sheet 8 uses CHG_TS1_COLDF. The name nearly collides with the global CHG_TS_COLD on the same sheet.
+  FIX: Rename it to CHG_TS2_COLDF.
+[B9_readability_run1] B9-009 MINOR | sheet 9
+  FACT: Twin sheet 9 replaces sheet 8's single R120 226 k with R145 182 k + R154 44.2 k. Its mid node CHG_TS2_MID carries the note "NOT READ by anything since V6". The page shows a dead node.
+  FIX: Use the sheet 8 single resistor, or say in 5 words why the split exists. No version history on the face.
+[B9_readability_run1] B9-010 MINOR | sheet 11-14
+  FACT: The pack node is drawn twice: the top band (connector, fuse, discharge pair) and the bottom band (charge path output), joined only by a label. On sheet 11 that label (PK_A1) is global. On sheets 12-14 PK_A2, P1_PK and P2_PK are local. The three "twin" sheets do not use the same label scope.
+  FIX: Join the bands with a wire, or keep one label kind on all four sheets and say why sheet 11's is global (JP103) next to the label.
+[B9_readability_run1] B9-011 MINOR | sheet 5
+  FACT: The CHG_SW2 wire runs straight through both anode pins (1 and 2) of DNP D104 (FSV12100V 3-pin glyph). Junction dots sit on the pins, and the pin numbers overlap the glyph. D103 (sheet 5), D207 (sheet 3) and D107 (sheet 10) use the same glyph with a pin-1 jog. D207 uses two GND symbols for one node.
+  FIX: Use a 2-pin Schottky symbol with stacked anode pins, or end the wires at the pins with one stub.
+[B9_readability_run1] B9-012 MINOR | sheet 6
+  FACT: The value text "39 uF 35 V polymer" of C128 runs over the lead wire of C138.
+  FIX: Space C128 and C138 further apart, or shorten the value field.
+[B9_readability_run1] B9-013 MINOR | sheet 13, 14
+  FACT: The ESD diodes for the wing NTC connector J402 (D403/D404) and J432 (D433/D434) are not at the connector. They sit in the gap between the discharge pair and the charge path, joined by label. U406/U436's GND pin wire passes right next to the P1_NTC / P2_NTC label. The GND symbols are rotated 90 degrees.
+  FIX: Draw the ESD parts at the J402/J432 pins, inside the NTC front-end block (zone B-C, columns 6-7). Use upright GND symbols.
+[B9_readability_run1] B9-014 MINOR | sheet 18
+  FACT: The USB data path J1402 (from the Pi) to D1401 (USBLC6) to J1401 (to the AudioMoth) is drawn only as AM_DP/AM_DM label stubs on all three parts. D1401 has the same label on both sides of each line (pins 1/6, 3/4). A reader cannot see that the data passes straight through.
+  FIX: Draw one left-to-right lane: J1402, then D1401 in line, then J1401, with wires.
+[B9_readability_run1] B9-015 MINOR | sheet 18
+  FACT: Two unrelated blocks share the sheet: the AudioMoth USB power switch (B14) and the panel button/LED ring (B17).
+  FIX: Either split them, or draw a titled box round each with its own IN/OUT line.
+[B9_readability_run1] B9-016 MINOR | sheet 5, 6
+  FACT: The boost-side output caps that close the Q103/Q104 hot loop (C126 100 nF, C122-C125) are on sheet 6. Sheet 5 shows only the buck-side input ceramics. The power stage's two hot loops cannot be seen on one page.
+  FIX: Move C126 and C122-C125 to sheet 5 next to Q103/Q104, or mark them with a 1-line callout there.
+[B9_readability_run1] B9-017 MINOR | sheet 1
+  FACT: The legend says "Arrows: rail, highest running V / design A". But CHG_BAT shows 8.5 A (sheet 2 calls 8.5 A "typed", while the ICHG ceiling is 7.64 A), and +5V_PI shows 9.8 A (sheet 2: the U1001 valley limit; design 5 A).
+  FIX: Show design currents on the arrows (7.64 A, 5 A), or change the legend to "limit".
+[B9_readability_run1] B9-018 MINOR | sheet all
+  FACT: The title block reads Rev A on all 18 sheets, but the dates vary: 2026-12-05 (sheets 1-2), 12-08 (six sheets), 12-09 (ten sheets). There is no revision history. "Reviewer:" is blank on sheets 1-14 and "open, signed at HUMAN GATE 2 (state/DECISIONS.md)" on 15-18. Sheet 13 note 11 says the Reviewer is "blank until the Gate 2 review". PDF Author metadata is empty.
+  FIX: Use one release date and revision for the set, add a revision table on sheet 1, and make the reviewer field the same on every sheet.
+[B9_readability_run1] B9-019 MINOR | sheet 1
+  FACT: The block diagram shows power only. Pi control, I2C bus A and the enables are "not drawn here".
+  FIX: Add a thin control lane: Pi J1001 to the EN nets and the I2C monitors. It is the second thing a reader asks after power.
+[B9_readability_run1] B9-020 MINOR | sheet 15
+  FACT: A "FIRMWARE SETTINGS (not drawn: the Pi must use these)" block of register values (ADCRANGE, CURRENT_LSB, SHUNT_CAL, FSR) sits in the drawing area.
+  FIX: Move it to the firmware document. At most keep the I2C addresses at each IC, which are already shown.
+[B9_readability_run1] B9-021 NIT | sheet 10
+  FACT: The VBAT_SYS power symbol below JP104 points down, the ground convention. Everywhere else VBAT_SYS points up.
+  FIX: Use the upward power symbol.
+[B9_readability_run1] B9-022 NIT | sheet 4
+  FACT: VAC pins 32 and 33 are joined only through the CHG_VACP label, one stub from R182/D110 and one from R107. A 4-line note explains it.
+  FIX: Fine on purpose. Add a 2-word tag "one net" at the pins instead of the paragraph.
+[B9_readability_run1] B9-023 NIT | sheet 6
+  FACT: The Q105 / CHG_VABS path flows right to left (input on the right edge). The sheet notes this.
+  FIX: Acceptable. It goes away if B9-004 is fixed.
+[B9_readability_run1] B9-024 NIT | sheet 11-14, 13
+  FACT: Reference designators sit detached from their symbols. The FET field blocks "Dc FET 1, DGATE (TI Q1) / NTMFS5C670NLT1G / C179626 / Q307" are right-aligned about 10 mm up and to the left, with the ref on the last line. On sheet 13 the R417/R418 refs print under their LCSC codes, between parts.
+  FIX: Put the ref on the top line, next to the symbol. Show the LCSC code in the BOM, not on the drawing.
+[B9_readability_run1] B9-025 NIT | sheet 3-18
+  FACT: Notes use the same small type as the component fields. There is no visual hierarchy between a 1-line design rule and a 20-line fault analysis.
+  FIX: After B9-001, use a larger, bold PURPOSE / IN / OUT / NO-PI / PROTECTIONS header (as on sheets 17/18) and small type only for the value callouts.

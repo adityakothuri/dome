@@ -1,0 +1,14 @@
+Sheet 13_dock_r round 1 (9 Dec 2026): sch_read(query='pins') vs state/datasheets
+U405 / U406 (Power_Management:LM74700, LM74700QDBVRQ1) = lm74700-q1.md section 2b, DBV Table 5-1 p.3:
+  1 VCAP P1_DDx_VCAP | 2 GND GND | 3 EN P1_DDx_EN | 4 CATHODE BAT_BANK | 5 GATE P1_DDx_G | 6 ANODE P1_PK   -> MATCH (names and numbers)
+U407 (dome-a-local:LM74800_DRR, LM74800QDRRRQ1) = lm7480.md section 2, Table 6-1 p.3:
+  1 DGATE P1_DC_G | 2 A P1_CHG_IN | 3 VSNS P1_DC_MID | 4 SW P1_DC_MID | 5 OV GND | 6 EN/UVLO P1_CHG_ENP | 7 GND GND |
+  8 HGATE P1_DC_HG | 9 OUT P1_PK | 10 VS P1_DC_MID | 11 CAP P1_DC_CAP | 12 C P1_DC_MID | 13 RTN no-connect   -> MATCH
+Q403 / Q404 / Q405 / Q408 (KiCad NTMFS016N06CT1G glyph) = ntmfs5c670nl.md section 2 p.1: 1-3 S, 4 G, 5 D -> MATCH (patch_ops.py pinmap check + fields_pads_check.py pads)
+D402 (dome-a-local:BAS21_AK) = bas21.md section 2 p.2: 1 A GND, 3 K P1_NTC_M, pad 2 no pin -> MATCH (fields_pads_check.py pads)
+D401 (D_Zener on D_SMC) = tvs_bat_smdj16a.md: pad 1 K P1_PK, pad 2 A GND -> MATCH (fields_pads_check.py pads)
+J401 Conn_01x02 on Molex 5569-02A2: pad 1 GND, pad 2 P1_PORT; footprint pad 1 7.30 mm from the peg, pad 2 5.50 mm behind = connectors.md slot 2 (MF-RA p.1)
+J402 Conn_01x02 on JST BM02B-GHS-TBT: pad 1 P1_NTC, pad 2 P1_NTC_RTN (pin 1 position on the top-entry footprint: open, wing_ntc.md 10 Q8)
+# round 2 (9 Dec 2026), sch_read(query='pins') after the r2 rebuild: unchanged from round 1
+U405 / U406: 1 VCAP, 2 GND, 3 EN, 4 CATHODE (BAT_BANK), 5 GATE, 6 ANODE (P1_PK) = lm74700-q1.md 2b DBV Table 5-1 p.3
+U407: 1 DGATE, 2 A (P1_CHG_IN), 3 VSNS, 4 SW, 10 VS, 12 C (P1_DC_MID), 5 OV (GND), 6 EN/UVLO (P1_CHG_ENP), 7 GND, 8 HGATE, 9 OUT (P1_PK), 11 CAP, 13 RTN NC = lm7480.md 2 Table 6-1 p.3

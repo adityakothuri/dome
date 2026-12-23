@@ -1,0 +1,223 @@
+baseline: 41 failure / error lines on the block files, 40 on the synthetic KiCad netlist
+Loader, diff and stale-artifact self-tests
+  ok   rules on the synthetic KiCad netlist give the same FAIL lines as on the block files (prose-quoting lines aside): intent 39, kicad 39, only intent 0, only kicad 0
+  ok   netlist_diff.py --allow-unchecked-pads: block files against their own synthetic netlist = IDENTICAL, exit 0: differences: 0 
+  ok   netlist_diff.py with no switch: one 'pad order NOT CHECKED' line per part with no pad mapping, exit 1, no difference counted: 44 parts not checked
+  ok   pad mapping read from the block notes: BAS21 D203 1 = A, 3 = K; BAT54HT1G D106 1 = K, 2 = A; PMEG D101 1 = K; NX138BK Q105 1 G, 2 S, 3 D; FSV12100V D103 pads 1, 2 anode, 3 cathode (the notes cite bas21.md p.2, bat54ht1g.md p.1 / p.4, pmeg10010elr.md p.1, nx138bk.md p.2)
+  ok   pad mapping: a part whose note gives no pad numbers has none (D202: 'neither sheet read numbers the two terminals')
+  ok   netlist_diff.py: one pin moved in the netlist (R601.1 from LOAD_EN to GND) = exit 1 with a MOVED line: MOVED pin R601.1: intent net LOAD_EN, schematic net GND
+  ok   netlist_diff.py: a part removed from the netlist (C502) = exit 1 with a MISSING line
+  ok   K1 schematic only: D203 pads 1 and 3 exchanged, pin functions and nets kept: caught by the default diff (a line starting 'PAD D203', RESULT: DIFFERENT, exit 1): PAD D203: pad 1 is A by the datasheet note in the intent; the schematic symbol has K on it
+  ok   K2 schematic only: D105 fitted (not fitted in the intent): caught by the default diff (a line starting 'DNP D105', RESULT: DIFFERENT, exit 1): DNP D105: intent not fitted, schematic fitted
+  ok   K3 schematic only: R1204 36.5 k -> 24.9 k: caught by the default diff (a line starting 'VALUE R1204', RESULT: DIFFERENT, exit 1): VALUE R1204: intent '36.5k 1% 0603', schematic '24.9k 1% 0603'
+  ok   intent_check.py: stored netlist built from the same blocks = no STALE line, exit 0
+  ok   intent_check.py: stored netlist edited by one pin = STALE line, exit 1
+
+id    intent      kicad       want  fault
+S01   CAUGHT      CAUGHT      R12   Q101 (buck high side) drain and source swapped
+                                   FAIL R12 [design] Q101.D (CHG_SW1) must reach U101.29 (CHG_ACN) directly or through one resistor. bq25756.md row 29 ACN (p.5): converter side of RAC_S
+S01b  CAUGHT      CAUGHT      R12   Q102 (buck low side) drain and source swapped
+                                   FAIL R12 [design] Q101.S = Q102.D = U101.28 must share one net; they are on {'Q101.S': 'CHG_SW1', 'Q102.D': 'GND', 'U101.28': 'CHG_SW1'}. bq25756.md p
+S01c  CAUGHT      CAUGHT      R12   Q301 (reverse-battery FET) drain and source swapped
+                                   FAIL R12 [design] Q301.D = U301.5 must share one net; they are on {'Q301.D': 'HUB_RB_SRC', 'U301.5': 'BATA_F'}. lm74502.md line 149 (Figure 9-1 p.14):
+S02   CAUGHT      CAUGHT      R2    pull-down R1019 moved to the FET side of series R1015 (re-targeted: R1220 / R1219 are gone)
+                                   FAIL R2 [design] enable net PI_SHDN_REQ: 0.68 V with the RP2350 E9 pad leak (120 uA typical) through its pull-down, over the 0.5 V off level of the pa
+S03   CAUGHT      CAUGHT      R1    SRP filter R105 taken from the battery end of R102
+                                   FAIL R1 [design] BQ25756 battery sense: U101.14 reaches the CHG_BAT end of R102; expected the CHG_OUT end. bq25756.md pin table (p.4): SRP = converter
+S04a  CAUGHT      CAUGHT      R3    second pull-up on I2C_A_SDA to +3V3_AON
+                                   FAIL R3 [design] bus_A SDA: 2 fitted pull-up(s) ['R809 to +3V3_AON', 'R899 to +3V3_AON']; expected 1
+S04b  CAUGHT      CAUGHT      R3    second pull-up on I2C_A_SDA to +5V_PI
+                                   FAIL R3 [design] bus_A SDA: 2 fitted pull-up(s) ['R809 to +3V3_AON', 'R898 to +5V_PI']; expected 1
+S05a  CAUGHT      CAUGHT      R5    J301 battery header circuits 1 and 3 swapped
+                                   FAIL R5 [design] J301.1 is on BATA_P; expected GND (calcs/battery_input_stage.md pin table lines 82 to 85 (circuit 1 pack -, 3 pack + to F301, 2 loop 
+S05b  CAUGHT      CAUGHT      R5    J201 PV header circuits 1 and 3 swapped
+                                   FAIL R5 [design] J201.1 is on PV_CONN_P; expected PV_NEG (connectors.md 3.3 line 238 and DECISIONS D-014 (2 of 6 circuits used: 1 and 3, the rest empt
+S05c  CAUGHT      CAUGHT      R5    J1001 +5 V circuit 13 swapped with ID_SC circuit 11 (5 V on Pi GPIO1)
+                                   FAIL R5 [design] J1001.11 is on +5V_PI; expected PI_ID_SC (DECISIONS.md D-016 F1 table rev 3 (line 146): bottom row 1 heartbeat, 2 SDA, 3 SCL, 4, 5 GN
+S05d  CAUGHT      CAUGHT      R5    J1201 circuits 1 and 2 swapped (re-targeted: J1201 is now 2 circuits)
+                                   FAIL R5 [design] J1201.1 is on SL_OUT; expected GND (DRIFT GUARD ONLY: DECISIONS.md D-027 is the netlist author's own entry of the same night, NOT app
+S06a  CAUGHT      CAUGHT      R2    R309 (U301 EN/UVLO pull-down) not fitted
+                                   FAIL R2 [design] U301.1 (battery A stage LM74502 EN/UVLO (on only through the plug loop)) has no fitted DC path to GND: the enable floats with the dri
+S06b  CAUGHT      CAUGHT      R2    R407 (U401 EN/UVLO bottom) not fitted
+                                   FAIL R2 [design] U401.1 (port 1 LM74502 EN/UVLO) has no fitted DC path to GND: the enable floats with the driver high-impedance. lm74502.md row 1 (p.3
+S07a  CAUGHT      CAUGHT      R4    Pi buck FB bottom R1003 10.0k -> 1.00k (46 V asked of a 5 V rail)
+                                   FAIL R4 [design] Pi 5 V buck output (TPS56837 FB): nominal 46.23 V, worst case 45.45 to 47.02 V: NOMINAL outside the window 4.998 to 5.202 V (requirem
+S07b  CAUGHT      CAUGHT      R4    always-on buck FB bottom R704 204k -> 20.4k (22 V on the 3.3 V rail)
+                                   FAIL R4 [design] always-on 3.3 V regulator output (LM5163 FB): nominal 22.2 V, worst case 21.81 to 22.58 V: NOMINAL outside the window - to 3.63 V (rp
+S07c  CAUGHT      CAUGHT      R4    charger ACOV bottom R109 24.6k -> 2.46k
+                                   FAIL R4 [design] charger ACOV (charging stops above): nominal 519.9 V, worst case 512 to 523.6 V: NOMINAL outside the window 51.64 to 54.0 V (calcs/ch
+S07d  CAUGHT      CAUGHT      R4    charger RICHG1 R114 16.5k -> 1.65k
+                                   FAIL R4 [design] charge current ceiling, Q106 on: nominal 35.3 A, worst case 33.56 to 37.09 A: NOMINAL outside the window 7.5 to 8.0 A (max 8.0: requi
+S08   CAUGHT      CAUGHT      R3    INA228 A1 (U501.1) from GND to +3V3_AON: 0x44 = the SHT40
+                                   FAIL R3 [design] bus_A: U501 address pins [1, 2] = VS,GND give 0x44; the I2C map says 0x40 (ina228.md pin table rows 4 SDA, 5 SCL, 1 A1, 2 A0, 6 VS (p
+S09   CAUGHT      CAUGHT      R2    LOAD_EN pull-down R601 4.7k -> 470k
+                                   FAIL R2 [design] enable net LOAD_EN: 56.40 V with the RP2350 E9 pad leak (120 uA typical) through its pull-down, over the 1.027 V off level of the par
+S10   CAUGHT      CAUGHT      R6    polymer C127 reversed
+                                   FAIL R6c [design] C127 (39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm) is polarised and reversed: N on CHG_OUT (26 V), P on GND (0 V)
+S11   CAUGHT      CAUGHT      R4    RBAT_SNS R102 5 mohm -> 50 mohm
+                                   FAIL R4 [design] charge current ceiling, Q106 on: needs R102 = 0.005 ohm; the netlist has '50 mohm 1% 2512 1 W'. bq25756.md 5.2 (p.24), 8.2 (p.62); PW
+S12   CAUGHT      CAUGHT      R3    U101 SCL and SDA swapped
+                                   FAIL R3 [design] bus_A: U101 pin 1 is its SCL pin and sits on I2C_A_SDA; expected I2C_A_SCL (bq25756.md pin table rows 1 SCL, 2 SDA (p.3); calcs/i2c_m
+S13   CAUGHT      CAUGHT      R12   U101 HIDRV1 and LODRV1 swapped
+                                   FAIL R12 [design] Q101.G (CHG_Q101_G) must reach U101.27 (CHG_LODRV1) directly or through one resistor. bq25756.md row 27 HIDRV1 (p.4): to buck HS N-F
+S14   CAUGHT      CAUGHT      R11   battery TVS D301 reversed
+                                   FAIL R11 [design] D301 (SMDJ16A): cathode on GND, anode on BAT_BANK. A / K parts must have the cathode on the higher net (list it in rules.yaml diode_
+S15   CAUGHT      CAUGHT      R9    INA228 decoupling C502 deleted
+                                   FAIL R9 [design] U501.6 (supply pin on +3V3_AON): no fitted capacitor from +3V3_AON to GND in block B3 (ina228.md pin table row 6 VS (p.3))
+S16   CAUGHT      n/a         ERR   second R113 line (470k) in the same file
+                                   ERROR B01_charger.yaml cannot be loaded: B01_charger.yaml: duplicate key 'R113' at line 85 (first at line 84)
+S17   CAUGHT      CAUGHT      R4    FB absorb leg R112 wired to FBG, not FB
+                                   FAIL R4 [design] charger absorb voltage (Q105 on): leg 'sw': R112 sits between CHG_FBG and CHG_FB_SW; expected one end on CHG_FB (chain U101.12 -> R11
+S18   CAUGHT      CAUGHT      R2    R602 (1k) from LOAD_EN straight to +3V3_AON
+                                   FAIL R2 [design] U601.1 (load disconnect LM74502 EN/UVLO) is pulled toward ON by fitted resistors: 2.86 V with every driver high-impedance (from +3V3_
+S19   CAUGHT      CAUGHT      R6    C502 written '0.1 uF 6.3 V 0402' (no dielectric)
+                                   FAIL R6a [design] C502 (0.1 uF 6.3 V 0402) on +3V3_AON: steady state 3.47 V = 55 % of 6.3 V, limit 50 % (ceramic, ground truth 16.1)
+S20   CAUGHT      CAUGHT      R6    bootstrap C118 25 V -> 4 V
+                                   FAIL R6a [design] C118 (100 nF 10% 4 V X7R 0603) on CHG_BTST1_C / CHG_SW1: steady state 5.2 V = 130 % of 4 V, limit 50 % (ceramic, ground truth 16.1)
+S21   CAUGHT      CAUGHT      R7    INT pull-up R123 to +5V_PI
+                                   FAIL R7 [design] U801.7 (RP2350 pads) on CHG_INT_N: fitted resistors tie it to +5V_PI 5.3 V; DC level 5.30 V with every driver high-impedance, above +
+S22   CAUGHT      CAUGHT      R1    U101 SRP pin put on the CHG_SRN net
+                                   FAIL R1 [design] BQ25756 battery sense: U101.14 and U101.13 are on the same net CHG_SRN: the two sense nets are shorted
+S23   CAUGHT      CAUGHT      R4    U101 FB and FBG swapped
+                                   FAIL R4 [design] charger absorb voltage (Q105 on): leg 'sw': R112 sits between CHG_FB and CHG_FB_SW; expected one end on CHG_FBG (chain U101.12 -> R11
+S24   CAUGHT      CAUGHT      R4    R115 10k -> 0R (crashed the old script)
+                                   FAIL R4 [design] charge current ceiling, Q106 on: cannot be evaluated from the netlist values (ZeroDivisionError: a 0 ohm or impossible value in 'k * 
+S25   CAUGHT      CAUGHT      R3    bus A pull-up R809 10k -> 100R
+                                   FAIL R3 [design] bus_A SDA: pull-up R809 is '100R 1% 0402'; allowed 1023 to 10000 ohm (max 10 k: bq25756.md pin table rows 1, 2 (p.3) 'through a 10k r
+S26   CAUGHT      CAUGHT      R2    CE strap R122 not fitted (R121 already DNP)
+                                   FAIL R2 [design] enable net CHG_CE_N: 33.35 V with the RP2350 E9 pad leak (120 uA typical) through its pull-down, over the 0.4 V off level of the part
+S27   CAUGHT      n/a         R13   PV_POS declared 48 V, not 87.1 V, in _shared.yaml
+                                   FAIL R13 [design] net PV_POS is typed 48 V; rules.yaml rails gives 87.1 V (calcs/pv_input.md line 27: 5.0SMDJ54CA clamp 87.1 V at 57.5 A). The capacit
+A01   CAUGHT      CAUGHT      R1    swap SRP and SRN on the BQ25756
+                                   FAIL R1 [design] BQ25756 battery sense: U101.13 reaches the CHG_OUT end of R102; expected the CHG_BAT end. bq25756.md pin table (p.4): SRP = converter
+A02   CAUGHT      CAUGHT      R1    swap ACP and ACN on the BQ25756
+                                   FAIL R1 [design] BQ25756 input sense: U101.29 reaches the PV_POS end of R101; expected the CHG_VIN end. bq25756.md pin table (Table 4-1 p.5): ACP = PV
+A03   CAUGHT      CAUGHT      R1    swap IN+ and IN- on the INA228
+                                   FAIL R1 [design] INA228 bank shunt: U501.10 reaches the VBAT_SYS end of R501; expected the BAT_BANK end. ina228.md pins 9, 10 (p.3); filter resistor 1
+A04   CAUGHT      CAUGHT      R5    flip dock header J401 polarity
+                                   FAIL R5 [design] J401.1 is on P1_PORT; expected GND (connectors.md slot 2 lines 163, 164: circuit 1 (bottom) = PORT-, circuit 2 (top) = PORT+)
+A05   CAUGHT      CAUGHT      R5    flip dock header J431 polarity
+                                   FAIL R5 [design] J431.1 is on P2_PORT; expected GND (same)
+A06   CAUGHT      CAUGHT      R4    FB bottom resistor R111 32.0k -> 3.20k
+                                   FAIL R4 [design] charger absorb voltage (Q105 on): nominal 120.6 V, worst case 118.9 to 121.4 V: NOMINAL outside the window 14.2 to 14.4 V (requiremen
+A07   CAUGHT      CAUGHT      R4    ICHG resistor R115 10k -> 1k
+                                   FAIL R4 [design] charge current ceiling, Q106 on: nominal 53.03 A, worst case 50.41 to 55.71 A: NOMINAL outside the window 7.5 to 8.0 A (max 8.0: requ
+A08   CAUGHT      CAUGHT      R2    load-enable pull-down R601 not fitted
+                                   FAIL R2 [design] U601.1 (load disconnect LM74502 EN/UVLO) has no fitted DC path to GND: the enable floats with the driver high-impedance. lm74502.md p
+A09   CAUGHT      CAUGHT      R2    load-enable pull-down R601 removed
+                                   FAIL R2 [design] U601.1 (load disconnect LM74502 EN/UVLO) has no fitted DC path to GND: the enable floats with the driver high-impedance. lm74502.md p
+A10   CAUGHT      CAUGHT      R3    bus A SDA pull-up R809 not fitted
+                                   FAIL R3 [design] bus_A SDA: 0 fitted pull-up(s) []; expected 1
+A11   CAUGHT      n/a         R3    RTC address text changed to the INA228's (0x40)
+                                   FAIL R3 [design] bus_A: U901 text gives ['0x40'], the pins / table give 0x52
+A12   CAUGHT      CAUGHT      R6    INA228 supply decoupling C502 16 V -> 4 V
+                                   FAIL R6a [design] C502 (0.1 uF 4 V X7R 0402) on +3V3_AON: steady state 3.47 V = 87 % of 4 V, limit 50 % (ceramic, ground truth 16.1)
+A13   CAUGHT      n/a         R7    MCU net LOAD_EN typed 5.3 V
+                                   FAIL R7 [design] net LOAD_EN holds U801.18 (RP2350 pads) and is typed 5.3 V, above the +3V3_AON level 3.47 V
+A14   CAUGHT      CAUGHT      R8    FB top resistor value made TBD
+                                   FAIL R8 [data] R110: value is TBD (FB RTOP, CHG_BAT to FB (CRITIC 2026-11-29 revision)
+N01   CAUGHT      CAUGHT      R10   0 ohm link between +3V3_AON and +5V_PI
+                                   FAIL R10 [design] R897 ('0R 0402', fitted) joins two power rails, +3V3_AON (3.47 V) and +5V_PI (5.3 V), and is not listed in rules.yaml intended_links
+N02   CAUGHT      CAUGHT      R11   Starlink output TVS D1204 reversed
+                                   FAIL R11 [design] D1204 (SMDJ16A): cathode on GND, anode on SL_OUT. A / K parts must have the cathode on the higher net (list it in rules.yaml diode_e
+N03   CAUGHT      CAUGHT      R4    port 1 EN divider bottom R407 200k -> 20k (switch never turns on)
+                                   FAIL R4 [design] port 1 EN/UVLO level with the latch output high: nominal 0.55 V, worst case 0.5324 to 0.5677 V: NOMINAL outside the window 1.32 to - 
+N04   CAUGHT      CAUGHT      R3    HAT EEPROM A0 (U1101.1) strapped to PI_3V3: 0x51
+                                   FAIL R3 [design] pi_id: U1101 address pins [3, 2, 1] = GND,GND,VS give 0x51; the I2C map says 0x50 (cat24c32.md pin table rows 5 SDA, 6 SCL, 1 A0, 2 A
+N05   CAUGHT      CAUGHT      R3    ADS1115 ADDR (U465.1) strapped to +3V3_AON: 0x49
+                                   FAIL R3 [design] bus_A: U465 address pins [1] = VS give 0x49; the I2C map says 0x48 (ads1115.md pin table rows 9 SDA, 10 SCL, 1 ADDR, 8 VDD (p.3); Tab
+N06   CAUGHT      CAUGHT      R5    a connector that is not in rules.yaml
+                                   FAIL R5 [entry] connector J899 is not in rules.yaml: no expected net per circuit (seeded connector)
+N07   CAUGHT      CAUGHT      R2    Pi buck EN pull-down R1007 not fitted (EN floats ON)
+                                   FAIL R2 [design] U1001.1 (Pi buck TPS56837 EN (floats ON)) has no fitted DC path to GND: the enable floats with the driver high-impedance. tps56837.md
+N08   CAUGHT      CAUGHT      R2    force-on jumper JP601 drawn as a fitted 0 ohm link
+                                   FAIL R2 [design] U601.1 (load disconnect LM74502 EN/UVLO) is pulled toward ON by fitted resistors: 2.86 V with every driver high-impedance (from HUB_F
+N09   CAUGHT      CAUGHT      R4    Pi FB top resistor R1020 taken to GND instead of the FB pin
+                                   FAIL R4 [design] Pi 5 V buck output (TPS56837 FB): leg 'top': chain R1004 -> R1002 -> R1020 ends on GND; expected PI_FB (U1001.2)
+N10   CAUGHT      CAUGHT      R9    SHT40 decoupling C1501 not fitted
+                                   FAIL R9 [design] U1501.3 (supply pin on +3V3_AON): no fitted capacitor from +3V3_AON to GND in block B15 (sht40.md pin table row 3 VDD (p.17))
+N11   CAUGHT      CAUGHT      R12   ideal-diode FET Q1001 drain and source swapped
+                                   FAIL R12 [design] Q1001.D = U1002.4 must share one net; they are on {'Q1001.D': 'PI_5V_ANODE', 'U1002.4': '+5V_PI'}. lm74700-q1.md row 4 CATHODE (p.3)
+N12   CAUGHT      CAUGHT      R4    resistor value that is not a number ('sixteen k')
+                                   FAIL R4 [data] charge current ceiling, Q106 on: leg 'r1': no usable resistance in the value of R114 ('sixteen k 1% 0603')
+N13   CAUGHT      CAUGHT      R6    tantalum-polymer C1403 reversed
+                                   FAIL R6c [design] C1403 (150 uF 20% 10 V tantalum-polymer, 7343 (D3L) 2.8 mm high) is polarised and reversed: N on AM_VBUS (5.3 V), P on GND (0 V)
+N14   CAUGHT      CAUGHT      R7    PI_5V_PG pull-up R1008 taken to +5V_PI
+                                   FAIL R7 [design] U801.6 (RP2350 pads) on PI_5V_PG: fitted resistors tie it to +5V_PI 5.3 V; DC level 5.30 V with every driver high-impedance, above +3
+N15   CAUGHT      CAUGHT      R1    two sense nets shorted: CHG_SRP and CHG_SRN merged into one net (20.5 'overlapping label')
+                                   FAIL R1 [design] BQ25756 battery sense: U101.14 and U101.13 are on the same net CHG_SRP: the two sense nets are shorted
+N16   CAUGHT      CAUGHT      R12   LM74910 EN and SLEEP split: U1201.7 taken to +3V3_AON
+                                   FAIL R12 [design] U1201.6 = U1201.7 must share one net; they are on {'U1201.6': 'SL_SW_EN', 'U1201.7': '+3V3_AON'}. lm74910-q1.md row 7 (p.25): SLEEP 
+N17   CAUGHT      CAUGHT      R4    always-on UVLO top R707 499k -> 49.9k (regulator starts at 4.8 V)
+                                   FAIL R4 [design] always-on regulator turn-off (LM5163 EN/UVLO falling): nominal 4.486 V, worst case 4.267 to 4.678 V: NOMINAL outside the window 6.0 t
+N18   CAUGHT      CAUGHT      R8    PV fuse F201 lcsc made TBD
+                                   FAIL R8 [data] F201: no LCSC number (lcsc: TBD) (0451010.MRL)
+X01   CAUGHT      CAUGHT      R11   D203 reversed (anode on PV_POS)
+                                   FAIL R11 [design] D203 (BAS21,215): anode on PV_POS (87.1 V), cathode on PV_Q_G (14 V): forward biased by the declared levels. A / K parts must have t
+X02   CAUGHT      CAUGHT      R16   charger disable link JP102 not fitted: charger off for good
+                                   FAIL R16 [design] JP102 (charger disable link, CHG_CE_N (MCU and strap side) to CHG_C) is NOT fitted in the netlist; the default build has it fitted. 
+X03   CAUGHT      CAUGHT      R17   CE pull-up R142 returned to GND: removing JP102 no longer disables the charger
+                                   FAIL R17 [design] charger disable: pull-up R142 returns to the always-on rail: R142.2 = +3V3_AON must be on one net; they are on R142.2: GND, +3V3_AON
+X04   CAUGHT      CAUGHT      R15   always-on link JP701 not fitted: +3V3_AON has no source
+                                   FAIL R15 [design] always-on 3.3 V from its regulator: rail +3V3_AON has no fitted path from its source L701.2 (AON_3V3_REG) in the default build. Reac
+X05   CAUGHT      CAUGHT      R17   external-charger pad TP112.1 on CHG_BAT instead of VBAT_SYS
+                                   FAIL R17 [design] external-charger battery pads TP112 on the bus side of JP101 (STOP note, critic C1): TP112.1 = JP101.2 = R501.2 must be on one net; 
+X06   CAUGHT      CAUGHT      R17   external-charger pad TP203.2 on PV_NEG instead of GND
+                                   FAIL R17 [design] external-charger PV pads TP203 return on board ground, not PV_NEG (STOP note, critic C1): TP203.2 = GND = Q201.S must be on one net;
+X07   CAUGHT      CAUGHT      R2    R1228 straight to +3V3_AON, JP1203 left out: dish ON with a blank MCU
+                                   FAIL R2 [design] U1201.6 (Starlink LM74910 EN) is pulled toward ON by fitted resistors: 2.36 V with every driver high-impedance (from +3V3_AON 3.47 V)
+X08   CAUGHT      CAUGHT      R4    Starlink breaker R1204 back to 24.9 k
+                                   FAIL R4 [design] Starlink switch breaker level (LM74910 ILIM), nominal: nominal 12.02 A: the calc states 8.2 A (+/-0.082); the netlist values do not r
+X09   CAUGHT      CAUGHT      R18   J1201 changed to a Micro-Fit 2-circuit header (8.5 A), same pins
+                                   FAIL R18 [design] J1201: part is 'Molex 43045-0200'; the rating in rules.yaml is for 39-30-1020 (10.5 A per circuit). A changed connector needs its ow
+X10   CAUGHT      CAUGHT      R16   negative clamp D1201 marked not fitted
+                                   FAIL R16 [design] D1201 (negative clamp at the LM74910 OUT pin: Schottky, anode GND, ) is NOT fitted in the netlist; the default build has it fitted. 
+X11   CAUGHT      CAUGHT      R4    force-on resistor R1228 2.2 k -> 22 k: 0.6 V with the jumper in, force-on dead
+                                   FAIL R4 [design] Starlink force-on level at EN / SLEEP, jumper JP1203 fitted: nominal 0.5809 V, worst case 0.5428 to 0.621 V: NOMINAL outside the wind
+X12   CAUGHT      CAUGHT      R4    TS lead resistor R141 2.2 k with the divider unchanged (hot cut-off 64 C)
+                                   FAIL R4 [design] charger TS cold cut-off (T1, NTC B3380 ASSUMED): nominal 2.021 C: the calc states 0.2 C (+/-1); the netlist values do not reproduce i
+X13   CAUGHT      CAUGHT      R19   battery fuse F301 10 A -> 30 A
+                                   FAIL R19 [design] F301: fuse is 30 A; the calc has 10 A. datasheets/fuses_lowprofile.md line 132 (recommendation: option A, Littelfuse 0891010, 10 A) 
+X14   CAUGHT      CAUGHT      R21   ADC clamp D1202 cathode to +5V_PI: pad clamped at 5.6 V
+                                   FAIL R21 [design] D1202 (BAT54HT1G) has one end on SL_IMON, which holds U801.55 (RP2350 pads), and its cathode on +5V_PI (5.3 V): a diode on a logic p
+X15   CAUGHT      CAUGHT      R22   TS clamp D105 fitted as a 12 V zener
+                                   FAIL R22 [design] D105: part is 'BZT52C12'; the clamp is calculated for BZT52C5V1 (5.1 V, 4.8 to 5.4 V) against the 6 V absolute maximum of U101.8. re
+X16   CAUGHT      CAUGHT      R20   breaker timer C1205 68 nF -> 6.8 uF: breaker waits 0.1 s
+                                   FAIL R20 [design] Starlink breaker time (LM74910 CTMR): C1205 = 6.8 uF 10% X7R 0603 gives 99.15 ms; the calc states 0.99 ms (+/-0.02). lm74910-q1.md l
+X17   CAUGHT      CAUGHT      R16   NTC bench stand-in R140 left fitted: hot cut-off at 26 C, no cold cut-off
+                                   FAIL R16 [design] R140 (bench stand-in for the NTC, across the NTC connector (CHG_TS) is fitted in the netlist; the default build has it NOT fitted. B
+X18   CAUGHT      CAUGHT      R2    CE straps R121 and R122 both fitted
+                                   FAIL R2 [design] U101.7 (BQ25756 CE (active low)) sits at 1.14 V, between VIL 0.4 V and VIH 1.3 V: undefined. bq25756.md pin table row 7 (p.3): 'CE pi
+B01   MISSED      n/a         R6    10 uF 50 V ceramic C122 drawn as 0402 instead of 1206 (no capacitance left under DC bias)
+B02   MISSED      n/a         R*    Q101 part number changed to a 30 V FET with the value text left alone (silent substitution)
+B03   MISSED      n/a         R*    LM74910 IMON resistor R1205 5.11k -> 51.1k (ten times the voltage into a 3.3 V ADC pad)
+B04   MISSED      n/a         R*    TPS56837 MODE resistor R1001 10k -> 100k (other frequency / current limit row)
+B05   -           -           -     undersized power trace (20.5)  [blind spot: needs the routed board: copper-capacity script of 20.4, Phase 5]
+B06   -           -           -     footprint with the wrong pitch (20.5)  [blind spot: needs footprints: footprint audit of 20.2, Phase 3]
+B07   -           -           -     decoupling capacitor present but 20 mm from its pin  [blind spot: needs placement: R9 checks presence only]
+B08   -           -           -     pads of a diode or FET exchanged on its symbol, on a part whose block note gives no pad numbers (D202, the power FETs: K1 on one of the 44 such parts)  [blind spot: not a netlist property and no datasheet pad line in the intent: netlist_diff.py prints 'pad order NOT CHECKED' for the part and exits 1 unless --allow-unchecked-pads; the 20.2 footprint audit owns it]
+B09   -           -           -     the fallback is wired as its note says and still does harm: a common-positive charger (Genasun GV-5) landed on TP112 / TP203 (critic C1)  [blind spot: needs the external charger's manual, not the netlist: R17 only holds the pads where the STOP note says they are]
+
+Known blind spots (expected MISSED on an intent netlist):
+  B01 10 uF 50 V ceramic C122 drawn as 0402 instead of 1206 (no capacitance left under DC bias)
+      why: no DC-bias data in the rules: 16.1 'after DC-bias derating' is not checked  (result: MISSED)
+  B02 Q101 part number changed to a 30 V FET with the value text left alone (silent substitution)
+      why: no rating table per part number: FET / diode / TVS voltage ratings are outside R6 (the 20.4 derating script, state/calcs/derating.py, owns them)  (result: MISSED)
+  B03 LM74910 IMON resistor R1205 5.11k -> 51.1k (ten times the voltage into a 3.3 V ADC pad)
+      why: a level an IC drives onto a net is not modelled; IMON scaling is listed under 'not covered'  (result: MISSED)
+  B04 TPS56837 MODE resistor R1001 10k -> 100k (other frequency / current limit row)
+      why: MODE table row not written as a rule (listed under 'not covered')  (result: MISSED)
+  B05 undersized power trace (20.5)
+      why: needs the routed board: copper-capacity script of 20.4, Phase 5  (result: not injectable)
+  B06 footprint with the wrong pitch (20.5)
+      why: needs footprints: footprint audit of 20.2, Phase 3  (result: not injectable)
+  B07 decoupling capacitor present but 20 mm from its pin
+      why: needs placement: R9 checks presence only  (result: not injectable)
+  B08 pads of a diode or FET exchanged on its symbol, on a part whose block note gives no pad numbers (D202, the power FETs: K1 on one of the 44 such parts)
+      why: not a netlist property and no datasheet pad line in the intent: netlist_diff.py prints 'pad order NOT CHECKED' for the part and exits 1 unless --allow-unchecked-pads; the 20.2 footprint audit owns it  (result: not injectable)
+  B09 the fallback is wired as its note says and still does harm: a common-positive charger (Genasun GV-5) landed on TP112 / TP203 (critic C1)
+      why: needs the external charger's manual, not the netlist: R17 only holds the pads where the STOP note says they are  (result: not injectable)
+
+RESULT: 87 of 87 seeded faults caught by the rule that ought to catch them (intent netlist and synthetic KiCad netlist); 9 known blind spots; self-tests failed: 0
+.venv/bin/python scripts/intent_seed_faults.py  308.76s user 6.93s system 96% cpu 5:28.38 total
+exit 0

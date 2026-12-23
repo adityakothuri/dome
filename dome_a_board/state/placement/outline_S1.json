@@ -1,0 +1,226 @@
+{
+ "name": "S1",
+ "status": "PROVISIONAL, CAD_SYNC exchanges 44 and 46 (30 Nov 2026): board stacked as a second layer over the Pi and the two packs. Not built, not approved, Adi has not said yes. Exchange 46 answers are in `exchange_46`, `supports` and `box.board_limits`; where an older key disagrees, exchange 46 wins (older text is kept and marked SUPERSEDED).",
+ "frame": "BOX FRAME, S1 only: X from the box's right-hand inner wall (0..226.4), Y from its bottom inner wall (0 at the bottom, about 138 at the top inner wall), mm. NOT the Xb / Yb frame of outlines R97, U1, U2. A layout on this outline must state the board's corner (board.origin = [X, Y] of its lowest-X, lowest-Y corner); the scripts do not read this file yet (see not_done).",
+ "box": {
+  "inner": [
+   0,
+   0,
+   226.4,
+   138
+  ],
+  "board_and_plug_room_inside": [
+   2,
+   2,
+   224,
+   136
+  ],
+  "clear_above_board_mm": 15.5,
+  "clear_above_note": "possibly 16.5 to 18.6: not to be relied on",
+  "plan_does_not_shrink": "a smaller board is welcome and would be centred; plug room costs nothing in plan",
+  "board_limits": {
+   "x": [
+    3.0,
+    223.4
+   ],
+   "x_why": "3 mm from each side wall (X 0 and 226.4) for the dock leads, exchange 46 answer 5",
+   "top_edge_y_max": 114.25,
+   "top_why": "136 less 21.75 mm (Pi harness plug past the edge); 116.1 with Mini-Fit / 4-circuit Micro-Fit plugs only",
+   "lower_edge_y_min": 2.0
+  }
+ },
+ "shape": "plain rectangle, with a hole or notch for the Pi post and, if wanted, a slot or notch for the pack leads",
+ "under": {
+  "packs_rect": [
+   0,
+   0.5,
+   226.4,
+   73
+  ],
+  "packs_top_below_underside_mm": 3.5,
+  "packs_top_to_y": 75,
+  "rule_below_y75": "NOTHING under the board below Y 75",
+  "rule_above_y75": "underside parts up to 5 mm anywhere except the Pi post (one-sided preferred; report what this zone buys)",
+  "under_zone_two_sided_variant": {
+   "rect": [
+    2,
+    75,
+    224,
+    136
+   ],
+   "max_h": 5.0
+  },
+  "tails_ASSUMPTION": "SUPERSEDED by exchange 46 answer 1: tails up to 2.8 mm may stand anywhere over the packs. (Mini-Fit tail 2.76 mm past a 1.6 mm board at most, Micro-Fit 1.83: both inside 2.8, FROM FILE connectors.md.) Fuse holder, jumper header, USB-C leg tails: NOT ON FILE",
+  "screws_ASSUMPTION": "SUPERSEDED by exchange 46 answer 3: see `supports`"
+ },
+ "pi": {
+  "board_rect": [
+   55.7,
+   77.4,
+   143.2,
+   133.4
+  ],
+  "clear_over_pi_mm": 10,
+  "clear_over_bays_beside_mm": 40,
+  "row_40pin": {
+   "rect": [
+    65.2,
+    127.4,
+    116.2,
+    132.4
+   ],
+   "below_underside_mm": 18,
+   "harness": "comes UP through a notch or round the top edge"
+  },
+  "socket_block": {
+   "x": [
+    124.7,
+    146.2
+   ],
+   "plug_room_to_x": 171,
+   "level": "all below the board"
+  },
+  "may_be_turned": "end for end, if that suits the board: say if it would help"
+ },
+ "pi_post_hole": {
+  "rect": [
+   80.2,
+   100,
+   97.2,
+   117
+  ],
+  "fixed": true,
+  "clearance_ASSUMPTION_mm": 1.0,
+  "note": "the post comes up through the board. With the top edge at Y 114.25 or lower (Pi harness plug room) the hole is a NOTCH in the top edge, X 79.2..98.2 from Y 99 up, with 1 mm clearance (mine)"
+ },
+ "plug_rule": {
+  "over_packs": "WITHDRAWN (exchange 46 answer 2)",
+  "FROM_FILE": "connectors.md 1.4: right-angle Mini-Fit header body 9.6 mm above the board plus a 0.40 mm step at the board line, receptacle body 9.6 mm tall: the plug's underside is about 0.4 mm above the board top, not 3. Micro-Fit: no underside figure on file. So as the files stand NO right-angle plug may project over the packs: the lower edge and the short ends below Y 75 are not plug edges",
+  "plug_past_edge_mm": {
+   "MINIFIT": 19.9,
+   "MICROFIT_4": 19.85,
+   "MICROFIT_14": 21.75
+  },
+  "plug_past_edge_source": "module keep-outs (state/placement/modules/conn_*.json): room in front of the mating face less the header's set-back"
+ },
+ "plug_edges_derived": [
+  {
+   "id": "top edge",
+   "side": "N",
+   "y_max": 114.25
+  },
+  {
+   "id": "short ends",
+   "note": "3 mm from the walls: no plug room; headers there only if the board is narrowed by the plug room"
+  },
+  {
+   "id": "lower edge",
+   "side": "S",
+   "note": "plug edge again (exchange 46 answer 2), room = lower edge Y less 2"
+  },
+  {
+   "id": "pack-lead slot at Y about 75",
+   "note": "headers may face it; their plugs lie over the slot and the board top"
+  }
+ ],
+ "arrivals": {
+  "dock_carriers": {
+   "R": {
+    "x": 0,
+    "y": [
+     81,
+     125
+    ]
+   },
+   "L": {
+    "x": 226.4,
+    "y": [
+     81,
+     125
+    ]
+   },
+   "note": "on both side walls, below board level: each wing's power leads and NTC pair come up beside the board's short ends"
+  },
+  "packs": {
+   "y": [
+    73,
+    76
+   ],
+   "x": "anywhere",
+   "note": "both packs' leads and NTCs, at the packs' upper edge: up through the gap between packs and Pi (a slot / notch in the board) or round the board's lower edge"
+  },
+  "pv": {
+   "x": [
+    15,
+    45
+   ],
+   "y": 136,
+   "note": "MC4 pair in the TOP wall at the right: PV arrives at the top-right corner"
+  },
+  "audiomoth_m8_vent_button": {
+   "x": [
+    180,
+    212
+   ],
+   "y": 136,
+   "note": "top wall at the left: leads arrive at the top-left corner; the vent is there too"
+  },
+  "starlink": {
+   "x": 124,
+   "y": 136,
+   "connector": "on the top edge near X 115..135"
+  }
+ },
+ "kept_from_the_first_S1_note": {
+  "lid_bosses_and_blocks": "as before",
+  "top_access": "vertical service USB-C, coin cell, jumpers reachable from the top",
+  "scope": "reduced (no environment port, no spares) WITH two battery inputs and the comparator; then say what full scope adds"
+ },
+ "no_rail_bands": true,
+ "no_tunnel": true,
+ "not_done": "Round 10: the checker and generator still do not read this file. scripts/s1_budget.py (area, edges) and scripts/s1_reach.py (reach upper bound) read it. No layout has been packed on S1: see PACKING.md R10.11 for why (the reach rule).",
+ "exchange_46": {
+  "1_gap_over_packs": "3.5 mm with an insulating sheet: solder tails up to 2.8 mm and short post stubs MAY stand anywhere over the packs. Still NO PARTS under the board below Y 75. Clear height above the board 15.5",
+  "2_plug_rule": "the '3 mm above the board top' rule is WITHDRAWN: plugs may project past any edge at board level, including the lower edge over the packs",
+  "3_posts": "full-height screw posts anywhere in the two bays beside the Pi (X 2..55 and X 171..224, Y 77..133). Over the packs no posts as drawn. Options for the lower half: (a) firm 3 mm insulating pad on the pack tops along Y 5..70 (a support, NOT a screw); (b) a post row at X 113.2 (Y 5, 37, 70) between the packs; (c) spacers hung from the lid. The reach rule is evaluated with the bay posts + (b)",
+  "3_heat": "a board resting on the packs conducts heat into them (packs may only charge below 45 C): hot blocks (charger, boost, Pi regulator) above Y 75 where possible; report which sit over the packs",
+  "4_pack_leads": "a slot at Y about 75 may be any length between X 2 and 224; two Mini-Fit plugs may lie on the board top beside it: battery headers may be mid-board at the slot",
+  "5_dock_leads": "60 to 80 mm are fine: dock headers may sit on the top edge or mid-board; leave 3 mm between the board's short ends and the walls for leads (or a notch). The board can then be up to about 220 wide"
+ },
+ "supports": {
+  "post_bays": [
+   [
+    2,
+    77,
+    55,
+    133
+   ],
+   [
+    171,
+    77,
+    224,
+    133
+   ]
+  ],
+  "post_row_between_packs": [
+   [
+    113.2,
+    5
+   ],
+   [
+    113.2,
+    37
+   ],
+   [
+    113.2,
+    70
+   ]
+  ],
+  "pad_on_packs_y": [
+   5,
+   70
+  ],
+  "pad_note": "support, not a screw; not counted in the reach rule"
+ },
+ "dock_lead_max_mm": 80
+}

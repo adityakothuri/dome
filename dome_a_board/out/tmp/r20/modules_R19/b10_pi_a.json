@@ -1,0 +1,1707 @@
+{
+ "module": "b10_pi_a",
+ "block": "B10",
+ "title": "B10 Pi 5 V buck + ideal diode, shallow: VLOAD in N, output chain folded W under the inductor, 5 V out S at the header",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": "b10_pi",
+ "variant": "a",
+ "instances": null,
+ "intent_files": [
+  "B10_pi.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "U1001",
+   "part": "TPS56837RPAR",
+   "kind": "RPA10",
+   "dnp": false,
+   "w": 3.1,
+   "l": 3.1,
+   "h": 1.0,
+   "courtyard_w": 4.01,
+   "courtyard_l": 4.0,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tps56837.md section 1: 2.9-3.1 square, 1 mm max (p.31); land pattern not in the md; courtyard 4.01 x 4.00 = KiCad footprint VQFN-10_L3.0-W3.0-P0.50-TPS56838RPAR (state/footprints.json)",
+   "size_flag": "",
+   "x": 12.382,
+   "y": 19.61,
+   "rot": 0,
+   "side": "top",
+   "why": "buck controller. VIN / PGND leave N, SW / BOOT leave S, analogue pins W (footprint pads; tps56837.md Figure 7-18)",
+   "role": "Pi 5 V buck, 8 A, Eco-mode",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_EN",
+     "x": 10.929,
+     "y": 20.41,
+     "w": 0.6,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_FB",
+     "x": 10.929,
+     "y": 19.91,
+     "w": 0.6,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "GND",
+     "x": 10.929,
+     "y": 19.41,
+     "w": 0.6,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "PI_5V_PG",
+     "x": 10.929,
+     "y": 18.911,
+     "w": 0.6,
+     "h": 0.25,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "PI_SS",
+     "x": 11.399,
+     "y": 18.26,
+     "w": 0.25,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "PI_SW",
+     "x": 12.7,
+     "y": 18.76,
+     "w": 0.25,
+     "h": 1.8,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "PI_BOOT",
+     "x": 13.199,
+     "y": 18.26,
+     "w": 0.25,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "VLOAD",
+     "x": 13.604,
+     "y": 20.319,
+     "w": 1.05,
+     "h": 2.08,
+     "th": false
+    },
+    {
+     "n": "9",
+     "net": "GND",
+     "x": 12.119,
+     "y": 20.31,
+     "w": 0.4,
+     "h": 2.1,
+     "th": false
+    },
+    {
+     "n": "10",
+     "net": "PI_MODE",
+     "x": 11.399,
+     "y": 21.06,
+     "w": 0.25,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:VQFN-10_L3.0-W3.0-P0.50-TPS56838RPAR (kicad/dome-a-core/libs/copper-lcsc.pretty/VQFN-10_L3.0-W3.0-P0.50-TPS56838RPAR.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1010",
+   "part": "0.1 uF 50 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 12.874,
+   "y": 22.08,
+   "rot": 180,
+   "side": "top",
+   "why": "0.1 uF directly across VIN (pin 8, NE) and PGND (pin 9, N middle): closes the input loop at the pins (Figure 7-18 CHF; layout item 4)",
+   "role": "buck input high-frequency capacitor, directly across pins 8 and 9",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VLOAD",
+     "x": 13.354,
+     "y": 22.08,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 12.394,
+     "y": 22.08,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1007",
+   "part": "CL31B106KBHNNNE",
+   "kind": "C1206",
+   "dnp": false,
+   "w": 3.4,
+   "l": 1.8,
+   "h": 1.8,
+   "courtyard_w": 4.6,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "cl31b106kbhnnne.md section 1: 3.20 +/-0.20 x 1.60 +/-0.20, 1.80 max thick (W table, C p.27); courtyard 4.60 x 2.30 = KiCad footprint C_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.627,
+   "y": 24.84,
+   "rot": 270,
+   "side": "top",
+   "why": "10 uF input capacitors in a row straight beyond the 0.1 uF; turned 270: PGND pads toward the IC's PGND bar, VLOAD pads on the N edge where the load bus enters (layout item 4)",
+   "role": "buck input capacitor, 1 of 5",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VLOAD",
+     "x": 7.627,
+     "y": 26.315,
+     "w": 1.8,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.627,
+     "y": 23.365,
+     "w": 1.8,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1008",
+   "part": "CL31B106KBHNNNE",
+   "kind": "C1206",
+   "dnp": false,
+   "w": 3.4,
+   "l": 1.8,
+   "h": 1.8,
+   "courtyard_w": 4.6,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "cl31b106kbhnnne.md section 1: 3.20 +/-0.20 x 1.60 +/-0.20, 1.80 max thick (W table, C p.27); courtyard 4.60 x 2.30 = KiCad footprint C_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 9.927,
+   "y": 24.84,
+   "rot": 270,
+   "side": "top",
+   "why": "10 uF input capacitors in a row straight beyond the 0.1 uF; turned 270: PGND pads toward the IC's PGND bar, VLOAD pads on the N edge where the load bus enters (layout item 4)",
+   "role": "buck input capacitor, 2 of 5",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VLOAD",
+     "x": 9.927,
+     "y": 26.315,
+     "w": 1.8,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 9.927,
+     "y": 23.365,
+     "w": 1.8,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1009",
+   "part": "CL31B106KBHNNNE",
+   "kind": "C1206",
+   "dnp": false,
+   "w": 3.4,
+   "l": 1.8,
+   "h": 1.8,
+   "courtyard_w": 4.6,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "cl31b106kbhnnne.md section 1: 3.20 +/-0.20 x 1.60 +/-0.20, 1.80 max thick (W table, C p.27); courtyard 4.60 x 2.30 = KiCad footprint C_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 12.227,
+   "y": 24.84,
+   "rot": 270,
+   "side": "top",
+   "why": "10 uF input capacitors in a row straight beyond the 0.1 uF; turned 270: PGND pads toward the IC's PGND bar, VLOAD pads on the N edge where the load bus enters (layout item 4)",
+   "role": "buck input capacitor, 3 of 5",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VLOAD",
+     "x": 12.227,
+     "y": 26.315,
+     "w": 1.8,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 12.227,
+     "y": 23.365,
+     "w": 1.8,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1015",
+   "part": "CL31B106KBHNNNE",
+   "kind": "C1206",
+   "dnp": false,
+   "w": 3.4,
+   "l": 1.8,
+   "h": 1.8,
+   "courtyard_w": 4.6,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "cl31b106kbhnnne.md section 1: 3.20 +/-0.20 x 1.60 +/-0.20, 1.80 max thick (W table, C p.27); courtyard 4.60 x 2.30 = KiCad footprint C_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 14.527,
+   "y": 24.84,
+   "rot": 270,
+   "side": "top",
+   "why": "10 uF input capacitors in a row straight beyond the 0.1 uF; turned 270: PGND pads toward the IC's PGND bar, VLOAD pads on the N edge where the load bus enters (layout item 4)",
+   "role": "buck input capacitor, 4 of 5",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VLOAD",
+     "x": 14.527,
+     "y": 26.315,
+     "w": 1.8,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 14.527,
+     "y": 23.365,
+     "w": 1.8,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1016",
+   "part": "CL31B106KBHNNNE",
+   "kind": "C1206",
+   "dnp": false,
+   "w": 3.4,
+   "l": 1.8,
+   "h": 1.8,
+   "courtyard_w": 4.6,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "cl31b106kbhnnne.md section 1: 3.20 +/-0.20 x 1.60 +/-0.20, 1.80 max thick (W table, C p.27); courtyard 4.60 x 2.30 = KiCad footprint C_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 16.827,
+   "y": 24.84,
+   "rot": 270,
+   "side": "top",
+   "why": "10 uF input capacitors in a row straight beyond the 0.1 uF; turned 270: PGND pads toward the IC's PGND bar, VLOAD pads on the N edge where the load bus enters (layout item 4)",
+   "role": "buck input capacitor, 5 of 5",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VLOAD",
+     "x": 16.827,
+     "y": 26.315,
+     "w": 1.8,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 16.827,
+     "y": 23.365,
+     "w": 1.8,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1006",
+   "part": "0R 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 14.259,
+   "y": 17.13,
+   "rot": 0,
+   "side": "top",
+   "why": "bootstrap series resistor AT the BOOT pin (S edge), between the pin and the capacitor (TI EVM R4)",
+   "role": "R4, bootstrap series resistor (TI EVM)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_BOOT",
+     "x": 13.749,
+     "y": 17.13,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_BOOT_C",
+     "x": 14.769,
+     "y": 17.13,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1011",
+   "part": "0.1 uF 50 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 16.099,
+   "y": 17.13,
+   "rot": 0,
+   "side": "top",
+   "why": "bootstrap capacitor straight after its resistor, SW pad toward the inductor's SW pad (Figure 7-18 CBST at pin 7)",
+   "role": "bootstrap capacitor, BOOT to SW through R1006",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_BOOT_C",
+     "x": 15.619,
+     "y": 17.13,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_SW",
+     "x": 16.579,
+     "y": 17.13,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "L1001",
+   "part": "MWSA1004S-3R3MT",
+   "kind": "L_MWSA1004",
+   "dnp": false,
+   "w": 11.5,
+   "l": 10.3,
+   "h": 4.0,
+   "courtyard_w": 14.1,
+   "courtyard_l": 10.8,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "mwsa1004s-3r3mt.md section 1: A 10.0 +/-0.3, B 11.0 +/-0.5, C 4.0 max; land I + J + I = 13.6 (p.2). Which body side the pads span is read as B; courtyard 14.10 x 10.80 = KiCad footprint L_Sunlord_MWSA1004S_11.0x10.0mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 18.65,
+   "y": 11.21,
+   "rot": 0,
+   "side": "top",
+   "why": "inductor S of the IC with pad 1 (SW) under the SW pin and its body to the E: SW copper short and wide, outside the analogue side (layout items 6, 7)",
+   "role": "buck inductor, SW to the buck output",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_SW",
+     "x": 13.9,
+     "y": 11.21,
+     "w": 4.1,
+     "h": 4.1,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_5V_BUCK",
+     "x": 23.4,
+     "y": 11.21,
+     "w": 4.1,
+     "h": 4.1,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:L_Sunlord_MWSA1004S_11.0x10.0mm (kicad/dome-a-core/libs/dome-a-local.pretty/L_Sunlord_MWSA1004S_11.0x10.0mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1004",
+   "part": "GRM32ER71E226KE15L",
+   "kind": "C1210H",
+   "dnp": false,
+   "w": 3.5,
+   "l": 2.7,
+   "h": 2.7,
+   "courtyard_w": 4.6,
+   "courtyard_l": 3.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bulk_caps.md: GRM32ER71E226KE15L 3.2 +/-0.3 x 2.5 +/-0.2 x 2.5 +/-0.2 (p.1); courtyard 4.60 x 3.20 = KiCad footprint C_1210_3225Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 24.1,
+   "y": 3.41,
+   "rot": 270,
+   "side": "top",
+   "why": "output capacitor under the inductor's output end, + pad N against the output pad, return wide to PGND (layout items 4, 12)",
+   "role": "buck output capacitor at the inductor",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_BUCK",
+     "x": 24.1,
+     "y": 4.885,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 24.1,
+     "y": 1.935,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1003",
+   "part": "GRM32ER71E226KE15L",
+   "kind": "C1210H",
+   "dnp": false,
+   "w": 3.5,
+   "l": 2.7,
+   "h": 2.7,
+   "courtyard_w": 4.6,
+   "courtyard_l": 3.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bulk_caps.md: GRM32ER71E226KE15L 3.2 +/-0.3 x 2.5 +/-0.2 x 2.5 +/-0.2 (p.1); courtyard 4.60 x 3.20 = KiCad footprint C_1210_3225Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 20.9,
+   "y": 3.41,
+   "rot": 270,
+   "side": "top",
+   "why": "output capacitor under the inductor's output end, + pad N against the output pad, return wide to PGND (layout items 4, 12)",
+   "role": "buck output capacitor at the inductor",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_BUCK",
+     "x": 20.9,
+     "y": 4.885,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 20.9,
+     "y": 1.935,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1002",
+   "part": "GRM32ER71E226KE15L",
+   "kind": "C1210H",
+   "dnp": false,
+   "w": 3.5,
+   "l": 2.7,
+   "h": 2.7,
+   "courtyard_w": 4.6,
+   "courtyard_l": 3.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bulk_caps.md: GRM32ER71E226KE15L 3.2 +/-0.3 x 2.5 +/-0.2 x 2.5 +/-0.2 (p.1); courtyard 4.60 x 3.20 = KiCad footprint C_1210_3225Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 17.7,
+   "y": 3.41,
+   "rot": 270,
+   "side": "top",
+   "why": "output capacitor under the inductor's output end, + pad N against the output pad, return wide to PGND (layout items 4, 12)",
+   "role": "buck output capacitor at the inductor",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_BUCK",
+     "x": 17.7,
+     "y": 4.885,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 17.7,
+     "y": 1.935,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "JP1002",
+   "part": "CSS2H-2512R-1L00F",
+   "kind": "LINK2512",
+   "dnp": false,
+   "w": 6.5,
+   "l": 3.25,
+   "h": 0.78,
+   "courtyard_w": 7.5,
+   "courtyard_l": 3.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "JP101 / JP1002 = CSS2H-2512R-1L00F used as a link: css2h-2512r-1l00f.md section 1; courtyard of R_Shunt_Bourns_CSS2H-2512_Kelvin (state/footprints.json row R501)",
+   "size_flag": "",
+   "x": 12.05,
+   "y": 3.76,
+   "rot": 180,
+   "side": "top",
+   "why": "isolation link in the buck output, in line W of the output capacitors, buck pad E (16.4)",
+   "role": "Pi buck output isolation link, PI_5V_BUCK to PI_5V_ANODE, FITTED by default (REL-006)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_BUCK",
+     "x": 14.65,
+     "y": 3.76,
+     "w": 1.8,
+     "h": 3.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_5V_ANODE",
+     "x": 9.45,
+     "y": 3.76,
+     "w": 1.8,
+     "h": 3.4,
+     "th": false
+    },
+    {
+     "n": "1",
+     "net": "PI_5V_BUCK",
+     "x": 13.075,
+     "y": 3.76,
+     "w": 1.45,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_5V_ANODE",
+     "x": 11.025,
+     "y": 3.76,
+     "w": 1.45,
+     "h": 0.4,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin (kicad/dome-a-core/libs/dome-a-local.pretty/R_Shunt_Bourns_CSS2H-2512_Kelvin.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "Q1001",
+   "part": "BSC014N04LS",
+   "kind": "TDSON8FL",
+   "dnp": false,
+   "w": 6.42,
+   "l": 5.35,
+   "h": 1.2,
+   "courtyard_w": 8.0,
+   "courtyard_l": 5.71,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bsc014n04ls.md section 1: D 5.35 max, E1 6.42 max, A 1.20 max (p.10); land is a drawing only: +0.3 assumed; courtyard 8.00 x 5.71 = KiCad footprint TDSON-8_L5.1-W5.9-LS6.2-P1.20-BL-EP (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.0,
+   "y": 2.855,
+   "rot": 180,
+   "side": "top",
+   "why": "ideal-diode FET in line after the link: source (buck side) E, drain (+5V_PI) W",
+   "role": "ideal diode FET: source = buck output, drain = +5V_PI",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_ANODE",
+     "x": 7.0,
+     "y": 0.965,
+     "w": 1.5,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "1",
+     "net": "PI_5V_ANODE",
+     "x": 6.5,
+     "y": 2.13,
+     "w": 0.75,
+     "h": 3.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_5V_ANODE",
+     "x": 7.0,
+     "y": 2.235,
+     "w": 1.5,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "PI_5V_ANODE",
+     "x": 7.0,
+     "y": 3.505,
+     "w": 1.5,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "PI_OR_GATE",
+     "x": 7.0,
+     "y": 4.775,
+     "w": 1.5,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "+5V_PI",
+     "x": 1.0,
+     "y": 4.775,
+     "w": 1.5,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "+5V_PI",
+     "x": 1.0,
+     "y": 3.505,
+     "w": 1.5,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "+5V_PI",
+     "x": 1.0,
+     "y": 2.235,
+     "w": 1.5,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "+5V_PI",
+     "x": 3.264,
+     "y": 2.87,
+     "w": 4.3,
+     "h": 4.6,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "+5V_PI",
+     "x": 1.0,
+     "y": 0.965,
+     "w": 1.5,
+     "h": 0.749,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:TDSON-8_L5.1-W5.9-LS6.2-P1.20-BL-EP (kicad/dome-a-core/libs/copper-lcsc.pretty/TDSON-8_L5.1-W5.9-LS6.2-P1.20-BL-EP.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "U1002",
+   "part": "LM74700QDBVRQ1",
+   "kind": "SOT23_5",
+   "dnp": false,
+   "w": 1.6,
+   "l": 3.05,
+   "h": 1.45,
+   "courtyard_w": 4.1,
+   "courtyard_l": 3.4,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tps2553.md / tps3840.md section 1: DBV body 2.75-3.05 long, 1.45 max; land 2.6 row spacing + 1.1 pads (tps2553 p.37); courtyard 4.10 x 3.40 = KiCad footprint SOT-23-6 (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.0,
+   "y": 7.96,
+   "rot": 90,
+   "side": "top",
+   "why": "ideal-diode controller against the FET: ANODE / GATE / CATHODE short to source / gate / drain (lm74700 layout items 1, 4, 5)",
+   "role": "ideal diode controller, buck output to +5V_PI (PRT-006)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_OR_VCAP",
+     "x": 3.05,
+     "y": 6.823,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 4.0,
+     "y": 6.823,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "PI_5V_ANODE",
+     "x": 4.95,
+     "y": 6.823,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "+5V_PI",
+     "x": 4.95,
+     "y": 9.097,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "PI_OR_GATE",
+     "x": 4.0,
+     "y": 9.097,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "PI_5V_ANODE",
+     "x": 3.05,
+     "y": 9.097,
+     "w": 0.6,
+     "h": 1.325,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_TO_SOT_SMD:SOT-23-6 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_TO_SOT_SMD.pretty/SOT-23-6.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1013",
+   "part": "0.1 uF 50 V X7R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.57,
+   "y": 7.39,
+   "rot": 90,
+   "side": "top",
+   "why": "charge-pump capacitor VCAP to ANODE at pin 1 (lm74700 layout item 3)",
+   "role": "charge pump capacitor, VCAP to ANODE (not to GND)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_OR_VCAP",
+     "x": 1.57,
+     "y": 6.615,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_5V_ANODE",
+     "x": 1.57,
+     "y": 8.165,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1017",
+   "part": "0.1 uF 50 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.16,
+   "y": 6.82,
+   "rot": 90,
+   "side": "top",
+   "why": "ANODE capacitor at pin 3",
+   "role": "LM74700 ANODE capacitor, at the pin, diode side of JP1002",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_ANODE",
+     "x": 6.16,
+     "y": 6.34,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 6.16,
+     "y": 7.3,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1006",
+   "part": "0.1 uF 50 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.08,
+   "y": 6.82,
+   "rot": 270,
+   "side": "top",
+   "why": "CATHODE capacitor beside pin 4",
+   "role": "LM74700 CATHODE capacitor",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+5V_PI",
+     "x": 7.08,
+     "y": 7.3,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.08,
+     "y": 6.34,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1005",
+   "part": "GRM32ER71E226KE15L",
+   "kind": "C1210H",
+   "dnp": false,
+   "w": 3.5,
+   "l": 2.7,
+   "h": 2.7,
+   "courtyard_w": 4.6,
+   "courtyard_l": 3.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bulk_caps.md: GRM32ER71E226KE15L 3.2 +/-0.3 x 2.5 +/-0.2 x 2.5 +/-0.2 (p.1); courtyard 4.60 x 3.20 = KiCad footprint C_1210_3225Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.44,
+   "y": 12.51,
+   "rot": 90,
+   "side": "top",
+   "why": "Pi-side bulk on the VOUT plane over the FET's drain end, + pad toward the drain and the exit (Figure 12-1 COUT)",
+   "role": "Pi-side bulk capacitor at J1001",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+5V_PI",
+     "x": 2.44,
+     "y": 11.035,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 2.44,
+     "y": 13.985,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1012",
+   "part": "47 nF 10% 25 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.237,
+   "y": 21.15,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "CSS, SS to AGND: 4.7 ms soft start",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_SS",
+     "x": 4.757,
+     "y": 21.15,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 5.717,
+     "y": 21.15,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1001",
+   "part": "10k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.077,
+   "y": 21.14,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "MODE resistor to AGND: 500 kHz, ILIM-1 (valley 6 / 7.2 / 8.5 A)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_MODE",
+     "x": 6.567,
+     "y": 21.14,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.587,
+     "y": 21.14,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1003",
+   "part": "10.0k 0.1% 0402 or 0603",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.937,
+   "y": 21.14,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "R7, FB bottom resistor to AGND",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_FB",
+     "x": 8.427,
+     "y": 21.14,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 9.447,
+     "y": 21.14,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1002",
+   "part": "75.0k 0.1% 0402 or 0603",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.257,
+   "y": 20.2,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "R6 part 1 of 2, FB top resistor (in series with R1020)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_FB_TOP",
+     "x": 4.747,
+     "y": 20.2,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_FB_MID",
+     "x": 5.767,
+     "y": 20.2,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1020",
+   "part": "1.00k 0.1% 0402 or 0603",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.117,
+   "y": 20.2,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "R6 part 2 of 2, FB top resistor (in series with R1002)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_FB_MID",
+     "x": 6.607,
+     "y": 20.2,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_FB",
+     "x": 7.627,
+     "y": 20.2,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1005",
+   "part": "0R 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.977,
+   "y": 20.2,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "R8, feed-forward series resistor (branch across R6)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_FB_TOP",
+     "x": 8.467,
+     "y": 20.2,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_FF",
+     "x": 9.487,
+     "y": 20.2,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1001",
+   "part": "150 pF 50 V C0G 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.237,
+   "y": 19.27,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "C10, feed-forward capacitor (branch across R6)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_FF",
+     "x": 4.757,
+     "y": 19.27,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_FB",
+     "x": 5.717,
+     "y": 19.27,
+     "w": 0.56,
+     "h": 0.62,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1004",
+   "part": "49.9R 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.077,
+   "y": 19.26,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "R5, loop-injection resistor between the buck output and the top of the divider (TI EVM)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_BUCK",
+     "x": 6.567,
+     "y": 19.26,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_FB_TOP",
+     "x": 7.587,
+     "y": 19.26,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1007",
+   "part": "4.7k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.937,
+   "y": 19.26,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "PI_5V_EN pull-down to AGND: Pi rail OFF with a blank MCU (MCU-008)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_EN",
+     "x": 8.427,
+     "y": 19.26,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 9.447,
+     "y": 19.26,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1022",
+   "part": "2.2k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.257,
+   "y": 18.32,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "force-on series resistor, JP1001 to the buck EN pin",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_FORCE",
+     "x": 4.747,
+     "y": 18.32,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_5V_EN",
+     "x": 5.767,
+     "y": 18.32,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1008",
+   "part": "100k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.117,
+   "y": 18.32,
+   "rot": 0,
+   "side": "top",
+   "why": "analogue side over the AGND island: soft-start capacitor far from SW (item 8), MODE resistor, FB divider and feed-forward at the FB pin (item 11), EN pull-down, PG pull-up",
+   "role": "PI_5V_PG pull-up to +3V3_AON",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_PG",
+     "x": 6.607,
+     "y": 18.32,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "+3V3_AON",
+     "x": 7.627,
+     "y": 18.32,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1001",
+   "part": "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 5 A continuous at 5.3 V (the rail's full load; the buck valley limit is 6 / 7.2 / 8.5 A)",
+   "kind": "TP2",
+   "dnp": false,
+   "w": 7.68,
+   "l": 2.6,
+   "h": 0.0,
+   "courtyard_w": 8.18,
+   "courtyard_l": 3.1,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "load pad pair: two plated holes at 5.08 mm, pad 2.6 mm (intent note of TP111 / TP1001 / TP1202, 30 Nov), NOT populated; courtyard = pads + 0.25 (a fitted terminal block would be 11.17 x 10.81)",
+   "size_flag": "size EST",
+   "x": 24.427,
+   "y": 20.9,
+   "rot": 90,
+   "side": "top",
+   "why": "dummy-load pads on the buck side of the link (not populated), over the inductor's output end (PI_5V_BUCK pad)",
+   "role": "dummy-load pad pair for the Pi buck with JP1002 out (a load terminal, NOT a probe point): ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_5V_BUCK",
+     "x": 24.427,
+     "y": 18.36,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 24.427,
+     "y": 23.44,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    }
+   ],
+   "pad_source": "typed from load pad pair: two plated holes at 5.08 mm, 2.6 mm pads (intent note of TP111 / TP1001 / TP1202)",
+   "pad_flag": "EST"
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C1010",
+   "ic": "U1001",
+   "pin": "8/9 VIN-PGND",
+   "side": "N",
+   "max_mm": 2.0
+  },
+  {
+   "cap": "C1013",
+   "ic": "U1002",
+   "pin": "1 VCAP",
+   "side": "W",
+   "max_mm": 2.0
+  },
+  {
+   "cap": "C1017",
+   "ic": "U1002",
+   "pin": "3 ANODE",
+   "side": "E",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [
+  {
+   "name": "buck input loop",
+   "parts": [
+    "C1010",
+    "U1001",
+    "C1008"
+   ],
+   "estimated_loop_area_mm2": 4.3,
+   "method": "polygon through the part centres in loop order",
+   "evm": "tps56837.md Figure 7-18 (p.24): CIN and CHF across pins 8 / 9"
+  }
+ ],
+ "ports": [
+  {
+   "net": "VLOAD",
+   "x": 12.23,
+   "y": 27.14,
+   "side_of_box": "N",
+   "current_A": 2.7,
+   "min_copper_mm": 0.8,
+   "note": "load bus to the Pi buck 2.7 A: 0.8 mm on 1 oz outer"
+  },
+  {
+   "net": "+5V_PI",
+   "x": 3.26,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": 5,
+   "min_copper_mm": 1.8,
+   "note": "Pi 5.1 V rail 5 A: 1.8 mm; straight down from the FET drain / C1005 to J1001 [third round: port set on the box edge at the nearest +5V_PI pad, 0.6 mm inside; it was stated at (1.4, 0.0)]"
+  },
+  {
+   "net": "GND",
+   "x": 24.43,
+   "y": 27.14,
+   "side_of_box": "N",
+   "current_A": 5,
+   "min_copper_mm": 1.8,
+   "note": "PGND at the input capacitors; the return of the 5 V rail runs in the plane to the harness header's ground pins [third round: port set on the box edge at the nearest GND pad, 2.4 mm inside; it was stated at (16.8, 27.1)]"
+  },
+  {
+   "net": "PI_5V_EN / PI_5V_PG to the MCU, +3V3_AON",
+   "x": 4.33,
+   "y": 17.85,
+   "side_of_box": "W",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "LANE name=p5 net=+5V_PI amps=5 layer=top dir=y node=Q1001 :: +5V_PI exit: 4.0 mm of top copper from the ideal-diode FET's drain tab to the S edge (pi_rail.md line 45: 2 mohm each way)",
+   "x0": 0.3,
+   "y0": 0.0,
+   "x1": 4.3,
+   "y1": 2.5
+  },
+  {
+   "what": "AGND island under the analogue side W of the IC (pins 1-5, 10): no switching current here (layout item 7)",
+   "x0": 4.33,
+   "y0": 17.85,
+   "x1": 11.88,
+   "y1": 21.61
+  }
+ ],
+ "bounding_box": {
+  "w": 25.98,
+  "h": 27.14,
+  "area_mm2": 705.0
+ },
+ "courtyard_area_sum_mm2": 426.2,
+ "max_height": {
+  "mm": 4.0,
+  "part": "L1001",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "N side: VLOAD from the load disconnect (2.7 A, 0.8 mm), entering at the input capacitor row.",
+  "S side: +5V_PI to the Pi harness header (5 A, 1.8 mm) at the W end; the module stands directly behind conn_pi (drop budget in calcs/pi_rail.md)."
+ ],
+ "problems": [],
+ "notes": [
+  "tps56837.md section 9 (p.23) items 1 to 14 and Figure 7-18 (p.24). TI's example board is 76 x 76 mm, four layers.",
+  "lm74700-q1.md section 9 (p.23) and Figures 12-1 / 12-2 (p.24): controller against the FET, CVCAP at the IC, COUT on the VOUT plane at the drain.",
+  "U1002 is LM74700QDBVRQ1 in the intent (6-pin DBV); lm74700-q1.md recommends the 8-pin DDF. The courtyard used is the DBV one; both are 2.9 x 1.6 mm bodies.",
+  "J1001 is in conn_pi; the harness signal cluster is in b11_pi_sig.",
+  "HANDEDNESS (CRITIC C1, H8): one form only. VLOAD enters N, +5V_PI leaves S, the analogue side is W. A mirrored form does not exist."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [
+   {
+    "ic": "U1001",
+    "pin": "7",
+    "res": "R1006",
+    "cap": "C1011",
+    "max_mm": 3.0
+   }
+  ],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": [
+   {
+    "ref": "C1012",
+    "nets": [
+     "PI_SW",
+     "PI_BOOT",
+     "PI_BOOT_C"
+    ],
+    "min_mm": 1.5,
+    "why": "tps56837.md layout item 8: SS as far as possible from SW (distance is my figure)"
+   },
+   {
+    "ref": "R1003",
+    "nets": [
+     "PI_SW",
+     "PI_BOOT",
+     "PI_BOOT_C"
+    ],
+    "min_mm": 2.0,
+    "why": "layout item 10: feedback away from the switching trace (distance is my figure)"
+   }
+  ]
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

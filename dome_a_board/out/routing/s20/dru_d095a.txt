@@ -1,0 +1,138 @@
+(version 1)
+# JLCPCB standard-service capabilities, written by Copper for KiCad.
+# Board-wide minimums (track, clearance, via, edge clearance) live in the
+# .kicad_pro design rules; this file adds the rules KiCad's minimums can't say.
+# Later rules take precedence over earlier ones.
+
+(rule "JLC: maximum drill 6.3 mm"
+	(constraint hole_size (max 6.3mm)))
+
+(rule "JLC: NPTH minimum hole 0.5 mm"
+	(constraint hole_size (min 0.5mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
+
+(rule "JLC: hole to hole, different nets 0.5 mm"
+	(constraint hole_to_hole (min 0.5mm))
+	(condition "A.Net != B.Net"))
+
+(rule "JLC: PTH pad annular ring 0.15 mm"
+	(constraint annular_width (min 0.15mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'"))
+
+# --- copper:begin (managed by Copper; edits inside are overwritten) ---
+(rule "Copper jlc: track width"
+	(condition "A.Type == 'track' || A.Type == 'arc'")
+	(constraint track_width (min 0.127mm)))
+
+(rule "Copper jlc: copper clearance"
+	(constraint clearance (min 0.127mm)))
+
+(rule "Copper jlc: via size"
+	(condition "A.Type == 'via'")
+	(constraint hole_size (min 0.3mm))
+	(constraint via_diameter (min 0.6mm))
+	(constraint annular_width (min 0.13mm)))
+
+(rule "Copper jlc: PTH annular ring"
+	(condition "A.Type == 'pad' && A.isPlated()")
+	(constraint annular_width (min 0.15mm)))
+
+(rule "Copper jlc: min drill"
+	(constraint hole_size (min 0.3mm)))
+
+(rule "Copper jlc: hole to hole"
+	(constraint hole_to_hole (min 0.5mm)))
+
+(rule "Copper jlc: board edge"
+	(constraint edge_clearance (min 0.3mm)))
+
+(rule "Copper jlc: hole to copper"
+	(condition "A.Type != 'Pad' || B.Type != 'Pad'")
+	(constraint hole_clearance (min 0.2mm)))
+
+(rule "Copper jlc: silkscreen text"
+	(layer "?.Silkscreen")
+	(constraint text_height (min 0.8mm))
+	(constraint text_thickness (min 0.15mm)))
+# --- copper:end ---
+
+# ==== Dome A rules (scripts/plan_board_setup.py) ====
+# mega prompt 5.6: signal track / space >= 0.15 (net classes + board minimums), copper to edge >= 0.5 (board
+# minimum), vias 0.3 drill; D-031: 2 oz outer, via 0.85 / 0.3 (annular ring 0.275 >= JLC 2 oz 0.254).
+# D-054 / D-079 scoped PV clearance (scripts/pv_rule18.py is the reference): PV class baseline 0.6 mm (IPC-2221B B2),
+# 1.0 mm PV to signal nets, to connector and test-pad pads, and between full PV voltage pairs; U101's pins exempt;
+# nets in one low-differential group exempt. Later rules take precedence.
+
+(rule "D-054 PV to signal 1.0 mm"
+	(constraint clearance (min 1.0mm))
+	(condition "A.hasNetclass('PV') && B.NetName != '' && !B.hasNetclass('PV') && !B.hasNetclass('Power') && !B.hasNetclass('Stage')"))
+
+(rule "D-054 PV to connector / test pad 1.0 mm"
+	(constraint clearance (min 1.0mm))
+	(condition "A.hasNetclass('PV') && B.Type == 'Pad' && B.NetName != A.NetName && (B.memberOfFootprint('J*') || B.memberOfFootprint('TP*'))"))
+
+(rule "D-054 PV+ to PV- 1.0 mm"
+	(constraint clearance (min 1.0mm))
+	(condition "A.hasNetclass('PV') && !(A.NetName == 'PV_NEG' || A.NetName == '*/PV_NEG' || A.NetName == 'PV_Q_D' || A.NetName == '*/PV_Q_D') && (B.NetName == 'PV_NEG' || B.NetName == '*/PV_NEG' || B.NetName == 'PV_Q_D' || B.NetName == '*/PV_Q_D')"))
+
+(rule "D-079 PV input group exempt"
+	(constraint clearance (min 0.15mm))
+	(condition "(A.NetName == 'PV_CONN_P' || A.NetName == '*/PV_CONN_P' || A.NetName == 'PV_POS' || A.NetName == '*/PV_POS' || A.NetName == 'CHG_VIN' || A.NetName == '*/CHG_VIN' || A.NetName == 'CHG_ACP' || A.NetName == '*/CHG_ACP' || A.NetName == 'CHG_ACN' || A.NetName == '*/CHG_ACN' || A.NetName == 'CHG_VACP' || A.NetName == '*/CHG_VACP' || A.NetName == 'CHG_VIN_DAMP' || A.NetName == '*/CHG_VIN_DAMP') && (B.NetName == 'PV_CONN_P' || B.NetName == '*/PV_CONN_P' || B.NetName == 'PV_POS' || B.NetName == '*/PV_POS' || B.NetName == 'CHG_VIN' || B.NetName == '*/CHG_VIN' || B.NetName == 'CHG_ACP' || B.NetName == '*/CHG_ACP' || B.NetName == 'CHG_ACN' || B.NetName == '*/CHG_ACN' || B.NetName == 'CHG_VACP' || B.NetName == '*/CHG_VACP' || B.NetName == 'CHG_VIN_DAMP' || B.NetName == '*/CHG_VIN_DAMP')"))
+
+(rule "D-079 PV SW1 group exempt"
+	(constraint clearance (min 0.15mm))
+	(condition "(A.NetName == 'CHG_SW1' || A.NetName == '*/CHG_SW1' || A.NetName == 'CHG_BTST1' || A.NetName == '*/CHG_BTST1' || A.NetName == 'CHG_BTST1_C' || A.NetName == '*/CHG_BTST1_C' || A.NetName == 'CHG_HIDRV1' || A.NetName == '*/CHG_HIDRV1' || A.NetName == 'CHG_Q101_G' || A.NetName == '*/CHG_Q101_G' || A.NetName == 'CHG_SNB1' || A.NetName == '*/CHG_SNB1') && (B.NetName == 'CHG_SW1' || B.NetName == '*/CHG_SW1' || B.NetName == 'CHG_BTST1' || B.NetName == '*/CHG_BTST1' || B.NetName == 'CHG_BTST1_C' || B.NetName == '*/CHG_BTST1_C' || B.NetName == 'CHG_HIDRV1' || B.NetName == '*/CHG_HIDRV1' || B.NetName == 'CHG_Q101_G' || B.NetName == '*/CHG_Q101_G' || B.NetName == 'CHG_SNB1' || B.NetName == '*/CHG_SNB1')"))
+
+(rule "D-079 U101 pins exempt"
+	(constraint clearance (min 0.15mm))
+	(condition "A.memberOfFootprint('U101') || B.memberOfFootprint('U101')"))
+
+(rule "D-079 pads of one footprint exempt from the PV rules"
+	(constraint clearance (min 0.15mm))
+	(condition "A.Parent == B.Parent && (A.hasNetclass('PV') || B.hasNetclass('PV'))"))
+
+(rule "Plan: post pad to other copper 0.5 mm"
+	(constraint clearance (min 0.5mm))
+	(condition "A.memberOfFootprint('H*')"))
+
+# D-088 (2026-12-10): U101 fan-out zone, scripts/d088_rule.py + scripts/u101_fanout_zone.py. IPC-2221B Table 6-1 B4
+# (external, permanent polymer coating) 51-100 V = 0.13 mm; 0.15 mm used (board net-class minimum).
+(rule "D-088 U101 fan-out zone (charger's own nets)"
+	(constraint clearance (min 0.15mm))
+	(condition "((A.enclosedByArea('U101_FANOUT') && B.intersectsArea('U101_FANOUT')) || (B.enclosedByArea('U101_FANOUT') && A.intersectsArea('U101_FANOUT'))) && (A.NetName == 'CHG_BTST1' || A.NetName == '*/CHG_BTST1' || A.NetName == 'CHG_BTST1_C' || A.NetName == '*/CHG_BTST1_C' || A.NetName == 'CHG_BTST2' || A.NetName == '*/CHG_BTST2' || A.NetName == 'CHG_BTST2_C' || A.NetName == '*/CHG_BTST2_C' || A.NetName == 'CHG_HIDRV1' || A.NetName == '*/CHG_HIDRV1' || A.NetName == 'CHG_HIDRV2' || A.NetName == '*/CHG_HIDRV2' || A.NetName == 'CHG_LODRV1' || A.NetName == '*/CHG_LODRV1' || A.NetName == 'CHG_LODRV2' || A.NetName == '*/CHG_LODRV2' || A.NetName == 'CHG_Q101_G' || A.NetName == '*/CHG_Q101_G' || A.NetName == 'CHG_Q102_G' || A.NetName == '*/CHG_Q102_G' || A.NetName == 'CHG_Q103_G' || A.NetName == '*/CHG_Q103_G' || A.NetName == 'CHG_Q104_G' || A.NetName == '*/CHG_Q104_G' || A.NetName == 'CHG_SW1' || A.NetName == '*/CHG_SW1' || A.NetName == 'CHG_SW2' || A.NetName == '*/CHG_SW2' || A.NetName == 'CHG_REGN' || A.NetName == '*/CHG_REGN' || A.NetName == 'CHG_DRV_SUP' || A.NetName == '*/CHG_DRV_SUP' || A.NetName == 'CHG_ACN' || A.NetName == '*/CHG_ACN' || A.NetName == 'CHG_ACP' || A.NetName == '*/CHG_ACP' || A.NetName == 'CHG_VACP' || A.NetName == '*/CHG_VACP' || A.NetName == 'CHG_VIN' || A.NetName == '*/CHG_VIN') && (B.NetName == 'CHG_BTST1' || B.NetName == '*/CHG_BTST1' || B.NetName == 'CHG_BTST1_C' || B.NetName == '*/CHG_BTST1_C' || B.NetName == 'CHG_BTST2' || B.NetName == '*/CHG_BTST2' || B.NetName == 'CHG_BTST2_C' || B.NetName == '*/CHG_BTST2_C' || B.NetName == 'CHG_HIDRV1' || B.NetName == '*/CHG_HIDRV1' || B.NetName == 'CHG_HIDRV2' || B.NetName == '*/CHG_HIDRV2' || B.NetName == 'CHG_LODRV1' || B.NetName == '*/CHG_LODRV1' || B.NetName == 'CHG_LODRV2' || B.NetName == '*/CHG_LODRV2' || B.NetName == 'CHG_Q101_G' || B.NetName == '*/CHG_Q101_G' || B.NetName == 'CHG_Q102_G' || B.NetName == '*/CHG_Q102_G' || B.NetName == 'CHG_Q103_G' || B.NetName == '*/CHG_Q103_G' || B.NetName == 'CHG_Q104_G' || B.NetName == '*/CHG_Q104_G' || B.NetName == 'CHG_SW1' || B.NetName == '*/CHG_SW1' || B.NetName == 'CHG_SW2' || B.NetName == '*/CHG_SW2' || B.NetName == 'CHG_REGN' || B.NetName == '*/CHG_REGN' || B.NetName == 'CHG_DRV_SUP' || B.NetName == '*/CHG_DRV_SUP' || B.NetName == 'CHG_ACN' || B.NetName == '*/CHG_ACN' || B.NetName == 'CHG_ACP' || B.NetName == '*/CHG_ACP' || B.NetName == 'CHG_VACP' || B.NetName == '*/CHG_VACP' || B.NetName == 'CHG_VIN' || B.NetName == '*/CHG_VIN')"))
+
+
+# D-090a (2026-12-10): second via size 0.6 / 0.3 for signal classes (Default, Stage) and GND stitching only.
+# JLC capability page (read 10 Dec 2026), Drilling: "Via diameter should be 0.1mm(0.15mm preferred) larger than Via
+# hole size"; min via multilayer "0.15 mm hole size / 0.25 mm via diameter". The 2 oz "0.254 mm or above" line is the
+# PTH annular ring row (component holes), so it is kept for every power via: PV and Power classes except GND stay
+# at 0.85 / 0.3 (D-031). Board minimum via annular width is 0.15 (0.6 / 0.3); this rule restores 0.25 for power.
+(rule "D-090a power vias 0.85 / 0.3 (D-031)"
+	(constraint via_diameter (min 0.85mm))
+	(constraint annular_width (min 0.25mm))
+	(condition "A.Type == 'Via' && (A.hasNetclass('PV') || A.hasNetclass('Power')) && A.NetName != 'GND'"))
+
+# D-093a (2026-12-10): via-in-pad 0.4 / 0.2 mm, resin filled + copper capped (JLC Via-in-Pad process, POFV; order
+# note in out/ORDER_NOTES.md). JLC capability page (read 10 Dec 2026): "Multilayer: 0.15 mm hole size / 0.25 mm via
+# diameter", "Via diameter should be 0.1mm(0.15mm preferred) larger than Via hole size", "Preferred Min. Via hole
+# size: 0.2mm". Legal only on signal nets and GND (never PV / Power), and only where the via meets a footprint
+# courtyard: the closest a DRU condition gets to "inside a pad". scripts/route_astar.py places them only at the
+# centre of an eligible SMD pad (no IC pin at 0.5 mm pitch or less except exposed pads); scripts/d093_audit.py
+# checks every 0.4 mm via sits inside a pad of its own net. Every other via keeps 0.6 / 0.3 (Copper JLC rule,
+# signals and GND) or 0.85 / 0.3 (D-090a, power). Board minimums in the .kicad_pro: via 0.4, drill 0.2, ring 0.1.
+(rule "D-093a via-in-pad 0.4 / 0.2 (signals, GND)"
+	(constraint hole_size (min 0.2mm))
+	(constraint via_diameter (min 0.4mm))
+	(constraint annular_width (min 0.1mm))
+	(condition "A.Type == 'Via' && A.Diameter < 0.6mm && A.intersectsCourtyard('*') && !A.hasNetclass('PV') && !(A.hasNetclass('Power') && A.NetName != 'GND')"))
+
+# D-095a (2026-12-10): low-current signal nets (Default class only; not PV, Power, Stage / gate drive, not GND)
+# may use a 0.45 / 0.2 mm via. JLC capability page https://jlcpcb.com/capabilities/pcb-capabilities (read 10 Dec 2026):
+# "Multilayer: 0.15 mm hole size / 0.25 mm via diameter"; "0.2mm or 0.25mm hole size with via diameter less than
+# 0.45mm, will cost more" (0.45 / 0.2 is at the line: standard price); "Min. track width and spacing (2 oz)
+# Multilayer: 0.15 / 0.15 mm". Default class track / clearance are already 0.15 / 0.15 (.kicad_pro).
+(rule "D-095a signal vias 0.45 / 0.2 (Default class)"
+	(constraint hole_size (min 0.2mm))
+	(constraint via_diameter (min 0.45mm))
+	(constraint annular_width (min 0.125mm))
+	(condition "A.Type == 'Via' && A.hasNetclass('Default')"))

@@ -1,0 +1,390 @@
+{
+ "name": "U2",
+ "status": "U2 = U1 with the enclosure's answers of exchange 39 (round 8, 30 Nov 2026): plugs on the leg overhangs, band short ends carry no plug, rail bands trimmed. Right leg kept 43 wide here (it MAY be up to 54: Xb -16..38; see PACKING.md round 8 for why 43 is used). Not approved. Round 9: underside rules and dock carrier positions of CAD_SYNC exchange 40 added (under_zones, under_rail_h_max, under_band_exchange_40, dock_carriers).",
+ "frame": "Xb 0 = right end of the band seen from the part side, Yb 0 = the band's lower edge, mm",
+ "variants": {
+  "U": {
+   "polygon_of_D": "(-16,-60) (27,-60) (27,0) (147,0) (147,-60) (190,-60) (190,0) (174,0) (174,D) (0,D) (0,0) (-16,0)",
+   "equal_area_D": 67.3
+  },
+  "L_right": {
+   "polygon_of_D": "(-16,-60) (27,-60) (27,0) (174,0) (174,D) (0,D) (0,0) (-16,0)",
+   "equal_area_D": 82.2
+  },
+  "L_left": {
+   "polygon_of_D": "(0,0) (147,0) (147,-60) (190,-60) (190,0) (174,0) (174,D) (0,D)",
+   "equal_area_D": 82.2
+  }
+ },
+ "legs": {
+  "right": {
+   "xb": [
+    -16,
+    27
+   ],
+   "yb": [
+    -60,
+    0
+   ]
+  },
+  "left": {
+   "xb": [
+    147,
+    190
+   ],
+   "yb": [
+    -60,
+    0
+   ]
+  },
+  "size": "43 x 60 each, overhanging the band's end by 16",
+  "plug_room": "NONE on any leg edge (outer edge 9.6 mm from the side wall, dock carrier in that gap above Yb -22.5; lower edge 2.5 mm from the packs; inner edges 2 to 2.5 mm from the Pi)",
+  "max_height_mm": 15.5,
+  "height_note": "including any mated top-entry lead header: JST GH is fine, a vertical Micro-Fit (17.64) is not",
+  "under": "CAD_SYNC exchange 40: all 43 x 60 free except our posts; 24.6 mm clear, 10.7 at the inner top corner; parts up to 5 mm"
+ },
+ "neighbours": [
+  {
+   "id": "Pi board",
+   "rect": [
+    32,
+    -59.5,
+    117,
+    -3.5
+   ],
+   "h": -1.6
+  },
+  {
+   "id": "Pi socket block",
+   "rect": [
+    98.5,
+    -25,
+    120,
+    -4.4
+   ],
+   "h": 5.9,
+   "note": "depth of the block below Yb -4.4 not given: drawn to -25"
+  }
+ ],
+ "under_band": "CONFIRMED unchanged: rail bands (right Xb 3.8..25.8 at Yb 0 running to 31.7..53.7 at Yb 46.5; left mirrored about Xb 87), tunnel roof Xb 57.4..116.6 from Yb 11.9 (12.7 clear), flat step from Yb 43.9 (3.5 clear), parts up to 5 mm elsewhere",
+ "walls": {
+  "right": "MC4 PV pair",
+  "left": "M8 AudioMoth, vent, button"
+ },
+ "leads": {
+  "docks": "arrive beside each leg (carriers 18 to 20 mm from the band's corners)",
+  "battery_two_packs": "each pack's leads come up at its upper edge, Yb about -63: right pack anywhere Xb -24..86, left pack Xb 88..198. Two 4-circuit Mini-Fit headers and two NTC headers agreed",
+  "starlink_exit": {
+   "xb": [
+    114,
+    117.6
+   ],
+   "yb": [
+    18.5,
+    38.5
+   ],
+   "below_underside_mm": [
+    18,
+    25
+   ],
+   "status": "CONFIRMED unchanged"
+  }
+ },
+ "header_widths_connectors_md": {
+  "pi_harness": 24.7,
+  "battery": 9.6,
+  "starlink": 9.7,
+  "dock": 5.4,
+  "pv": 13.8
+ },
+ "fallback": "dock leads SOLDERED to pads on each leg: accepted by the enclosure (the carrier end gets a 2+2+2 header)",
+ "battery_change": "pack A = TWO LF-H1P6S4R2WRH-V1 (7 A each, 18 AWG, no NTC): two battery-A headers, each with its own fuse and input stage, joined at the bank node; two pack-A NTC headers; up to 14 A at the bank node",
+ "rects": [
+  [
+   0,
+   0,
+   174,
+   "D"
+  ],
+  [
+   -16,
+   -60,
+   27,
+   0
+  ],
+  [
+   147,
+   -60,
+   190,
+   0
+  ]
+ ],
+ "band": [
+  0,
+  0,
+  174,
+  "D"
+ ],
+ "polygon": [
+  [
+   -16,
+   -60
+  ],
+  [
+   27,
+   -60
+  ],
+  [
+   27,
+   0
+  ],
+  [
+   147,
+   0
+  ],
+  [
+   147,
+   -60
+  ],
+  [
+   190,
+   -60
+  ],
+  [
+   190,
+   0
+  ],
+  [
+   174,
+   0
+  ],
+  [
+   174,
+   "D"
+  ],
+  [
+   0,
+   "D"
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   -16,
+   0
+  ]
+ ],
+ "variant_rects": {
+  "U": [
+   [
+    0,
+    0,
+    174,
+    "D"
+   ],
+   [
+    -16,
+    -60,
+    27,
+    0
+   ],
+   [
+    147,
+    -60,
+    190,
+    0
+   ]
+  ],
+  "L_right": [
+   [
+    0,
+    0,
+    174,
+    "D"
+   ],
+   [
+    -16,
+    -60,
+    27,
+    0
+   ]
+  ],
+  "L_left": [
+   [
+    0,
+    0,
+    174,
+    "D"
+   ],
+   [
+    147,
+    -60,
+    190,
+    0
+   ]
+  ]
+ },
+ "plug_edges_text": "superseded by plug_edges (round 8)",
+ "plug_edges": [
+  {
+   "id": "band lower edge over the Pi",
+   "side": "S",
+   "at": 0,
+   "from": 27.0,
+   "to": 98.5,
+   "room": 59.0
+  },
+  {
+   "id": "right leg top edge (overhang)",
+   "side": "N",
+   "at": 0,
+   "from": -16.0,
+   "to": 0.0,
+   "room": 24.6,
+   "allow": [
+    "conn_pv"
+   ],
+   "note": "plug points +Yb into the bay; MC4 pair moved up 3 mm: 21.1 mm clear above Yb 0 (exchange 39). room = 21.1 + the header's 3.5 mm set-back, because the checker measures from the mating face"
+  },
+  {
+   "id": "left leg top edge (overhang)",
+   "side": "N",
+   "at": 0,
+   "from": 174.0,
+   "to": 190.0,
+   "room": 24.1,
+   "allow": [
+    "conn_dock:L"
+   ],
+   "note": "20.6 mm clear above Yb 0 + 3.5 mm set-back"
+  }
+ ],
+ "under_zones": [
+  {
+   "rect": [
+    -16,
+    -60,
+    27,
+    0
+   ],
+   "max_h": 5.0,
+   "what": "under the right leg: whole 43 x 60 free except our corner posts; 24.6 mm clear over most, 10.7 at the leg's inner top corner (about 13 x 12 mm); parts up to 5 mm fine everywhere (CAD_SYNC exchange 40, answer 1). Was 10.0 (= 11 less 1 mm, my margin) in rounds 6 to 8"
+  },
+  {
+   "rect": [
+    147,
+    -60,
+    190,
+    0
+   ],
+   "max_h": 5.0,
+   "what": "under the left leg: whole 43 x 60 free except our corner posts; 24.6 mm clear over most, 10.7 at the leg's inner top corner (about 13 x 12 mm); parts up to 5 mm fine everywhere (CAD_SYNC exchange 40, answer 1). Was 10.0 (= 11 less 1 mm, my margin) in rounds 6 to 8"
+  }
+ ],
+ "pi_post": [
+  62.5,
+  -27.5,
+  17.0
+ ],
+ "vent": [
+  174.0,
+  51.5
+ ],
+ "D_stand_in": 70.0,
+ "optional_trade": {
+  "what": "superseded by right_leg_option"
+ },
+ "pi_post_note": "CONFIRMED unchanged: Xb 62.5, Yb -27.5, 17 x 17",
+ "screws_offered": {
+  "list": [
+   [
+    -12.5,
+    -56.5
+   ],
+   [
+    23.5,
+    -56.5
+   ],
+   [
+    150.5,
+    -56.5
+   ],
+   [
+    186.5,
+    -56.5
+   ],
+   [
+    3.5,
+    22
+   ],
+   [
+    170.5,
+    22
+   ],
+   [
+    3.5,
+    "D-3.5"
+   ],
+   [
+    87,
+    "D-3.5"
+   ],
+   [
+    170.5,
+    "D-3.5"
+   ]
+  ],
+  "note": "M3, 7 mm posts under, 6.5 mm keep-out on top; any may move, others may be requested; none on the lower plug stretch. NOT entered as screws_fixed: the checker treats the pattern as the board side's proposal. Round 8: positions not re-offered for U2; U1's are used"
+ },
+ "lid_bosses": {
+  "xb": [
+   47,
+   127
+  ],
+  "w": 9,
+  "depth": 7,
+  "note": "on the top wall, free to move"
+ },
+ "rail_clear_mm": 7.0,
+ "rail_clear_note": "exchange 39 answer D: rail bands trimmed to 7 mm below the underside; through-hole tails up to 6.5 mm are fine over the rails",
+ "right_leg_option": "may be up to 54 wide (Xb -16..38), cost: SD card only changeable with the board out; lower stretch then starts at Xb 38",
+ "under_rail_h_max": 5.0,
+ "under_band_exchange_40": "Yb 0..43.9: parts up to 5 mm, now ALSO over the rail bands (rails trimmed to 7 mm below the underside: 2 mm spare). Tunnel roof Xb 57.4..116.6 from Yb 11.9: 12.7 mm clear as before. Above Yb 43.9: 3.5 mm, no parts. (CAD_SYNC exchange 40, answer 2)",
+ "dock_carriers": {
+  "R": {
+   "x": -25.6,
+   "spans": [
+    [
+     -22.5,
+     15.5
+    ],
+    [
+     -51.5,
+     -13.5
+    ]
+   ]
+  },
+  "L": {
+   "x": 199.6,
+   "spans": [
+    [
+     -22.5,
+     15.5
+    ],
+    [
+     -51.5,
+     -13.5
+    ]
+   ]
+  },
+  "note": "CAD_SYNC exchange 40: dock R's carrier is on the right-hand wall beside the right leg, Yb -22.5..15.5 in one shell variant, 29 mm lower (Yb -51.5..-13.5) in the on-edge-wing variant; dock L mirrored. x = the side wall (leg outer edge + 9.6 mm, `legs.plug_room`): the carrier stands in that 9.6 mm gap, its exact lead exit is not given, the wall is the far (longer) assumption. Leads to be about 40 mm or less in both variants"
+ },
+ "coin_cell": "stays on top (CAD_SYNC exchange 40, answer 3)",
+ "band_widening_option": {
+  "source": "CAD_SYNC exchange 55 (30 Nov 2026)",
+  "what": "the band may be up to 183 mm wide (Xb -4.5..178.5) for Yb above about 55 and for Yb below 18, clear of the wall ports between Yb 18 and 55",
+  "used": false,
+  "note": "OPTION FLAG ONLY: not in rects / polygon, no script reads it; layout_U2_2pack_b_D118.json does not use it (PACKING.md Round 12)"
+ }
+}

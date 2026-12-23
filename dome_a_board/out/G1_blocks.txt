@@ -1,0 +1,64 @@
+Area list for outline G1 (scripts/g1_blocks.py). Reduced scope, two battery inputs, comparator strip. [calc] NOT a packed result.
+
+1. Blocks (module box = courtyards of its parts with the routing room inside the block)
+   id          module           parts         box mm      mm2 tallest  max A  under-board candidate (5 mm or lower, 1 A or less, no connector)
+   charger     b01_charger_a      102  74.34 x 47.00     3494    12.0   13.2  no: 13.2 A
+   boost       b12_boost_a         54  56.05 x 29.40     1648    12.0    7.5  no: 7.5 A
+   mcu         b08_mcu             54  36.30 x 25.23      916     2.2    0.1  yes
+   pi          b10_pi_a            32  29.10 x 27.14      790     4.0    5.0  no: 5.0 A
+   port1       b04_port            40  32.65 x 18.40      601     4.2   12.0  no: connector J402
+   port2       b04_port            40  32.65 x 18.40      601     4.2   12.0  no: connector J402
+   in1         b03_in              30  22.66 x 25.52      578    15.0    7.0  no: 7.0 A
+   in2         b03_in              30  22.66 x 25.52      578    15.0    7.0  no: 7.0 A
+   bar         b03_bar             23  31.00 x 18.63      578     8.6   15.0  no: connector JP601
+   aon         b07_aon             24  25.30 x 16.80      425     4.5    0.1  yes
+   coin        ui_coin              1  23.40 x 17.50      410     4.2    0.0  no: connector BT901
+   audiomoth   ui_audiomoth        14  30.50 x 12.90      393     4.2    0.5  no: connector J1401
+   switch      b12_switch          24  26.28 x 14.50      381     2.5    7.5  no: 7.5 A
+   usb         ui_usb              10  11.80 x 24.40      288     6.8    0.0  no: connector J1801
+   pv          b02_pv               8  15.28 x 16.74      256     2.8    7.3  no: 7.3 A
+   pisig       b11_pi_sig          24  24.00 x  9.88      237     8.6    0.0  no: connector JP1001
+   shared      b04_shared          21  26.40 x  8.60      227     1.4    0.0  yes
+   button      ui_button           11  11.96 x 14.30      171     4.2    0.0  no: connector J1701
+   ts2         b01_ts2             13  17.86 x  6.46      115     1.1    0.0  yes
+   ntc1        b03_ntc              1   6.96 x  6.60       46     4.2    0.0  no: connector J101
+   ntc2        b03_ntc              1   6.96 x  6.60       46     4.2    0.0  no: connector J101
+   sht         b15_sht40            2   3.62 x  2.00        7     0.7    0.0  yes
+   blocks total 12786 mm2; under-board candidates (mcu, aon, shared, ts2, sht) 1691 mm2
+
+2. Edge connectors (footprint box to the board edge; plug room is OUTSIDE the board)
+   id             part kind            box mm      mm2  plug room
+   conn_battery1  MINIFIT_4     10.26 x 25.25      259    23.40 mm in front of the face
+   conn_battery2  MINIFIT_4     10.26 x 25.25      259    23.40 mm in front of the face
+   conn_dockL     MINIFIT_2      6.40 x 25.25      162    23.40 mm in front of the face
+   conn_dockR     MINIFIT_2      6.40 x 25.25      162    23.40 mm in front of the face
+   conn_pi        MICROFIT_14   26.16 x 18.17      475    26.75 mm in front of the face
+   conn_pv        MINIFIT_6     14.81 x 25.25      374    23.40 mm in front of the face
+   conn_starlink  MICROFIT_4    11.16 x 20.67      231    20.35 mm in front of the face
+   connectors total 1921 mm2 over 85.5 mm of edge (+ 1 mm between neighbours); coin cell slide path 400 mm2 of bare board
+
+3. Copper outside the boxes, measured on state/placement/layout_U2b_fallback.json (a layout that FAILS corridors, returns, flow, fields, shared nets, channels: buses are missing, so this is a LOW figure)
+   layer    kind                    rects  area mm2  of it outside top boxes
+   bottom   buses of 1 A or more        7       973                        -
+   bottom   ground returns             11       458                        -
+   bottom   lanes                      29       836                        -
+   inner1   ground returns              8      1288                        -
+   inner2   buses of 1 A or more        8      1053                        -
+   inner2   lanes                       9       199                        -
+   top      buses of 1 A or more       24      1140                      872
+   via fields: 26, 223 mm2 (every layer). Screw keep-outs on top: 11 x 33 = 365 mm2. Top copper outside boxes: 872 mm2
+   not drawn in that layout: PV_CONN_P, BAT_BANK_P2, AON_PV, AON_BAT, 3V3_AON, 5V_AM, TS, L_ts2_charger, P1_SENSE, P2_SENSE, L_shared_mcu, L_sht_mcu, L_switch_mcu, L_port2_shared_3, L_port2_shared_4, L_port2_shared_5, L_port2_shared_6, L_port1_shared_3, L_port1_shared_4, L_port1_shared_5, L_port1_shared_6, VLOAD_PI, GND_BANK_A1, GND_BAT_BANK_P1, GND_VLOAD_SL, GND_SL_VIN, GND_PORT2, GND_5V_PI
+
+4. Board size by fill (boxes + connector footprints + slide path = 15107 mm2 one-sided; 13416 with the under-board candidates under; top-side relay strips for their test pads not counted)
+   fill = boxes / board. Reached so far: 67 to 71 % placed and failed wiring; 77 % failed 8 checks. NO fill has passed the full checker, so none of these sizes is proven.
+   case       fill      board mm2              2 : 1            1.5 : 1            1.2 : 1
+   one-sided    75 %        20142          201 x 100          174 x 116          155 x 130
+   one-sided    70 %        21581          208 x 104          180 x 120          161 x 134
+   one-sided    65 %        23241          216 x 108          187 x 124          167 x 139
+   one-sided    60 %        25178          224 x 112          194 x 130          174 x 145
+   two-sided    75 %        17888           189 x 95          164 x 109          147 x 122
+   two-sided    70 %        19166           196 x 98          170 x 113          152 x 126
+   two-sided    65 %        20640          203 x 102          176 x 117          157 x 131
+   two-sided    60 %        22360          211 x 106          183 x 122          164 x 137
+
+5. Full scope adds: ui_env 9.46 x 23.20, b13_spares 34.76 x 12.90, 2 x conn_spare 8.16 x 13.67 = 891 mm2 of boxes (1273 mm2 of board at 70 % fill), 16.3 mm of plug edge, buses VLOAD_SP 6.8 A (2.9 mm), SP1_OUT / SP2_OUT 3.4 A (1.1 mm)

@@ -1,0 +1,449 @@
+{
+ "module": "conn_starlink_dir",
+ "block": "B12",
+ "title": "Starlink header GROUP, direct from the battery (D-022): Mini-Fit Jr 2 circuit right-angle, output TVS, isolation link, 4.7 uF, sense divider + clamp, damping footprints, test pads",
+ "units": "mm",
+ "origin": "lower-left corner of the header courtyard; the board edge is the line 3.5 mm below the mating face (see keep-outs); x right, y up; mm",
+ "variant_group": "conn_starlink",
+ "variant": "dir",
+ "instances": null,
+ "intent_files": [
+  "B12_starlink.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "J1201",
+   "part": "JST B2PS-VH",
+   "kind": "MINIFIT_2",
+   "dnp": false,
+   "w": 5.4,
+   "l": 12.8,
+   "h": 10.0,
+   "courtyard_w": 6.4,
+   "courtyard_l": 22.25,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "connectors.md slot 1.4 / slot 2 (MF-RA p.1): width 5.4 / 9.6 / 13.8, body depth 12.8, height 9.6 + 0.4; pin rows 13.9 and 19.4 mm behind the face + 1.5 mm pad = 20.9 (CRITIC 2026-11-29_floorplan H1, MF-RA p.1 rendered); courtyard 6.40 x 22.25 = KiCad footprint KiCad library file / see FP_FIXED (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.2,
+   "y": 11.125,
+   "rot": 0,
+   "side": "top",
+   "why": "Starlink header on its edge: Mini-Fit Jr 2 circuit (the dock header's part); circuit 1 = GND, circuit 2 = SL_OUT",
+   "role": "Starlink output header (switched battery bus), 2 circuits: circuit 1 = GND (minus), circui",
+   "pads": [
+    {
+     "n": "",
+     "net": null,
+     "x": 3.2,
+     "y": 7.1,
+     "w": 3.0,
+     "h": 3.0,
+     "th": true
+    },
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 3.2,
+     "y": 14.4,
+     "w": 2.7,
+     "h": 3.7,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "SL_OUT",
+     "x": 3.2,
+     "y": 19.9,
+     "w": 2.7,
+     "h": 3.7,
+     "th": true
+    }
+   ],
+   "pad_source": "Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_Molex.pretty/Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal.kicad_mod), turned 180",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "JP1201",
+   "part": "CSS2H-2512R-1L00F",
+   "kind": "LINK2512",
+   "dnp": false,
+   "w": 6.5,
+   "l": 3.25,
+   "h": 0.78,
+   "courtyard_w": 7.5,
+   "courtyard_l": 3.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "JP101 / JP1002 = CSS2H-2512R-1L00F used as a link: css2h-2512r-1l00f.md section 1; courtyard of R_Shunt_Bourns_CSS2H-2512_Kelvin (state/footprints.json row R501)",
+   "size_flag": "",
+   "x": 10.25,
+   "y": 19.9,
+   "rot": 180,
+   "side": "top",
+   "why": "isolation link in the Starlink output (REL-006), one two-pad CSS2H-2512R-1L00F lying beside the header level with its + pin: pad 2 (SL_OUT) toward the pin, pad 1 (SL_VIN) outboard where the switch output arrives",
+   "role": "Starlink output isolation link (REL-006), ONE two-pad link: pad 1 = SL_VIN (switch side), ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_VIN",
+     "x": 12.85,
+     "y": 19.9,
+     "w": 1.8,
+     "h": 3.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "SL_OUT",
+     "x": 7.65,
+     "y": 19.9,
+     "w": 1.8,
+     "h": 3.4,
+     "th": false
+    },
+    {
+     "n": "1",
+     "net": "SL_VIN",
+     "x": 11.275,
+     "y": 19.9,
+     "w": 1.45,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "SL_OUT",
+     "x": 9.225,
+     "y": 19.9,
+     "w": 1.45,
+     "h": 0.4,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin (kicad/dome-a-core/libs/dome-a-local.pretty/R_Shunt_Bourns_CSS2H-2512_Kelvin.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "D1204",
+   "part": "SMDJ16A",
+   "kind": "SMC",
+   "dnp": false,
+   "w": 7.11,
+   "l": 6.22,
+   "h": 2.8,
+   "courtyard_w": 9.8,
+   "courtyard_l": 6.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
+   "size_flag": "",
+   "x": 9.85,
+   "y": 12.95,
+   "rot": 270,
+   "side": "top",
+   "why": "output TVS upright in the column under the link, cathode (SL_OUT) up toward the link's header-side pad (REL-005; SMDJ16A)",
+   "role": "TVS on the Starlink output at J1201, anode GND, cathode SL_OUT (REL-005: the lead leaves t",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_OUT",
+     "x": 9.85,
+     "y": 16.35,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 9.85,
+     "y": 9.55,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SMC (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMC.kicad_mod), turned 0",
+   "pad_flag": "STANDIN"
+  },
+  {
+   "ref": "TP1202",
+   "part": "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for the SL_VIN current",
+   "kind": "TP2",
+   "dnp": false,
+   "w": 7.68,
+   "l": 2.6,
+   "h": 0.0,
+   "courtyard_w": 8.18,
+   "courtyard_l": 3.1,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "load pad pair: two plated holes at 5.08 mm, pad 2.6 mm (intent note of TP111 / TP1001 / TP1202, 30 Nov), NOT populated; courtyard = pads + 0.25 (a fitted terminal block would be 11.17 x 10.81)",
+   "size_flag": "size EST",
+   "x": 10.59,
+   "y": 1.65,
+   "rot": 0,
+   "side": "top",
+   "why": "dummy-load pad pair on SL_VIN / GND (bench load with the link out), not populated",
+   "role": "dummy-load pad pair for the switch with JP1201 out (a load terminal, NOT a probe point): p",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_VIN",
+     "x": 8.05,
+     "y": 1.65,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 13.13,
+     "y": 1.65,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    }
+   ],
+   "pad_source": "typed from load pad pair: two plated holes at 5.08 mm, 2.6 mm pads (intent note of TP111 / TP1001 / TP1202)",
+   "pad_flag": "EST"
+  },
+  {
+   "ref": "C1209",
+   "part": "HMK325C7475KN-TE",
+   "kind": "C1210",
+   "dnp": false,
+   "w": 3.5,
+   "l": 2.7,
+   "h": 2.1,
+   "courtyard_w": 4.6,
+   "courtyard_l": 3.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bulk_caps.md A2: 1210 3.2 +/-0.30 x 2.5 +/-0.20, t 2.1 max (HMK325 p.1, p.2); courtyard 4.60 x 3.20 = KiCad footprint C_1210_3225Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 14.8,
+   "y": 10.05,
+   "rot": 90,
+   "side": "top",
+   "why": "4.7 uF ceramic on SL_OUT at the header",
+   "role": "output ceramic on SL_OUT at J1201, damps the lead",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_OUT",
+     "x": 14.8,
+     "y": 8.575,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 14.8,
+     "y": 11.525,
+     "w": 2.7,
+     "h": 1.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1229",
+   "part": "0.22R 1% 1206, placeholder value",
+   "kind": "R1206",
+   "dnp": true,
+   "w": 3.2,
+   "l": 1.6,
+   "h": 0.7,
+   "courtyard_w": 4.56,
+   "courtyard_l": 2.26,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "body as the 1206 capacitor in cl31b106kbhnnne.md (3.2 x 1.6); resistor height generic; courtyard 4.56 x 2.26 = KiCad footprint R_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 14.7,
+   "y": 14.63,
+   "rot": 90,
+   "side": "top",
+   "why": "NOT FITTED damping pair SL_OUT - SL_DAMP - GND at J1201 (starlink_kick.md, bench test B4)",
+   "role": "damping footprint, series with C1211 from SL_OUT to GND at J1201; NOT FITTED, value from b",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_OUT",
+     "x": 14.7,
+     "y": 13.168,
+     "w": 1.75,
+     "h": 1.125,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "SL_DAMP",
+     "x": 14.7,
+     "y": 16.092,
+     "w": 1.75,
+     "h": 1.125,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1211",
+   "part": "22 uF 10% 50 V X7R 1210, placeholder value",
+   "kind": "C1210",
+   "dnp": true,
+   "w": 3.5,
+   "l": 2.7,
+   "h": 2.1,
+   "courtyard_w": 4.6,
+   "courtyard_l": 3.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bulk_caps.md A2: 1210 3.2 +/-0.30 x 2.5 +/-0.20, t 2.1 max (HMK325 p.1, p.2); courtyard 4.60 x 3.20 = KiCad footprint C_1210_3225Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 14.4,
+   "y": 6.15,
+   "rot": 0,
+   "side": "top",
+   "why": "NOT FITTED damping pair SL_OUT - SL_DAMP - GND at J1201 (starlink_kick.md, bench test B4)",
+   "role": "damping footprint, see R1229; NOT FITTED",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_DAMP",
+     "x": 12.925,
+     "y": 6.15,
+     "w": 1.15,
+     "h": 2.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 15.875,
+     "y": 6.15,
+     "w": 1.15,
+     "h": 2.7,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1210_3225Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1201",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 15.25,
+   "y": 18.16,
+   "rot": 0,
+   "side": "top",
+   "why": "test point SL_VIN (switch side of the link)",
+   "role": "test point SL_VIN (switch output, switch side of JP1201)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "SL_VIN",
+     "x": 15.25,
+     "y": 18.16,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "SL_VIN (switch output onto the link's pad 1)",
+   "x": 12.85,
+   "y": 22.25,
+   "side_of_box": "N",
+   "current_A": 6.0,
+   "min_copper_mm": 2.4,
+   "note": " [third round: port set on the box edge at the nearest SL_VIN pad, 0.7 mm inside; it was stated at (3.2, 22.2)]"
+  },
+  {
+   "net": "GND",
+   "x": 0.0,
+   "y": 14.4,
+   "side_of_box": "W",
+   "current_A": 6.0,
+   "min_copper_mm": 2.4,
+   "note": " [third round: port set on the box edge at the nearest GND pad, 1.9 mm inside; it was stated at (1.7, 22.2)]"
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "LANE name=slout net=SL_OUT amps=6 layer=top dir=x node=J1201 :: SL_OUT from the + pin across to the link's header-side pad: 2.5 mm of top copper for 6 A (2.4 mm by the formula of trace_widths.py)",
+   "x0": 2.3,
+   "y0": 18.65,
+   "x1": 9.34,
+   "y1": 21.15
+  },
+  {
+   "what": "set-back strip 3.5 mm: board under the plug nose, no parts over 0 mm",
+   "x0": 0.0,
+   "y0": -3.0,
+   "x1": 6.4,
+   "y1": 0.5
+  },
+  {
+   "what": "plug + minimum free wire: 23.40 mm in front of the face = 19.90 mm past the board edge, 3 to 12 mm above the board",
+   "x0": 0.0,
+   "y0": -22.9,
+   "x1": 6.4,
+   "y1": -3.0
+  }
+ ],
+ "bounding_box": {
+  "w": 16.7,
+  "h": 22.25,
+  "area_mm2": 371.6
+ },
+ "courtyard_area_sum_mm2": 308.7,
+ "max_height": {
+  "mm": 10.0,
+  "part": "J1201",
+  "over_9mm": [
+   {
+    "ref": "J1201",
+    "h": 10.0
+   }
+  ]
+ },
+ "needs_from_neighbours": [
+  "S side must be a board edge with 19.90 mm of free room past it (BOARD_SHAPE_REQUIREMENTS section 2); a rest under the board behind the plug group, but not under the pin rows."
+ ],
+ "problems": [],
+ "notes": [
+  "Header at rot 0: mating face on the S side, plug arrives from -y. Mated height about 11.6 mm (connectors.md section 13).",
+  "Mini-Fit Jr right-angle: body 12.8 mm deep, but the two pin rows are 13.9 and 19.4 mm behind the mating face; with the pads the footprint reaches 20.9 mm behind the face, 24.4 mm from the board edge at 3.5 mm set-back (CRITIC H1, MF-RA p.1). No rest, screw or region may start before that line. A rest fits under the nose, about 2.5 mm behind the face (between the face and the peg hole).",
+  "Width of the pad field is taken as the body width + 1.0 mm: the hole pattern drawing was not transcribed into connectors.md (estimate)."
+ ],
+ "board_edge_y": -3.0,
+ "on_board_area_mm2": 421.7,
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

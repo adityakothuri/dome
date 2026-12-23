@@ -1,0 +1,566 @@
+{
+ "module": "b02_pv",
+ "block": "B02",
+ "title": "B2 PV input protection: fuse, TVS, reverse-polarity FET in the return",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B02_pv_input.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "F201",
+   "part": "0451010.MRL",
+   "kind": "FUSE_2410",
+   "dnp": false,
+   "w": 6.1,
+   "l": 2.6,
+   "h": 2.6,
+   "courtyard_w": 7.38,
+   "courtyard_l": 3.66,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "0451010.MRL: '2410 package per the stock listing; dimensions page not read' (connectors.md slot 10.3): 6.1 x 2.6 from the size code, height assumed; courtyard 7.38 x 3.66 = KiCad footprint Fuse_Littelfuse-NANO2-451_453 (state/footprints.json)",
+   "size_flag": "size NOT FOUND",
+   "x": 3.69,
+   "y": 18.69,
+   "rot": 0,
+   "side": "top",
+   "why": "PV fuse first after the header: W end from J201 circuit 3, E end = PV_POS",
+   "role": "PV fuse 10 A, DC rating >= 65 V",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_CONN_P",
+     "x": 1.235,
+     "y": 18.69,
+     "w": 1.96,
+     "h": 3.15,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PV_POS",
+     "x": 6.145,
+     "y": 18.69,
+     "w": 1.96,
+     "h": 3.15,
+     "th": false
+    }
+   ],
+   "pad_source": "Fuse:Fuse_Littelfuse-NANO2-451_453 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Fuse.pretty/Fuse_Littelfuse-NANO2-451_453.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D201",
+   "part": "5.0SMDJ54CA/TR13",
+   "kind": "SMC",
+   "dnp": false,
+   "w": 7.11,
+   "l": 6.22,
+   "h": 2.8,
+   "courtyard_w": 9.8,
+   "courtyard_l": 6.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.93,
+   "y": 15.62,
+   "rot": 90,
+   "side": "top",
+   "why": "5 kW TVS across PV_POS / PV_NEG right after the fuse, before anything else sees the surge; needs copper at both pads (5.0smdj54ca.md note: rating assumes 8 x 8 mm copper)",
+   "role": "PV TVS, bidirectional 5 kW, 54 V stand-off",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_POS",
+     "x": 11.93,
+     "y": 12.22,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PV_NEG",
+     "x": 11.93,
+     "y": 19.02,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SMC (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMC.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "Q201",
+   "part": "BSC070N10LS5ATMA1",
+   "kind": "TDSON8",
+   "dnp": false,
+   "w": 6.1,
+   "l": 5.35,
+   "h": 1.2,
+   "courtyard_w": 7.44,
+   "courtyard_l": 5.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bsc070n10ls5.md / bsc014n06ns.md section 1: D 4.80-5.35, E 5.70-6.10, A 1.20 max (p.10 / p.11); land is a drawing only: +0.3 assumed; courtyard 7.44 x 5.90 = KiCad footprint Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.72,
+   "y": 12.51,
+   "rot": 180,
+   "side": "top",
+   "why": "reverse-polarity FET in the PV return: drain (PV_NEG) W toward the header, source (GND) E",
+   "role": "reverse-polarity FET in the PV return",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 6.739,
+     "y": 10.605,
+     "w": 0.9,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 6.739,
+     "y": 11.875,
+     "w": 0.9,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "GND",
+     "x": 6.739,
+     "y": 13.145,
+     "w": 0.9,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "PV_Q_G",
+     "x": 6.739,
+     "y": 14.415,
+     "w": 0.9,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "PV_NEG",
+     "x": 0.901,
+     "y": 14.415,
+     "w": 1.3,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "PV_NEG",
+     "x": 0.901,
+     "y": 13.145,
+     "w": 1.3,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "PV_NEG",
+     "x": 0.901,
+     "y": 11.875,
+     "w": 1.3,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "PV_NEG",
+     "x": 0.926,
+     "y": 10.605,
+     "w": 1.3,
+     "h": 0.749,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "PV_NEG",
+     "x": 2.983,
+     "y": 12.51,
+     "w": 4.0,
+     "h": 4.56,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm (kicad/dome-a-core/libs/dome-a-local.pretty/Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D202",
+   "part": "BZT52C12",
+   "kind": "SOD123",
+   "dnp": false,
+   "w": 2.85,
+   "l": 1.7,
+   "h": 1.35,
+   "courtyard_w": 4.7,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "bzt52c12.md section 1: E 2.55-2.85, D 1.40-1.70, A 1.35 max; pad span X1 4.05 (D p.4); courtyard 4.70 x 2.30 = KiCad footprint D_SOD-123 (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.35,
+   "y": 7.81,
+   "rot": 0,
+   "side": "top",
+   "why": "12 V gate clamp at the FET gate / source",
+   "role": "Q201 gate clamp, 12 V zener",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_Q_G",
+     "x": 0.7,
+     "y": 7.81,
+     "w": 0.9,
+     "h": 1.2,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 4.0,
+     "y": 7.81,
+     "w": 0.9,
+     "h": 1.2,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SOD-123 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SOD-123.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R202",
+   "part": "1M 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.48,
+   "y": 7.81,
+   "rot": 0,
+   "side": "top",
+   "why": "gate discharge at the FET",
+   "role": "Q201 gate discharge",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_Q_G",
+     "x": 5.655,
+     "y": 7.81,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.305,
+     "y": 7.81,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R201",
+   "part": "100k 1%, working voltage >= 100 V (1206, or 2 x 49.9k 0805)",
+   "kind": "R1206",
+   "dnp": false,
+   "w": 3.2,
+   "l": 1.6,
+   "h": 0.7,
+   "courtyard_w": 4.56,
+   "courtyard_l": 2.26,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "body as the 1206 capacitor in cl31b106kbhnnne.md (3.2 x 1.6); resistor height generic; courtyard 4.56 x 2.26 = KiCad footprint R_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.28,
+   "y": 5.03,
+   "rot": 0,
+   "side": "top",
+   "why": "gate feed from PV+, 100 V class: kept 0.5 mm from other copper (5.6: clearance on PV nets)",
+   "role": "Q201 gate feed from PV+",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_POS",
+     "x": 0.818,
+     "y": 5.03,
+     "w": 1.125,
+     "h": 1.75,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PV_Q_G",
+     "x": 3.742,
+     "y": 5.03,
+     "w": 1.125,
+     "h": 1.75,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP202",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.01,
+   "y": 5.03,
+   "rot": 0,
+   "side": "top",
+   "why": "test pad PV return (not ground)",
+   "role": "test point PV return (not ground)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_NEG",
+     "x": 6.01,
+     "y": 5.03,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP201",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 14.03,
+   "y": 9.27,
+   "rot": 0,
+   "side": "top",
+   "why": "test pad PV+ after the fuse",
+   "role": "test point PV+ after fuse",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_POS",
+     "x": 14.03,
+     "y": 9.27,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D203",
+   "part": "BAS21,215",
+   "kind": "SOT23",
+   "dnp": false,
+   "w": 1.4,
+   "l": 3.0,
+   "h": 1.1,
+   "courtyard_w": 3.86,
+   "courtyard_l": 3.4,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "nx138bk.md section 1: length 2.8-3.0, width over leads 2.1-2.5, body 1.2-1.4, height 0.9-1.1 (p.11); courtyard 3.86 x 3.40 = KiCad footprint SOT-23 (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.93,
+   "y": 1.7,
+   "rot": 0,
+   "side": "top",
+   "why": "gate turn-off diode across R201 (anode gate net, cathode PV_POS)",
+   "role": "Q201 fast gate turn-off diode across R201: anode on the gate net, cathode on PV_POS",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_Q_G",
+     "x": 0.992,
+     "y": 2.65,
+     "w": 1.475,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": null,
+     "x": 0.992,
+     "y": 0.75,
+     "w": 1.475,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "PV_POS",
+     "x": 2.868,
+     "y": 1.7,
+     "w": 1.475,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_TO_SOT_SMD:SOT-23 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_TO_SOT_SMD.pretty/SOT-23.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP203",
+   "part": "2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 7.3 A continuous, spacing for 87.1 V",
+   "kind": "TP2",
+   "dnp": false,
+   "w": 7.68,
+   "l": 2.6,
+   "h": 0.0,
+   "courtyard_w": 8.18,
+   "courtyard_l": 3.1,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "load pad pair: two plated holes at 5.08 mm, pad 2.6 mm (intent note of TP111 / TP1001 / TP1202, 30 Nov), NOT populated; courtyard = pads + 0.25 (a fitted terminal block would be 11.17 x 10.81)",
+   "size_flag": "size EST",
+   "x": 17.33,
+   "y": 15.62,
+   "rot": 90,
+   "side": "top",
+   "why": "landing pad pair PV_POS / GND beside the TVS (not populated; STOP note in the netlist)",
+   "role": "STOP (critic 2026-12-02 C1): DO NOT LAND ANY CHARGER HERE until the owner has chosen the f",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PV_POS",
+     "x": 17.33,
+     "y": 13.08,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 17.33,
+     "y": 18.16,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    }
+   ],
+   "pad_source": "typed from load pad pair: two plated holes at 5.08 mm, 2.6 mm pads (intent note of TP111 / TP1001 / TP1202)",
+   "pad_flag": "EST"
+  }
+ ],
+ "decoupling": [],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "PV_CONN_P from J201 circuit 3",
+   "x": 0.0,
+   "y": 18.69,
+   "side_of_box": "W",
+   "current_A": 7.3,
+   "min_copper_mm": 3.1,
+   "note": "PV input 7.3 A: 3.1 mm on 1 oz outer"
+  },
+  {
+   "net": "PV_NEG from J201 circuit 1",
+   "x": 0.0,
+   "y": 12.51,
+   "side_of_box": "W",
+   "current_A": 7.3,
+   "min_copper_mm": 3.1,
+   "note": ""
+  },
+  {
+   "net": "PV_POS to the charger (and the always-on solar leg)",
+   "x": 18.88,
+   "y": 13.08,
+   "side_of_box": "E",
+   "current_A": 7.3,
+   "min_copper_mm": 3.1,
+   "note": " [third round: port set on the box edge at the nearest PV_POS pad, 0.3 mm inside; it was stated at (18.9, 15.6)]"
+  },
+  {
+   "net": "GND",
+   "x": 18.88,
+   "y": 18.16,
+   "side_of_box": "E",
+   "current_A": 7.3,
+   "min_copper_mm": 3.1,
+   "note": " [third round: port set on the box edge at the nearest GND pad, 0.3 mm inside; it was stated at (18.9, 12.5)]"
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "PV nets up to 87 V clamp: 0.5 mm or more to any other net (mega prompt 5.6), no low-voltage part inside this box",
+   "x0": 0.0,
+   "y0": 0.0,
+   "x1": 18.88,
+   "y1": 20.52
+  }
+ ],
+ "bounding_box": {
+  "w": 18.88,
+  "h": 20.52,
+  "area_mm2": 387.4
+ },
+ "courtyard_area_sum_mm2": 213.0,
+ "max_height": {
+  "mm": 2.8,
+  "part": "D201",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "W side: both PV wires from conn_pv (7.3 A, 3.1 mm each). E side: PV_POS and GND to the charger's W side.",
+  "Nothing at battery voltage or 3.3 V may sit inside or cross this box (52 V next to low-voltage nets, CRITIC 5b)."
+ ],
+ "problems": [],
+ "notes": [
+  "No TI layout example applies; arrangement follows the power flow (19.1: PV connector -> PV protection -> charger) and mega prompt 5.6 / 16.2 (clearance on PV nets 0.5 mm or more, creepage for 60 V).",
+  "F201 (0451010.MRL) dimensions are NOT FOUND in the repo (connectors.md slot 10.3: 'dimensions page not read'); D201 has no land pattern in its sheet (F-34). J201 is in conn_pv."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}
