@@ -1,0 +1,173 @@
+====================================================================================================
+A. STARLINK MINI SUPPLY: voltage at the dish connector against the bank (BAT_BANK, read by INA237)
+====================================================================================================
+[A0] Dish: input 12-48 V, 60 W max, 25-40 W average (starlink_mini_spec_sheet.pdf p.3). Brown-out V of the dish: NOT ON FILE
+[A1] 16 AWG: 13.17 mohm/m at 20 C, 14.72 mohm/m at 50 C (rho 1.724e-8, area 1.309 mm2)
+[A2] Dish path VBAT_SYS -> dish (excl. R501): typ 58.9 mohm, worst 139.4 mohm = RDS(on) 18/33 + JP1201 1 + PCB 2/6 (ASSUMED) + 2xVH 20/40 + lead 2x0.3/1.0 m + barrel 10/30 (ASSUMED)
+
+A3. Bank voltage at which the dish connector reaches its 12.0 V rated minimum:
+[A3] avg_lo 25 W  typ path, Pi 1.5 A  : dish 2.08 A, drop 0.125 V -> BAT_BANK must be >= 12.13 V
+[A3] avg_lo 25 W  worst path, Pi 5 A  : dish 2.08 A, drop 0.295 V -> BAT_BANK must be >= 12.29 V
+[A3] avg_hi 40 W  typ path, Pi 1.5 A  : dish 3.33 A, drop 0.200 V -> BAT_BANK must be >= 12.20 V
+[A3] avg_hi 40 W  worst path, Pi 5 A  : dish 3.33 A, drop 0.470 V -> BAT_BANK must be >= 12.47 V
+[A3] max 60 W     typ path, Pi 1.5 A  : dish 5.00 A, drop 0.300 V -> BAT_BANK must be >= 12.30 V
+[A3] max 60 W     worst path, Pi 5 A  : dish 5.00 A, drop 0.704 V -> BAT_BANK must be >= 12.70 V
+
+A4. Dish voltage at the firmware / hardware thresholds (constant power, worst path, Pi 5 A):
+[A4] bank 12.00 V (SPEC 1.5 dish-off / ARCH boot-refuse 12.0 V); avg_lo 25 W : dish 11.87 V typ / 11.70 V worst (2.14 A) < 12 V: OUT OF SPEC
+[A4] bank 12.00 V (SPEC 1.5 dish-off / ARCH boot-refuse 12.0 V); avg_hi 40 W : dish 11.80 V typ / 11.51 V worst (3.48 A) < 12 V: OUT OF SPEC
+[A4] bank 12.00 V (SPEC 1.5 dish-off / ARCH boot-refuse 12.0 V); max 60 W    : dish 11.69 V typ / 11.25 V worst (5.33 A) < 12 V: OUT OF SPEC
+[A4] bank 11.00 V (ARCH halt 11.0 V); avg_lo 25 W : dish 10.86 V typ / 10.67 V worst (2.34 A) < 12 V: OUT OF SPEC
+[A4] bank 11.00 V (ARCH halt 11.0 V); avg_hi 40 W : dish 10.78 V typ / 10.46 V worst (3.82 A) < 12 V: OUT OF SPEC
+[A4] bank 11.00 V (ARCH halt 11.0 V); max 60 W    : dish 10.66 V typ / 10.17 V worst (5.90 A) < 12 V: OUT OF SPEC
+[A4] bank 10.83 V (Pi buck EN stop, max 10.83 V (pi_uv_cut.md 2, designer calc)); avg_lo 25 W : dish 10.69 V typ / 10.49 V worst (2.38 A) < 12 V: OUT OF SPEC
+[A4] bank 10.83 V (Pi buck EN stop, max 10.83 V (pi_uv_cut.md 2, designer calc)); avg_hi 40 W : dish 10.60 V typ / 10.28 V worst (3.89 A) < 12 V: OUT OF SPEC
+[A4] bank 10.83 V (Pi buck EN stop, max 10.83 V (pi_uv_cut.md 2, designer calc)); max 60 W    : dish 10.49 V typ / 9.98 V worst (6.01 A) < 12 V: OUT OF SPEC
+[A4] bank  9.36 V (Pi buck EN stop, min 9.36 V (pi_uv_cut.md 2)); avg_lo 25 W : dish 9.20 V typ / 8.97 V worst (2.79 A) < 12 V: OUT OF SPEC
+[A4] bank  9.36 V (Pi buck EN stop, min 9.36 V (pi_uv_cut.md 2)); avg_hi 40 W : dish 9.10 V typ / 8.71 V worst (4.59 A) < 12 V: OUT OF SPEC
+[A4] bank  9.36 V (Pi buck EN stop, min 9.36 V (pi_uv_cut.md 2)); max 60 W    : dish 8.96 V typ / 8.35 V worst (7.19 A) < 12 V: OUT OF SPEC
+
+A5. Where the switch's own I2t curve-3 minimum (5.5 A DC, p.55) ends a 60 W dish:
+[A5] 60 W draws 5.5 A at the dish at 10.91 V -> bank 11.68 V (worst path). Below that, curve 3 (min part) trips in tau 7-13 s
+
+====================================================================================================
+B. BTG7016A U1201 settings
+====================================================================================================
+[B0] eq.2 check: IOCT 50 uA -> 43.0 A at -40 C (table 43.0 A), 36.0 A at 150 C (table 36.0 A): reading confirmed
+[B1] OCT min: IOCT 15.13 uA, TJ  -40 C -> IL(OCT) 10.56 A
+[B1] OCT min: IOCT 15.13 uA, TJ  150 C -> IL(OCT) 9.10 A
+[B1] OCT typ: IOCT 16.61 uA, TJ  -40 C -> IL(OCT) 15.11 A
+[B1] OCT typ: IOCT 16.61 uA, TJ   25 C -> IL(OCT) 14.27 A
+[B1] OCT typ: IOCT 16.61 uA, TJ   85 C -> IL(OCT) 13.49 A
+[B1] OCT typ: IOCT 16.61 uA, TJ  150 C -> IL(OCT) 12.65 A
+[B1] OCT max: IOCT 18.12 uA, TJ  -40 C -> IL(OCT) 19.99 A
+[B1] OCT max: IOCT 18.12 uA, TJ  150 C -> IL(OCT) 16.40 A
+[B1] IOCT < 30 uA: no VDS / VS reduction of IL(OCT) (p.40, p.41); IOCT inside 6.5..55.6 uA adjustment range (p.48 PRQ-599): OK
+[B2] R1205 21.5 k 1 %: 21.285..21.715 k inside curve-3 window 20.74..22.46 k (p.55): OK -> IDC 5.5/6.1/6.7 A
+[B3] I2t curve 3 trip from cold at  7.0 A: 6.13 s (fast corner: tau 7 s, ILx 5.5 A, ILI 2.0 A) .. 31.69 s (slow corner: tau 13 s, ILx 6.7 A, ILI 1.4 A)
+[B3] I2t curve 3 trip from cold at  8.0 A: 4.03 s (fast corner: tau 7 s, ILx 5.5 A, ILI 2.0 A) .. 15.31 s (slow corner: tau 13 s, ILx 6.7 A, ILI 1.4 A)
+[B3] I2t curve 3 trip from cold at 10.0 A: 2.24 s (fast corner: tau 7 s, ILx 5.5 A, ILI 2.0 A) .. 7.49 s (slow corner: tau 13 s, ILx 6.7 A, ILI 1.4 A)
+[B3] I2t curve 3 trip from cold at 12.0 A: 1.45 s (fast corner: tau 7 s, ILx 5.5 A, ILI 2.0 A) .. 4.68 s (slow corner: tau 13 s, ILx 6.7 A, ILI 1.4 A)
+[B3] I2t curve 3 trip from cold at 15.0 A: 0.89 s (fast corner: tau 7 s, ILx 5.5 A, ILI 2.0 A) .. 2.78 s (slow corner: tau 13 s, ILx 6.7 A, ILI 1.4 A)
+[B3] I2t curve 3 trip from cold at 20.0 A: 0.48 s (fast corner: tau 7 s, ILx 5.5 A, ILI 2.0 A) .. 1.48 s (slow corner: tau 13 s, ILx 6.7 A, ILI 1.4 A)
+[B3] Pack fuse F301/F321 10 A MINI (BOM); designer's own protection_coordination.md lists 8 FAIL rows: fuse can open before the switch at ~12 A on one pack (fuse curves not re-derived here)
+[B4] Lead L  1.0 uH (ASSUMED), I  6.8 A: E = 0.023 mJ vs EAS 26 mJ / EAR 7.3 mJ (p.11); device rated for 10 uH at IL(NOM) without an external diode (p.45)
+[B4] Lead L  1.0 uH (ASSUMED), I 20.0 A: E = 0.200 mJ vs EAS 26 mJ / EAR 7.3 mJ (p.11); device rated for 10 uH at IL(NOM) without an external diode (p.45)
+[B4] Lead L 10.0 uH (ASSUMED), I  6.8 A: E = 0.231 mJ vs EAS 26 mJ / EAR 7.3 mJ (p.11); device rated for 10 uH at IL(NOM) without an external diode (p.45)
+[B4] Lead L 15.0 uH (ASSUMED), I 20.0 A: E = 3.000 mJ vs EAS 26 mJ / EAR 7.3 mJ (p.11); device rated for 10 uH at IL(NOM) without an external diode (p.45)
+[B5] C_out total    2.4 uF (C1209 2.2 + C1203 0.1 + dish, dish NOT ON FILE): normal ON 0.4..0.9 A (OCT min 8.6 A hot), CLS 0.02..0.08 A (limit IL(HOCT) 31 A min hot, p.47)
+[B5] C_out total   22.0 uF (C1209 2.2 + C1203 0.1 + dish, dish NOT ON FILE): normal ON 3.5..8.6 A (OCT min 8.6 A hot), CLS 0.15..0.70 A (limit IL(HOCT) 31 A min hot, p.47)
+[B5] C_out total  100.0 uF (C1209 2.2 + C1203 0.1 + dish, dish NOT ON FILE): normal ON 16.0..39.0 A (OCT min 8.6 A hot), CLS 0.70..3.20 A (limit IL(HOCT) 31 A min hot, p.47)
+[B5] C_out total  470.0 uF (C1209 2.2 + C1203 0.1 + dish, dish NOT ON FILE): normal ON 75.2..183.3 A (OCT min 8.6 A hot), CLS 3.29..15.04 A (limit IL(HOCT) 31 A min hot, p.47)
+[B5] C_out total 1000.0 uF (C1209 2.2 + C1203 0.1 + dish, dish NOT ON FILE): normal ON 160.0..390.0 A (OCT min 8.6 A hot), CLS 7.00..32.00 A (limit IL(HOCT) 31 A min hot, p.47)
+[B6] I 3.3 A, RDS 33 mohm (150 C max), RthJA 34.8 K/W (datasheet 2s2p), 70 C air: P 0.36 W, Tj 83 C ok
+[B6] I 3.3 A, RDS 33 mohm (150 C max), RthJA 50.0 K/W (ASSUMED, no inner-plane contact), 70 C air: P 0.36 W, Tj 88 C ok
+[B6] I 3.3 A, RDS 33 mohm (150 C max), RthJA 60.0 K/W (ASSUMED, no inner-plane contact), 70 C air: P 0.36 W, Tj 92 C ok
+[B6] I 5.0 A, RDS 33 mohm (150 C max), RthJA 34.8 K/W (datasheet 2s2p), 70 C air: P 0.83 W, Tj 99 C ok
+[B6] I 5.0 A, RDS 33 mohm (150 C max), RthJA 50.0 K/W (ASSUMED, no inner-plane contact), 70 C air: P 0.83 W, Tj 111 C ok
+[B6] I 5.0 A, RDS 33 mohm (150 C max), RthJA 60.0 K/W (ASSUMED, no inner-plane contact), 70 C air: P 0.83 W, Tj 120 C ok
+[B6] I 6.0 A, RDS 33 mohm (150 C max), RthJA 34.8 K/W (datasheet 2s2p), 70 C air: P 1.19 W, Tj 111 C ok
+[B6] I 6.0 A, RDS 33 mohm (150 C max), RthJA 50.0 K/W (ASSUMED, no inner-plane contact), 70 C air: P 1.19 W, Tj 129 C ok
+[B6] I 6.0 A, RDS 33 mohm (150 C max), RthJA 60.0 K/W (ASSUMED, no inner-plane contact), 70 C air: P 1.19 W, Tj 141 C > 130 C rule
+[B6] I 6.7 A, RDS 33 mohm (150 C max), RthJA 34.8 K/W (datasheet 2s2p), 70 C air: P 1.48 W, Tj 122 C ok
+[B6] I 6.7 A, RDS 33 mohm (150 C max), RthJA 50.0 K/W (ASSUMED, no inner-plane contact), 70 C air: P 1.48 W, Tj 144 C > 130 C rule
+[B6] I 6.7 A, RDS 33 mohm (150 C max), RthJA 60.0 K/W (ASSUMED, no inner-plane contact), 70 C air: P 1.48 W, Tj 159 C >= 150 C TJ(ABS) min: THERMAL SHUTDOWN possible
+
+====================================================================================================
+C. IS current sense into ADS1115 AIN2 (U465)
+====================================================================================================
+[C1] IS load = R1207 || (R1208+R1212) = 857 ohm (849 min) vs RSENSE > 820 ohm (p.57): OK
+[C2] IL  1.5 A: IIS 0.217 mA (kILIS 6900 +/-10 %, p.73) -> SL_IMON 40.4 mV (36.3..44.4)
+[C2] IL  3.0 A: IIS 0.435 mA (kILIS 6900 +/-7 %, p.73) -> SL_IMON 80.7 mV (75.1..86.4)
+[C2] IL  5.0 A: IIS 0.725 mA (kILIS 6900 +/-7 %, p.73) -> SL_IMON 134.6 mV (125.2..144.0)
+[C2] IL  6.7 A: IIS 0.971 mA (kILIS 6900 +/-6 %, p.73) -> SL_IMON 180.3 mV (169.5..191.2)
+[C2] IL 20.0 A: IIS 2.899 mA (kILIS 6900 +/-6 %, p.73) -> SL_IMON 538.3 mV (506.0..570.6)
+[C3] IIS(FAULT) min 4.4 mA (p.69, p.71): SL_IMON 0.817 V vs firmware fault threshold 0.70 V and FSR 1.024 V
+[C3] IIS(FAULT) max 10 mA (p.69, p.71): SL_IMON 1.857 V vs firmware fault threshold 0.70 V and FSR 1.024 V
+[C3] IIS(SAT) max 15 mA (p.69, p.71): SL_IMON 2.786 V vs firmware fault threshold 0.70 V and FSR 1.024 V
+[C4] IS stuck at VS 14.6 V: AIN2 3.16 V (< 3.6 V abs max)
+[C4] IS stuck at VS 26.0 V: divider alone 5.63 V; BAT54 clamps, I 4.8 mA, AIN2 ~3.65..3.70 V vs ADS1115 abs max VDD+0.3 = 3.6 V (ads1115 line 186): OVER (double fault only)
+[C5] D1202 reverse leakage 2 uA into 1059 ohm -> offset 2.1 mV = 0.08 A apparent dish current
+[C5] D1202 reverse leakage 10 uA into 1059 ohm -> offset 10.6 mV = 0.39 A apparent dish current
+[C5] D1202 reverse leakage 30 uA into 1059 ohm -> offset 31.8 mV = 1.18 A apparent dish current
+[C6] CSENSE C1204 10 nF x Thevenin 1.06 k = 10.6 us >= 1 us recommended (p.63, p.78): OK
+
+====================================================================================================
+D. DEN peak hold and IN levels at U1201 (referred to U1201 pin 1 = SL_DGND)
+====================================================================================================
+[D0] GND-pin lift: IGND 7.4 mA max x R1206 47 ohm = 0.348 V; D1205 current ~0.15 mA -> VF <= 0.24..0.32 V (bat54 p.2: 0.24 max at 0.1 mA, 0.32 at 1 mA)
+[D1] DEN steady high (VOH 2.9, VF 0.24, 25 uA x 4.7 k, lift): 2.19 V vs VDI(TH) max 2.0 V (p.19): margin +0.19 V
+[D1] DEN steady high (VOH 2.9, VF 0.32, 25 uA x 4.7 k, lift): 2.11 V vs VDI(TH) max 2.0 V (p.19): margin +0.11 V
+[D2] IN high (VOH 2.9 V, IIN(H) 25 uA x R1201 4.7 k, lift): 2.43 V vs 2.0 V max threshold: margin +0.43 V
+[D3] Hold node from 2.33 V falls to DEN threshold 2.0 V in 74 us after SL_SW_EN falls (tau 484 us; ignores the DEN pin current which only speeds it)
+[D3] Hold node from 2.33 V falls to DEN threshold 1.3 V in 282 us after SL_SW_EN falls (tau 484 us; ignores the DEN pin current which only speeds it)
+[D3] Hold node from 2.33 V falls to DEN threshold 0.8 V in 517 us after SL_SW_EN falls (tau 484 us; ignores the DEN pin current which only speeds it)
+[D3] Hold node from 2.65 V falls to DEN threshold 2.0 V in 136 us after SL_SW_EN falls (tau 484 us; ignores the DEN pin current which only speeds it)
+[D3] Hold node from 2.65 V falls to DEN threshold 1.3 V in 345 us after SL_SW_EN falls (tau 484 us; ignores the DEN pin current which only speeds it)
+[D3] Hold node from 2.65 V falls to DEN threshold 0.8 V in 580 us after SL_SW_EN falls (tau 484 us; ignores the DEN pin current which only speeds it)
+[D3] tDEN(LR) 50..150 us (p.47): the hold makes a DEN fall after IN falls, never a DEN rise while IN is low -> no forced latch reset; reset relies on IN low > tDELAY(LR) 40..100 ms (p.42, p.47)
+
+====================================================================================================
+E. Every Pi-driven enable during Pi boot: pad pull-up worst case (default pull per GPIO NOT ON FILE)
+====================================================================================================
+[E1] SL_SW_EN -> U1201 IN                         GPIO12: pull-down 4.7 k -> line 0.391 V, input 0.612 V vs off threshold 0.8 V margin +0.188 V  [BTG VDI(TH) min 0.8 V (p.19); IIN 25 uA max (p.20)]
+[E1] AM_EN -> U1401 EN                            GPIO23: pull-down 4.7 k -> line 0.391 V, input 0.393 V vs off threshold 0.66 V margin +0.267 V  [TPS2553 VIL 0.66 V (p.5); IEN +/-0.5 uA (p.6)]
+[E1] P1_CHG_EN -> Q115 gate / Q110 gate (1 M)     GPIO17: pull-down 2.7 k -> line 0.236 V, input 0.236 V vs off threshold 0.5 V margin +0.264 V  [NX138BK VGSth min 0.5 V at 25 C (nx138bk p.7 line 331); hot min NOT ON FILE]
+[E1] P1_CHG_EN -> U407 EN/UVLO (33.2 k)           GPIO17: pull-down 2.7 k -> line 0.236 V, input 0.243 V vs off threshold 1.091 V margin +0.848 V  [LM74800 V(UVLOF) min 1.091 V, I(EN) 200 nA max (lm7480 p.5 lines 299-305)]
+[E1] P2_CHG_EN -> Q116 gate / U437 EN             GPIO27: pull-down 2.7 k -> line 0.236 V, input 0.243 V vs off threshold 0.5 V margin +0.257 V  [as P1]
+[E1] ICHG_A_EN -> Q117 gate / Q114 gate (1 M)     GPIO22: pull-down 2.7 k -> line 0.236 V, input 0.236 V vs off threshold 0.5 V margin +0.264 V  [NX138BK VGSth min 0.5 V at 25 C]
+[E1] CHG_VABS -> Q105 gate                        GPIO24: pull-down 2.2 k -> line 0.194 V, input 0.194 V vs off threshold 0.5 V margin +0.306 V  [NX138BK VGSth min 0.5 V at 25 C]
+[E2] Pi off: PI_3V3 off, pads source nothing; every line held at 0 V by its pull-down. Pi driving high: VOH >= 2.9 V
+[E3] SL_SW_EN: high-state load 0.70 mA in the pull-down vs RP1 IOH min 6.8 mA at default 4 mA drive (gpio doc line 643)
+[E3] AM_EN: high-state load 0.70 mA in the pull-down vs RP1 IOH min 6.8 mA at default 4 mA drive (gpio doc line 643)
+[E3] P1/P2_CHG_EN: high-state load 1.22 mA in the pull-down vs RP1 IOH min 6.8 mA at default 4 mA drive (gpio doc line 643)
+[E3] ICHG_A_EN: high-state load 1.22 mA in the pull-down vs RP1 IOH min 6.8 mA at default 4 mA drive (gpio doc line 643)
+[E3] CHG_VABS: high-state load 1.50 mA in the pull-down vs RP1 IOH min 6.8 mA at default 4 mA drive (gpio doc line 643)
+
+====================================================================================================
+F. TPS2553 U1401 (AudioMoth USB power)
+====================================================================================================
+[F1] RILIM 51.78 k: IOS min 457 / nom 507 / max 562 mA (eq. 1-3, tps2553 p.16-17); inside 15..232 k (p.5): OK
+[F1] RILIM 52.30 k: IOS min 453 / nom 502 / max 557 mA (eq. 1-3, tps2553 p.16-17); inside 15..232 k (p.5): OK
+[F1] RILIM 52.82 k: IOS min 448 / nom 497 / max 552 mA (eq. 1-3, tps2553 p.16-17); inside 15..232 k (p.5): OK
+[F2] C1403 150 uF charge to 5 V at IOS min 448 mA with 0 mA load: 1.67 ms (auto-retry part; FAULT deglitch 3..11 ms, p.7)
+[F2] C1403 150 uF charge to 5 V at IOS min 448 mA with 100 mA load: 2.16 ms (auto-retry part; FAULT deglitch 3..11 ms, p.7)
+[F3] AM_VBUS drop at 0.45 A: rDS(on) 135 mohm max (p.6) -> 61 mV; +5V_PI 5.1..5.25 V (pi_rail.md) -> AudioMoth >= 5.04 V before its cable
+
+====================================================================================================
+G. D1201 SS54 leakage self-heating (reverse-biased at VBAT_SYS whenever the dish is on)
+====================================================================================================
+[G0] IR(max) fit through (25 C, 1 mA) and (100 C, 50 mA) at 40 V: doubles every 13.3 C (ss54_mdd p.1)
+[G1] VR 14.6 V, IR scaled x0.36 from 40 V (ASSUMED), Rth 60 C/W, local 70 C: Tj 74 C, IR 4.7 mA, 0.07 W (Tj max 125 C, p.1)
+[G1] VR 14.6 V, IR scaled x0.36 from 40 V (ASSUMED), Rth 60 C/W, local 85 C: RUNAWAY (Tj max 125 C, p.1)
+[G1] VR 14.6 V, IR scaled x0.36 from 40 V (ASSUMED), Rth 100 C/W, local 70 C: Tj 79 C, IR 6.1 mA, 0.09 W (Tj max 125 C, p.1)
+[G1] VR 14.6 V, IR scaled x0.36 from 40 V (ASSUMED), Rth 100 C/W, local 85 C: RUNAWAY (Tj max 125 C, p.1)
+[G1] VR 14.6 V, IR scaled x1.00 from 40 V (ASSUMED), Rth 60 C/W, local 70 C: RUNAWAY (Tj max 125 C, p.1)
+[G1] VR 14.6 V, IR scaled x1.00 from 40 V (ASSUMED), Rth 60 C/W, local 85 C: RUNAWAY (Tj max 125 C, p.1)
+[G1] VR 14.6 V, IR scaled x1.00 from 40 V (ASSUMED), Rth 100 C/W, local 70 C: RUNAWAY (Tj max 125 C, p.1)
+[G1] VR 14.6 V, IR scaled x1.00 from 40 V (ASSUMED), Rth 100 C/W, local 85 C: RUNAWAY (Tj max 125 C, p.1)
+
+====================================================================================================
+H. Bus sag seen by the Pi buck (U1001 EN on VBAT_SYS, C1018 1 uF) when the dish switches or faults
+====================================================================================================
+[H0] EN filter: (R1023 97.6 k || R1007 10.7 k) x C1018 1.0 uF = 9.64 ms; EN stop 9.36..10.83 V (pi_uv_cut.md 2)
+[H1] Zsrc  37.8 mohm (2 packs sharing, low); dish 60 W step at 12 V, 5 A             : sag 0.19 V; from a 12.0 V bank -> 11.81 V 
+[H1] Zsrc  37.8 mohm (2 packs sharing, low); OCT trip, hot min 8.6 A                 : sag 0.33 V; from a 12.0 V bank -> 11.67 V 
+[H1] Zsrc  37.8 mohm (2 packs sharing, low); OCT trip, cold max 20 A                 : sag 0.76 V; from a 12.0 V bank -> 11.24 V 
+[H1] Zsrc  37.8 mohm (2 packs sharing, low); CLS into a short, IL(HOCT) 31..50 A peak: sag 1.89 V; from a 12.0 V bank -> 10.11 V (below EN stop max 10.83 V if it lasts >~ tau_en)
+[H1] Zsrc 101.2 mohm (1 pack, high); dish 60 W step at 12 V, 5 A             : sag 0.51 V; from a 12.0 V bank -> 11.49 V 
+[H1] Zsrc 101.2 mohm (1 pack, high); OCT trip, hot min 8.6 A                 : sag 0.87 V; from a 12.0 V bank -> 11.13 V 
+[H1] Zsrc 101.2 mohm (1 pack, high); OCT trip, cold max 20 A                 : sag 2.02 V; from a 12.0 V bank -> 9.98 V (below EN stop max 10.83 V if it lasts >~ tau_en)
+[H1] Zsrc 101.2 mohm (1 pack, high); CLS into a short, IL(HOCT) 31..50 A peak: sag 5.06 V; from a 12.0 V bank -> 6.94 V (below EN stop max 10.83 V if it lasts >~ tau_en)
+[H2] OCT trip and CLS pulses are microsecond events (OCT) or a pulse train of unknown duty for <= 100 ms (CLS, p.31, p.35); the EN filter averages over ~10 ms: a single OCT trip cannot reach the EN stop; a 100 ms CLS burst into a short: duty NOT ON FILE
+
+====================================================================================================
+I. J1201 JST VH and the dish lead
+====================================================================================================
+[I1] 3.33 A in one VH contact: 33 % of 10 A (AWG 16, standard header, incl. temperature rise, -40..105 C; jst_vh p.1)
+[I1] 5.00 A in one VH contact: 50 % of 10 A (AWG 16, standard header, incl. temperature rise, -40..105 C; jst_vh p.1)
+[I1] 6.00 A in one VH contact: 60 % of 10 A (AWG 16, standard header, incl. temperature rise, -40..105 C; jst_vh p.1)
+[I1] 6.70 A in one VH contact: 67 % of 10 A (AWG 16, standard header, incl. temperature rise, -40..105 C; jst_vh p.1)
+[I2] Lead loss at 5 A, 1 m 16 AWG pair at 50 C: 0.74 W, drop 147 mV
+
+130 result lines.

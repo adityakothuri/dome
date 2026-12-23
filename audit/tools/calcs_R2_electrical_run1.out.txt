@@ -1,0 +1,83 @@
+
+=== L1 Pi GPIO enable lines with RP1 pad pull-up enabled (worst case) ===
+VDDIO assumed: 3.465   [ASSUMED]
+RP1 pull-up min (ohm): 37000.0   [gpio-on-raspberry-pi.txt RP1 table]
+P1_CHG_EN  -> U407 EN/UVLO via R430 33.2k (V(UVLOR) min): line 0.236 V vs threshold 1.195 V -> margin +0.959 V -> OK   [lm7480-q1.txt l.337]
+P1_CHG_EN  -> U407 leaves low-Iq shutdown (V(ENF) min): line 0.236 V vs threshold 0.3 V -> margin +0.064 V -> OK   [lm7480-q1.txt l.340]
+P1_CHG_EN  -> Q115/Q110 NX138BK VGSth min 25C: line 0.236 V vs threshold 0.5 V -> margin +0.264 V -> OK   [nx138bk.txt l.331]
+P2_CHG_EN  (same as P1, R459 2.7k): line 0.236 V vs threshold 0.3 V -> margin +0.064 V -> OK   [lm7480-q1.txt l.340]
+ICHG_A_EN  -> Q117 NX138BK VGSth min: line 0.236 V vs threshold 0.5 V -> margin +0.264 V -> OK   [nx138bk.txt l.331]
+CHG_VABS   -> Q105 NX138BK VGSth min: line 0.194 V vs threshold 0.5 V -> margin +0.306 V -> OK   [nx138bk.txt l.331]
+AM_EN      -> U1401 TPS2553 EN VIL max: line 0.391 V vs threshold 0.66 V -> margin +0.269 V -> OK   [tps2553.txt l.241]
+BTN_LED    -> Q1701 NX138BK VGSth min: line 0.194 V vs threshold 0.5 V -> margin +0.306 V -> OK   [nx138bk.txt l.331]
+SL_SW_EN node with Pi pull-up + IN latch current: 0.495 V   [R1211 4.7k, btg l.1078]
+BTG7016A IN pin: 0.612 V vs VDI(TH) min 0.8 V -> margin +0.188 V   [btg7016a-1epw.txt l.1043 p.19]
+BTG7016A IN latch hold with Pi hi-Z, no pull-up: 0.235 V < 0.8 V -> latch cannot hold IN high
+
+=== L2 BQ25756 input / output polymer ripple current ===
+L min (H): 8.000000000000001e-06   [netlist L101 10 uH 20 %]
+fsw min (Hz): 212000.0   [bq25756.txt l.804 p.12]
+100SXV15M rating A rms / ESR: 2.35 / 0.04   [oscon_sxv_100sxv15m.txt l.99 p.2]
+35SVPF39M rating A rms / ESR: 2.8 / 0.03   [oscon_svpf_35svpf39m.txt l.95 p.2]
+IN  buck VIN 52.0 V D=0.281 (eq.13 + ripple term): total 3.63 A rms; per cap if only C104-C107 carry it 0.91 A (39 % of 2.35 A); all 8 polymers 0.45 A; P/cap 33 mW
+IN  buck VIN 29.2 V D=0.500 (eq.13 + ripple term): total 4.00 A rms; per cap if only C104-C107 carry it 1.00 A (43 % of 2.35 A); all 8 polymers 0.50 A; P/cap 40 mW
+IN  buck VIN 36.0 V D=0.406 (eq.13 + ripple term): total 3.94 A rms; per cap if only C104-C107 carry it 0.99 A (42 % of 2.35 A); all 8 polymers 0.49 A; P/cap 39 mW
+IN  buck-boost VIN 13.0 V, Iout 5.34 A, BOUND simultaneous 4-switch D=0.5 (Icin = Iout): total 5.34 A rms; per cap if only C104-C107 carry it 1.34 A (57 % of 2.35 A); all 8 polymers 0.67 A; P/cap 71 mW
+IN  buck-boost VIN 14.0 V, Iout 5.75 A, BOUND simultaneous 4-switch D=0.5 (Icin = Iout): total 5.75 A rms; per cap if only C104-C107 carry it 1.44 A (61 % of 2.35 A); all 8 polymers 0.72 A; P/cap 83 mW
+IN  buck-boost VIN 15.0 V, Iout 6.16 A, BOUND simultaneous 4-switch D=0.5 (Icin = Iout): total 6.16 A rms; per cap if only C104-C107 carry it 1.54 A (66 % of 2.35 A); all 8 polymers 0.77 A; P/cap 95 mW
+Output sharing per CHG_OUT polymer (fraction of total): 0.249   [fundamental only, ESL ignored]
+Output sharing per CHG_BAT polymer: 0.197
+OUT buck VIN 53.45 V dI 6.26 A p-p (dI/sqrt12): total 1.81 A; only C127/C137 0.90 A (32 %); shared 0.45 A (16 %)
+OUT buck VIN 52.0 V dI 6.19 A p-p (dI/sqrt12): total 1.79 A; only C127/C137 0.89 A (32 %); shared 0.44 A (16 %)
+OUT buck VIN 36.0 V dI 5.12 A p-p (dI/sqrt12): total 1.48 A; only C127/C137 0.74 A (26 %); shared 0.37 A (13 %)
+OUT boost VIN 8.86 V Ibat 3.64 A eq.14 p.61: total 2.93 A; only C127/C137 1.47 A (52 %); shared 0.73 A (26 %)
+OUT boost VIN 13.54 V Ibat 5.56 A eq.14 p.61: total 1.56 A; only C127/C137 0.78 A (28 %); shared 0.39 A (14 %)
+OUT buck-boost VIN 13.0 V BOUND (Icout = Iout 5.34 A): total 5.34 A; only C127/C137 2.67 A (95 %); shared 1.33 A (47 %)
+OUT buck-boost VIN 14.0 V BOUND (Icout = Iout 5.75 A): total 5.75 A; only C127/C137 2.88 A (103 %); shared 1.43 A (51 %)
+OUT buck-boost VIN 15.0 V BOUND (Icout = Iout 6.16 A): total 6.16 A; only C127/C137 3.08 A (110 %); shared 1.53 A (55 %)
+
+=== L3 BQ25756 with every charge path off: termination / recharge cycle (EN_TERM = 1, POR) ===
+VRECHG 97.6 %: C 172 uF, load 1.07 mA, decay 52 ms, period >= 0.47 s (2.1 Hz)
+VRECHG 93.0 %: C 172 uF, load 1.07 mA, decay 151 ms, period >= 0.57 s (1.8 Hz)
+MPPT full sweeps per 12 h daylight at FULL_SWEEP_TMR 10 min: 72.0   [tFULL_SWEEP 8.5-11.5 min bq25756.txt l.935]
+
+=== L4 AM_VBUS back-feed through D1401 upper diodes with AM_EN low ===
+AM_VBUS if a 3.6 V source drove D+ continuously: 3.00 V, 0.64 mA in R1404   [UNVERIFIED VDRV/VF]
+Host SOF-only average back-feed (ASSUMED 32 bits/ms, 45 ohm): 0.178 mA -> AM_VBUS ~ 0.84 V on R1404
+AudioMoth self-powered 1.5k D+ pull-up into AM_VBUS (if it exists): 2.05 V, 0.44 mA continuous   [AudioMoth design NOT ON FILE]
+
+=== L5 U1201 IS fault current -> R1207 1k // R1208 4.7k -> SL_IMON, D1202 BAT54 to PI_3V3 ===
+IIS(FAULT) max 10 mA, PI_3V3 3.3 V: V(SL_IS) 8.88 V, clamp current 1.12 mA, AIN2 ~ 3.62 V vs abs max VDD+0.3 = 3.60 V, P(R1207) 79 mW
+IIS(FAULT) max 10 mA, PI_3V3 0.0 V: V(SL_IS) 8.30 V, clamp current 1.70 mA, AIN2 ~ 0.32 V vs abs max VDD+0.3 = 0.30 V, P(R1207) 69 mW
+IIS(FAULT) typ 5.5 mA, PI_3V3 3.3 V: V(SL_IS) 5.17 V, clamp current 0.33 mA, AIN2 ~ 3.62 V vs abs max VDD+0.3 = 3.60 V, P(R1207) 27 mW
+IIS(FAULT) typ 5.5 mA, PI_3V3 0.0 V: V(SL_IS) 4.59 V, clamp current 0.91 mA, AIN2 ~ 0.32 V vs abs max VDD+0.3 = 0.30 V, P(R1207) 21 mW
+IIS(SAT) max 15 mA (transient), PI_3V3 3.3 V: V(SL_IS) 13.00 V, clamp current 2.00 mA, AIN2 ~ 3.62 V vs abs max VDD+0.3 = 3.60 V, P(R1207) 169 mW
+IIS(SAT) max 15 mA (transient), PI_3V3 0.0 V: V(SL_IS) 12.42 V, clamp current 2.58 mA, AIN2 ~ 0.32 V vs abs max VDD+0.3 = 0.30 V, P(R1207) 154 mW
+VF BAT54HT1G at 1 mA max: 0.32   [bat54ht1g.txt l.83]
+ADS1115 AIN abs max: GND-0.3 .. VDD+0.3 V; 10 mA continuous   [ads1115.txt l.186-188 p.4]
+IIS(FAULT) min/typ/max: 4.4/5.5/10 mA   [btg7016a-1epw.txt l.3950 p.69]
+IIS(OFF) DEN low: 0.5 uA max   [btg7016a-1epw.txt l.4080 p.71]
+DEN hold after SL_SW_EN falls (C1212 22n, R1213 22k) 3.0 V -> 0.8 V: 0.64 ms   [VDI(TH) min 0.8 V btg l.1043]
+
+=== L6 PV+ conductor fault to earth with board GND earthed (dish minus bonded): loop through Q201 ===
+R_loop 0.05 ohm: PV_POS 0.30 V, VGS 0.27 V, Q201 off / linear: <= body diode, P(Q201) <= 6.60 W, dTj at RthJA 50 K/W 330 K   [bsc070n10ls5.txt l.113, l.211]
+R_loop 0.2 ohm: PV_POS 1.20 V, VGS 1.09 V, Q201 off / linear: <= body diode, P(Q201) <= 6.60 W, dTj at RthJA 50 K/W 330 K   [bsc070n10ls5.txt l.113, l.211]
+R_loop 0.5 ohm: PV_POS 3.00 V, VGS 2.73 V, Q201 off / linear: <= body diode, P(Q201) <= 6.60 W, dTj at RthJA 50 K/W 330 K   [bsc070n10ls5.txt l.113, l.211]
+R_loop 1.0 ohm: PV_POS 6.00 V, VGS 5.45 V, Q201 channel on, P(Q201) <= 0.31 W, dTj at RthJA 50 K/W 15 K   [bsc070n10ls5.txt l.113, l.211]
+R_loop 2.0 ohm: PV_POS 12.00 V, VGS 10.91 V, Q201 channel on, P(Q201) <= 0.31 W, dTj at RthJA 50 K/W 15 K   [bsc070n10ls5.txt l.113, l.211]
+R_loop 5.0 ohm: PV_POS 30.00 V, VGS 12.00 V, Q201 channel on, P(Q201) <= 0.31 W, dTj at RthJA 50 K/W 15 K   [bsc070n10ls5.txt l.113, l.211]
+
+=== L7 PV TVS (D201/D204 PV_POS-PV_NEG, D206 PV_POS-GND) failed at 0.1..1 ohm, string Isc 6 A ASSUMED ===
+R 0.02 ohm: V 0.12 V, P 0.72 W (11 % of PM(AV) 6.5 W), Tj @RthJA75 Ta35 = 89 C, Tj-TL @RthJL15 = 11 K
+R 0.043 ohm: V 0.26 V, P 1.55 W (24 % of PM(AV) 6.5 W), Tj @RthJA75 Ta35 = 151 C, Tj-TL @RthJL15 = 23 K
+R 0.1 ohm: V 0.60 V, P 3.60 W (55 % of PM(AV) 6.5 W), Tj @RthJA75 Ta35 = 305 C, Tj-TL @RthJL15 = 54 K
+R 0.18 ohm: V 1.08 V, P 6.48 W (100 % of PM(AV) 6.5 W), Tj @RthJA75 Ta35 = 521 C, Tj-TL @RthJL15 = 97 K
+R 0.3 ohm: V 1.80 V, P 10.80 W (166 % of PM(AV) 6.5 W), Tj @RthJA75 Ta35 = 845 C, Tj-TL @RthJL15 = 162 K
+R 0.5 ohm: V 3.00 V, P 18.00 W (277 % of PM(AV) 6.5 W), Tj @RthJA75 Ta35 = 1385 C, Tj-TL @RthJL15 = 270 K
+R 1.0 ohm: V 6.00 V, P 36.00 W (554 % of PM(AV) 6.5 W), Tj @RthJA75 Ta35 = 2735 C, Tj-TL @RthJL15 = 540 K
+R at which Tj = 150 C with RthJA 75, Ta 35: 43 mohm
+F201 0451010 10 A: 100 % rated -> 4 h minimum; string Isc 6 A = 60 %: never opens   [littelfuse_451_453.txt l.43-46]
+D206 path at 0.1 ohm: Q201 VGS 0.55 V: Q201 adds <= 6.6 W (body diode)   [VGS(th) 1.1-2.3 V bsc070n10ls5.txt l.142]
+D206 path at 0.3 ohm: Q201 VGS 1.64 V: Q201 adds <= 6.6 W (body diode)   [VGS(th) 1.1-2.3 V bsc070n10ls5.txt l.142]
+D206 path at 0.5 ohm: Q201 VGS 2.73 V: Q201 partly on, <= 6.6 W   [VGS(th) 1.1-2.3 V bsc070n10ls5.txt l.142]
+D206 path at 1.0 ohm: Q201 VGS 5.45 V: Q201 on, 0.3 W   [VGS(th) 1.1-2.3 V bsc070n10ls5.txt l.142]

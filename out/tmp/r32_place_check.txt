@@ -1,0 +1,353 @@
+layout: out/tmp/r32/layout_V18_D89.75.json  sha256 e351a57473489a5a36be9e4193b26c0e06df275f0c58d4c135d30fc68d2cafdc  (checker V11: scripts/pack_checks11.py)
+checker V11: V10b installed unchanged (its pv spacing on the scoped rule), then the V11 rows (scripts/pack_checks11.py docstring)
+checker V10b (4 Dec 2026, round 30: V10 + the owner's screw rule in place of `reach`, plane perforation at the 1.3 mm via pitch): V10 installed unchanged, then the V10b changes (scripts/pack_checks10b.py docstring)
+checker V10 (4 Dec 2026, round 29: V9 + coverage, part overlap, enclosure contacts, series charge shunts, OV barrier link, project via, PV 1.0 mm): V9 installed unchanged, then the V10 corrections and added checks (scripts/pack_checks10.py docstring)
+via model: 0.30 mm drill / 0.85 mm pad on a 1.3 mm pitch, 0.9596 A per via (layer_count.md V6g rules 2, 3); PV-net clearance 1.0 mm (D-054)
+checker V9 (3 Dec 2026, round 28: V8 + back-to-back charge pair, stack-up copper weight, ground-plane returns): V8 installed unchanged, then the V9 model corrections (scripts/pack_checks9.py docstring)
+stack-up (layout `stackup`): outer 2 oz = 0.070 mm (state/calcs/trace_widths.py line 48 OUTER_T = 0.070 mm, 2 oz outer (DECISIONS D-031); JLC multilayer 'Finished Outer Layer Copper ... 1 oz / 2 oz'); inner 1 oz = 0.0304 mm (state/calcs/layer_count.md V6g: inner 1 oz 0.0304 mm ASSUMED (2 x JLC's 0.0152 mm; jlcpcb_capabilities.md NOT ON FILE row)); layout source: DECISIONS D-031 (agent's pick, needs Adi); state/calcs/layer_count.md V6g stack-up table; state/calcs/trace_widths.md section 1 'Outer 2 oz'
+checker V8 (2 Dec 2026, round 21: V7c + SMALL_LANES of removed blocks not asked): V7c with 6 required small lane(s) not asked because their defining parts are not in the netlist: AON_PV (U701 absent), AON_BAT (U701 absent), 3V3_AON (U701 / U801 absent), USB (J1801 / U801 absent), P1_SENSE (U402 / U401 absent), P2_SENSE (U432 / U431 absent)
+checker V7c (2 Dec 2026, pack isolation V4, underside table): scripts/floorplan_pack_v7.py = floorplan_pack.py + pack_checks5.py + pack_checks6.py (unchanged files) with scripts/pack_checks7.py installed
+====================================================================================================
+layout_V18_D89.75.json  (outline V8 (5 posts), band 174 x 90 mm, one-sided, netlist D-046..D-060: four pack columns with the charge shunts in the cells, OV barrier strip, bank bar on top, 2 oz / 1 oz, GND plane on inner 1; round 29)   board 174.0 x 89.8 = 17562 mm2  (outline V9: band 174 x 89.8 + 15 more rectangles)
+modules     PASS  31 modules, each module file placed once (one variant per group), none mirrored; DROPPED by the layout: b01_charger_a, b01_charger_a_v7, b01_rail, b01_ts2, b01_ts2_v7, b02_pv, b03_bar, b03_bar_v7, b03_iso, b03_iso_m, b03_iso_m_v7, b03_iso_v7, b04_adc, b04_iso, b04_iso_v7, b10_pi_a, b10_pi_a_v7, b11_pi_sig, b12_boost_a, b12_switch, b12_switch_v7, b13_spares, b15_sht40, conn_spare, conn_starlink, conn_starlink_mf2, ui_audiomoth, ui_button, ui_env
+depth       PASS  band depth 89.8; outline V9, 17562 mm2 (the outline file sets no depth limit: the depth is what is being looked for)
+inside      PASS  every box inside the board, 0.75 mm or more from the outline; every part body 1.0 mm or more
+overlap     PASS  no two boxes on the same side overlap (31 boxes)
+stretch     PASS  all 7 edge connectors with their mating face on a plug-capable edge stretch of the outline, inside it, with the plug room connectors.md asks, that room free of the board and of raised neighbours (round 14), 1.0 mm or more between neighbours
+screws      PASS  5 screws at the enclosure's positions; no part courtyard in a 6.5 mm keep-out (top) or under a 7 mm post (underside). Moved: none. Standing in a module's routing room: none
+screw rule  PASS  5 posts (owner: 5 to 8); lid pads keep contact (nominal, worst); worst-case lid deflection 0.19 mm, 85 N fixed 0.34 mm, every connector push of 20 N 0.46 mm or less (largest J401 (edge header) push 20 N), limit 0.5 mm (MY figure). Retired 45 mm reach rule, for information: furthest board point (Xb 0, Yb 53) is 87.4 mm from a screw, limit 45 (with the shell's eight alone: 87.4 mm at (0, 53))
+rests       PASS  6 rests: none under a solder joint or an underside part, none in a rail band; a rest or screw within 12 mm (my figure) of every edge connector
+pedestal    PASS  2 pedestal rectangle(s) Xb 30.7..45.7, Yb 51.7..65.5; Xb 167.1..179.6, Yb -34.2..-22.9: both power inductors under one; no header, jumper or part counting over 9.0 mm inside
+lid blocks  PASS  2 lid blocks listed, each 6 x 6 mm or more, nothing over 1.2 mm under them, 3 mm from bosses and screw posts: charger: charger buck leg Q101 + Q102 12.8 x 6.1; charger: charger boost leg Q103 + Q104 11.4 x 6.1
+bosses      PASS  bosses at Xb 25.00..35.40 and 138.60..149.00 and hinge blocks at Xb 0.0..21.1 and 152.9..174.0 (outline file); 0 parts under them, all within the boss height
+access      PASS  coin cell path on the board with no box, pad, top copper or part in it; humidity sensor at an edge, within 30 mm of the vent end and 25 mm or more from hot parts; USB-C at an edge
+under       PASS  nothing under the board; nothing takes the Pi buck's bottom copper
+ground      PASS  star ground at (111.7, 17.6) by the battery minus pin; MCU 15 mm or more from both
+corridors   FAIL  required bus PV_CONN_P is missing; required bus PV_NEG is missing; required bus PV_POS is missing; required bus VBAT_SYS is missing; required bus BATA is missing; required bus BAT_BANK_P1 is missing; required bus BAT_BANK_P2 is missing; required bus PORT1 is missing (+8 more)
+returns     FAIL  switching stage charger: its switch Q102 (low-side switch of CHG_SW1, 8.2 A) has no GND via field of its own within 3 mm of its GND pads (fields there: none); switching stage charger: its switch Q103 (low-side switch of CHG_SW2, 8.2 A) has no GND via field of its own within 3 mm of its GND pads (fields there: none); switching stage pi: its switch U1001 (low-side switch of PI_SW, 9.8 A) has no GND via field of its own within 3 mm of its GND pads (fields there: none); Q201 (pv, FET with source on GND and drain on PV_NEG, 7.4 A) has no GND via field to the plane within 3 mm of its GND pads; block charger returns 16.4 A (Q102 + Q103) to the plane through 0 vias next to its GND pads: 18 needed at 0.96 A per 0.3 mm via (layer_count.md V6g rule 3); block pi returns 9.8 A (U1001) to the plane through 0 vias next to its GND pads: 11 needed at 0.96 A per 0.3 mm via (layer_count.md V6g rule 3); block pv returns 7.4 A (Q201) to the plane through 0 vias next to its GND pads: 8 needed at 0.96 A per 0.3 mm via (layer_count.md V6g rule 3)
+zones       PASS  hot blocks 3 mm or more apart; crystal / ADC parts 10 mm or more from switch-node parts; PV-voltage pads 3 mm or more from low-voltage connector pads (nearest: J1701 7.8 mm from Q434; J1001 11.4 mm from C1011; J1401 16.4 mm from U1001; J401 19.3 mm from Q109)
+flow        FAIL  chain 'PV to pack A1': no corridor of PV_CONN_P between conn_pv and pv: the bus is not drawn; chain 'PV to pack A1': no corridor of PV_POS between pv and charger: the bus is not drawn; chain 'PV to pack A1': no corridor of CHG_LINK between charger and ovp: the bus is not drawn; chain 'PV to pack A1': no run of CHG_BUS strips joins ovp and isoA1 (by the ends the layout enters, strips that touch, junctions): the bus is not drawn; chain 'PV to pack A1': no run of PK_A1 strips joins isoA1 and in1 (by the ends the layout enters, strips that touch, junctions): the bus is not drawn; chain 'PV to pack A1': no corridor of BATA1_P between in1 and conn_battery: the bus is not drawn; chain 'PV to pack A2': no corridor of PV_CONN_P between conn_pv and pv: the bus is not drawn; chain 'PV to pack A2': no corridor of PV_POS between pv and charger: the bus is not drawn (+56 more)
+leads       PASS  7 lead headers within 40 mm of where their lead arrives (plug face for the NTC pairs). Exceptions: J1402 80 mm
+fields      PASS  0 via fields, each sized at 1.0 A per 0.3 mm via and clear of pads, bodies and foreign copper on every layer; every layer change of 1 A or more has one; every ground return ends on a through-hole pin or a ground field
+under bus   PASS  no inner or bottom run under a foreign exposed pad or tab; no bus of 1 A or more under a FET, a controller (U with 8 pads or more) or a sensitive analogue pad; no inner-2 copper under the Pi buck
+quiet lanes PASS  0 sense / NTC / reference / bus / USB lanes 2 mm or more from every switch-node pad (CHG_SW1, CHG_SW2, PI_SW) and not under an inductor body
+spacing     PASS  corridors of different nets 0.15 mm or more apart on each layer; all copper 0.5 mm or more from every screw hole (3.2 mm hole ASSUMED)
+shared nets FAIL  2 I2C buss without a lane: I2C_A_SCL, I2C_A_SDA; 4 charger control lines without a lane: CHG_BUS, CHG_LINK, CHG_REGN, CHG_VABS; 6 sense / reference / NTC lines without a lane: CHG_TS1, CHG_TS2_LEAD, CHG_TS_LEAD, P1_NTC_ADC, P2_NTC_ADC, SL_IMON
+channels    PASS  42 inter-module signal nets routed on the 2 mm channel grid at 0.15 / 0.15 mm; every cut (Xb every 20 mm, Yb every 10 mm) has more tracks than nets that must cross
+metal       PASS  PV-voltage pads 3 mm or more from screw heads and rests; through-hole tails in the rail bands leave 0.5 mm or more (none in a band); no Pi post on this outline; humidity sensor within 30 mm of the vent, 25 mm from power parts, 10 mm from buses
+posts       PASS  6 rests and 5 screw posts each 0.5 mm or more clear of every under-board module box (none)
+under parts PASS  0 under-board blocks (none): none under a soldered lead pad, a switch-node pad, an inductor or a hot loop of the other side (1.0 mm in plan, my figure)
+lid steps   PASS  2 FET pairs each under one stepped block: FETs wholly under the 2.0 mm step with a 0.5 to 1.5 mm pad, nothing under the 3.5 mm step taller than 3.0 mm, clear of pedestals, bosses and screw posts; inductor pedestals leave a 0.8 to 1.3 mm pad
+pads        PASS  0 corridors on the outer layers: none on or within 0.15 mm (1.0 mm for PV-voltage copper) of a pad of another net in any box (0 pad tests; the layout's `through` list is not read); PV-voltage copper 1.0 mm from foreign via fields; every bus end of 1 A or more touches a power pad of its net or a declared lane
+pv spacing  FAIL  R139.1 (PV_POS) is 0.76 mm from TP104.1 (CHG_OUT), 1.0 mm needed
+delta rules FAIL  D205 GND pad to Q201's source is 8.12 mm, 5.0 mm allowed (NEW_PARTS_D061.md, critic M1); D110 is 3.21 mm from U101 pin(s) 32/33, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2); D111 is 5.76 mm from U101 pin(s) 30, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2); D112 is 5.16 mm from U101 pin(s) 29, 3.0 mm allowed (NEW_PARTS_D073.md 'at the pins', critic M2); D111 / D112 not symmetric: turns 180 / 180, pin distances 5.76 / 5.16 mm (same turn and within 0.5 mm asked, NEW_PARTS_D073.md)
+qfn post    PASS  U101's body 37.1 mm from the nearest post clamp (S4), 10 mm or more wanted (critic H4)
+lid mlcc    PASS  2 lid step(s): no multilayer ceramic under any step (critic M6)
+fiducials   PASS  3 global fiducials (1 mm copper, 2 mm mask, 3 mm keep-out) on the top side, keep-outs clear, not on one line (critic M8)
+panel       PASS  panel plan: 5 mm rails, 20 breakaway tabs each 2.5 mm or more from every part body and connector; bodies nearer the edge than 2.5 mm are carried by the frame (critic M8)
+lanes       PASS  20 power lanes declared by the modules, each as wide as trace_widths.md asks for its current (doubled lanes: both copies declared and stitched), with no pad, part, via field, strip or screw of another net in them; 0 free channels declared
+balance     FAIL  pack A1: no corridor of BATA1_P between conn_battery and in1: the bus is not drawn; pack A1: no run of PK_A1 strips joins in1 and isoA1 (by the ends the layout enters, strips that touch, junctions): the bus is not drawn; pack A1: no run of BAT_BANK strips joins isoA1 and bar (by the ends the layout enters, strips that touch, junctions): the bus is not drawn; pack A2: no corridor of BATA2_P between conn_battery2 and in2: the bus is not drawn; pack A2: no run of PK_A2 strips joins in2 and isoA2 (by the ends the layout enters, strips that touch, junctions): the bus is not drawn; pack A2: no run of BAT_BANK strips joins isoA2 and bar (by the ends the layout enters, strips that touch, junctions): the bus is not drawn; dock R pack: no corridor of P1_PORT between conn_dockR and inP1: the bus is not drawn; dock R pack: no run of P1_PK strips joins inP1 and isoP1 (by the ends the layout enters, strips that touch, junctions): the bus is not drawn (+4 more)
+routes      FAIL  supply rail +5V_PI joins 4 modules (audiomoth, conn_pi, pi, pisig) and has no corridor: a rail is drawn with a width, not left to the signal router; supply rail A1_CHG_IN joins 2 modules (bar, isoA1) and has no corridor: a rail is drawn with a width, not left to the signal router; supply rail A2_CHG_IN joins 2 modules (bar, isoA2) and has no corridor: a rail is drawn with a width, not left to the signal router; supply rail BATA1_P joins 2 modules (conn_battery, in1) and has no corridor: a rail is drawn with a width, not left to the signal router; supply rail BATA2_P joins 2 modules (conn_battery2, in2) and has no corridor: a rail is drawn with a width, not left to the signal router; supply rail BAT_BANK joins 5 modules (bar, isoA1, isoA2, isoP1, isoP2) and has no corridor: a rail is drawn with a width, not left to the signal router; supply rail CHG_BUS joins 8 modules (bar, charger, isoA1, isoA2, isoP1, isoP2, ovp, rail) and has no corridor: a rail is drawn with a width, not left to the signal router; supply rail CHG_LINK joins 2 modules (charger, ovp) and has no corridor: a rail is drawn with a width, not left to the signal router (+17 more)
+heights     PASS  2 height-limited places of the outline file (enclosure parts standing in the part room): no part of ours over the limit under them
+isolation   PASS  pack table = netlist (4 packs: A1 on PK_A1, Dd Q305/Q306, Dc R317+Q307+Q308, A2 on PK_A2, Dd Q325/Q326, Dc R337+Q327+Q328, P1 on P1_PK, Dd Q403/Q404, Dc R423+Q405+Q408, P2 on P2_PK, Dd Q433/Q434, Dc R453+Q435+Q438); every charge element behaves as its controller's datasheet says (EN on: forward only; docks: EN pulled down, blocked both ways when off); every diode FET placed and fitted; each pack charged only through its own charge element and discharged only through its own discharge diodes; no copper joins two of A1_CHG_IN, A1_DC_MID, A2_CHG_IN, A2_DC_MID, BAT_BANK, CHG_BUS, P1_CHG_IN, P1_DC_MID, P1_PK, P2_CHG_IN, P2_DC_MID, P2_PK, PK_A1, PK_A2, VBAT_SYS; V10: every pack's series charge shunt placed and fitted (R317, R337, R423, R453); the charger link JP101 reaches CHG_BUS only through the barrier Q109 + Q108 (U105)
+underside   PASS  nothing under the board (limits of state/placement/underside_V6.json read: 1.5 mm tall, 5.0 mm from a post centre, 1.0 mm from two zones, Yb 0..3 free, legs passives only)
+coverage    PASS  435 netlist components (411 fitted, 24 not fitted): every one placed once (435) or off the board with a reason (0); no placed reference outside the netlist
+parts       PASS  435 part courtyards (board frame): no two on the same side overlap, within a module or across modules
+enclosure   PASS  2 pedestals each over its named part, 2 lid steps each over its named FETs; the `enclosure` block repeats screws, rests, pedestals and lid steps
+fill: top boxes 13217 mm2 = 75.3 % of the board; with top corridors (0 mm2) 75.3 %; underside boxes 0 mm2
+
+connector spans along the lower edge:
+  conn_pv        N edge at Yb 0.5: Xb -12.21 ..   2.60, footprint Xb -12.21 .. 2.60  right leg top edge
+  conn_dockR     Xb  71.55 ..  77.95  footprint to Yb 25.25  band lower edge over the Pi
+  conn_starlink  Xb  78.95 ..  98.61  footprint to Yb 22.05  band lower edge over the Pi
+  conn_battery   Xb 108.74 .. 119.00  footprint to Yb 25.25  band lower edge over the Pi
+  conn_battery2  Xb 129.34 .. 139.60  footprint to Yb 25.25  band lower edge over the Pi
+  conn_dockL     Xb 140.60 .. 147.00  footprint to Yb 25.25  band lower edge over the Pi
+  conn_pi        XMIN edge at Xb 147.0: Yb -51.50 .. -16.34, footprint Xb 147.00 .. 165.17  left leg inner edge
+parts counting over 5.0 mm (mega prompt 1.4; GH top entry = 7.3 mated + 5 wire):
+  F401   15.0 mm at Xb   85.3, Yb  29.1  (inP1, top)
+  F301   15.0 mm at Xb  118.5, Yb  29.1  (in1, top)
+  F321   15.0 mm at Xb  139.1, Yb  29.9  (in2, top)
+  F431   15.0 mm at Xb  162.3, Yb  29.1  (inP2, top)
+  J402    4.2 mm (counts 12.3) at Xb   67.3, Yb  27.2  (ntcP1, top)
+  J101    4.2 mm (counts 12.3) at Xb  124.1, Yb  11.6  (ntc1, top)
+  J102    4.2 mm (counts 12.3) at Xb  124.1, Yb   4.3  (ntc2, top)
+  J432    4.2 mm (counts 12.3) at Xb  156.0, Yb   8.3  (ntcP2, top)
+  J1402   4.2 mm (counts 12.3) at Xb  157.3, Yb  -2.3  (audiomoth, top)
+  J1701   4.2 mm (counts 12.3) at Xb  166.8, Yb  77.7  (button, top)
+  J1401   4.2 mm (counts 12.3) at Xb  172.9, Yb  -2.3  (audiomoth, top)
+  C101   12.0 mm at Xb    5.3, Yb  36.8  (charger, top)
+  C102   12.0 mm at Xb    5.3, Yb  49.3  (charger, top)
+  C103   12.0 mm at Xb    5.3, Yb  61.9  (charger, top)
+  C160   12.0 mm at Xb    5.3, Yb  74.5  (charger, top)
+  C104   12.0 mm at Xb   14.4, Yb  36.8  (charger, top)
+  C105   12.0 mm at Xb   23.4, Yb  36.8  (charger, top)
+  C106   12.0 mm at Xb   32.4, Yb  36.8  (charger, top)
+  C107   12.0 mm at Xb   41.3, Yb  36.8  (charger, top)
+  J201   10.0 mm at Xb   -4.8, Yb -13.6  (conn_pv, top)
+  J401   10.0 mm at Xb   74.8, Yb  14.1  (conn_dockR, top)
+  J1201  10.0 mm at Xb   94.2, Yb  13.4  (conn_starlink, top)
+  J301   10.0 mm at Xb  113.9, Yb  14.1  (conn_battery, top)
+  J321   10.0 mm at Xb  134.5, Yb  14.1  (conn_battery2, top)
+  J431   10.0 mm at Xb  143.8, Yb  14.1  (conn_dockL, top)
+  J1001   8.8 mm at Xb  158.3, Yb -33.9  (conn_pi, top)
+  JP1001  8.6 mm at Xb  174.3, Yb -44.4  (pisig, top)
+  C127    7.0 mm at Xb   50.2, Yb  37.3  (charger, top)
+  C137    7.0 mm at Xb   59.0, Yb  37.3  (charger, top)
+  C138    7.0 mm at Xb   70.7, Yb  43.9  (charger, top)
+  C128    7.0 mm at Xb   70.7, Yb  55.5  (charger, top)
+  L101    6.5 mm at Xb   38.2, Yb  58.6  (charger, top)
+lid blocks, second rule (3.5 mm above the board, parts up to 2.2 mm under them, 1.5 mm pad):
+lid blocks:
+  charger: charger buck leg Q101 + Q102 Xb  17.11.. 29.86, Yb 54.59..60.69  12.8 x 6.1 mm
+  charger: charger boost leg Q103 + Q104 Xb  47.73.. 59.18, Yb 54.59..60.69  11.4 x 6.1 mm
+bus paths (drop and loss at the corridor's current over its narrowest width, 20 C, [calc]):
+power chains V4 (V7c (2 Dec 2026, pack isolation V4, underside table); derived from the pad nets through FITTED parts, four packs, both axes):
+  PV to pack A1: J201 > F201 > R101 > Q101 > L101 > Q104 > R102 > JP101 > Q108 > Q109 > R317 > Q307 > Q308 > F301 > J301. Path 351 mm, straight 127 mm; runs back 16 mm along Xb, 102 mm along Yb. Buses: none
+  PV to pack A2: J201 > F201 > R101 > Q101 > L101 > Q104 > R102 > JP101 > Q108 > Q109 > R337 > Q327 > Q328 > F321 > J321. Path 372 mm, straight 147 mm; runs back 16 mm along Xb, 103 mm along Yb. Buses: none
+  PV to dock R pack: J201 > F201 > R101 > Q101 > L101 > Q104 > R102 > JP101 > Q108 > Q109 > R423 > Q405 > Q408 > F401 > J401. Path 332 mm, straight 93 mm; runs back 19 mm along Xb, 105 mm along Yb. Buses: none
+  PV to dock L pack: J201 > F201 > R101 > Q101 > L101 > Q104 > R102 > JP101 > Q108 > Q109 > R453 > Q435 > Q438 > F431 > J431. Path 402 mm, straight 158 mm; runs back 27 mm along Xb, 103 mm along Yb. Buses: none
+  pack A1 to Starlink: J301 > F301 > Q305 > R501 > U1201 > J1201. Path 141 mm, straight 20 mm; runs back 14 mm along Xb, 53 mm along Yb. Buses: none
+  pack A1 to the Pi: J301 > F301 > Q305 > R501 > U1001 > L1001 > JP1002 > Q1001 > J1001. Path 269 mm, straight 86 mm; runs back 53 mm along Xb, 59 mm along Yb. Buses: none
+  pack A2 to Starlink: J321 > F321 > Q325 > R501 > U1201 > J1201. Path 161 mm, straight 40 mm; runs back 14 mm along Xb, 53 mm along Yb. Buses: none
+  pack A2 to the Pi: J321 > F321 > Q325 > R501 > U1001 > L1001 > JP1002 > Q1001 > J1001. Path 288 mm, straight 75 mm; runs back 74 mm along Xb, 59 mm along Yb. Buses: none
+  dock R pack to Starlink: J401 > F401 > Q403 > R501 > U1201 > J1201. Path 154 mm, straight 18 mm; runs back 19 mm along Xb, 54 mm along Yb. Buses: none
+  dock R pack to the Pi: J401 > F401 > Q403 > R501 > U1001 > L1001 > JP1002 > Q1001 > J1001. Path 281 mm, straight 111 mm; runs back 39 mm along Xb, 59 mm along Yb. Buses: none
+  dock L pack to Starlink: J431 > F431 > Q433 > R501 > U1201 > J1201. Path 191 mm, straight 52 mm; runs back 25 mm along Xb, 54 mm along Yb. Buses: none
+  dock L pack to the Pi: J431 > F431 > Q433 > R501 > U1001 > L1001 > JP1002 > Q1001 > J1001. Path 318 mm, straight 71 mm; runs back 97 mm along Xb, 59 mm along Yb. Buses: none
+power chains V4, electrical (budgets from the calcs where one exists, else PLAN TARGET per bus and per chain; V4 buses: inherited targets, pack_checks7.py; copper inside modules counted):
+  PV to pack A1: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 106.37 mohm = 0 mV (104.91 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W
+        mod  charger      CHG_VIN     10.2 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 12.51 mohm at  0.0 A
+        mod  charger      CHG_SW1     15.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 18.78 mohm at  0.0 A
+        mod  charger      CHG_SW2     13.9 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 17.10 mohm at  0.0 A
+        mod  charger      CHG_OUT      7.4 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  9.08 mohm at  0.0 A
+        mod  charger      CHG_BAT     26.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 32.34 mohm at  0.0 A
+        mod  ovp          CHG_OVP_MID   5.2 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  6.43 mohm at  0.0 A
+        mod  isoA1        A1_CHG_IN   11.8 mm  lane 'chgin' 2.0 mm                                         1.45 mohm at  0.0 A
+        mod  isoA1        A1_DC_MID    7.1 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  8.67 mohm at  0.0 A
+  PV to pack A2: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 106.37 mohm = 0 mV (104.91 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W
+        mod  charger      CHG_VIN     10.2 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 12.51 mohm at  0.0 A
+        mod  charger      CHG_SW1     15.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 18.78 mohm at  0.0 A
+        mod  charger      CHG_SW2     13.9 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 17.10 mohm at  0.0 A
+        mod  charger      CHG_OUT      7.4 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  9.08 mohm at  0.0 A
+        mod  charger      CHG_BAT     26.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 32.34 mohm at  0.0 A
+        mod  ovp          CHG_OVP_MID   5.2 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  6.43 mohm at  0.0 A
+        mod  isoA2        A2_CHG_IN   11.8 mm  lane 'chgin' 2.0 mm                                         1.45 mohm at  0.0 A
+        mod  isoA2        A2_DC_MID    7.1 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  8.67 mohm at  0.0 A
+  PV to dock R pack: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 106.37 mohm = 0 mV (104.91 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W; dock cable (outline file `dock_cable`): 160 mm, 2 x 18 AWG per pole = 1.67 mohm each way, 40 mV / 0.48 W at 12 A both ways (length: CAD_SYNC exchange 56 (2): dock R about 110 to 120 mm, dock L about 150 to 160 mm, four 18 AWG each (the longer is entered); resistance: state/calcs/starlink_direct.md line 224 (18 AWG 20.9 mohm/m at 20 C [calc]))
+        mod  charger      CHG_VIN     10.2 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 12.51 mohm at  0.0 A
+        mod  charger      CHG_SW1     15.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 18.78 mohm at  0.0 A
+        mod  charger      CHG_SW2     13.9 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 17.10 mohm at  0.0 A
+        mod  charger      CHG_OUT      7.4 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  9.08 mohm at  0.0 A
+        mod  charger      CHG_BAT     26.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 32.34 mohm at  0.0 A
+        mod  ovp          CHG_OVP_MID   5.2 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  6.43 mohm at  0.0 A
+        mod  isoP1        P1_CHG_IN   11.8 mm  lane 'chgin' 2.0 mm                                         1.45 mohm at  0.0 A
+        mod  isoP1        P1_DC_MID    7.1 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  8.67 mohm at  0.0 A
+  PV to dock L pack: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 106.37 mohm = 0 mV (104.91 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W; dock cable (outline file `dock_cable`): 160 mm, 2 x 18 AWG per pole = 1.67 mohm each way, 40 mV / 0.48 W at 12 A both ways (length: CAD_SYNC exchange 56 (2): dock R about 110 to 120 mm, dock L about 150 to 160 mm, four 18 AWG each (the longer is entered); resistance: state/calcs/starlink_direct.md line 224 (18 AWG 20.9 mohm/m at 20 C [calc]))
+        mod  charger      CHG_VIN     10.2 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 12.51 mohm at  0.0 A
+        mod  charger      CHG_SW1     15.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 18.78 mohm at  0.0 A
+        mod  charger      CHG_SW2     13.9 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 17.10 mohm at  0.0 A
+        mod  charger      CHG_OUT      7.4 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  9.08 mohm at  0.0 A
+        mod  charger      CHG_BAT     26.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 32.34 mohm at  0.0 A
+        mod  ovp          CHG_OVP_MID   5.2 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  6.43 mohm at  0.0 A
+        mod  isoP2        P2_CHG_IN   11.8 mm  lane 'chgin' 2.0 mm                                         1.45 mohm at  0.0 A
+        mod  isoP2        P2_DC_MID    7.1 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  8.67 mohm at  0.0 A
+  pack A1 to Starlink: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 0.00 mohm = 0 mV (0.00 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W; CALC budget: bank node to header and back 0.00 mohm of 15.0 (starlink_direct.md line 217), copper in the bar and the switch included, returns inside modules in the inner-1 plane not counted
+  pack A1 to the Pi: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 43.88 mohm = 0 mV (43.88 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W; CALC budget: +5V_PI 0.00 out / 0.00 back of 2.0 mohm each way (pi_rail.md line 45)
+        mod  pi           PI_SW        8.8 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 10.75 mohm at  0.0 A
+        mod  pi           PI_5V_BUCK  21.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 26.12 mohm at  0.0 A
+        mod  pi           PI_5V_ANODE   5.7 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  7.01 mohm at  0.0 A
+  pack A2 to Starlink: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 0.00 mohm = 0 mV (0.00 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W; CALC budget: bank node to header and back 0.00 mohm of 15.0 (starlink_direct.md line 217), copper in the bar and the switch included, returns inside modules in the inner-1 plane not counted
+  pack A2 to the Pi: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 43.88 mohm = 0 mV (43.88 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W; CALC budget: +5V_PI 0.00 out / 0.00 back of 2.0 mohm each way (pi_rail.md line 45)
+        mod  pi           PI_SW        8.8 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 10.75 mohm at  0.0 A
+        mod  pi           PI_5V_BUCK  21.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 26.12 mohm at  0.0 A
+        mod  pi           PI_5V_ANODE   5.7 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  7.01 mohm at  0.0 A
+  dock R pack to Starlink: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 0.00 mohm = 0 mV (0.00 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W; CALC budget: bank node to header and back 0.00 mohm of 15.0 (starlink_direct.md line 217), copper in the bar and the switch included, returns inside modules in the inner-1 plane not counted; dock cable (outline file `dock_cable`): 160 mm, 2 x 18 AWG per pole = 1.67 mohm each way, 40 mV / 0.48 W at 12 A both ways (length: CAD_SYNC exchange 56 (2): dock R about 110 to 120 mm, dock L about 150 to 160 mm, four 18 AWG each (the longer is entered); resistance: state/calcs/starlink_direct.md line 224 (18 AWG 20.9 mohm/m at 20 C [calc]))
+  dock R pack to the Pi: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 43.88 mohm = 0 mV (43.88 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W; CALC budget: +5V_PI 0.00 out / 0.00 back of 2.0 mohm each way (pi_rail.md line 45); dock cable (outline file `dock_cable`): 160 mm, 2 x 18 AWG per pole = 1.67 mohm each way, 40 mV / 0.48 W at 12 A both ways (length: CAD_SYNC exchange 56 (2): dock R about 110 to 120 mm, dock L about 150 to 160 mm, four 18 AWG each (the longer is entered); resistance: state/calcs/starlink_direct.md line 224 (18 AWG 20.9 mohm/m at 20 C [calc]))
+        mod  pi           PI_SW        8.8 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 10.75 mohm at  0.0 A
+        mod  pi           PI_5V_BUCK  21.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 26.12 mohm at  0.0 A
+        mod  pi           PI_5V_ANODE   5.7 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  7.01 mohm at  0.0 A
+  dock L pack to Starlink: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 0.00 mohm = 0 mV (0.00 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W; CALC budget: bank node to header and back 0.00 mohm of 15.0 (starlink_direct.md line 217), copper in the bar and the switch included, returns inside modules in the inner-1 plane not counted; dock cable (outline file `dock_cable`): 160 mm, 2 x 18 AWG per pole = 1.67 mohm each way, 40 mV / 0.48 W at 12 A both ways (length: CAD_SYNC exchange 56 (2): dock R about 110 to 120 mm, dock L about 150 to 160 mm, four 18 AWG each (the longer is entered); resistance: state/calcs/starlink_direct.md line 224 (18 AWG 20.9 mohm/m at 20 C [calc]))
+  dock L pack to the Pi: buses 0 mV / 0.00 W against the PLAN TARGET 0 mV / 0.00 W; returns 0 mV; copper inside modules 43.88 mohm = 0 mV (43.88 mohm of it at ASSUMED widths); ALL copper 0 mV / 0.00 W; CALC budget: +5V_PI 0.00 out / 0.00 back of 2.0 mohm each way (pi_rail.md line 45); dock cable (outline file `dock_cable`): 160 mm, 2 x 18 AWG per pole = 1.67 mohm each way, 40 mV / 0.48 W at 12 A both ways (length: CAD_SYNC exchange 56 (2): dock R about 110 to 120 mm, dock L about 150 to 160 mm, four 18 AWG each (the longer is entered); resistance: state/calcs/starlink_direct.md line 224 (18 AWG 20.9 mohm/m at 20 C [calc]))
+        mod  pi           PI_SW        8.8 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 10.75 mohm at  0.0 A
+        mod  pi           PI_5V_BUCK  21.3 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d 26.12 mohm at  0.0 A
+        mod  pi           PI_5V_ANODE   5.7 mm  ASSUMED 0.2 mm (trace_widths width for 0.0 A; the module d  7.01 mohm at  0.0 A
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'PV to pack A1' runs back 16 mm along Xb and 102 mm along Yb (figure 15 on each): path 351 mm for 127 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'PV to pack A2' runs back 16 mm along Xb and 103 mm along Yb (figure 15 on each): path 372 mm for 147 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'PV to dock R pack' runs back 19 mm along Xb and 105 mm along Yb (figure 15 on each): path 332 mm for 93 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'PV to dock L pack' runs back 27 mm along Xb and 103 mm along Yb (figure 15 on each): path 402 mm for 158 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'pack A1 to Starlink' runs back 14 mm along Xb and 53 mm along Yb (figure 15 on each): path 141 mm for 20 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'pack A1 to the Pi' runs back 53 mm along Xb and 59 mm along Yb (figure 15 on each): path 269 mm for 86 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'pack A2 to Starlink' runs back 14 mm along Xb and 53 mm along Yb (figure 15 on each): path 161 mm for 40 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'pack A2 to the Pi' runs back 74 mm along Xb and 59 mm along Yb (figure 15 on each): path 288 mm for 75 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'dock R pack to Starlink' runs back 19 mm along Xb and 54 mm along Yb (figure 15 on each): path 154 mm for 18 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'dock R pack to the Pi' runs back 39 mm along Xb and 59 mm along Yb (figure 15 on each): path 281 mm for 111 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'dock L pack to Starlink' runs back 25 mm along Xb and 54 mm along Yb (figure 15 on each): path 191 mm for 52 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+WARNING flow (geometric doubling-back, mega prompt 19.1; a warning by DECISIONS D-023 until Adi rules): chain 'dock L pack to the Pi' runs back 97 mm along Xb and 59 mm along Yb (figure 15 on each): path 318 mm for 71 mm straight; all its copper drops 0 mV and loses 0.00 W at the bus currents (returns 0 mV)
+lead headers:
+  J101   pack-A NTC pair (with the battery leads) at Xb  124.1, Yb  11.6; lead arrives at (114, 0): 15 mm, limit 40
+  J102   pack-A2 NTC pair (with the second pack's leads; PROVISIONAL header) at Xb  124.1, Yb   4.3; lead arrives at (134, 0): 11 mm, limit 40
+  J1401  AudioMoth M8 lead [declared in the outline file] at Xb  172.9, Yb  -2.3; lead arrives at (174, 30): 33 mm, limit 40
+  J1402  Pi-USB cable to the AudioMoth port [declared in the outline file] at Xb  157.3, Yb  -2.3; lead arrives at (147, -3): 10 mm, limit 80  EXCEPTION to 40: internal cable from the Pi's USB sockets (Xb 98.5 to 120 below the lower edge, envelope v3), not a field lead; 80 mm is the third round's figure
+  J1701  panel button lead [declared in the outline file] at Xb  166.8, Yb  77.7; lead arrives at (184, 64): 22 mm, limit 40
+  J402   wing R NTC pair (with the dock R lead)   at Xb   67.3, Yb  27.2; lead arrives at (75, 0): 28 mm, limit 40
+  J432   wing L NTC pair (with the dock L lead)   at Xb  156.0, Yb   8.3; lead arrives at (144, 0): 15 mm, limit 40
+via fields (ASSUMPTION 1.0 A per 0.3 / 0.8 mm via until the plating figure is on file):
+channel capacity at 0.15 mm track / 0.15 mm space (mega prompt 5.6), 2 mm grid; power strips, lanes, via fields, pads of through-hole parts, exposed pads and screw holes removed; inside a module box 50 % of the gaps between parts (MY figure):
+  42 nets join two or more modules (ground excluded): 0 have a corridor or lane, 12 must have a lane and have none, 42 go through the channel routing (42 routed, 0 not)
+  cut            nets that must cross   tracks that fit: top / inner 2 / bottom   crossings routed: top / inner 2 / bottom
+  Xb = -20         0                      29 /   29 /   29                            0 /   0 /   0
+  Xb = 0           2                      41 /   70 /   70                            0 /   0 /   0
+  Xb = 20          5                       3 /  138 /  138                            0 /   0 /   2
+  Xb = 40          5                      34 /  164 /  164                            0 /   1 /   3
+  Xb = 60         11                      37 /  207 /  207                            0 /   1 /   4
+  Xb = 80         13                      54 /  206 /  202                            0 /   5 /   8
+  Xb = 100        18                      71 /  250 /  250                            0 /   5 /   9
+  Xb = 120        15                      59 /  251 /  251                            0 /   3 /   6
+  Xb = 140        11                      33 /  227 /  219                            0 /   3 /   8
+  Xb = 160        11                      39 /  225 /  225                            0 /   3 /   1
+  Xb = 180         2                      89 /  132 /  179                            0 /   0 /   0
+  Yb = -50         0                      76 /  126 /  126                            0 /   0 /   0
+  Yb = -40         3                      21 /  111 /  111                            0 /   2 /   1
+  Yb = -30         7                     108 /  217 /  205                            0 /   2 /   1
+  Yb = -20        14                      32 /  121 /  164                            0 /   2 /   1
+  Yb = -10        12                      47 /  208 /  196                            0 /   4 /   5
+  Yb = 0          11                       4 /  140 /  140                            0 /   4 /   5
+  Yb = 10         15                      43 /  269 /  269                            0 /   4 /   6
+  Yb = 20         14                     103 /  265 /  257                            0 /   4 /   9
+  Yb = 30         22                      85 /  313 /  305                            0 /   5 /   8
+  Yb = 40         19                      94 /  520 /  520                            0 /   5 /   8
+  Yb = 50         24                     163 /  502 /  502                            0 /   5 /  12
+  Yb = 60         27                     136 /  448 /  448                            0 /   5 /  12
+  Yb = 70         25                      39 /  328 /  328                            0 /   5 /  12
+  Yb = 80         21                      86 /  520 /  520                            0 /   1 /   6
+  grid edges used to capacity: 76 (bottom Xb 70 Yb 21; bottom Xb 72 Yb 21; bottom Xb 74 Yb 21; bottom Xb 76 Yb 21; bottom Xb 76 Yb 25; bottom Xb 76 Yb 61; bottom Xb 78 Yb 61; bottom Xb 86 Yb 47; bottom Xb 89 Yb 72; bottom Xb 89 Yb 74; bottom Xb 90 Yb 75; bottom Xb 92 Yb 19 ...)
+  longest channel-routed nets: PI_3V3 300 mm; VBAT_SYS 222 mm; CHG_VABS 198 mm; P2_CHG_EN 176 mm; P1_CHG_EN 162 mm; CHG_TS_LEAD 160 mm; CHG_BUS 122 mm; CHG_TS2_LEAD 116 mm
+stepped lid blocks and pedestals:
+  charger: charger buck leg Q101 + Q102 2.0 mm step Xb  17.11.. 29.87, Yb 54.59..60.69 =  77.8 mm2 (FETs 1.20 mm, pad 0.80 mm, tallest under it 1.20)
+                               3.5 mm step Xb  10.11.. 30.11, Yb 53.84..61.99 = 163.0 mm2 with the 2.0 mm step inside,  85.2 mm2 outside it (tallest under it 1.20 mm, pad 2.30 mm; 2 parts)
+  charger: charger boost leg Q103 + Q104 2.0 mm step Xb  47.73.. 59.19, Yb 54.59..60.69 =  69.9 mm2 (FETs 1.20 mm, pad 0.80 mm, tallest under it 1.20)
+                               3.5 mm step Xb  46.23.. 66.19, Yb 53.84..61.99 = 162.7 mm2 with the 2.0 mm step inside,  92.8 mm2 outside it (tallest under it 1.20 mm, pad 2.30 mm; 3 parts)
+  pedestal over L101: underside 7.5 mm above the board, inductor 6.5 mm, pad 1.0 mm
+  pedestal over L1001: underside 5.0 mm above the board, inductor 4.0 mm, pad 1.0 mm
+switch nodes found (power net on an inductor pad with at most one capacitor): CHG_SW1, CHG_SW2, PI_SW
+module power lanes (declared in the module files, keep-out 'LANE ...'):
+  bar        bank       BAT_BANK   12.7 A  top           6.60 mm wide (need 3.3 one layer),  26.2 mm long  node R501
+  bar        vload      VBAT_SYS   12.7 A  top           6.60 mm wide (need 3.3 one layer),   6.6 mm long  node R501
+  conn_starlink slout      SL_VIN      6.0 A  top           2.50 mm wide (need 1.2 one layer),   6.3 mm long  node J1201
+  in1        pkout      PK_A1      12.6 A  top           6.50 mm wide (need 3.2 one layer),   6.9 mm long  node F301
+  in2        pkout      PK_A2      12.6 A  top           6.50 mm wide (need 3.2 one layer),   6.9 mm long  node F321
+  inP1       pkout      P1_PK      12.6 A  top           6.50 mm wide (need 3.2 one layer),   6.9 mm long  node F401
+  inP2       pkout      P2_PK      12.6 A  top           6.50 mm wide (need 3.2 one layer),   6.9 mm long  node F431
+  isoA1      chgin      A1_CHG_IN   8.5 A  top           2.00 mm wide (need 1.9 one layer),   6.6 mm long  node R317
+  isoA1      pk         PK_A1      12.7 A  top           6.60 mm wide (need 3.3 one layer),  10.8 mm long  node Q305
+  isoA2      chgin      A2_CHG_IN   8.5 A  top           2.00 mm wide (need 1.9 one layer),   6.6 mm long  node R337
+  isoA2      pk         PK_A2      12.7 A  top           6.60 mm wide (need 3.3 one layer),  10.8 mm long  node Q325
+  isoP1      chgin      P1_CHG_IN   8.5 A  top           2.00 mm wide (need 1.9 one layer),   6.6 mm long  node R423
+  isoP1      pk         P1_PK      12.7 A  top           6.60 mm wide (need 3.3 one layer),  10.8 mm long  node Q403
+  isoP2      chgin      P2_CHG_IN   8.5 A  top           2.00 mm wide (need 1.9 one layer),   6.6 mm long  node R453
+  isoP2      pk         P2_PK      12.7 A  top           6.60 mm wide (need 3.3 one layer),  10.8 mm long  node Q433
+  ovp        fbus       CHG_BUS     8.5 A  top           4.10 mm wide (need 1.9 one layer),   5.9 mm long  node Q109
+  ovp        flink      CHG_LINK    8.5 A  top           4.10 mm wide (need 1.9 one layer),   5.9 mm long  node Q108
+  ovp        link       CHG_LINK    8.5 A  top           1.90 mm wide (need 1.9 one layer),  16.9 mm long  node Q108
+  pi         p5         +5V_PI      5.0 A  top           4.00 mm wide (need 0.9 one layer),   4.3 mm long  node Q1001
+  switch     vs         VBAT_SYS    6.7 A  top           3.00 mm wide (need 1.4 one layer),   2.7 mm long  node U1201
+pack balance V4 (two_pack_a.md section 2 model for the two A packs, mixed_bank.md section 1 model for four sources, with the drawn copper):
+  pack A1: J301 > F301 > Q305 > R501 bank pad: 0.00 mohm out (), 0.00 mohm back = 0.00 mohm round trip
+  pack A2: J321 > F321 > Q325 > R501 bank pad: 0.00 mohm out (), 0.00 mohm back = 0.00 mohm round trip
+  dock R pack: J401 > F401 > Q403 > R501 bank pad: 0.00 mohm out (), 0.00 mohm back = 0.00 mohm round trip
+  dock L pack: J431 > F431 > Q433 > R501 bank pad: 0.00 mohm out (), 0.00 mohm back = 0.00 mohm round trip
+  two A packs alone: worst share of one A pack with the drawn copper 57.0 % (paths 16.2 / 21.5 mohm of two_pack_a.md line 40, no contact spread, zero-ohm packs; it is 57 % without board copper); with equal paths 50.0 %; limit 64 % (two_pack_a.md line 182). Difference between the packs' copper: 0.00 mohm
+  four sources, worst case for pack A1: 59.1 % of the bank current with the drawn copper (0.00 mohm round trip of its own), 59.1 % without board copper (mixed_bank.md section 1, row 'A1 + A2 + two wings', zero-ohm packs: 59 %); limit 64 %
+  four sources, worst case for pack A2: 59.1 % of the bank current with the drawn copper (0.00 mohm round trip of its own), 59.1 % without board copper (mixed_bank.md section 1, row 'A1 + A2 + two wings', zero-ohm packs: 59 %); limit 64 %
+  four sources, worst case for dock R pack: 42.9 % of the bank current with the drawn copper (0.00 mohm round trip of its own), 42.9 % without board copper (mixed_bank.md section 1, row 'A1 + A2 + two wings', zero-ohm packs: 43 %); limit 64 %
+  four sources, worst case for dock L pack: 42.9 % of the bank current with the drawn copper (0.00 mohm round trip of its own), 42.9 % without board copper (mixed_bank.md section 1, row 'A1 + A2 + two wings', zero-ohm packs: 43 %); limit 64 %
+  path corners used: A 16.2 / 41.5 mohm, wing 23.1 / 107.2 mohm (mixed_bank.md path tables, written BEFORE V4: the Dd pair of each cell is not in them; an equal resistance added to every path only lowers the worst share. V4 path table: OWED by the calc owner)
+supply rails (power-class nets that join two or more modules):
+pack isolation walks V9 (fitted parts only; charge element = one FET or a back-to-back pair; the netlist-level walk between packs is scripts/intent_rules.py rule R23):
+charge elements (netlist + controller datasheet rows of pack_checks9.CTRL; EN on: ideal-diode FET forward only, other FETs both ways; EN off: body diodes only):
+  pack A1      R317 + Q307 + Q308 U304 (LM74800QDRRRQ1): EN on: forward conducts, reverse blocked; EN off: forward blocked, reverse blocked; EN net A1_CHG_EN: pull-down none; pull-up R177 from CHG_REGN on A1_CHG_EN
+  pack A2      R337 + Q327 + Q328 U324 (LM74800QDRRRQ1): EN on: forward conducts, reverse blocked; EN off: forward blocked, reverse blocked; EN net A2_CHG_EN: pull-down none; pull-up R178 from CHG_REGN on A2_CHG_EN
+  dock R pack  R423 + Q405 + Q408 U407 (LM74800QDRRRQ1): EN on: forward conducts, reverse blocked; EN off: forward blocked, reverse blocked; EN net P1_CHG_ENP: pull-down R429 to GND on P1_CHG_EN; pull-up none (dock: must block both ways off)
+  dock L pack  R453 + Q435 + Q438 U437 (LM74800QDRRRQ1): EN on: forward conducts, reverse blocked; EN off: forward blocked, reverse blocked; EN net P2_CHG_ENP: pull-down R459 to GND on P2_CHG_EN; pull-up none (dock: must block both ways off)
+  pack A1, charge: J201 > F201 > R101 > Q101 > L101 > Q104 > R102 > JP101 > Q108 > Q109 > R317 > Q307 > Q308 > F301 > J301
+  pack A1, discharge: J301 > F301 > Q305 > R501
+  pack A2, charge: J201 > F201 > R101 > Q101 > L101 > Q104 > R102 > JP101 > Q108 > Q109 > R337 > Q327 > Q328 > F321 > J321
+  pack A2, discharge: J321 > F321 > Q325 > R501
+  dock R pack, charge: J201 > F201 > R101 > Q101 > L101 > Q104 > R102 > JP101 > Q108 > Q109 > R423 > Q405 > Q408 > F401 > J401
+  dock R pack, discharge: J401 > F401 > Q403 > R501
+  dock L pack, charge: J201 > F201 > R101 > Q101 > L101 > Q104 > R102 > JP101 > Q108 > Q109 > R453 > Q435 > Q438 > F431 > J431
+  dock L pack, discharge: J431 > F431 > Q433 > R501
+charger link (V10): JP101 CHG_LINK -> barrier Q109 + Q108 (U105 LM74800QDRRRQ1, middle net CHG_OVP_MID) -> CHG_BUS
+charge shunts (V10): A1 R317, A2 R337, P1 R423, P2 R453
+underside table state/placement/underside_V6.json ('2026-12-02): parts up to 1.5 mm, 5.0 mm from a post centre, 1.0 mm from the zones Xb 170.8..174.0 Yb 27.5..33.5 / Xb -22.0..-20.8 Yb -10.0..-5.0, none in Yb 0..3, legs (Yb < 0) passives only
+ground-plane returns V9 (V9 (3 Dec 2026, round 28: V8 + back-to-back charge pair, stack-up copper weight, ground-plane returns)):
+ground plane (inner1, net GND, state/calcs/layer_count.md V6g 'Plane rules' 1: inner 1 is GND only, one solid plane): 0.030 mm copper (state/calcs/layer_count.md V6g: inner 1 oz 0.0304 mm ASSUMED (2 x JLC's 0.0152 mm; jlcpcb_capabilities.md NOT ON FILE row)); raster 0.5 mm; 62 cut shapes; 1 region(s) of 25 mm2 or more (16505 mm2)
+  Q102    charger       8.2 A  low-side switch of CHG_SW1: GND fields within 3 mm: NONE
+  Q103    charger       8.2 A  low-side switch of CHG_SW2: GND fields within 3 mm: NONE
+  U1001   pi            9.8 A  low-side switch of PI_SW: GND fields within 3 mm: NONE
+  Q201    pv            7.4 A  FET with source on GND and drain on PV_NEG: GND fields within 3 mm: NONE
+  J401    conn_dockR   11.1 A  connector with GND and a power pin: 1 through-hole GND pin(s), tied solid to the plane (layer_count.md rule 4)
+  J301    conn_battery 11.1 A  connector with GND and a power pin: 1 through-hole GND pin(s), tied solid to the plane (layer_count.md rule 4)
+  J321    conn_battery2 11.1 A  connector with GND and a power pin: 1 through-hole GND pin(s), tied solid to the plane (layer_count.md rule 4)
+  J431    conn_dockL   11.1 A  connector with GND and a power pin: 1 through-hole GND pin(s), tied solid to the plane (layer_count.md rule 4)
+  J1201   conn_starlink  6.7 A  connector with GND and a power pin: 1 through-hole GND pin(s), tied solid to the plane (layer_count.md rule 4)
+  J1001   conn_pi       9.8 A  connector with GND and a power pin: 4 through-hole GND pin(s), tied solid to the plane (layer_count.md rule 4)
+  block charger       16.4 A (Q102 + Q103): 0 vias next to its GND pads, 18 needed at 0.96 A per via
+  block pi             9.8 A (U1001): 0 vias next to its GND pads, 11 needed at 0.96 A per via
+  block pv             7.4 A (Q201): 0 vias next to its GND pads, 8 needed at 0.96 A per via
+  bottom fill region 16246 mm2 round (95, 32): tied to the plane by pin J401.1
+distances (plan view):
+  port ADC         U465  (top) to the nearest switch-node part Q104: 61.0 mm
+  INA228           U501  (top) to the nearest switch-node part Q104: 46.3 mm
+  PV-voltage pad (Q434, P2_DDB_G) to low-voltage connector J1701 (button): 7.8 mm
+  PV-voltage pad (C1011, PI_BOOT_C) to low-voltage connector J1001 (conn_pi): 11.4 mm
+  PV-voltage pad (U1001, PI_BOOT) to low-voltage connector J1401 (audiomoth): 16.4 mm
+  PV-voltage pad (Q109, CHG_OVP_HG) to low-voltage connector J401 (conn_dockR): 19.3 mm
+  PV-voltage pad (Q109, CHG_OVP_HG) to low-voltage connector J402 (ntcP1): 19.5 mm
+  PV-voltage pad (R1006, PI_BOOT_C) to low-voltage connector JP1001 (pisig): 20.6 mm
+  PV-voltage pad (C1011, PI_BOOT_C) to low-voltage connector J1402 (audiomoth): 22.6 mm
+  PV-voltage pad (C412, P1_DC_CAP) to low-voltage connector J1201 (conn_starlink): 23.5 mm
+RESULT V18_D89.75: FAIL (corridors, flow, shared nets, balance, routes, returns, pv spacing, delta rules)
+
+enclosure contacts (board frame):
+  pedestal L101   Xb   30.70..  45.70 Yb   51.74..  65.54 over the body Xb   31.20..  45.20 Yb   52.24..  65.04
+  pedestal L1001  Xb  167.08.. 179.58 Yb  -34.19.. -22.89 over the body Xb  167.58.. 179.08 Yb  -33.69.. -23.39
+  lid step charger: charger buck leg Q101 + Q102    2.0 mm step Xb   17.11..  29.87 Yb   54.59..  60.69 over Q101 + Q102
+  lid step charger: charger boost leg Q103 + Q104   2.0 mm step Xb   47.73..  59.19 Yb   54.59..  60.69 over Q103 + Q104
+
+screw rule (OWNER-DIRECTED, round 30): 5 to 8 posts; plate model (state/calcs/board_flex_v17.py suff), limit 0.5 mm (MY figure):
+  lid nominal                              max 0.069 mm at (189, -33); contact kept: 1 + Q102 (2.0 mm step) yes, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) yes, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
+  lid worst (2 x modulus, 40 % squeeze)    max 0.191 mm at (189, -33); contact kept: 1 + Q102 (2.0 mm step) yes, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) yes, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
+  lid 85 N fixed                           max 0.344 mm at (189, -33); contact kept: 1 + Q102 (2.0 mm step) yes, 1 + Q102 (3.5 mm step) yes, 3 + Q104 (2.0 mm step) NO, 3 + Q104 (3.5 mm step) yes, L101 pedestal yes, L1001 pedestal yes
+  J1001 (edge header) push 20 N            0.114 mm at the plug (judged)
+  J1001 (edge header) pull 20 N            0.275 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J101 (top entry) push 20 N               0.027 mm at the plug (judged)
+  J101 (top entry) pull 20 N               0.028 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J102 (top entry) push 20 N               0.131 mm at the plug (judged)
+  J102 (top entry) pull 20 N               0.139 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J1201 (edge header) push 20 N            0.416 mm at the plug (judged)
+  J1201 (edge header) pull 20 N            1.014 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J1401 (top entry) push 20 N              0.378 mm at the plug (judged)
+  J1401 (top entry) pull 20 N              1.499 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J1402 (top entry) push 20 N              0.072 mm at the plug (judged)
+  J1402 (top entry) pull 20 N              0.574 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J1701 (top entry) push 20 N              0.017 mm at the plug (judged)
+  J1701 (top entry) pull 20 N              1.331 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J201 (edge header) push 20 N             0.058 mm at the plug (judged)
+  J201 (edge header) pull 20 N             1.350 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J301 (edge header) push 20 N             0.262 mm at the plug (judged)
+  J301 (edge header) pull 20 N             0.293 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J321 (edge header) push 20 N             0.162 mm at the plug (judged)
+  J321 (edge header) pull 20 N             0.219 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J401 (edge header) push 20 N             0.456 mm at the plug (judged)
+  J401 (edge header) pull 20 N             1.788 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J402 (top entry) push 20 N               0.017 mm at the plug (judged)
+  J402 (top entry) pull 20 N               0.788 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J431 (edge header) push 20 N             0.109 mm at the plug (judged)
+  J431 (edge header) pull 20 N             0.297 mm at the plug (pull: reported, not judged (no unmate force on file))
+  J432 (top entry) push 20 N               0.116 mm at the plug (judged)
+  J432 (top entry) pull 20 N               0.505 mm at the plug (pull: reported, not judged (no unmate force on file))
+====================================================================================================
+option  board        fill (boxes/+bus)  check  under the board                    longest bus
+V18_D89.75 174 x 89.8    75.3 % /  75.3 %    FAIL   nothing                            -

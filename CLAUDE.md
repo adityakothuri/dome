@@ -22,8 +22,9 @@ It is 851 lines: read it in two parts, it does not fit in one Read.
 - Copper KiCad MCP (see state/TOOLS.md for real tool names and quirks).
   If the tools are not loaded: `python3 scripts/copper_call.py call <tool> '<json>'`
 - kicad-cli as the independent cross-check. Run `kicad-cli <command> --help` before any new flag.
-- Datasheet PDFs live in refs/datasheets/ (not committed). Read them with `pdftotext -layout`.
-- This Mac has 8 GB RAM: one heavy job at a time.
+- Datasheet PDFs live in refs/datasheets/. Read them with `pdftotext -layout`.
+- On the 8 GB Mac: one heavy job at a time.
+- New computer: `python -m venv .venv`, install `requirements.txt` (made with Python 3.15), install KiCad and the Copper plugin. Clone the enclosure repo `dome` to `~/dome` and this one to `~/dome-a-pcb`: some notes and scripts use those places or Mac paths (`/Users/sandhyakothuri/...`).
 
 ## Commit
 At the end of every iteration, naming the requirement IDs touched.

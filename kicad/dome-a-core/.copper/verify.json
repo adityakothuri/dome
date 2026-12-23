@@ -1,0 +1,296 @@
+{
+ "erc": {
+  "ts": "2026-12-19T19:51:45",
+  "revision": "f501ce881b5c0b96",
+  "signatures": [
+   "/15_bank_monitor/|pin_to_pin|Pins of type Bidirectional and Power output are connected|Symbol #FLG Pin 1 [Power output, Line]|Symbol U502 Pin 15 [GPIO, Bidirectional, Line]"
+  ],
+  "messages": {
+   "/15_bank_monitor/|pin_to_pin|Pins of type Bidirectional and Power output are connected|Symbol #FLG Pin 1 [Power output, Line]|Symbol U502 Pin 15 [GPIO, Bidirectional, Line]": "Pins of type Bidirectional and Power output are connected \u2014 U502.15, #FLG1101.1"
+  },
+  "errors": 0,
+  "warnings": 1,
+  "excluded": 0,
+  "top": [
+   {
+    "severity": "warning",
+    "type": "pin_to_pin",
+    "message": "Pins of type Bidirectional and Power output are connected \u2014 U502.15, #FLG1101.1",
+    "fix": "benign in the usual case: a PWR_FLAG is not a part, it only marks \"GND\" as powered, and KiCad's pin matrix flags U502.15 (Bidirectional) sharing a net with a power output. Strapping a pin to a rail/ground (e.g. an I2C address pin tied low) is correct \u2014 keep it. It is only a real conflict if U502.15 actively drives \"GND\". To silence it, exclude this warning in KiCad's ERC dialog"
+   }
+  ]
+ },
+ "drc": {
+  "ts": "2026-12-19T11:18:16",
+  "revision": "8170a33e27590327",
+  "signatures": [
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4152 mm)|Via [/06_charger_output/CHG_CE_PIN] on F.Cu - B.Cu|Via [CHG_ICHG] on F.Cu - B.Cu",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4211 mm)|Via [/16_pi_supply/PI_5V_EN] on F.Cu - B.Cu|Via [/16_pi_supply/PI_5V_PG] on F.Cu - B.Cu",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4487 mm)|Via [/16_pi_supply/PI_5V_EN] on F.Cu - B.Cu|Via [/16_pi_supply/PI_MODE] on F.Cu - B.Cu",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4501 mm)|Via [I2C_A_SCL] on F.Cu - B.Cu|Via [I2C_A_SDA] on F.Cu - B.Cu",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4530 mm)|Via [/06_charger_output/CHG_CE_PIN] on F.Cu - B.Cu|Via [/06_charger_output/CHG_TS] on F.Cu - B.Cu",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4734 mm)|Via [/17_starlink/SL_IS] on F.Cu - B.Cu|Via [SL_SW_EN] on F.Cu - B.Cu",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4931 mm)|Via [BTN_LED] on F.Cu - B.Cu|Via [BTN_LED] on F.Cu - B.Cu",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4938 mm)|Via [/06_charger_output/CHG_FB] on F.Cu - B.Cu|Via [/07_charger_ichg/CHG_ICHG_N] on F.Cu - B.Cu",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4993 mm)|Via [/06_charger_output/CHG_FBG] on F.Cu - B.Cu|Via [/06_charger_output/CHG_ILIM] on F.Cu - B.Cu",
+   "violations|isolated_copper|Isolated copper fill|Zone 'PWR_CHG_BUS_F.Cu_9' [CHG_BUS] on F.Cu, priority 121",
+   "violations|isolated_copper|Isolated copper fill|Zone 'PWR_CHG_BUS_F.Cu_8' [CHG_BUS] on F.Cu, priority 121",
+   "violations|lib_footprint_mismatch|Footprint 'TQFN-36_L6.0-W5.0-P0.50-BL-EP-1' does not match copy in library 'copper-lcsc'|Footprint U101",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C101 on F.Cu|Segment of C101 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C101 on F.Cu|Segment of C101 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C101 on F.Cu|Segment of C101 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C101 on F.Cu|Segment of C101 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C102 on F.Cu|Segment of C102 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C102 on F.Cu|Segment of C102 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C102 on F.Cu|Segment of C102 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C102 on F.Cu|Segment of C102 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C103 on F.Cu|Segment of C103 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C103 on F.Cu|Segment of C103 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C103 on F.Cu|Segment of C103 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C103 on F.Cu|Segment of C103 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C104 on F.Cu|Segment of C104 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C104 on F.Cu|Segment of C104 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C104 on F.Cu|Segment of C104 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C104 on F.Cu|Segment of C104 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C105 on F.Cu|Segment of C105 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C105 on F.Cu|Segment of C105 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C105 on F.Cu|Segment of C105 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C105 on F.Cu|Segment of C105 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C106 on F.Cu|Segment of C106 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C106 on F.Cu|Segment of C106 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C106 on F.Cu|Segment of C106 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C106 on F.Cu|Segment of C106 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C107 on F.Cu|Segment of C107 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C107 on F.Cu|Segment of C107 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C107 on F.Cu|Segment of C107 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C107 on F.Cu|Segment of C107 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C160 on F.Cu|Segment of C160 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C160 on F.Cu|Segment of C160 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C160 on F.Cu|Segment of C160 on F.Silkscreen",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C160 on F.Cu|Segment of C160 on F.Silkscreen",
+   "violations|silk_overlap|Silkscreen clearance|Circle of F321 on F.Silkscreen|Rectangle of F301 on F.Silkscreen",
+   "violations|silk_overlap|Silkscreen clearance|Polygon of U106 on F.Silkscreen|Segment of C154 on F.Silkscreen",
+   "violations|track_dangling|Track has unconnected end|Track [GND] on F.Cu, "
+  ],
+  "messages": {
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4152 mm)|Via [/06_charger_output/CHG_CE_PIN] on F.Cu - B.Cu|Via [CHG_ICHG] on F.Cu - B.Cu": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4152 mm)",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4211 mm)|Via [/16_pi_supply/PI_5V_EN] on F.Cu - B.Cu|Via [/16_pi_supply/PI_5V_PG] on F.Cu - B.Cu": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4211 mm)",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4487 mm)|Via [/16_pi_supply/PI_5V_EN] on F.Cu - B.Cu|Via [/16_pi_supply/PI_MODE] on F.Cu - B.Cu": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4487 mm)",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4501 mm)|Via [I2C_A_SCL] on F.Cu - B.Cu|Via [I2C_A_SDA] on F.Cu - B.Cu": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4501 mm)",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4530 mm)|Via [/06_charger_output/CHG_CE_PIN] on F.Cu - B.Cu|Via [/06_charger_output/CHG_TS] on F.Cu - B.Cu": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4530 mm)",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4734 mm)|Via [/17_starlink/SL_IS] on F.Cu - B.Cu|Via [SL_SW_EN] on F.Cu - B.Cu": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4734 mm)",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4931 mm)|Via [BTN_LED] on F.Cu - B.Cu|Via [BTN_LED] on F.Cu - B.Cu": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4931 mm)",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4938 mm)|Via [/06_charger_output/CHG_FB] on F.Cu - B.Cu|Via [/07_charger_ichg/CHG_ICHG_N] on F.Cu - B.Cu": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4938 mm)",
+   "violations|hole_to_hole|Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4993 mm)|Via [/06_charger_output/CHG_FBG] on F.Cu - B.Cu|Via [/06_charger_output/CHG_ILIM] on F.Cu - B.Cu": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4993 mm)",
+   "violations|isolated_copper|Isolated copper fill|Zone 'PWR_CHG_BUS_F.Cu_9' [CHG_BUS] on F.Cu, priority 121": "Isolated copper fill",
+   "violations|isolated_copper|Isolated copper fill|Zone 'PWR_CHG_BUS_F.Cu_8' [CHG_BUS] on F.Cu, priority 121": "Isolated copper fill",
+   "violations|lib_footprint_mismatch|Footprint 'TQFN-36_L6.0-W5.0-P0.50-BL-EP-1' does not match copy in library 'copper-lcsc'|Footprint U101": "Footprint 'TQFN-36_L6.0-W5.0-P0.50-BL-EP-1' does not match copy in library 'copper-lcsc' \u2014 U101",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C101 on F.Cu|Segment of C101 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C101.1",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C101 on F.Cu|Segment of C101 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C101.2",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C102 on F.Cu|Segment of C102 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C102.1",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C102 on F.Cu|Segment of C102 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C102.2",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C103 on F.Cu|Segment of C103 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C103.1",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C103 on F.Cu|Segment of C103 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C103.2",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C104 on F.Cu|Segment of C104 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C104.1",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C104 on F.Cu|Segment of C104 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C104.2",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C105 on F.Cu|Segment of C105 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C105.1",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C105 on F.Cu|Segment of C105 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C105.2",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C106 on F.Cu|Segment of C106 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C106.1",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C106 on F.Cu|Segment of C106 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C106.2",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [CHG_VIN] of C107 on F.Cu|Segment of C107 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C107.1",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C107 on F.Cu|Segment of C107 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C107.2",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 1 [PV_POS] of C160 on F.Cu|Segment of C160 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C160.1",
+   "violations|silk_over_copper|Silkscreen clipped by solder mask|Pad 2 [GND] of C160 on F.Cu|Segment of C160 on F.Silkscreen": "Silkscreen clipped by solder mask \u2014 C160.2",
+   "violations|silk_overlap|Silkscreen clearance|Circle of F321 on F.Silkscreen|Rectangle of F301 on F.Silkscreen": "Silkscreen clearance",
+   "violations|silk_overlap|Silkscreen clearance|Polygon of U106 on F.Silkscreen|Segment of C154 on F.Silkscreen": "Silkscreen clearance",
+   "violations|track_dangling|Track has unconnected end|Track [GND] on F.Cu, ": "Track has unconnected end"
+  },
+  "errors": 0,
+  "warnings": 47,
+  "unconnected": 0,
+  "parity": 0,
+  "excluded": 0,
+  "top": [
+   {
+    "severity": "warning",
+    "type": "hole_to_hole",
+    "message": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4152 mm)",
+    "fix": "use JLC-capable holes: via \u2265 0.6/0.3 mm, PTH ring \u2265 0.15 mm, holes \u2265 0.5 mm apart \u2014 pcb_setup(rules='jlc') then fix the offending vias/pads"
+   },
+   {
+    "severity": "warning",
+    "type": "hole_to_hole",
+    "message": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4211 mm)",
+    "fix": "use JLC-capable holes: via \u2265 0.6/0.3 mm, PTH ring \u2265 0.15 mm, holes \u2265 0.5 mm apart \u2014 pcb_setup(rules='jlc') then fix the offending vias/pads"
+   },
+   {
+    "severity": "warning",
+    "type": "hole_to_hole",
+    "message": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4487 mm)",
+    "fix": "use JLC-capable holes: via \u2265 0.6/0.3 mm, PTH ring \u2265 0.15 mm, holes \u2265 0.5 mm apart \u2014 pcb_setup(rules='jlc') then fix the offending vias/pads"
+   },
+   {
+    "severity": "warning",
+    "type": "hole_to_hole",
+    "message": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4501 mm)",
+    "fix": "use JLC-capable holes: via \u2265 0.6/0.3 mm, PTH ring \u2265 0.15 mm, holes \u2265 0.5 mm apart \u2014 pcb_setup(rules='jlc') then fix the offending vias/pads"
+   },
+   {
+    "severity": "warning",
+    "type": "hole_to_hole",
+    "message": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4530 mm)",
+    "fix": "use JLC-capable holes: via \u2265 0.6/0.3 mm, PTH ring \u2265 0.15 mm, holes \u2265 0.5 mm apart \u2014 pcb_setup(rules='jlc') then fix the offending vias/pads"
+   },
+   {
+    "severity": "warning",
+    "type": "hole_to_hole",
+    "message": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4734 mm)",
+    "fix": "use JLC-capable holes: via \u2265 0.6/0.3 mm, PTH ring \u2265 0.15 mm, holes \u2265 0.5 mm apart \u2014 pcb_setup(rules='jlc') then fix the offending vias/pads"
+   },
+   {
+    "severity": "warning",
+    "type": "hole_to_hole",
+    "message": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4931 mm)",
+    "fix": "use JLC-capable holes: via \u2265 0.6/0.3 mm, PTH ring \u2265 0.15 mm, holes \u2265 0.5 mm apart \u2014 pcb_setup(rules='jlc') then fix the offending vias/pads"
+   },
+   {
+    "severity": "warning",
+    "type": "hole_to_hole",
+    "message": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4938 mm)",
+    "fix": "use JLC-capable holes: via \u2265 0.6/0.3 mm, PTH ring \u2265 0.15 mm, holes \u2265 0.5 mm apart \u2014 pcb_setup(rules='jlc') then fix the offending vias/pads"
+   },
+   {
+    "severity": "warning",
+    "type": "hole_to_hole",
+    "message": "Drilled hole too close to other hole (rule 'Copper jlc: hole to hole' min 0.5000 mm; actual 0.4993 mm)",
+    "fix": "use JLC-capable holes: via \u2265 0.6/0.3 mm, PTH ring \u2265 0.15 mm, holes \u2265 0.5 mm apart \u2014 pcb_setup(rules='jlc') then fix the offending vias/pads"
+   },
+   {
+    "severity": "warning",
+    "type": "isolated_copper",
+    "message": "Isolated copper fill",
+    "fix": "adjust the copper pour: pcb_pour(net=\u2026, clearance=\u2026, thermal_spoke=\u2026) or pcb_pour(fill_only=true) to refill"
+   },
+   {
+    "severity": "warning",
+    "type": "isolated_copper",
+    "message": "Isolated copper fill",
+    "fix": "adjust the copper pour: pcb_pour(net=\u2026, clearance=\u2026, thermal_spoke=\u2026) or pcb_pour(fill_only=true) to refill"
+   },
+   {
+    "severity": "warning",
+    "type": "lib_footprint_mismatch",
+    "message": "Footprint 'TQFN-36_L6.0-W5.0-P0.50-BL-EP-1' does not match copy in library 'copper-lcsc' \u2014 U101",
+    "fix": "board footprint differs from the library copy \u2014 fine if intentional (KiCad keeps the board copy)"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C101.1",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C101.1",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C101.2",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C101.2",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C102.1",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C102.1",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C102.2",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C102.2",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C103.1",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C103.1",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C103.2",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C103.2",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C104.1",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C104.1",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C104.2",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C104.2",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C105.1",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   },
+   {
+    "severity": "warning",
+    "type": "silk_over_copper",
+    "message": "Silkscreen clipped by solder mask \u2014 C105.1",
+    "fix": "cosmetic: JLC clips silkscreen off pads \u2014 usually waivable; move refdes text if it becomes unreadable"
+   }
+  ]
+ }
+}

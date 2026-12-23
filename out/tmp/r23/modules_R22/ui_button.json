@@ -1,0 +1,502 @@
+{
+ "module": "ui_button",
+ "block": "B17",
+ "title": "Panel button + LED ring header with ESD and LED switch",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B17_ui.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "J1701",
+   "part": "BM06B-GHS-TBT",
+   "kind": "GH_6",
+   "dnp": false,
+   "w": 10.75,
+   "l": 4.05,
+   "h": 4.25,
+   "courtyard_w": 11.96,
+   "courtyard_l": 6.6,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "connectors.md slot 7 (GH p.3): top entry 4.25 high, 4.05 deep; width B = (n - 1) x 1.25 + 4.5 (jst_gh.txt table, as CRITIC C3); land depth +1.0 assumed; courtyard 11.96 x 6.60 = KiCad footprint JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.98,
+   "y": 11.0,
+   "rot": 0,
+   "side": "top",
+   "why": "panel button + LED ring header, top entry",
+   "role": "panel button with LED ring: 1 LED anode feed, 2 LED cathode, 3 button contact 1 (to J2 via",
+   "pads": [
+    {
+     "n": "1",
+     "net": "UI_LED_A",
+     "x": 2.855,
+     "y": 9.05,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "UI_LED_K",
+     "x": 4.105,
+     "y": 9.05,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "PWRBTN_A",
+     "x": 5.355,
+     "y": 9.05,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "PWRBTN_B",
+     "x": 6.605,
+     "y": 9.05,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": null,
+     "x": 7.855,
+     "y": 9.05,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": null,
+     "x": 9.105,
+     "y": 9.05,
+     "w": 0.6,
+     "h": 1.7,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 1.005,
+     "y": 12.4,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    },
+    {
+     "n": "MP",
+     "net": null,
+     "x": 10.955,
+     "y": 12.4,
+     "w": 1.0,
+     "h": 2.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Connector_JST:JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_JST.pretty/JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D1701",
+   "part": "PESD5V0S1BL,315",
+   "kind": "SOD882",
+   "dnp": true,
+   "w": 1.02,
+   "l": 0.62,
+   "h": 0.5,
+   "courtyard_w": 1.6,
+   "courtyard_l": 1.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pesd5v0s1bl.md section 1: 1 x 0.6 x 0.48 body (p.2); footprint 1.3 x 0.7 printed on Fig. 10 (p.8); courtyard 1.60 x 1.20 = KiCad footprint D_SOD-882 (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.48,
+   "y": 7.0,
+   "rot": 0,
+   "side": "top",
+   "why": "ESD diode on the button line at the header (16.2)",
+   "role": "ESD diode footprint on PWRBTN_A (button contact 1, a J2 line), at J1701: NOT FITTED until ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PWRBTN_A",
+     "x": 2.13,
+     "y": 7.0,
+     "w": 0.4,
+     "h": 0.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 2.83,
+     "y": 7.0,
+     "w": 0.4,
+     "h": 0.7,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SOD-882 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SOD-882.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D1702",
+   "part": "PESD5V0S1BL,315",
+   "kind": "SOD882",
+   "dnp": false,
+   "w": 1.02,
+   "l": 0.62,
+   "h": 0.5,
+   "courtyard_w": 1.6,
+   "courtyard_l": 1.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pesd5v0s1bl.md section 1: 1 x 0.6 x 0.48 body (p.2); footprint 1.3 x 0.7 printed on Fig. 10 (p.8); courtyard 1.60 x 1.20 = KiCad footprint D_SOD-882 (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.38,
+   "y": 7.0,
+   "rot": 0,
+   "side": "top",
+   "why": "ESD diode on the LED cathode line at the header",
+   "role": "ESD diode on UI_LED_K, at J1701",
+   "pads": [
+    {
+     "n": "1",
+     "net": "UI_LED_K",
+     "x": 4.03,
+     "y": 7.0,
+     "w": 0.4,
+     "h": 0.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 4.73,
+     "y": 7.0,
+     "w": 0.4,
+     "h": 0.7,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SOD-882 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SOD-882.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D1703",
+   "part": "PESD5V0S1BL,315",
+   "kind": "SOD882",
+   "dnp": false,
+   "w": 1.02,
+   "l": 0.62,
+   "h": 0.5,
+   "courtyard_w": 1.6,
+   "courtyard_l": 1.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pesd5v0s1bl.md section 1: 1 x 0.6 x 0.48 body (p.2); footprint 1.3 x 0.7 printed on Fig. 10 (p.8); courtyard 1.60 x 1.20 = KiCad footprint D_SOD-882 (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.28,
+   "y": 7.0,
+   "rot": 0,
+   "side": "top",
+   "why": "ESD diode on the LED anode line at the header",
+   "role": "ESD diode on UI_LED_A, at J1701 (the third wire that leaves the board)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "UI_LED_A",
+     "x": 5.93,
+     "y": 7.0,
+     "w": 0.4,
+     "h": 0.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 6.63,
+     "y": 7.0,
+     "w": 0.4,
+     "h": 0.7,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SOD-882 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SOD-882.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D1704",
+   "part": "PESD5V0S1BL,315",
+   "kind": "SOD882",
+   "dnp": true,
+   "w": 1.02,
+   "l": 0.62,
+   "h": 0.5,
+   "courtyard_w": 1.6,
+   "courtyard_l": 1.2,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pesd5v0s1bl.md section 1: 1 x 0.6 x 0.48 body (p.2); footprint 1.3 x 0.7 printed on Fig. 10 (p.8); courtyard 1.60 x 1.20 = KiCad footprint D_SOD-882 (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.18,
+   "y": 7.0,
+   "rot": 0,
+   "side": "top",
+   "why": "ESD diode footprint on the second button contact (PWRBTN_B) at the header, NOT FITTED (V6c)",
+   "role": "ESD diode footprint on PWRBTN_B (button contact 2, a J2 line), at J1701: NOT FITTED until ",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PWRBTN_B",
+     "x": 7.83,
+     "y": 7.0,
+     "w": 0.4,
+     "h": 0.7,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 8.53,
+     "y": 7.0,
+     "w": 0.4,
+     "h": 0.7,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SOD-882 (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SOD-882.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1701",
+   "part": "TBD pending the button's datasheet, 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.48,
+   "y": 0.73,
+   "rot": 0,
+   "side": "top",
+   "why": "LED feed and series resistors, LED low-side switch (V6: button series resistor, pull-up and debounce capacitor when in the netlist)",
+   "role": "LED anode feed resistor from PI_3V3; also limits a harness short on pin 1",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_3V3",
+     "x": 0.655,
+     "y": 0.73,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "UI_LED_A",
+     "x": 2.305,
+     "y": 0.73,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1702",
+   "part": "TBD pending the button's datasheet (may be 0 ohm), 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.64,
+   "y": 0.73,
+   "rot": 0,
+   "side": "top",
+   "why": "LED feed and series resistors, LED low-side switch (V6: button series resistor, pull-up and debounce capacitor when in the netlist)",
+   "role": "LED series resistor footprint, cathode to FET drain",
+   "pads": [
+    {
+     "n": "1",
+     "net": "UI_LED_K",
+     "x": 3.815,
+     "y": 0.73,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "UI_LED_D",
+     "x": 5.465,
+     "y": 0.73,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "Q1701",
+   "part": "NX138BKVL",
+   "kind": "SOT23#2",
+   "dnp": false,
+   "w": 1.4,
+   "l": 3.0,
+   "h": 1.1,
+   "courtyard_w": 4.0,
+   "courtyard_l": 3.4,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "nx138bk.md section 1: length 2.8-3.0, width over leads 2.1-2.5, body 1.2-1.4, height 0.9-1.1 (p.11); courtyard 4.00 x 3.40 = KiCad footprint TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.32,
+   "y": 1.7,
+   "rot": 0,
+   "side": "top",
+   "why": "LED feed and series resistors, LED low-side switch (V6: button series resistor, pull-up and debounce capacitor when in the netlist)",
+   "role": "LED ring low-side switch",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BTN_LED",
+     "x": 7.27,
+     "y": 2.65,
+     "w": 1.4,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 7.27,
+     "y": 0.75,
+     "w": 1.4,
+     "h": 0.6,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "UI_LED_D",
+     "x": 9.37,
+     "y": 1.7,
+     "w": 1.4,
+     "h": 0.6,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR (kicad/dome-a-core/libs/copper-lcsc.pretty/TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR.kicad_mod), turned 180",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1703",
+   "part": "4.7k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 10.99,
+   "y": 0.93,
+   "rot": 90,
+   "side": "top",
+   "why": "LED feed and series resistors, LED low-side switch (V6: button series resistor, pull-up and debounce capacitor when in the netlist)",
+   "role": "BTN_LED gate pull-down: LED OFF with the Pi off, halted, booting or unplugged (Pi GPIO13)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BTN_LED",
+     "x": 10.99,
+     "y": 0.42,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 10.99,
+     "y": 1.44,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "BTN_N / BTN_LED, PI_3V3",
+   "x": 5.98,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "J1701: plug from above, 7.3 mm mated (connectors.md slot 7); coating keep-out",
+   "x0": 0.0,
+   "y0": 7.7,
+   "x1": 11.96,
+   "y1": 14.3
+  }
+ ],
+ "bounding_box": {
+  "w": 11.96,
+  "h": 14.3,
+  "area_mm2": 171.0
+ },
+ "courtyard_area_sum_mm2": 110.6,
+ "max_height": {
+  "mm": 4.25,
+  "part": "J1701",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "J1701 at the end where the panel button lead arrives; 7.3 mm mated height."
+ ],
+ "problems": [],
+ "notes": [],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

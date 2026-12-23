@@ -1,0 +1,81 @@
+corridors   FAIL  SL_VIN is 129 mm long for ports 64 mm apart (limit 1.5 x + 10, my figure)
+    GND_SL_VIN rect 0 is 8.00 mm wide and carries 6.0 A: needs 14.0 mm
+    GND_SL_VIN rect 1 is 8.00 mm wide and carries 6.0 A: needs 14.0 mm
+    GND_SL_VIN rect 2 is 8.00 mm wide and carries 6.0 A: needs 14.0 mm
+    GND_SL_VIN rect 3 is 8.00 mm wide and carries 6.0 A: needs 14.0 mm
+    GND_SL_VIN rect 4 is 8.00 mm wide and carries 6.0 A: needs 14.0 mm
+    GND_SL_VIN rect 5 is 8.00 mm wide and carries 6.0 A: needs 14.0 mm
+    L_pisig_bar_1 is 418 mm long for ports 201 mm apart (limit 1.5 x + 10, my figure)
+    junction J_CHG_BUS_P1 has 0 feeders, exactly one wanted
+    junction J_CHG_BUS_A1 has 0 feeders, exactly one wanted
+    junction J_CHG_BUS_R has 0 feeders, exactly one wanted
+    junction J_CHG_BUS_P2 has 0 feeders, exactly one wanted
+    junction J_CHG_A2T has 0 feeders, exactly one wanted
+returns     FAIL  CHG_TRUNK_1 (8.5 A) has no ground-return corridor
+    CHG_TRUNK_2 (8.5 A) has no ground-return corridor
+    CHG_BUS_A1 (8.5 A) has no ground-return corridor
+    return GND_CHG_BUS_R is 38 mm long for 22 mm of bus (limit 1.3 x + 10, my figure)
+    return GND_CHG_BUS_P2 is 25 mm long for 8 mm of bus (limit 1.3 x + 10, my figure)
+    CHG_BUS_A2 (8.5 A) has no ground-return corridor
+    VBAT_SYS (8.0 A) has no ground-return corridor
+    return GND_BATA2 is 39 mm long for 4 mm of bus (limit 1.3 x + 10, my figure)
+    PORT2 (12.0 A) has no ground-return corridor
+    return GND_BANK_A1 is 28 mm long for 13 mm of bus (limit 1.3 x + 10, my figure)
+    BANK_A2 (10.0 A) has no ground-return corridor
+    PK_P1 (12.0 A) has no ground-return corridor
+    BANKL_A1 (10.0 A) has no ground-return corridor
+    BANKL_A2 (10.0 A) has no ground-return corridor
+    BAT_BANK_P1 (12.0 A) has no ground-return corridor
+    BAT_BANK_P2 (12.0 A) has no ground-return corridor
+    VLOAD_SL (6.0 A) has no ground-return corridor
+    the bottom ground fill is cut into 6 regions of 25 mm2 or more by bottom-layer buses: 10854 mm2 round (110, 30)
+    5482 mm2 round (18, 17)
+    236 mm2 round (179, 10)
+    165 mm2 round (180, 56)
+    139 mm2 round (103, 93)
+flow        FAIL  bus BANK_A1 (PK_A1) is entered at 10.0 A: the design current of this copper is 19.1 A (netlist `i` of PK_A1)
+    bus BANK_A1 (PK_A1) is 4.75 mm wide at its narrowest: 19.1 A needs 11.6 mm (trace_widths.md, 1 oz outer, 20 C)
+    pack A1: pack node bus + bank branch (PK_A1) is 1.37 mohm (BANK_A1 1.37), its target is 1.27 mohm (30 mm at the 11.6 mm of trace_widths.md for 19.1 A
+    plan target INHERITED from PACKING.md R10.1, see pack_checks7.py)
+    bus BANK_A2 (PK_A2) is entered at 10.0 A: the design current of this copper is 19.1 A (netlist `i` of PK_A2)
+    bus BANK_A2 (PK_A2) is 4.75 mm wide at its narrowest: 19.1 A needs 11.6 mm (trace_widths.md, 1 oz outer, 20 C)
+    pack A2: pack node bus + bank branch (PK_A2) is 1.32 mohm (BANK_A2 1.32), its target is 1.27 mohm (30 mm at the 11.6 mm of trace_widths.md for 19.1 A
+    plan target INHERITED from PACKING.md R10.1, see pack_checks7.py)
+    bus BANKL_A1 (BAT_BANK) is entered at 10.0 A: the design current of this copper is 19.1 A (netlist `i` of PK_A1)
+    bus BANKL_A1 (BAT_BANK) is 6.00 mm wide at its narrowest: 19.1 A needs 11.6 mm (trace_widths.md, 1 oz outer, 20 C)
+    pack A1: pack node bus + bank branch (BAT_BANK + PK_A1) is 1.86 mohm (BANK_A1 1.37 + BANKL_A1 0.49), its target is 1.27 mohm (30 mm at the 11.6 mm of trace_widths.md for 19.1 A
+    plan target INHERITED from PACKING.md R10.1, see pack_checks7.py)
+    chain 'pack A1 to Starlink': board copper from the bank node to the Starlink header and back is 36.95 mohm (23.41 out + 13.54 back), limit 15.0 (starlink_direct.md line 217)
+    chain 'pack A1 to Starlink': drawn bus copper drops 147 mV, budget 116 mV (plan target: length targets of PACKING.md R10.1 at the trace_widths.md widths
+    V4 buses inherit theirs)
+    bus VLOAD_PI is 37.78 mohm (153.8 mm at bottom 2.00 mm), its own plan target is 36.86 mohm (60 mm at the trace_widths.md width
+    plan target, PACKING.md R10.1)
+    +5V_PI copper is 3.37 mohm from the regulator's output link to the header (in-module copper on +5V_PI included), limit 2.0 each way (pi_rail.md line 45)
+    +5V_PI return copper is 6.20 mohm, limit 2.0 each way (pi_rail.md line 45)
+    bus BANKL_A2 (BAT_BANK) is entered at 10.0 A: the design current of this copper is 19.1 A (netlist `i` of PK_A2)
+    bus BANKL_A2 (BAT_BANK) is 6.00 mm wide at its narrowest: 19.1 A needs 11.6 mm (trace_widths.md, 1 oz outer, 20 C)
+    pack A2: pack node bus + bank branch (BAT_BANK + PK_A2) is 1.81 mohm (BANK_A2 1.32 + BANKL_A2 0.49), its target is 1.27 mohm (30 mm at the 11.6 mm of trace_widths.md for 19.1 A
+    plan target INHERITED from PACKING.md R10.1, see pack_checks7.py)
+    chain 'pack A2 to Starlink': board copper from the bank node to the Starlink header and back is 36.95 mohm (23.41 out + 13.54 back), limit 15.0 (starlink_direct.md line 217)
+    chain 'pack A2 to Starlink': drawn bus copper drops 146 mV, budget 116 mV (plan target: length targets of PACKING.md R10.1 at the trace_widths.md widths
+    V4 buses inherit theirs)
+    chain 'pack A2 to Starlink': its ground returns drop 125 mV, budget 116 mV each way (plan target)
+    chain 'pack A2 to the Pi': its ground returns drop 171 mV, budget 148 mV each way (plan target)
+    chain 'dock R pack to Starlink': board copper from the bank node to the Starlink header and back is 36.76 mohm (23.21 out + 13.54 back), limit 15.0 (starlink_direct.md line 217)
+    chain 'dock R pack to Starlink': drawn bus copper drops 162 mV, budget 121 mV (plan target: length targets of PACKING.md R10.1 at the trace_widths.md widths
+    V4 buses inherit theirs)
+    chain 'dock R pack to Starlink': drawn bus copper loses 1.20 W, budget 1.04 W (plan target)
+    chain 'dock R pack to the Pi': drawn bus copper drops 156 mV, budget 153 mV (plan target: length targets of PACKING.md R10.1 at the trace_widths.md widths
+    V4 buses inherit theirs)
+    dock L pack: pack node bus + bank branch (BAT_BANK + P2_PK) is 3.40 mohm (PK_P2 1.18 + BAT_BANK_P2 2.22), its target is 3.22 mohm (40 mm at the 6.1 mm of trace_widths.md for 12.0 A
+    plan target INHERITED from PACKING.md R10.1, see pack_checks7.py)
+    chain 'dock L pack to Starlink': board copper from the bank node to the Starlink header and back is 36.76 mohm (23.21 out + 13.54 back), limit 15.0 (starlink_direct.md line 217)
+    chain 'dock L pack to Starlink': drawn bus copper drops 176 mV, budget 121 mV (plan target: length targets of PACKING.md R10.1 at the trace_widths.md widths
+    V4 buses inherit theirs)
+    chain 'dock L pack to Starlink': drawn bus copper loses 1.37 W, budget 1.04 W (plan target)
+    chain 'dock L pack to the Pi': drawn bus copper drops 170 mV, budget 153 mV (plan target: length targets of PACKING.md R10.1 at the trace_widths.md widths
+    V4 buses inherit theirs)
+    chain 'dock L pack to the Pi': drawn bus copper loses 0.97 W, budget 0.91 W (plan target)
+shared nets FAIL  I2C_A_SDA (I2C bus): its lane (L_adc_bar+L_charger_bar+L_sht_bar) does not reach pisig
+    1 charger control line without a lane: CHG_VABS
+    4 sense / reference / NTC lines without a lane: CHG_TS, CHG_TS2_LEAD, P2_NTC_ADC, SL_IMON

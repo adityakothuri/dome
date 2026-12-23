@@ -1,0 +1,1218 @@
+{
+ "module": "b03_bar",
+ "block": "B03",
+ "title": "B3 / B5 / B6 bank bar: 15 A bank lane, shunt + battery monitor, bus TVS, load disconnect. The battery-A input stages join on the lane",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B03_hub.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "R501",
+   "part": "CSS2H-2512R-1L00F",
+   "kind": "R2512#2",
+   "dnp": false,
+   "w": 6.5,
+   "l": 3.25,
+   "h": 0.78,
+   "courtyard_w": 7.5,
+   "courtyard_l": 3.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "css2h-2512r-1l00f.md section 1: 6.35 +/-0.15 x 3.05 +/-0.20, H max 0.78 (p.2); WSL2512 dimensions not extracted in shunt_wsl2512.md, same size code; courtyard 7.50 x 3.90 = KiCad footprint R_Shunt_Bourns_CSS2H-2512_Kelvin (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.95,
+   "y": 12.81,
+   "rot": 270,
+   "side": "top",
+   "why": "bank shunt UPRIGHT under the W end of the bank lane: N pad BAT_BANK inside the lane = the bank node, S pad VBAT_SYS where the charger output lands from the W edge",
+   "role": "bank current shunt",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 1.95,
+     "y": 15.41,
+     "w": 3.4,
+     "h": 1.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "VBAT_SYS",
+     "x": 1.95,
+     "y": 10.21,
+     "w": 3.4,
+     "h": 1.8,
+     "th": false
+    },
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 1.95,
+     "y": 13.835,
+     "w": 0.4,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "VBAT_SYS",
+     "x": 1.95,
+     "y": 11.785,
+     "w": 0.4,
+     "h": 1.45,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin (kicad/dome-a-core/libs/dome-a-local.pretty/R_Shunt_Bourns_CSS2H-2512_Kelvin.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "Q601",
+   "part": "SQJA36EP",
+   "kind": "SO8L",
+   "dnp": false,
+   "w": 6.25,
+   "l": 5.0,
+   "h": 1.1,
+   "courtyard_w": 7.24,
+   "courtyard_l": 5.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "sqja36ep.md section 1: E 6.05-6.25 with leads, D1 4.80-5.00, A 1.10 max (p.7); land is a drawing only (p.8): +0.35 assumed; courtyard 7.24 x 5.90 = KiCad footprint Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.82,
+   "y": 10.997,
+   "rot": 180,
+   "side": "top",
+   "why": "load-disconnect FET, bus side: drain (VBAT_SYS) W directly beside the shunt's system pad, source E",
+   "role": "load disconnect FET, bus side (Figure 9-1 Q1)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_LD_SRC",
+     "x": 10.634,
+     "y": 9.092,
+     "w": 1.1,
+     "h": 0.65,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_LD_SRC",
+     "x": 10.634,
+     "y": 10.362,
+     "w": 1.1,
+     "h": 0.65,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "HUB_LD_SRC",
+     "x": 10.634,
+     "y": 11.632,
+     "w": 1.1,
+     "h": 0.65,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "HUB_LD_G",
+     "x": 10.634,
+     "y": 12.902,
+     "w": 1.1,
+     "h": 0.65,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "VBAT_SYS",
+     "x": 6.576,
+     "y": 10.992,
+     "w": 4.25,
+     "h": 5.39,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm (kicad/dome-a-core/libs/dome-a-local.pretty/Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "Q602",
+   "part": "SQJA36EP",
+   "kind": "SO8L",
+   "dnp": false,
+   "w": 6.25,
+   "l": 5.0,
+   "h": 1.1,
+   "courtyard_w": 7.24,
+   "courtyard_l": 5.9,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "sqja36ep.md section 1: E 6.05-6.25 with leads, D1 4.80-5.00, A 1.10 max (p.7); land is a drawing only (p.8): +0.35 assumed; courtyard 7.24 x 5.90 = KiCad footprint Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 15.36,
+   "y": 10.997,
+   "rot": 0,
+   "side": "top",
+   "why": "load-disconnect FET, load side: source W against Q601's source, drain (VLOAD) E = the load exit",
+   "role": "load disconnect FET, load side (Figure 9-1 Q2)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_LD_SRC",
+     "x": 12.546,
+     "y": 12.902,
+     "w": 1.1,
+     "h": 0.65,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_LD_SRC",
+     "x": 12.546,
+     "y": 11.632,
+     "w": 1.1,
+     "h": 0.65,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "HUB_LD_SRC",
+     "x": 12.546,
+     "y": 10.362,
+     "w": 1.1,
+     "h": 0.65,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "HUB_LD_G",
+     "x": 12.546,
+     "y": 9.092,
+     "w": 1.1,
+     "h": 0.65,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "VLOAD",
+     "x": 16.604,
+     "y": 11.002,
+     "w": 4.25,
+     "h": 5.39,
+     "th": false
+    }
+   ],
+   "pad_source": "dome-a-local:Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm (kicad/dome-a-core/libs/dome-a-local.pretty/Vishay_PowerPAK_SO-8L_SQJA36EP_L6.73mm.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D301",
+   "part": "SMDJ16A",
+   "kind": "SMC",
+   "dnp": false,
+   "w": 7.11,
+   "l": 6.22,
+   "h": 2.8,
+   "courtyard_w": 9.8,
+   "courtyard_l": 6.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
+   "size_flag": "",
+   "x": 29.65,
+   "y": 12.36,
+   "rot": 270,
+   "side": "top",
+   "why": "battery bus TVS upright under the E end of the bank lane: bank pad N inside the lane, ground pad S",
+   "role": "battery bus TVS, unidirectional",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 29.65,
+     "y": 15.76,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 29.65,
+     "y": 8.96,
+     "w": 3.3,
+     "h": 2.5,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SMC (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMC.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "U601",
+   "part": "LM74502DDFR",
+   "kind": "DDF8#2",
+   "dnp": false,
+   "w": 1.7,
+   "l": 2.95,
+   "h": 1.1,
+   "courtyard_w": 3.92,
+   "courtyard_l": 3.42,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "lm74502.md / lm74700-q1.md section 1: SOT-23-THIN body 2.90 x 1.60, 1.1 max; land 2.6 row spacing + 1.05 pads (lm74700 p.31); courtyard 3.92 x 3.42 = KiCad footprint SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.59,
+   "y": 6.237,
+   "rot": 0,
+   "side": "top",
+   "why": "load-disconnect controller directly under the common-source junction (Figure 11-1)",
+   "role": "load disconnect controller, ALWAYS ON since V6: EN/UVLO tied to VS (VBAT_SYS). It only lim",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VBAT_SYS",
+     "x": 10.33,
+     "y": 7.212,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 10.33,
+     "y": 6.562,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": null,
+     "x": 10.33,
+     "y": 5.912,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "HUB_LD_VCAP",
+     "x": 10.33,
+     "y": 5.262,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "VBAT_SYS",
+     "x": 12.85,
+     "y": 5.262,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "HUB_LD_G",
+     "x": 12.85,
+     "y": 5.912,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "GND",
+     "x": 12.85,
+     "y": 6.562,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "HUB_LD_SRC",
+     "x": 12.85,
+     "y": 7.212,
+     "w": 0.9,
+     "h": 0.45,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL (kicad/dome-a-core/libs/copper-lcsc.pretty/SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C602",
+   "part": "0.1 uF 50 V X7R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 14.28,
+   "y": 6.007,
+   "rot": 90,
+   "side": "top",
+   "why": "VS bypass at pin 5 (layout item 1)",
+   "role": "U601 VS bypass",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VBAT_SYS",
+     "x": 14.28,
+     "y": 5.232,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 14.28,
+     "y": 6.782,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C601",
+   "part": "0.22 uF 50 V X7R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.59,
+   "y": 3.797,
+   "rot": 0,
+   "side": "top",
+   "why": "charge-pump capacitor at pins 4 / 5",
+   "role": "U601 charge pump capacitor, VCAP to VS",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_LD_VCAP",
+     "x": 10.815,
+     "y": 3.797,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "VBAT_SYS",
+     "x": 12.365,
+     "y": 3.797,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "U501",
+   "part": "INA228AIDGSR",
+   "kind": "VSSOP10",
+   "dnp": false,
+   "w": 3.1,
+   "l": 3.1,
+   "h": 1.1,
+   "courtyard_w": 6.26,
+   "courtyard_l": 3.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "ina228.md section 1: body 2.9-3.1 square, 1.1 max (p.45); land 4.4 row centres + 1.45 pads (p.46); courtyard 6.26 x 3.50 = KiCad footprint TSSOP-10_3x3mm_P0.5mm (state/footprints.json)",
+   "size_flag": "",
+   "x": 1.75,
+   "y": 5.63,
+   "rot": 90,
+   "side": "top",
+   "why": "battery monitor directly under the shunt, sense pins facing it: Kelvin pair from the shunt's inner pad edges straight down, not crossing the bank lane",
+   "role": "battery monitor",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 0.75,
+     "y": 3.48,
+     "w": 0.3,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 1.25,
+     "y": 3.48,
+     "w": 0.3,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": null,
+     "x": 1.75,
+     "y": 3.48,
+     "w": 0.3,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "I2C_A_SDA",
+     "x": 2.25,
+     "y": 3.48,
+     "w": 0.3,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "I2C_A_SCL",
+     "x": 2.75,
+     "y": 3.48,
+     "w": 0.3,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "PI_3V3",
+     "x": 2.75,
+     "y": 7.78,
+     "w": 0.3,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "GND",
+     "x": 2.25,
+     "y": 7.78,
+     "w": 0.3,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "BAT_BANK",
+     "x": 1.75,
+     "y": 7.78,
+     "w": 0.3,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "9",
+     "net": "HUB_INN",
+     "x": 1.25,
+     "y": 7.78,
+     "w": 0.3,
+     "h": 1.45,
+     "th": false
+    },
+    {
+     "n": "10",
+     "net": "HUB_INP",
+     "x": 0.75,
+     "y": 7.78,
+     "w": 0.3,
+     "h": 1.45,
+     "th": false
+    }
+   ],
+   "pad_source": "Package_SO:TSSOP-10_3x3mm_P0.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Package_SO.pretty/TSSOP-10_3x3mm_P0.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C502",
+   "part": "0.1 uF 16 V X7R 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 3.96,
+   "y": 7.137,
+   "rot": 90,
+   "side": "top",
+   "why": "VS bypass AT pin 6 (ina228 layout item 2)",
+   "role": "U501 VS bypass",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_3V3",
+     "x": 3.96,
+     "y": 6.657,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 3.96,
+     "y": 7.617,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C501",
+   "part": "0.1 uF 50 V X7R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.15,
+   "y": 6.567,
+   "rot": 90,
+   "side": "top",
+   "why": "INA228 input filter at the IC end of the Kelvin pair",
+   "role": "differential filter IN+ to IN-",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_INP",
+     "x": 5.15,
+     "y": 5.792,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_INN",
+     "x": 5.15,
+     "y": 7.342,
+     "w": 0.95,
+     "h": 0.9,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R502",
+   "part": "10 ohm 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 6.61,
+   "y": 6.567,
+   "rot": 90,
+   "side": "top",
+   "why": "INA228 input filter at the IC end of the Kelvin pair",
+   "role": "IN+ filter",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 6.61,
+     "y": 5.742,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_INP",
+     "x": 6.61,
+     "y": 7.392,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R503",
+   "part": "10 ohm 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.98,
+   "y": 4.357,
+   "rot": 0,
+   "side": "top",
+   "why": "INA228 input filter at the IC end of the Kelvin pair",
+   "role": "IN- filter",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VBAT_SYS",
+     "x": 4.155,
+     "y": 4.357,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_INN",
+     "x": 5.805,
+     "y": 4.357,
+     "w": 0.8,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R603",
+   "part": "1k 1% 0603",
+   "kind": "R0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.55,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint R_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 14.11,
+   "y": 3.047,
+   "rot": 90,
+   "side": "top",
+   "why": "gate slew parts RG / Cdvdt, VLOAD test pad: W of the load lane by the controller (V6: the disconnect is always on, LOAD_EN pull-down, force-on jumper and its resistor are gone)",
+   "role": "RG, isolation resistor from the U601 GATE node to C603 (LM74502 Figure 8-2, p.12)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_LD_G",
+     "x": 14.11,
+     "y": 2.222,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "HUB_LD_DVDT",
+     "x": 14.11,
+     "y": 3.872,
+     "w": 0.95,
+     "h": 0.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C603",
+   "part": "3.3 nF 10% 100 V X7R 0603",
+   "kind": "C0603",
+   "dnp": false,
+   "w": 1.6,
+   "l": 0.8,
+   "h": 0.9,
+   "courtyard_w": 2.96,
+   "courtyard_l": 1.46,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0603 size code; no datasheet file in the repo gives it; courtyard 2.96 x 1.46 = KiCad footprint C_0603_1608Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 11.9,
+   "y": 2.337,
+   "rot": 0,
+   "side": "top",
+   "why": "gate slew parts RG / Cdvdt, VLOAD test pad: W of the load lane by the controller (V6: the disconnect is always on, LOAD_EN pull-down, force-on jumper and its resistor are gone)",
+   "role": "Cdvdt for U601: inrush into the 35 uF on VLOAD about 1 A (0.64 / 0.97 / 1.24 A)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "HUB_LD_DVDT",
+     "x": 11.125,
+     "y": 2.337,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 12.675,
+     "y": 2.337,
+     "w": 0.9,
+     "h": 0.95,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0603_1608Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP601",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.86,
+   "y": 3.277,
+   "rot": 0,
+   "side": "top",
+   "why": "gate slew parts RG / Cdvdt, VLOAD test pad: W of the load lane by the controller (V6: the disconnect is always on, LOAD_EN pull-down, force-on jumper and its resistor are gone)",
+   "role": "test point VLOAD",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VLOAD",
+     "x": 8.86,
+     "y": 3.277,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP302",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 24.3,
+   "y": 12.76,
+   "rot": 0,
+   "side": "top",
+   "why": "BAT_BANK test pad at the lane (round 19: D302 is on PK_A1 since V4 and stands in b03_iso)",
+   "role": "test point BAT_BANK",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 24.3,
+     "y": 12.76,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C503",
+   "part": "CL31B106KBHNNNE",
+   "kind": "C1206",
+   "dnp": false,
+   "w": 3.4,
+   "l": 1.8,
+   "h": 1.8,
+   "courtyard_w": 4.6,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "cl31b106kbhnnne.md section 1: 3.20 +/-0.20 x 1.60 +/-0.20, 1.80 max thick (W table, C p.27); courtyard 4.60 x 2.30 = KiCad footprint C_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 23.51,
+   "y": 10.36,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19 (V4): BAT_BANK bulk ceramics 4 x 10 uF under the lane (the polymers stay on the charger rail)",
+   "role": "BAT_BANK bulk (the polymers stay on the charger rail)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 22.035,
+     "y": 10.36,
+     "w": 1.15,
+     "h": 1.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 24.985,
+     "y": 10.36,
+     "w": 1.15,
+     "h": 1.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C504",
+   "part": "CL31B106KBHNNNE",
+   "kind": "C1206",
+   "dnp": false,
+   "w": 3.4,
+   "l": 1.8,
+   "h": 1.8,
+   "courtyard_w": 4.6,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "cl31b106kbhnnne.md section 1: 3.20 +/-0.20 x 1.60 +/-0.20, 1.80 max thick (W table, C p.27); courtyard 4.60 x 2.30 = KiCad footprint C_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 23.51,
+   "y": 8.06,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19 (V4): BAT_BANK bulk ceramics 4 x 10 uF under the lane (the polymers stay on the charger rail)",
+   "role": "BAT_BANK bulk (the polymers stay on the charger rail)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 22.035,
+     "y": 8.06,
+     "w": 1.15,
+     "h": 1.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 24.985,
+     "y": 8.06,
+     "w": 1.15,
+     "h": 1.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C505",
+   "part": "CL31B106KBHNNNE",
+   "kind": "C1206",
+   "dnp": false,
+   "w": 3.4,
+   "l": 1.8,
+   "h": 1.8,
+   "courtyard_w": 4.6,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "cl31b106kbhnnne.md section 1: 3.20 +/-0.20 x 1.60 +/-0.20, 1.80 max thick (W table, C p.27); courtyard 4.60 x 2.30 = KiCad footprint C_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 23.51,
+   "y": 5.76,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19 (V4): BAT_BANK bulk ceramics 4 x 10 uF under the lane (the polymers stay on the charger rail)",
+   "role": "BAT_BANK bulk (the polymers stay on the charger rail)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 22.035,
+     "y": 5.76,
+     "w": 1.15,
+     "h": 1.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 24.985,
+     "y": 5.76,
+     "w": 1.15,
+     "h": 1.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C506",
+   "part": "CL31B106KBHNNNE",
+   "kind": "C1206",
+   "dnp": false,
+   "w": 3.4,
+   "l": 1.8,
+   "h": 1.8,
+   "courtyard_w": 4.6,
+   "courtyard_l": 2.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "cl31b106kbhnnne.md section 1: 3.20 +/-0.20 x 1.60 +/-0.20, 1.80 max thick (W table, C p.27); courtyard 4.60 x 2.30 = KiCad footprint C_1206_3216Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 23.51,
+   "y": 3.46,
+   "rot": 0,
+   "side": "top",
+   "why": "round 19 (V4): BAT_BANK bulk ceramics 4 x 10 uF under the lane (the polymers stay on the charger rail)",
+   "role": "BAT_BANK bulk (the polymers stay on the charger rail)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BAT_BANK",
+     "x": 22.035,
+     "y": 3.46,
+     "w": 1.15,
+     "h": 1.8,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 24.985,
+     "y": 3.46,
+     "w": 1.15,
+     "h": 1.8,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_1206_3216Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP501",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 4.75,
+   "y": 1.5,
+   "rot": 0,
+   "side": "top",
+   "why": "VBAT_SYS and ground test pads by the monitor (V6: ALERT pull-up R504 removed, ALERT open)",
+   "role": "test point VBAT_SYS",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VBAT_SYS",
+     "x": 4.75,
+     "y": 1.5,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP305",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.25,
+   "y": 1.25,
+   "rot": 0,
+   "side": "top",
+   "why": "VBAT_SYS and ground test pads by the monitor (V6: ALERT pull-up R504 removed, ALERT open)",
+   "role": "ground post for a scope or meter",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 2.25,
+     "y": 1.25,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C602",
+   "ic": "U601",
+   "pin": "5 VS",
+   "side": "W",
+   "max_mm": 2.0
+  },
+  {
+   "cap": "C601",
+   "ic": "U601",
+   "pin": "4/5 VCAP-VS",
+   "side": "N",
+   "max_mm": 2.0
+  },
+  {
+   "cap": "C502",
+   "ic": "U501",
+   "pin": "6 VS",
+   "side": "W",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "BAT_BANK (bank lane; the input stages land on it from N, the port feeds leave from it)",
+   "x": 0.0,
+   "y": 15.41,
+   "side_of_box": "W",
+   "current_A": 15,
+   "min_copper_mm": 8.3,
+   "note": "VBAT bus 15 A: 8.3 mm on one layer (trace_widths.md line 7): the declared lane 'bank' [third round: port set on the box edge at the nearest BAT_BANK pad, 0.2 mm inside; it was stated at (1.9, 22.6)]"
+  },
+  {
+   "net": "VBAT_SYS from the fallback link JP104 (b01_rail; NOT FITTED: V4 fallback level B)",
+   "x": 0.0,
+   "y": 10.21,
+   "side_of_box": "W",
+   "current_A": 8,
+   "min_copper_mm": 3.5,
+   "note": "fallback path charger rail to hub 8 A: 3.5 mm; lands on the shunt's system pad at the W edge [third round: port set on the box edge at the nearest VBAT_SYS pad, 0.2 mm inside; it was stated at (0.0, 11.0)]"
+  },
+  {
+   "net": "VLOAD",
+   "x": 8.86,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": 12,
+   "min_copper_mm": 6.1,
+   "note": "VLOAD 12 A (_shared.yaml); 12 A row of trace_widths.md: 6.1 mm: the declared lane 'vload' [third round: port set on the box edge at the nearest VLOAD pad, 2.5 mm inside; it was stated at (18.2, 0.0)]"
+  },
+  {
+   "net": "GND (star point at the hub)",
+   "x": 33.0,
+   "y": 8.96,
+   "side_of_box": "E",
+   "current_A": 15,
+   "min_copper_mm": 8.3,
+   "note": " [third round: port set on the box edge at the nearest GND pad, 1.7 mm inside; it was stated at (29.6, 9.0)]"
+  },
+  {
+   "net": "I2C_A, PI_3V3 (V6)",
+   "x": 1.75,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "LANE name=bank net=BAT_BANK amps=15 layer=top dir=x node=R501 :: bank bar: 8.3 mm of top copper for 15 A on one layer (trace_widths.md line 7); the stages' bank nodes land on it from N, the port feeds leave from it",
+   "x0": 0.0,
+   "y0": 14.31,
+   "x1": 33.0,
+   "y1": 22.61
+  },
+  {
+   "what": "LANE name=vload net=VLOAD amps=12 layer=top dir=y node=Q602 :: load exit: 6.1 mm of top copper (12 A row of trace_widths.md) from the load FET's drain tab to the S edge",
+   "x0": 15.11,
+   "y0": 0.0,
+   "x1": 21.21,
+   "y1": 13.69
+  }
+ ],
+ "bounding_box": {
+  "w": 33.0,
+  "h": 22.61,
+  "area_mm2": 746.1
+ },
+ "courtyard_area_sum_mm2": 314.9,
+ "max_height": {
+  "mm": 2.8,
+  "part": "D301",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "N side: the bank nodes of both battery-A input stages onto the bank lane, 7 A each: stage 1 over the shunt's bank pad (W end), stage 2 at the E end.",
+  "W edge: VBAT_SYS from the charger (8 A, 3.5 mm) onto the shunt's S pad; the port feeds (12 A each) leave from the lane's two ends.",
+  "S: VLOAD (lane 'vload') to the Starlink switch and the Pi buck."
+ ],
+ "problems": [],
+ "notes": [
+  "lm74502.md section 9 (p.19) and Figure 11-1 (p.20); ina228.md section 9 (p.39), Figure 10-1: Kelvin connection, bypass at VS / GND, sense traces straight from the shunt pads to pins 10 / 9.",
+  "Seventh round: bank bar module. BAT_BANK gains the second stage's Q322 drain, Q323 source and R326 pad 1 (two_pack_a.md section 6); up to 14 A at the bank node from the two packs.",
+  "Round 13: lane 8.3 mm (was 3.4 mm with a bottom copy that was never drawn); the lanes are declared as keep-outs 'LANE ...' and tested by scripts/pack_checks6.py."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

@@ -1,0 +1,48 @@
+ORDER order 0 rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 5 undrawn (L_adc_bar_1, L_adc_bar_2, L_charger_conn_pi, L_switch_adc, L_ts2_ntc2), 1 detours, 1160 mm
+ORDER order 1 lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 5 undrawn (L_adc_bar_1, L_adc_bar_2, L_ntcP1_adc, L_switch_adc, R_PI_3V3_switch), 3 detours, 1250 mm
+ORDER order 2 lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD) > rails(all): 7 undrawn (L_adc_bar_1, L_adc_bar_2, L_ntcP1_adc, L_switch_adc, R_PI_3V3_switch, R_VBAT_SYS_isoA2, R_VBAT_SYS_isoP1), 1 detours, 1262 mm
+ORDER order 3 lanes(CHG_VABS) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_adc_bar_1, L_adc_bar_2, L_ntcP1_adc, L_ntcP2_adc, L_switch_adc, R_PI_3V3_switch), 3 detours, 1211 mm
+ORDER order 4 lanes(P2_NTC_ADC) > lanes(CHG_VABS) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 6 undrawn (L_adc_bar_1, L_adc_bar_2, L_ntcP1_adc, L_switch_adc, L_ts2_ntc2, R_PI_3V3_switch), 2 detours, 1022 mm
+ORDER order 5 lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,CHG_TS2_LEAD) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_adc_bar_1, L_adc_bar_2, L_ntcP1_adc, L_switch_adc, R_PI_3V3_switch, R_VBAT_SYS_isoA2, R_VBAT_SYS_isoP1), 1 detours, 1262 mm
+ORDER order 6 lanes(SL_IMON,CHG_TS2_LEAD) > lanes(CHG_VABS,P2_NTC_ADC) > rails(all) > lanes(CHG_VABS,P2_NTC_ADC,SL_IMON,P1_NTC_ADC,CHG_TS2_LEAD): 7 undrawn (L_adc_bar_1, L_adc_bar_2, L_ntcP1_adc, L_switch_adc, R_PI_3V3_switch, R_VBAT_SYS_isoA2, R_VBAT_SYS_isoP1), 1 detours, 1262 mm
+UNROUTED L_ts2_ntc2: no free inner-2, bottom lane for CHG_TS2_LEAD
+UNROUTED L_charger_conn_pi: no free inner-2, bottom lane for CHG_VABS
+UNROUTED L_switch_adc: no free inner-2, bottom lane for SL_IMON
+UNROUTED L_adc_bar_1: no free inner-2, bottom lane for I2C_A_SCL
+UNROUTED L_adc_bar_2: no free inner-2, bottom lane for I2C_A_SDA
+UNROUTED L_ts2_ntc2: no free inner-2, bottom lane for CHG_TS2_LEAD
+UNROUTED L_charger_conn_pi: no free inner-2, bottom lane for CHG_VABS
+UNROUTED L_switch_adc: no free inner-2, bottom lane for SL_IMON
+NOTE: NO via-field place for 9 vias of GND within 3.0 mm of (52.3, 52.3): plane return of Q103 (low-side switch of CHG_SW2, 8.2 A): GND pads to inner 1 at 0.96 A per via
+BUS PV_CONN_P    top     4.25 mm wide   34.5 mm long
+BUS PV_CONN_P_B  bottom  4.25 mm wide   31.5 mm long
+BUS PV_NEG       top     3.25 mm wide    3.5 mm long
+BUS PV_POS       top     4.00 mm wide   54.5 mm long
+BUS VLOAD_SL     top     3.00 mm wide   42.8 mm long
+BUS SL_VIN       top     3.00 mm wide   12.8 mm long
+BUS VLOAD_PI     top     2.00 mm wide   66.0 mm long
+BUS VLOAD_PI_B   bottom  2.25 mm wide   98.8 mm long
+BUS VLOAD_PI_T   top     2.50 mm wide    2.5 mm long
+BUS CHG_TRUNK_1  bottom 12.00 mm wide   12.0 mm long
+BUS CHG_TRUNK_2  bottom 12.00 mm wide   53.0 mm long
+BUS CHG_TRUNK_3  bottom 12.00 mm wide   24.2 mm long
+BUS CHG_BUS_P1   bottom  8.00 mm wide   23.0 mm long
+BUS CHG_BUS_A    bottom  8.00 mm wide   21.2 mm long
+BUS CHG_BUS_A2   top     3.75 mm wide    3.8 mm long
+BUS CHG_BUS_A1   top     3.75 mm wide    3.8 mm long
+BUS CHG_BUS_P2   bottom  4.50 mm wide   19.5 mm long
+BUS VBAT_SYS     top     4.00 mm wide    4.0 mm long
+BUS BATA         top     5.50 mm wide    5.5 mm long
+BUS BATA2        top     5.50 mm wide    5.5 mm long
+BUS PORT1        top     6.25 mm wide    6.2 mm long
+BUS PORT2        top     6.25 mm wide   11.5 mm long
+BUS BANK_A1      top     6.75 mm wide   14.2 mm long
+BUS BANK_A2      top     6.75 mm wide   13.8 mm long
+BUS PK_P1        top     6.75 mm wide   15.2 mm long
+BUS PK_P2        top     6.75 mm wide   15.2 mm long
+BUS BANKL_A1     top     6.75 mm wide    6.8 mm long
+BUS BANKL_A2     top     6.75 mm wide   14.0 mm long
+BUS BAT_BANK_P1  bottom  6.75 mm wide   16.8 mm long
+BUS BAT_BANK_P2  bottom  8.00 mm wide   39.5 mm long
+BUS 5V_PI        bottom  7.00 mm wide   41.2 mm long
+wrote out/tmp/r28/layout_AD2.json

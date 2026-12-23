@@ -1,0 +1,195 @@
+{
+ "cold": {
+  "q1_what_and_io": "Sheet 5/18, \"Charger power stage (B1, U101 unit B)\". It holds the 4-switch buck-boost power stage of a TI BQ25756 solar charger. The parts are: input half-bridge Q101 (high side) and Q102 (low side); inductor L101, 10 uH SRP1265A-100M, between CHG_SW1 and CHG_SW2; output half-bridge Q103 (low side) and Q104 (high side). All four FETs are BSC070N10LS5, 100 V. The sheet also has U101 unit B (the gate-drive pins), the two bootstrap supplies (D101/C118 and D102/C119) and the REGN -> DRV_SUP gate-drive bias.\nIN: CHG_VIN, a global label from sheet 04. The note at the top calls it the converter side of input shunt R101 (RAC_SNS). The input polymers C101-C107/C160 are on sheet 04. This sheet adds input ceramics C108-C111 and C156-C159 (2.2 uF 100 V X7R 1210) plus C112 (100 nF).\nOUT: CHG_OUT, a global label to sheet 06 (the Q104 drain = converter output, then R102 RBAT_SNS, SRP/SRN and the output bulk).\nInternal/local: CHG_REGN (a power symbol driven by U101 pin 24). It also feeds TS dividers, window comparators, enable pull-ups and the A side of I2C buffer U106 on other sheets. Plus GND and the local gate, bootstrap and switch-node nets. U101 unit A (input sense) is on sheet 04 and unit C (output and control) is on sheet 06. Control, the setpoints and VAC/enable sensing are NOT on this sheet.",
+  "q2_main_power_path": "Path: CHG_VIN (PV string, about 36 V nominal; 52 V cold Voc; up to 87.1 V at the PV TVS clamp during a surge) -> input ceramics C108-C112 (8 x 2.2 uF + 100 nF; note 5 says only about 8 uF is left at 52 V after DC bias) -> Q101 drain -> Q101 source = CHG_SW1 (Q102 from SW1 to GND) -> L101 10 uH -> CHG_SW2 (Q103 from SW2 to GND) -> Q104 -> CHG_OUT -> sheet 06 -> 4S LiFePO4 pack, about 13.5 V (14.6 V used in the ripple calc). The battery-side TVS clamp is 26.0 V.\nNormal sun: buck mode. Q101/Q102 switch at fSW of about 250 kHz (212-288 kHz, set by RFSW R118 133k on sheet 06). Q104 is held on and Q103 is off.\nCurrents (notes 4 and 5): buck ripple 5.01 A p-p at 53.45 V in, 14.6 V out, 212 kHz. Peak 10.5 A at the 8 A capability (x1.25 = 13.1 A against Isat 15.5 A). L101 RMS 8.14 A at 8 A (81 % of Irms 10 A), or 7.78 A at the 7.64 A hardware charge ceiling (sheet 07). Input ripple up to 3.82 A rms (D = 0.5, 7.64 A). Note 13 says switch-node copper carries 8.14 A rms / 10.6 A peak.\nWith one panel shaded, VIN nears VBAT and all four switches run (buck-boost, interleaved). It boosts only when VAC is below VBAT.\nGate-drive bias: REGN (pin 24, internal 5 V LDO, 4.8-5.2 V, 70 mA min limit, C120 4.7 uF) -> R127 10R -> DRV_SUP (pin 23, C121 4.7 uF) -> R128 0R -> CHG_BST_A -> D101/D102 Schottky -> CHG_BTST1_C/CHG_BTST2_C (C118/C119 100 nF to SW1/SW2) -> R129/R130 0R -> BTST1 (pin 26) / BTST2 (pin 20). Gate drive is about 0.54 W from REGN in buck mode (note 3), against a 1 W limit.",
+  "q3_power_up_no_firmware": "Per note 10, nothing on this sheet is driven by firmware.\nAt night (VAC below VVAC_OK): REGN is off, all four gates are low and Q101-Q104 are off. The body diodes do not let the pack back-feed CHG_VIN, because Q104's body diode blocks CHG_OUT -> SW2.\nBy day: once VAC is inside the ACUV/ACOV window and charging is enabled (sheet 04 note 10), REGN comes up and powers DRV_SUP and the bootstraps. The converter then toggles the switch nodes for about 40 ms to pick its compensation and starts bucking (Q101/Q102 switching, Q104 on, Q103 off). It runs at the hardware limits set on sheets 04, 06 and 07: the no-Pi charge ceiling is 2.12 / 2.21 / 2.30 A (D-068).\nCHG_REGN also comes up with VAC and powers the off-sheet TS dividers, comparators, enable pull-ups and the I2C buffer A side. So those circuits are unpowered at night.\nWhat \"charging is enabled\" depends on (pin, strap, pull-up) is on another sheet and cannot be seen here.",
+  "q4_protections": "Fitted on this sheet:\n- R127 10R between REGN and DRV_SUP. It isolates and filters gate-drive supply noise from the REGN LDO (as TI Figure 7-1 shows).\n- Decoupling C120/C121 on REGN/DRV_SUP, and C112 100 nF hard at the Q101/Q102 loop. These limit supply and switch-loop transients. They are a mitigation rather than a protection.\n- D101/D102 bootstrap Schottkys (100 V, 1 A). They charge the bootstrap caps and block the switch-node voltage from reaching DRV_SUP.\n- Component voltage margin: 100 V FETs, 100 V input ceramics and 100 V bootstrap diodes, sized for the 87.1 V PV TVS clamp in a surge. This is derating, not a protective device.\n- Q104 body diode / FET arrangement. At night it blocks the pack from back-feeding CHG_VIN (reverse current).\nPlaceholders, DNP:\n- D103/D104 FSV12100V 12 A Schottkys across Q102 and Q104. They would take dead-time conduction off the body diodes. They are DNP because D104 would leak from the pack into SW2.\n- R135+C132 and R136+C133 RC snubbers (3.3R + 33 pF, no part chosen). They would damp switch-node ringing.\n- R131-R134 0R gate resistors, a place for real gate resistors if ringing shows up.\nNot on this sheet (only referenced): the PV TVS, the battery TVS (26 V clamp), input/output current sensing (R101, R102), ACUV/ACOV input window, OVP, fuses and the DRV_SUP UV/OV (3.7 V / 12.8-13.6 V) internal to U101. There is no fuse, TVS or reverse-polarity device drawn here.",
+  "q5_three_unusual_things": "1) Many 0R resistors: R128 (0805) in DRV_SUP to both diodes, R129/R130 in the BTST lines and R131-R134 in every gate. They copy the TI EVM (R120, R13/R23, R8/R20/R17/R3). The gate ones are a place for a gate resistor if switch-node ringing is seen. Note 6 says TI gives no purpose for the BTST ones. C118/C119 also connect at the diode-cathode node (CHG_BTSTx_C), so R129/R130 sit between the bootstrap cap and the BTST pin. A nonzero value there would sit in the bootstrap path.\n2) Greyed, crossed-out DNP footprints with no real part number: the D103/D104 12 A Schottkys in TO-277 across the low-side FET and Q104, and the R135/C132 and R136/C133 snubbers marked \"DNP: placeholder\". They are bring-up options, to fit only after measuring dead-time loss and SW ringing on the real board. The D104 leak into SW2 is the reason it is not fitted.\n3) Component choices that differ from the TI reference. There are external bootstrap diodes even though TI does not say whether one is internal. The FETs are 100 V where TI's figure uses 60 V. 50 V-rated bootstrap caps sit in a 25 V position, and 25 V parts are on a 5 V rail. Eight separate 1210 soft-termination 2.2 uF caps are used instead of fewer larger ones. The input runs at 52 % ceramic derating (marked as PLAN exception 18) and 87 % in a surge (exception 19), and the DC-bias curve is \"NOT ON FILE: bench item\". All of this follows from a high-voltage PV input (Voc 52 V, 87 V surge clamp) and from cracking and derating concerns.\nAlso notable: GND is used directly as TI PGND, and its PWR_FLAG lives on sheet 11. Note 13 says ERC reports GND not driven, and unit C missing, until other sheets are drawn. The schematic draws the U101B pins wired directly, but a text note says the nets join U101 \"by name\".",
+  "unclear": [
+   "Exactly what 'charging is enabled' depends on at power-up (EN pin, strap, pull-up): it points to sheet 04 note 10, which is not visible here",
+   "The real values of the PV and battery TVS, the VAC window thresholds and the charge-current set resistors: they are only referenced (sheets 03/04/06/07)",
+   "Whether the 8 A 'capability' or the 7.64 A hardware ceiling is the real design maximum, and how it relates to the 2.12-2.30 A no-Pi charge ceiling",
+   "D103/D104 orientation can't be confirmed from the crossed-out, greyed glyphs; only the note says the cathode goes to SW1 / CHG_OUT",
+   "The top-left note says CHG_VIN is on the converter side of input shunt R101, so whether any input fuse or reverse-polarity protection comes before it is not shown",
+   "The firmware role, if any, in buck-boost mode selection: the notes say nothing here is firmware-driven, but the control unit C is on sheet 06",
+   "Fine-text references (D-xxx decisions, calcs files, PLAN exceptions, RISKS R-016) can be read but not checked without other files"
+  ]
+ },
+ "critic": {
+  "report_path": "/Users/sandhyakothuri/dome-a-pcb/state/CRITIC/2026-12-08_sch_05_charger_bridge_r1.md",
+  "verdict": "NOT FIT for sheet sign-off. Findings: CRITICAL 0, HIGH 2, MEDIUM 5, LOW 11. The wiring is correct: every pin of U101 unit B, every net and every pad map matches the intent and the datasheet (my own netlist export, ERC run with both kicad-cli and Copper, and seeded checks). Two things block sign-off. H1 (design): during a PV surge the converter keeps switching for the 100 us ACOV deglitch while Q101/Q102/D101/D102 sit at 1.15 x their rating and U101 SW1 (85 V absolute maximum) has no margin; PLAN exception 19 does not cover these parts. H2 (drawing): the notes cite exception 19 as if it did cover them.",
+  "cold_read_grades": [
+   {
+    "q": "q1_what_and_io",
+    "grade": "correct",
+    "why": "Refs, CHG_VIN in from sheet 04, CHG_OUT out to sheet 06, CHG_REGN loads and the U101 unit split all match the intent."
+   },
+   {
+    "q": "q2_main_power_path",
+    "grade": "correct",
+    "why": "Voltages, fSW 212-288 kHz, ripple and RMS figures and the gate-drive chain match the intent and calcs. The answer inherits the 8 A vs 7.64 A ambiguity (M2)."
+   },
+   {
+    "q": "q3_power_up_no_firmware",
+    "grade": "unclear",
+    "why": "Night and day states are right, but the reader could not say what enables charging with no Pi (CE held low by R122 through JP102). Note 10 only points to sheet 04 (L1)."
+   },
+   {
+    "q": "q4_protections",
+    "grade": "correct",
+    "why": "It lists the parts that are on the sheet and correctly says there is no fuse, TVS or reverse-polarity device here. It repeats the sheet's 'derating' framing for parts at 87 %, which H1/H2 dispute."
+   },
+   {
+    "q": "q5_three_unusual_things",
+    "grade": "correct",
+    "why": "The 0R links, where R129/R130 sit, the DNP placeholders, 100 V parts, 50 V caps in 25 V positions and exceptions 18/19 are all real. It spotted the contradictory 'join by name' note (L2)."
+   }
+  ],
+  "findings": [
+   {
+    "id": "H1",
+    "severity": "HIGH",
+    "scope": "design",
+    "finding": "During a PV surge the bridge keeps switching for the 100 us ACOV deglitch while Q101/Q102/D101/D102/D103 see 87.1 V on 100 V parts (1.15x, the rule asks for 1.25x) and U101 SW1 (85 V absolute maximum) has no margin. Ringing is unbounded because the snubbers are DNP and the gate links are 0R.",
+    "evidence": "bq25756.pdf p.6 SW1/SW2 85 V (checked in the PDF text); bq25756.md line 184, ACOV enter deglitch 100 us (p.14); intent CHG_SW1 v 87.1 with the note 'abs max 85 V'; PLAN exception 19 names only capacitors; RISKS sheet 05 item 5.",
+    "fix": "Owner ruling: extend exception 19 to name these semiconductors and U101 SW1, with the surge current bound and a ringing allowance, or change the parts or the clamp. Bench: measure SW1 overshoot at 53 V in and 7.6 A."
+   },
+   {
+    "id": "H2",
+    "severity": "HIGH",
+    "scope": "drawing",
+    "finding": "Note 3 cites PLAN exception 19 for Q101/Q102 at 87 %, and note 6 gives D101/D102 at 87 % with no exception. Exception 19 does not cover semiconductors, and no note mentions the U101 SW1 85 V limit or the 100 us ACOV deglitch.",
+    "evidence": "Sheet notes 3 and 6; PLAN.md line 64.",
+    "fix": "Rewrite notes 3 and 6 to say plainly that these parts are not inside an accepted exception, cite RISKS item 5 / R-016, and add the SW1 85 V and ACOV 100 us facts."
+   },
+   {
+    "id": "M1",
+    "severity": "MEDIUM",
+    "scope": "drawing",
+    "finding": "Q101-Q104 use the KiCad symbol IRF8721PBF-1. Its library description in the netlist reads '14A Id, 30V Vds, HEXFET, SO-8'.",
+    "evidence": "kicad-cli netlist export: the libsource of Q101 is Transistor_FET:IRF8721PBF-1 with a 30 V description.",
+    "fix": "Create a dome-a-local BSC070N10LS5 symbol with the same pins and re-place the four FETs."
+   },
+   {
+    "id": "M2",
+    "severity": "MEDIUM",
+    "scope": "drawing",
+    "finding": "The notes mix current figures (8 A capability, 7.64 A ceiling, 2.12-2.30 A no-Pi, peak 10.5 A vs 10.6 A), and the intent CHG_OUT note says 8.44 A. The design maximum is never stated.",
+    "evidence": "Notes 4, 10, 13; B01_charger.yaml line 416; cold-read unclear item 3.",
+    "fix": "State the design maximum in note 1, make the peak figures agree, and raise the stale 8.44 A note with the owner."
+   },
+   {
+    "id": "M3",
+    "severity": "MEDIUM",
+    "scope": "design",
+    "finding": "The L101 saturation margin uses nominal L. At L -20 % the ripple is 6.26 A p-p and the peak is 11.1 A; x1.25 gives 13.9 A against an Isat of 15.5 A that is typical, at 25 C. That is about 10 % margin, not 17 %.",
+    "evidence": "My calc: 14.6*(1-14.6/53.45)/(212e3*8e-6) = 6.26 A; charger_bq25756.md section 6 uses 10 uH only; srp1265a.md concerns 2 and 4.",
+    "fix": "Re-run the calc with L min and the hot Isat, or bound the design to 7.64 A. Bench: inductor current waveform."
+   },
+   {
+    "id": "M4",
+    "severity": "MEDIUM",
+    "scope": "design",
+    "finding": "Input MLCC DC-bias is not verified: the 8 uF effective figure comes from another maker's curve, the GCJ curve is not on file, and neither the split of the 3.82 A rms input ripple nor the per-cap ripple rating is calculated.",
+    "evidence": "Note 5; C111 intent note; mlcc_soft_termination.md has no bias curve.",
+    "fix": "Get the Murata curve, or add a bench C-V item; add the ripple split to calcs/pv_mlcc_d063.md."
+   },
+   {
+    "id": "M5",
+    "severity": "MEDIUM",
+    "scope": "design",
+    "finding": "netlist_diff.py does not compare LCSC or MPN, although the guide says it does. It also reports DIFFERENT in the normal state because unit C is not drawn yet.",
+    "evidence": "Seeded C118 LCSC and MPN changes passed netlist_diff and were caught only by fields_pads_check.py.",
+    "fix": "Fold the field and pad checks into netlist_diff.py, or correct the guide. Add an option for expected missing units."
+   },
+   {
+    "id": "L1",
+    "severity": "LOW",
+    "scope": "drawing",
+    "finding": "Note 10 does not state the no-Pi charge-enable default.",
+    "evidence": "Note 10; intent R122/JP102.",
+    "fix": "Add 'CE held low by R122 via JP102 (sheet 06): charging on with no Pi'."
+   },
+   {
+    "id": "L2",
+    "severity": "LOW",
+    "scope": "drawing",
+    "finding": "The 'join U101 by name' note is misplaced and partly wrong: BTST and SW are wired at the IC.",
+    "evidence": "Text at (121.92, 96.52); table wires to U101.26/.20/.28/.18.",
+    "fix": "Reword the note and move it next to U101."
+   },
+   {
+    "id": "L3",
+    "severity": "LOW",
+    "scope": "drawing",
+    "finding": "C120 is drawn about 45 mm from pin 24.",
+    "evidence": "Placement table: C120 x 198.12, pin 24 x 243.84.",
+    "fix": "Move C120 beside pin 24."
+   },
+   {
+    "id": "L4",
+    "severity": "LOW",
+    "scope": "drawing",
+    "finding": "The DNP cross hides the direction of D103/D104.",
+    "evidence": "Render; cold-read unclear item 4.",
+    "fix": "Show the A/K pin names or add a 'K' text."
+   },
+   {
+    "id": "L5",
+    "severity": "LOW",
+    "scope": "drawing",
+    "finding": "C118/C119 are shown as 25 V but the part is a 50 V code.",
+    "evidence": "Netlist value vs MPN CC0603KRX7R9BB104; RISKS item 2.",
+    "fix": "D-entry to align the value string."
+   },
+   {
+    "id": "L6",
+    "severity": "LOW",
+    "scope": "drawing",
+    "finding": "The IN note does not name the protection upstream of CHG_VIN.",
+    "evidence": "IN note; cold-read unclear item 5.",
+    "fix": "Name the sheet 03 fuse, reverse block and TVS."
+   },
+   {
+    "id": "L7",
+    "severity": "LOW",
+    "scope": "design",
+    "finding": "No gate-source resistors on the FETs. An open QFN gate joint could float Q101 and Q102 on together (shoot-through).",
+    "evidence": "Intent has no Rgs parts; the EVM fits none either.",
+    "fix": "DNP Rgs footprints, or an AOI/X-ray step in bring-up."
+   },
+   {
+    "id": "L8",
+    "severity": "LOW",
+    "scope": "design",
+    "finding": "charger_bq25756.md line 217 gives Q101 conduction as 0.07 W from the average input current. The correct figure is about 0.3 W.",
+    "evidence": "My calc; thermal.md has the right totals.",
+    "fix": "Correct or strike line 217."
+   },
+   {
+    "id": "L9",
+    "severity": "LOW",
+    "scope": "drawing",
+    "finding": "The 0.54 W PREGN figure leaves out the external REGN load and uses Qg at 4.5 V; my estimate is about 0.6 W.",
+    "evidence": "Arithmetic in the report.",
+    "fix": "Quote about 0.6 W with the SOA margin."
+   },
+   {
+    "id": "L10",
+    "severity": "LOW",
+    "scope": "drawing",
+    "finding": "The L101 footprint is named for SRP1265A-220M, but the part is -100M.",
+    "evidence": "Netlist footprint field.",
+    "fix": "Footprint audit, or rename."
+   },
+   {
+    "id": "L11",
+    "severity": "LOW",
+    "scope": "design",
+    "finding": "No GND pad within ground-spring reach of TP102/TP103.",
+    "evidence": "Note 12; there is one GND pad, TP110.",
+    "fix": "Place GND pads next to the switch-node test points, or document the probing method."
+   }
+  ]
+ }
+}

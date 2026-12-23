@@ -1,0 +1,184 @@
+  A1 part without +20 twin: D301
+  A1 part without +20 twin: TP302
+  A1 part without +20 twin: TP305
+
+==============================================================================
+TWIN CHECK A1 (sheet 11) vs A2 (sheet 12), refs +20
+==============================================================================
+  result: 0 difference(s) over 27 twin pairs
+
+==============================================================================
+TWIN CHECK Dock R (sheet 13) vs dock L (sheet 14), refs +30
+==============================================================================
+  result: 0 difference(s) over 40 twin pairs
+
+==============================================================================
+MONITOR CHANNEL MAP (U502 PAC1954, U465 ADS1115)
+==============================================================================
+  U502.11 SENSE1+  (pac195x p.17 Table 3-1) -> A1_SNS_P
+  U502.12 SENSE1-  (pac195x p.17 Table 3-1) -> A1_SNS_N
+  U502.13 SENSE2+  (pac195x p.17 Table 3-1) -> A2_SNS_P
+  U502.14 SENSE2-  (pac195x p.17 Table 3-1) -> A2_SNS_N
+  U502. 8 SENSE3+  (pac195x p.17 Table 3-1) -> P1_SNS_P
+  U502. 7 SENSE3-  (pac195x p.17 Table 3-1) -> P1_SNS_N
+  U502.10 SENSE4+  (pac195x p.17 Table 3-1) -> P2_SNS_P
+  U502. 9 SENSE4-  (pac195x p.17 Table 3-1) -> P2_SNS_N
+  shunt R317: pin1 CHG_BUS  pin2 A1_CHG_IN  (current CHG_BUS -> A1_CHG_IN is +)
+  shunt R337: pin1 CHG_BUS  pin2 A2_CHG_IN  (current CHG_BUS -> A2_CHG_IN is +)
+  shunt R423: pin1 CHG_BUS  pin2 P1_CHG_IN  (current CHG_BUS -> P1_CHG_IN is +)
+  shunt R453: pin1 CHG_BUS  pin2 P2_CHG_IN  (current CHG_BUS -> P2_CHG_IN is +)
+
+==============================================================================
+CALC 1: U105 OV trip on CHG_BUS (sheet 10), lm7480-q1.pdf p.5 V(OVR)/V(OVF)
+==============================================================================
+  Vtrip = V(OVR) x (R164+R165)/R165 = 1.195 x (123876+10010)/10010 = 15.98 V
+  Vtrip = V(OVR) x (R164+R165)/R165 = 1.195 x (124124+9990)/9990 = 16.04 V
+  Vtrip = V(OVR) x (R164+R165)/R165 = 1.231 x (123876+10010)/10010 = 16.46 V
+  Vtrip = V(OVR) x (R164+R165)/R165 = 1.231 x (124124+9990)/9990 = 16.53 V
+  Vtrip = V(OVR) x (R164+R165)/R165 = 1.267 x (123876+10010)/10010 = 16.95 V
+  Vtrip = V(OVR) x (R164+R165)/R165 = 1.267 x (124124+9990)/9990 = 17.01 V
+  -> CHG_BUS can sit at up to ~17.0 V before U105 opens; SMDJ16A VBR min 17.8 V (smdj p.2), PAC1954 SENSE abs max 40 V (pac195x p.5)
+
+==============================================================================
+CALC 2: Dd pair and charge pair conduction loss (NTMFS5C670NL p.2 RDS(on) max 6.1 mohm at 10 V, hot factor 1.7 ASSUMED from NT Fig.)
+==============================================================================
+  A pack Dd pair, both on, 7 A (A pack limit, record): P/FET = (I/n)^2 x Rds x 1.7 = (7.0/2)^2 x 0.0061 x 1.7 = 0.13 W; Tj rise at RthJA 41 K/W (650 mm2 2 oz, NT p.1 note 2) = 5 K
+  A pack Dd pair, ONE FET (other gate drive lost), 7 A: P/FET = (I/n)^2 x Rds x 1.7 = (7.0/1)^2 x 0.0061 x 1.7 = 0.51 W; Tj rise at RthJA 41 K/W (650 mm2 2 oz, NT p.1 note 2) = 21 K
+  dock Dd pair, both on, 16 A (wing PCM continuous rating, batteryspace_266.md): P/FET = (I/n)^2 x Rds x 1.7 = (16.0/2)^2 x 0.0061 x 1.7 = 0.66 W; Tj rise at RthJA 41 K/W (650 mm2 2 oz, NT p.1 note 2) = 27 K
+  dock Dd pair, ONE FET, 13.13 A (F401 135 % point): P/FET = (I/n)^2 x Rds x 1.7 = (13.13/1)^2 x 0.0061 x 1.7 = 1.79 W; Tj rise at RthJA 41 K/W (650 mm2 2 oz, NT p.1 note 2) = 73 K
+  dock Dd pair, ONE FET, 16 A: P/FET = (I/n)^2 x Rds x 1.7 = (16.0/1)^2 x 0.0061 x 1.7 = 2.65 W; Tj rise at RthJA 41 K/W (650 mm2 2 oz, NT p.1 note 2) = 109 K
+  body-diode case (both drives lost), I = 7 A, VSD 1.2 V max (NT p.2): P = 7 x 1.2 / 2 = 4.2 W per FET
+
+==============================================================================
+CALC 3: LM74700 full-conduction check at 7 A (lm74700-q1 p.6 V(AK) full conduction 34/50/57 mV)
+==============================================================================
+  V(AK) at 7 A over 2 FET(s) hot = 36.3 mV (full-conduction threshold 34 to 57 mV)
+  V(AK) at 7 A over 1 FET(s) hot = 72.6 mV (full-conduction threshold 34 to 57 mV)
+
+==============================================================================
+CALC 4: wing NTC divider (sheet 13 note 9), ADS1115 AIN0; B=3380 ASSUMED as the designer (NTC part NOT ON FILE)
+==============================================================================
+  T=-20 C Rntc= 75.02 k: P1_NTC=1.775 V, AIN0=312.1 mV
+  T=  0 C Rntc= 28.22 k: P1_NTC=1.181 V, AIN0=207.6 mV
+  T= 25 C Rntc= 10.00 k: P1_NTC=0.647 V, AIN0=113.7 mV
+  T= 45 C Rntc=  4.90 k: P1_NTC=0.419 V, AIN0=73.7 mV
+  T= 60 C Rntc=  3.04 k: P1_NTC=0.323 V, AIN0=56.8 mV
+  T= 70 C Rntc=  2.26 k: P1_NTC=0.280 V, AIN0=49.2 mV
+  open NTC (no wing): P1_NTC=2.639 V, AIN0=464.0 mV
+  NTC shorted (lead to return): P1_NTC=0.146 V, AIN0=25.7 mV
+  NTC lead to GND: AIN0 = 0 mV  (indistinguishable from "very hot"? -> reads as T>>70 C)
+  slope near 45 C: 1430 uV/C at AIN0; LSB at FSR 0.256 V = 0.256/2^15 = 7.8 uV (FSR setting UNVERIFIED page) -> resolution not limiting
+  NTC lead on pack+ 14.6 V, Pi on: current back into PI_3V3 via R416 = (14.6-3.3)/47k = 240 uA
+  NTC lead on pack+ 14.6 V, Pi off: PI_3V3 fed 311 uA via R416 (rail back-powered, no clamp other than loads)
+
+==============================================================================
+CALC 5: dock EN line (sheet 13 note 10): R429 2.7k pull-down, R430 33.2k series; lm7480 p.5 V(UVLOR) 1.267 V max, V(ENF) 0.3 V min
+==============================================================================
+  Pi high 2.9 V: EN = 2.893 V (I(EN) 200 nA max, lm7480 p.5) > 1.267 V -> ON
+  Pi high 3.3 V: EN = 3.293 V (I(EN) 200 nA max, lm7480 p.5) > 1.267 V -> ON
+  Pi GPIO load when high: 3.3/2.7k = 1.22 mA per line
+
+==============================================================================
+CALC 6: hot-plug of a full wing onto a live bank (inrush through Dd body diodes until the LM74700 gate comes up)
+==============================================================================
+  bank-side C ~= 30.5 uF (4 x 0.1 uF BAT_BANK + 5 x 10 uF 1206 on VBAT_SYS derated to 60 % ASSUMED)
+  step 4.4 V, loop R 0.08 ohm (pack 50 mohm PCM + fuses 2 x 7.6 mohm + contacts, ASSUMED): Ipk ~ 55 A, tau = 2.4 us, E = 0.30 mJ
+  step 14.6 V, loop R 0.08 ohm (pack 50 mohm PCM + fuses 2 x 7.6 mohm + contacts, ASSUMED): Ipk ~ 182 A, tau = 2.4 us, E = 3.25 mJ
+  NTMFS IDM 440 A 10 ms, IS 68 A (NT p.1): body diode pulse within rating; LM74700 CATHODE-ANODE min -5 V (lm74700 p.5) is respected while VSD < 5 V
+  LM74700 gate-drive delay with 0.47 uF VCAP: 75 us + 0.47 uF x 6.6 V / 162 uA(min) = 19.2 ms (lm74700 p.7, eq. p.13)
+
+==============================================================================
+CALC 7: Pack-to-pack mismatch 14.4 V vs 10 V: reverse stress
+==============================================================================
+  10 V pack Dd FETs: VDS = 14.4 - 10 = 4.4 V (60 V rating); LM74700 CATHODE-ANODE = +4.4 V (max 75 V, lm74700 p.5)
+  14.4 V pack charge path U304/U324 etc.: A (CHG_BUS) vs C (MID): reverse -> DGATE off within 0.5 us (lm7480 p.6); OUT-VS max 16.5 V respected
+  -> no pack-to-pack current while no FET is shorted. CHG_BUS dragged toward the low pack by its own charge path only.
+
+==============================================================================
+CALC 8: reverse-current energy into a dock short with the bank live (LM74700 tReverse 0.45 typ / 0.75 us max, lm74700 p.7)
+==============================================================================
+  V=13.0: di/dt = V/L = 13.0/1e-07 = 130 A/us; I after 0.75 us = 98 A (NT IDM 440 A, fine); then gate sink 2.37 A typ
+  V=14.6: di/dt = V/L = 14.6/1e-07 = 146 A/us; I after 0.75 us = 110 A (NT IDM 440 A, fine); then gate sink 2.37 A typ
+
+==============================================================================
+CALC 9: bank shunt R501 and monitor ranges
+==============================================================================
+  I=5.5 A: R501 P = I^2 x 1 mohm = 0.030 W (5 W at 70 C, css2h p.1); INA237 Vsense = 5.5 mV (FSR 163.84 mV ADCRANGE=0)
+  I=12.6 A: R501 P = I^2 x 1 mohm = 0.159 W (5 W at 70 C, css2h p.1); INA237 Vsense = 12.6 mV (FSR 163.84 mV ADCRANGE=0)
+  I=25.0 A: R501 P = I^2 x 1 mohm = 0.625 W (5 W at 70 C, css2h p.1); INA237 Vsense = 25.0 mV (FSR 163.84 mV ADCRANGE=0)
+  charge I=2.85 A: R317 P = 0.041 W (3 W at 70 C, wslp p.1); PAC Vsense = 14.2 mV (FSR 100 mV, pac195x)
+  charge I=7.64 A: R317 P = 0.292 W (3 W at 70 C, wslp p.1); PAC Vsense = 38.2 mV (FSR 100 mV, pac195x)
+  charge I=8.44 A: R317 P = 0.356 W (3 W at 70 C, wslp p.1); PAC Vsense = 42.2 mV (FSR 100 mV, pac195x)
+  PAC1954 |SENSE+ - SENSE-| abs max 500 mV (pac195x p.5) -> shunt current limit 100 A
+
+==============================================================================
+CALC 10: OUT pin of the pack LM74800s when a pack node is pulled negative (lm7480-q1 p.4: OUT >= -0.3 V with V(A) > 0)
+==============================================================================
+  reversed pack/wing: D306/D401 forward-clamps the node; SMDJ16A forward VF at the fault current is NOT given as a curve
+  in the datasheet table (smdj p.2 gives VF 3.5 V at 100 A IFSM-type test, UNVERIFIED here); any VF > 0.3 V is over OUT abs min.
+  unplug under load: L x di/dt drives the node negative until D306/D401 conducts forward -> same violation, repetitive (hot-plug docks)
+
+==============================================================================
+CALC 11: discharge sharing between ideal-diode-ORed packs (fullest pack carries the load until its IR sag closes the OCV gap)
+==============================================================================
+  Rpath per A pack = 7.6 + 20 + 9.7 + 6.1x1.7/2 = 42.5 mohm (mixed_bank.md path table high end + NT p.2)
+  load  7.70 A, pack IR  30 mohm, OCV gap 0.0 V: fuller A pack I1 =  3.85 A
+  load  7.70 A, pack IR  30 mohm, OCV gap 0.1 V: fuller A pack I1 =  4.54 A
+  load  7.70 A, pack IR  30 mohm, OCV gap 0.3 V: fuller A pack I1 =  5.92 A
+  load  7.70 A, pack IR  30 mohm, OCV gap 0.5 V: fuller A pack I1 =  7.30 A  OVER 7 A (LF-H record)
+  load  7.70 A, pack IR  50 mohm, OCV gap 0.0 V: fuller A pack I1 =  3.85 A
+  load  7.70 A, pack IR  50 mohm, OCV gap 0.1 V: fuller A pack I1 =  4.39 A
+  load  7.70 A, pack IR  50 mohm, OCV gap 0.3 V: fuller A pack I1 =  5.47 A
+  load  7.70 A, pack IR  50 mohm, OCV gap 0.5 V: fuller A pack I1 =  6.55 A
+  load  7.70 A, pack IR 100 mohm, OCV gap 0.0 V: fuller A pack I1 =  3.85 A
+  load  7.70 A, pack IR 100 mohm, OCV gap 0.1 V: fuller A pack I1 =  4.20 A
+  load  7.70 A, pack IR 100 mohm, OCV gap 0.3 V: fuller A pack I1 =  4.90 A
+  load  7.70 A, pack IR 100 mohm, OCV gap 0.5 V: fuller A pack I1 =  5.60 A
+  load  8.27 A, pack IR  30 mohm, OCV gap 0.0 V: fuller A pack I1 =  4.13 A
+  load  8.27 A, pack IR  30 mohm, OCV gap 0.1 V: fuller A pack I1 =  4.82 A
+  load  8.27 A, pack IR  30 mohm, OCV gap 0.3 V: fuller A pack I1 =  6.20 A
+  load  8.27 A, pack IR  30 mohm, OCV gap 0.5 V: fuller A pack I1 =  7.58 A  OVER 7 A (LF-H record)
+  load  8.27 A, pack IR  50 mohm, OCV gap 0.0 V: fuller A pack I1 =  4.13 A
+  load  8.27 A, pack IR  50 mohm, OCV gap 0.1 V: fuller A pack I1 =  4.68 A
+  load  8.27 A, pack IR  50 mohm, OCV gap 0.3 V: fuller A pack I1 =  5.76 A
+  load  8.27 A, pack IR  50 mohm, OCV gap 0.5 V: fuller A pack I1 =  6.84 A
+  load  8.27 A, pack IR 100 mohm, OCV gap 0.0 V: fuller A pack I1 =  4.13 A
+  load  8.27 A, pack IR 100 mohm, OCV gap 0.1 V: fuller A pack I1 =  4.49 A
+  load  8.27 A, pack IR 100 mohm, OCV gap 0.3 V: fuller A pack I1 =  5.19 A
+  load  8.27 A, pack IR 100 mohm, OCV gap 0.5 V: fuller A pack I1 =  5.89 A
+  load 12.60 A, pack IR  30 mohm, OCV gap 0.0 V: fuller A pack I1 =  6.30 A
+  load 12.60 A, pack IR  30 mohm, OCV gap 0.1 V: fuller A pack I1 =  6.99 A
+  load 12.60 A, pack IR  30 mohm, OCV gap 0.3 V: fuller A pack I1 =  8.37 A  OVER 7 A (LF-H record)
+  load 12.60 A, pack IR  30 mohm, OCV gap 0.5 V: fuller A pack I1 =  9.75 A  OVER 7 A (LF-H record)
+  load 12.60 A, pack IR  50 mohm, OCV gap 0.0 V: fuller A pack I1 =  6.30 A
+  load 12.60 A, pack IR  50 mohm, OCV gap 0.1 V: fuller A pack I1 =  6.84 A
+  load 12.60 A, pack IR  50 mohm, OCV gap 0.3 V: fuller A pack I1 =  7.92 A  OVER 7 A (LF-H record)
+  load 12.60 A, pack IR  50 mohm, OCV gap 0.5 V: fuller A pack I1 =  9.00 A  OVER 7 A (LF-H record)
+  load 12.60 A, pack IR 100 mohm, OCV gap 0.0 V: fuller A pack I1 =  6.30 A
+  load 12.60 A, pack IR 100 mohm, OCV gap 0.1 V: fuller A pack I1 =  6.65 A
+  load 12.60 A, pack IR 100 mohm, OCV gap 0.3 V: fuller A pack I1 =  7.35 A  OVER 7 A (LF-H record)
+  load 12.60 A, pack IR 100 mohm, OCV gap 0.5 V: fuller A pack I1 =  8.05 A  OVER 7 A (LF-H record)
+  Source of loads: 7.7 / 8.27 A (mixed_bank.md lines 96, 110 from starlink_direct.md), 12.6 A (ARCHITECTURE_V7 line 110)
+
+==============================================================================
+CALC 12: LM74800 turn-on time vs the 5-17 ms A1_CHG_EN release at REGN start (sheet 11 note 4 OPEN item)
+==============================================================================
+  TDRV_EN = 175 us + C(CAP) x V(CAP_UVLOR)/I(CAP) = 175 us + 0.1 uF x 6.6 V / 1.3 mA = 683 us (lm7480 p.13 eq.1, I(CAP) p.6)
+  TDRV_EN = 175 us + C(CAP) x V(CAP_UVLOR)/I(CAP) = 175 us + 0.1 uF x 6.6 V / 2.7 mA = 419 us (lm7480 p.13 eq.1, I(CAP) p.6)
+  tEN(dly)_DGATE 98 / 175 / 270 us (lm7480 p.6). Both << 5 ms: U304/U324 DO turn on inside the release window.
+
+==============================================================================
+CALC 13: CHG_BAT polymer dump into a hard short at a live dock port (charge path enabled, no wing)
+==============================================================================
+  V=13.5: Rloop = 64.8 mohm -> Ipk = 208 A, tau = 5.1 us; R423 sense = 1042 mV vs PAC1954 500 mV abs max (pac195x p.5)
+  V=14.2: Rloop = 64.8 mohm -> Ipk = 219 A, tau = 5.1 us; R423 sense = 1096 mV vs PAC1954 500 mV abs max (pac195x p.5)
+  C128/C138 = 35SVPF39M 39 uF 30 mohm (ALL.txt); Q108/Q109 BSC070N10LS5 7.0 mohm max (sub-netlist rating field)
+
+==============================================================================
+CALC 14: dock EN line with R429 split into two parallel 5.6 k (B3-011 fix); pad pull-up bound 37 k from 3.465 V (designer, sheet 13 note 4, ASSUMED)
+==============================================================================
+  as built R429 2.7 k: line = 3.465 x 2.7k/(2.7k+37k) = 0.236 V vs V(UVLOR) 1.195 V min (lm7480 p.5) -> OFF
+  fix: 5.6 k || 5.6 k: line = 3.465 x 2.8k/(2.8k+37k) = 0.244 V vs V(UVLOR) 1.195 V min (lm7480 p.5) -> OFF
+  fix, one 5.6 k open: line = 3.465 x 5.6k/(5.6k+37k) = 0.455 V vs V(UVLOR) 1.195 V min (lm7480 p.5) -> OFF
+  as built, R429 open (no pull-down): line = 3.465 V (pull-up only) > V(UVLOR) 1.195 V min -> dock charges with no firmware
+  Pi drive load with the fix: 3.3/2.8k = 1.18 mA (as built 1.22 mA)

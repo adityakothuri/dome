@@ -1,0 +1,777 @@
+# Sub-netlist B2_charger; sheets: ['04_charger_input', '05_charger_bridge', '06_charger_output', '07_charger_ichg', '08_charger_ts_a1', '09_charger_ts_a2', '10_charge_ovp']; source audit/raw/netlist.xml (kicad-cli 10.0.7, 18 Dec 2026)
+# 192 parts, 100 nets
+
+## PARTS (ref | value | MPN | LCSC | footprint | DNP | Rating | Spec | Tolerance)
+C101 | 15 uF 20% 100 V polymer, 8 x 11.9 mm | 100SXV15M | C542593 | copper-lcsc:CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD |  | 100 V | 15 uF 100 V polymer  | 20%
+C102 | 15 uF 20% 100 V polymer, 8 x 11.9 mm | 100SXV15M | C542593 | copper-lcsc:CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD |  | 100 V | 15 uF 100 V polymer  | 20%
+C103 | 15 uF 20% 100 V polymer, 8 x 11.9 mm | 100SXV15M | C542593 | copper-lcsc:CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD |  | 100 V | 15 uF 100 V polymer  | 20%
+C104 | 15 uF 20% 100 V polymer, 8 x 11.9 mm | 100SXV15M | C542593 | copper-lcsc:CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD |  | 100 V | 15 uF 100 V polymer  | 20%
+C105 | 15 uF 20% 100 V polymer, 8 x 11.9 mm | 100SXV15M | C542593 | copper-lcsc:CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD |  | 100 V | 15 uF 100 V polymer  | 20%
+C106 | 15 uF 20% 100 V polymer, 8 x 11.9 mm | 100SXV15M | C542593 | copper-lcsc:CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD |  | 100 V | 15 uF 100 V polymer  | 20%
+C107 | 15 uF 20% 100 V polymer, 8 x 11.9 mm | 100SXV15M | C542593 | copper-lcsc:CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD |  | 100 V | 15 uF 100 V polymer  | 20%
+C108 | 2.2 uF 10% 100 V X7R 1210 | GCJ32DR72A225KA01L | C388903 | Capacitor_SMD:C_1210_3225Metric |  | 100 V | 2.2 uF 100 V X7R 1210, soft term. | 10%
+C109 | 2.2 uF 10% 100 V X7R 1210 | GCJ32DR72A225KA01L | C388903 | Capacitor_SMD:C_1210_3225Metric |  | 100 V | 2.2 uF 100 V X7R 1210, soft term. | 10%
+C110 | 2.2 uF 10% 100 V X7R 1210 | GCJ32DR72A225KA01L | C388903 | Capacitor_SMD:C_1210_3225Metric |  | 100 V | 2.2 uF 100 V X7R 1210, soft term. | 10%
+C111 | 2.2 uF 10% 100 V X7R 1210 | GCJ32DR72A225KA01L | C388903 | Capacitor_SMD:C_1210_3225Metric |  | 100 V | 2.2 uF 100 V X7R 1210, soft term. | 10%
+C112 | 100 nF 10% 100 V X7R 0603 | GCJ188R72A104KA01D | C161117 | Capacitor_SMD:C_0603_1608Metric |  | 100 V | 100 nF 100 V X7R 0603, at Q101 / Q102 | 10%
+C113 | 1 uF 10% 100 V X7R 1206 | GCJ31CR72A105KA01L | C354362 | Capacitor_SMD:C_1206_3216Metric |  | 100 V | 1 uF 100 V X7R 1206  | 10%
+C114 | 100 nF 10% 100 V X7R 0603 | GCJ188R72A104KA01D | C161117 | Capacitor_SMD:C_0603_1608Metric |  | 100 V | 100 nF 100 V X7R 0603  | 10%
+C115 | 470 nF 10% 16 V X7R 0603 | CL10B474KO8NNNC | C105526 | Capacitor_SMD:C_0603_1608Metric |  | 16 V | 470 nF 16 V X7R 0603 at U101 pins 30 / 29 | 10%
+C116 | 100 nF 10% 100 V X7R 0603 | GCJ188R72A104KA01D | C161117 | Capacitor_SMD:C_0603_1608Metric |  | 100 V | 100 nF 100 V X7R 0603 at U101 pin 30 (ACP) | 10%
+C117 | 100 nF 10% 100 V X7R 0603 | GCJ188R72A104KA01D | C161117 | Capacitor_SMD:C_0603_1608Metric |  | 100 V | 100 nF 100 V X7R 0603 at U101 pin 29 (ACN) | 10%
+C118 | 100 nF 10% 25 V X7R 0603 | CC0603KRX7R9BB104 | C14663 | Capacitor_SMD:C_0603_1608Metric |  | 25 V | 100 nF 50 V X7R 0603, pins 26 / 28 | 10%
+C119 | 100 nF 10% 25 V X7R 0603 | CC0603KRX7R9BB104 | C14663 | Capacitor_SMD:C_0603_1608Metric |  | 25 V | 100 nF 50 V X7R 0603, pins 20 / 18 | 10%
+C120 | 4.7 uF 10% 25 V X7R 0805 | CL21B475KAFNNNE | C98195 | Capacitor_SMD:C_0805_2012Metric |  | 25 V | 4.7 uF 25 V X7R 0805, at pin 24 | 10%
+C121 | 4.7 uF 10% 25 V X7R 0805 | CL21B475KAFNNNE | C98195 | Capacitor_SMD:C_0805_2012Metric |  | 25 V | 4.7 uF 25 V X7R 0805, at pin 23 | 10%
+C122 | 10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V) | CL31B106KBHNNNE | C89632 | Capacitor_SMD:C_1206_3216Metric |  | 50 V 14.6 V | 10 uF 50 V X7R 3.8 uF at 14.6 V | 10%
+C123 | 10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V) | CL31B106KBHNNNE | C89632 | Capacitor_SMD:C_1206_3216Metric |  | 50 V 14.6 V | 10 uF 50 V X7R 3.8 uF at 14.6 V | 10%
+C124 | 10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V) | CL31B106KBHNNNE | C89632 | Capacitor_SMD:C_1206_3216Metric |  | 50 V 14.6 V | 10 uF 50 V X7R 3.8 uF at 14.6 V | 10%
+C125 | 10 uF 10% 50 V X7R 1206 (3.8 uF typ at 14.6 V) | CL31B106KBHNNNE | C89632 | Capacitor_SMD:C_1206_3216Metric |  | 50 V 14.6 V | 10 uF 50 V X7R 3.8 uF at 14.6 V | 10%
+C126 | 100 nF 10% 100 V X7R 0603 | GCJ188R72A104KA01D | C161117 | Capacitor_SMD:C_0603_1608Metric |  | 100 V | 100 nF 100 V X7R 0603, soft term. | 10%
+C127 | 39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm | 35SVPF39M | C189474 | Capacitor_SMD:CP_Elec_8x6.9 |  | 35 V | 39 uF 35 V polymer 30 mohm ESR | 20%
+C128 | 39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm | 35SVPF39M | C189474 | Capacitor_SMD:CP_Elec_8x6.9 |  | 35 V | 39 uF 35 V polymer 30 mohm ESR | 20%
+C129 | 470 nF 10% 16 V X7R 0603 | CL10B474KO8NNNC | C105526 | Capacitor_SMD:C_0603_1608Metric |  | 16 V | 470 nF 16 V X7R 0603, SRP-SRN | 10%
+C130 | 100 nF 10% 100 V X7R 0603 | CL10B104KC8NNNC | C15725 | Capacitor_SMD:C_0603_1608Metric |  | 100 V | 100 nF 100 V X7R  | 10%
+C131 | 100 nF 10% 100 V X7R 0603 | CL10B104KC8NNNC | C15725 | Capacitor_SMD:C_0603_1608Metric |  | 100 V | 100 nF 100 V X7R  | 10%
+C132 | 33 pF 100 V C0G 0603, placeholder value |  |  | Capacitor_SMD:C_0603_1608Metric | DNP | 100 V | 33 pF 100 V C0G DNP: placeholder | 
+C133 | 33 pF 100 V C0G 0603, placeholder value |  |  | Capacitor_SMD:C_0603_1608Metric | DNP | 100 V | 33 pF 100 V C0G DNP: placeholder | 
+C134 | 100 nF 10% 50 V X7R 0603 | CC0603KRX7R9BB104 | C14663 | Capacitor_SMD:C_0603_1608Metric | DNP | 50 V | 100 nF 50 V X7R, DNP  | 10%
+C135 | 100 nF 10% 10 V X7R 0603 | CC0603KRX7R9BB104 | C14663 | Capacitor_SMD:C_0603_1608Metric |  | 10 V | 100 nF 50 V X7R  | 10%
+C136 | 2.2 uF 10% 100 V X7R 1210 | GCJ32DR72A225KA01L | C388903 | Capacitor_SMD:C_1210_3225Metric | DNP | 100 V | 2.2 uF 100 V X7R 1210 DNP: footprint only | 10%
+C137 | 39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm | 35SVPF39M | C189474 | Capacitor_SMD:CP_Elec_8x6.9 |  | 35 V | 39 uF 35 V polymer 30 mohm ESR | 20%
+C138 | 39 uF 20% 35 V polymer, 30 mohm, 8 x 6.9 mm | 35SVPF39M | C189474 | Capacitor_SMD:CP_Elec_8x6.9 |  | 35 V | 39 uF 35 V polymer 30 mohm ESR | 20%
+C139 | 100 nF 16 V X7R 0402 | CL05B104KO5NNNC | C1525 | Capacitor_SMD:C_0402_1005Metric |  | 16 V |   | 
+C142 | 100 nF 16 V X7R 0402 | CL05B104KO5NNNC | C1525 | Capacitor_SMD:C_0402_1005Metric |  | 16 V |   | 
+C143 | 100 nF 16 V X7R 0402 | CL05B104KO5NNNC | C1525 | Capacitor_SMD:C_0402_1005Metric |  | 16 V |   | 
+C144 | 100 nF 16 V X7R 0402 | CL05B104KO5NNNC | C1525 | Capacitor_SMD:C_0402_1005Metric |  | 16 V |   | 
+C145 | 100 nF 16 V X7R 0402 | CL05B104KO5NNNC | C1525 | Capacitor_SMD:C_0402_1005Metric |  | 16 V |   | 
+C147 | 0.1 uF 50 V X7R 0603 | GCJ188R71H104KA12D | C161115 | Capacitor_SMD:C_0603_1608Metric |  | 50 V |   | 
+C148 | 0.1 uF 100 V X7R 0603 | GCJ188R72A104KA01D | C161117 | Capacitor_SMD:C_0603_1608Metric |  | 100 V |   | 
+C149 | 0.1 uF 100 V X7R 0603 | GCJ188R72A104KA01D | C161117 | Capacitor_SMD:C_0603_1608Metric |  | 100 V |   | 
+C150 | 100 nF 16 V X7R 0402 | CL05B104KO5NNNC | C1525 | Capacitor_SMD:C_0402_1005Metric |  | 16 V |   | 
+C151 | 100 nF 16 V X7R 0402 | CL05B104KO5NNNC | C1525 | Capacitor_SMD:C_0402_1005Metric |  | 16 V |   | 
+C152 | 100 nF 16 V X7R 0402 | CL05B104KO5NNNC | C1525 | Capacitor_SMD:C_0402_1005Metric |  | 16 V |   | 
+C153 | 0.1 uF 50 V X7R 0603 | GCJ188R71H104KA12D | C161115 | Capacitor_SMD:C_0603_1608Metric |  | 50 V |   | 
+C154 | 100 nF 16 V X7R 0402 | CL05B104KO5NNNC | C1525 | Capacitor_SMD:C_0402_1005Metric |  | 16 V | 100 nF 16 V X7R  | 
+C155 | 100 nF 16 V X7R 0402 | CL05B104KO5NNNC | C1525 | Capacitor_SMD:C_0402_1005Metric |  | 16 V | 100 nF 16 V X7R  | 
+C156 | 2.2 uF 10% 100 V X7R 1210 | GCJ32DR72A225KA01L | C388903 | Capacitor_SMD:C_1210_3225Metric |  | 100 V | 2.2 uF 100 V X7R 1210, soft term. | 10%
+C157 | 2.2 uF 10% 100 V X7R 1210 | GCJ32DR72A225KA01L | C388903 | Capacitor_SMD:C_1210_3225Metric |  | 100 V | 2.2 uF 100 V X7R 1210, soft term. | 10%
+C158 | 2.2 uF 10% 100 V X7R 1210 | GCJ32DR72A225KA01L | C388903 | Capacitor_SMD:C_1210_3225Metric |  | 100 V | 2.2 uF 100 V X7R 1210, soft term. | 10%
+C159 | 2.2 uF 10% 100 V X7R 1210 | GCJ32DR72A225KA01L | C388903 | Capacitor_SMD:C_1210_3225Metric |  | 100 V | 2.2 uF 100 V X7R 1210, soft term. | 10%
+C160 | 15 uF 20% 100 V polymer, 8 x 11.9 mm | 100SXV15M | C542593 | copper-lcsc:CAP-SMD_BD8.0-L8.3-W8.3-LS9.3-FD |  | 100 V | 15 uF 100 V polymer  | 20%
+D101 | Schottky 1 A, 100 V, SOD-123W | PMEG10010ELRX | C179426 | Diode_SMD:Nexperia_CFP3_SOD-123W |  | 1 A 100 V 123W | Schottky 100 V 1 A  | 
+D102 | Schottky 1 A, 100 V, SOD-123W | PMEG10010ELRX | C179426 | Diode_SMD:Nexperia_CFP3_SOD-123W |  | 1 A 100 V 123W | Schottky 100 V 1 A  | 
+D103 | Schottky 12 A 100 V, TO-277 | FSV12100V | C895434 | Package_TO_SOT_SMD:TO-277A | DNP | 12 A 100 V | Schottky 100 V 12 A DNP; cathode K up, to SW1 | 
+D104 | Schottky 12 A 100 V, TO-277 | FSV12100V | C895434 | Package_TO_SOT_SMD:TO-277A | DNP | 12 A 100 V | Schottky 100 V 12 A DNP; cathode K up, to CHG_OUT | 
+D105 | 5.1 V zener (4.8 to 5.4 V at 5 mA), 500 mW, SOD-123 | BZT52C5V1 | C19077401 | Diode_SMD:D_SOD-123 |  | 5.1 V 5.4 V | 5V1 0.35 W  | 
+D106 | Schottky 30 V 200 mA, SOD-323 | BAT54HT1G | C21107 | dome-a-local:D_SOD-323_onsemi_477-02 |  | 30 V | 30 V 0.2 A  | 
+D107 | Schottky 12 A 100 V, TO-277 | FSV12100V | C895434 | Package_TO_SOT_SMD:TO-277A |  | 12 A 100 V | Schottky 12 A 100 V  | 
+D108 | 5.1 V zener, 500 mW, SOD-123 | BZT52C5V1 | C19077401 | Diode_SMD:D_SOD-123 |  | 5.1 V | 5V1 0.35 W  | 
+D109 | Schottky 30 V 200 mA, SOD-323 | BAT54HT1G | C21107 | dome-a-local:D_SOD-323_onsemi_477-02 |  | 30 V | 30 V 0.2 A  | 
+D110 | Schottky 1 A, 100 V, SOD-123W | PMEG10010ELRX | C179426 | Diode_SMD:Nexperia_CFP3_SOD-123W |  | 1 A 100 V 123W | Schottky 100 V 1 A  | 
+D111 | Schottky 1 A, 100 V, SOD-123W | PMEG10010ELRX | C179426 | Diode_SMD:Nexperia_CFP3_SOD-123W |  | 1 A 100 V 123W | Schottky 100 V 1 A at U101 pin 30 (ACP) | 
+D112 | Schottky 1 A, 100 V, SOD-123W | PMEG10010ELRX | C179426 | Diode_SMD:Nexperia_CFP3_SOD-123W |  | 1 A 100 V 123W | Schottky 100 V 1 A at U101 pin 29 (ACN) | 
+J101 | JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V | BM02B-GHS-TBT | C161690 | Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical |  | 1 A 50 V | A1 pack NTC lead  | 
+J102 | JST GH 2 circuits, top entry, SMT, 1.25 mm pitch, 1 A / 50 V | BM02B-GHS-TBT | C161690 | Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical |  | 1 A 50 V | A2 pack NTC lead  | 
+JP101 | 1 mohm 1% 2512 metal strip used as the link, 5 W (requirement: >= 10.6 A = 8.44 A / 0.8, <= 2 mohm) | CSS2H-2512R-1L00F | C4175647 | dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin |  | 5 W at 70 C terminal (css2h p.1) | 1 mohm 5 W 2512 link, FITTED  | 1%
+JP102 | 0R 0603 | 0603WAF0000T5E | C21189 | Resistor_SMD:R_0603_1608Metric |  |  | 0R link out = off: CE box | 
+JP103 | 1 mohm 1% 2512 strip | CSS2H-2512R-1L00F | C4175647 | dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin | DNP | 5 W at 70 C terminal (css2h p.1) | 1 mohm 5 W 2512, DNP (fallback A)  | 1%
+JP104 | 1 mohm 1% 2512 strip | CSS2H-2512R-1L00F | C4175647 | dome-a-local:R_Shunt_Bourns_CSS2H-2512_Kelvin | DNP | 5 W at 70 C terminal (css2h p.1) | 1 mohm 5 W 2512, DNP (fallback B)  | 1%
+L101 | 10 uH 20%, Isat 15.5 A, Irms 10 A | SRP1265A-100M | C840531 | copper-lcsc:IND-SMD_L12.6-W12.5-SRP1265A-220M |  | 15.5 A 10 A | 10 uH, Isat 15.5 A Irms 10 A, 16.5 mohm | 20%
+Q101 | 100 V 8.5 mohm at 4.5 V | BSC070N10LS5ATMA1 | C3278731 | dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm |  | 100 V 4.5 V | buck high side (TI Q1)  | 
+Q102 | 100 V 8.5 mohm at 4.5 V | BSC070N10LS5ATMA1 | C3278731 | dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm |  | 100 V 4.5 V | buck low side (TI Q2)  | 
+Q103 | 100 V 8.5 mohm at 4.5 V | BSC070N10LS5ATMA1 | C3278731 | dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm |  | 100 V 4.5 V | boost low side (TI Q3)  | 
+Q104 | 100 V 8.5 mohm at 4.5 V | BSC070N10LS5ATMA1 | C3278731 | dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm |  | 100 V 4.5 V | boost high side (TI Q4)  | 
+Q105 | 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB) | NX138BKVL | C551589 | copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR |  | 60 V 1.5 V 2.5 V | 60 V N-FET, VGSth 1.5 V max on = 14.2 V absorb | 
+Q108 | 100 V 7.0 mohm max at 10 V | BSC070N10LS5ATMA1 | C3278731 | dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm |  | VDS 100 V, VGS +/-20 V (BSC p.3) | ideal-diode FET (TI Q1)  | 
+Q109 | 100 V 7.0 mohm max at 10 V | BSC070N10LS5ATMA1 | C3278731 | dome-a-local:Infineon_PG-TDSON-8_BSC070N10LS5_Gap1.3mm |  | VDS 100 V, VGS +/-20 V (BSC p.3) | OV switch FET (TI Q2)  | 
+Q110 | 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB) | NX138BKVL | C551589 | copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR |  | 60 V 1.5 V 2.5 V | 60 V N-FET, VGSth 1.5 V max  | 
+Q111 | 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB) | NX138BKVL | C551589 | copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR |  | 60 V 1.5 V 2.5 V | 60 V N-FET, VGSth 1.5 V max  | 
+Q112 | 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB) | NX138BKVL | C551589 | copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR |  | 60 V 1.5 V 2.5 V | 60 V N-FET, VGSth 1.5 V max  | 
+Q113 | 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB) | NX138BKVL | C551589 | copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR |  | 60 V 1.5 V 2.5 V | 60 V N-FET, VGSth 1.5 V max  | 
+Q114 | 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB) | NX138BKVL | C551589 | copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR |  | 60 V 1.5 V 2.5 V | 60 V N-FET, VGSth 1.5 V max  | 
+Q115 | 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB) | NX138BKVL | C551589 | copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR |  | 60 V 1.5 V 2.5 V | 60 V N-FET, VGSth 1.5 V max  | 
+Q116 | 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB) | NX138BKVL | C551589 | copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR |  | 60 V 1.5 V 2.5 V | 60 V N-FET, VGSth 1.5 V max  | 
+Q117 | 60 V logic-level N-FET, VGSth 1.5 V max, 5 ohm max at 2.5 V gate, SOT-23 (TO-236AB) | NX138BKVL | C551589 | copper-lcsc:TO-236AB_L2.9-W1.3-P0.95-LS2.3-BR |  | 60 V 1.5 V 2.5 V | 60 V N-FET, VGSth 1.5 V max  | 
+R101 | 2 mohm 1% 2512 1 W | WSL25122L000FEA | C844899 | dome-a-local:R_Shunt_Vishay_WSL2512_0R001-0R0049 |  | 1 W | Kelvin shunt RAC_SNS  | 1%
+R102 | 5 mohm 1% 2512 1 W | WSL25125L000FEA | C844900 | dome-a-local:R_Shunt_Vishay_WSL2512_0R005-0R0069 |  | 1 W | 5 mohm 1% 1 W 2512 RBAT_SNS, Kelvin | 1%
+R103 | 10R 1% 0603 | TNPW060310R0BEEA | C844675 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R104 | 10R 1% 0603 | TNPW060310R0BEEA | C844675 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R105 | 10R 1% 0603 | TNPW060310R0BEEA | C844675 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R106 | 10R 1% 0603 | TNPW060310R0BEEA | C844675 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R107 | 1M 0.1% 1206, working voltage >= 100 V | TNPW12061M00BEEA | C511360 | Resistor_SMD:R_1206_3216Metric |  |  | 1M 0.1% 1206  | 0.1%
+R108 | 130k 0.1% 0603 | TNPW0603130KBEEA | C2089521 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R109 | 26.1k 0.1% 0603 | RT0603BRD0726K1L | C728586 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R110 | 249k 0.1% 0805 | ARG05BTC2493 | C515724 | Resistor_SMD:R_0805_2012Metric |  |  |   | 0.1%
+R111 | 32.0k 0.1% 0603 | RT0603BRD0732KL | C861325 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R112 | 523k 1% 0603 | 0603WAF5233T5E | C23076 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R113 | 2.2k 1% 0603 | ERJ-UP3F2201V | C1870059 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R114 | 15.8k 0.1% 0603 | RT0603BRD0715K8L | C861143 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R117 | 7.15k 0.1% 0603 | RT0603BRD077K15L | C861562 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R118 | 133k 1% 0603 | 0603WAF1333T5E | C22870 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R119 | 9.09k 1% 0603 | 0603WAF9091T5E | C23125 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R120 | 226k 1% 0603 | 0603WAF2263T5E | C33619 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R122 | 4.7k 1% 0603 | 0603WAF4701T5E | C23162 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R127 | 10R 1% 0603 | 0603WAF100JT5E | C22859 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R128 | 0R 0805 | 0805W8F0000T5E | C17477 | Resistor_SMD:R_0805_2012Metric |  |  |   | 
+R129 | 0R 0603 | 0603WAF0000T5E | C21189 | Resistor_SMD:R_0603_1608Metric |  |  |   | 
+R130 | 0R 0603 | 0603WAF0000T5E | C21189 | Resistor_SMD:R_0603_1608Metric |  |  |   | 
+R131 | 0R 0603 | 0603WAF0000T5E | C21189 | Resistor_SMD:R_0603_1608Metric |  |  |   | 
+R132 | 0R 0603 | 0603WAF0000T5E | C21189 | Resistor_SMD:R_0603_1608Metric |  |  |   | 
+R133 | 0R 0603 | 0603WAF0000T5E | C21189 | Resistor_SMD:R_0603_1608Metric |  |  |   | 
+R134 | 0R 0603 | 0603WAF0000T5E | C21189 | Resistor_SMD:R_0603_1608Metric |  |  |   | 
+R135 | 3.3R 0.75 W 1206, placeholder value |  |  | Resistor_SMD:R_1206_3216Metric | DNP | 0.75 W | 3.3R 0.75 W 1206 DNP: placeholder | 
+R136 | 3.3R 0.75 W 1206, placeholder value |  |  | Resistor_SMD:R_1206_3216Metric | DNP | 0.75 W | 3.3R 0.75 W 1206 DNP: placeholder | 
+R137 | 1.8k 5% 0603 | 0603WAF1801T5E | C4177 | Resistor_SMD:R_0603_1608Metric | DNP |  |   | 5%
+R138 | 1.8k 5% 0603 | 0603WAF1801T5E | C4177 | Resistor_SMD:R_0603_1608Metric |  |  |   | 5%
+R139 | 10R 1% 1206 0.75 W |  |  | Resistor_SMD:R_1206_3216Metric | DNP | 0.75 W | DNP: footprint only  | 1%
+R140 | 10k 1% 0603 |  |  | Resistor_SMD:R_0603_1608Metric | DNP |  | DNP, bench NTC stand-in  | 1%
+R141 | 2.2k 1% 1206 | AF1206FR-072K2L | C855138 | Resistor_SMD:R_1206_3216Metric |  |  |   | 
+R142 | 1.00M 1% 0603 | AF0603FR-071ML | C144090 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R143 | 22k 1% 0603 | 0603WAF2202T5E | C31850 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R144 | 9.09k 1% 0603 | 0603WAF9091T5E | C23125 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R145 | 182k 1% 0603 | 0603WAF1823T5E | C22894 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R146 | 16.2k 0.1% 0603 | RT0603BRD0716K2L | C728583 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R147 | 16.9k 0.1% 0603 | RT0603BRD0716K9L | C861156 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R148 | 26.7k 0.1% 0603 | RT0603BRD0726K7L | C728587 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R149 | 2.2k 1% 1206 | AF1206FR-072K2L | C855138 | Resistor_SMD:R_1206_3216Metric |  |  |   | 
+R150 | 47k 1% 0603 | AF0603FR-0747KL | C144107 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R151 | 10k 1% 0603 |  |  | Resistor_SMD:R_0603_1608Metric | DNP |  | DNP, bench NTC stand-in  | 1%
+R152 | 22R 1% 0603 | 0603WAF220JT5E | C23345 | Resistor_SMD:R_0603_1608Metric |  |  | 22R 1% 0603, NTC return limiter / fusible link  | 1%
+R153 | 22R 1% 0603 | 0603WAF220JT5E | C23345 | Resistor_SMD:R_0603_1608Metric |  |  | 22R 1% 0603, NTC return limiter / fusible link  | 1%
+R154 | 44.2k 1% 0603 | 0603WAF4422T5E | C23056 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R155 | 47k 1% 0603 | AF0603FR-0747KL | C144107 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R156 | 6.8M 1% 0603 | 0603WAF6804T5E | C23213 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R157 | 6.8M 1% 0603 | 0603WAF6804T5E | C23213 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R158 | 47k 1% 0603 | AF0603FR-0747KL | C144107 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R159 | 280k 1% 0603 | 0603WAF2803T5E | C22970 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R164 | 124k 0.1% 0603 | RT0603BRD07124KL | C861097 | Resistor_SMD:R_0603_1608Metric |  | Vwork 25 V prec. / 75 V std, RT p.4 |   | 0.1%
+R165 | 10.0k 0.1% 0603 | TNPW060310K0BEEA | C844890 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R166 | 47k 1% 0603 | AF0603FR-0747KL | C144107 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R167 | 47k 1% 0603 | AF0603FR-0747KL | C144107 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R168 | 6.8M 1% 0603 | 0603WAF6804T5E | C23213 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R169 | 6.8M 1% 0603 | 0603WAF6804T5E | C23213 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R171 | 10.0k 1% 0603 | AF0603FR-0710KL | C144081 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R172 | 12.7k 1% 0603 | 0603WAF1272T5E | C22866 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R173 | 100k 1% 0603 | AF0603FR-07100KL | C183030 | Resistor_SMD:R_0603_1608Metric |  | Vwork 75 V (AF p.5) |   | 1%
+R174 | 10k 1% 0402 | 0402WGF1002TCE | C25744 | Resistor_SMD:R_0402_1005Metric |  |  |   | 1%
+R175 | 10k 1% 0402 | 0402WGF1002TCE | C25744 | Resistor_SMD:R_0402_1005Metric |  |  |   | 1%
+R176 | 47k 1% 0603 | AF0603FR-0747KL | C144107 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R177 | 100k 1% 0603 | AF0603FR-07100KL | C183030 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R178 | 100k 1% 0603 | AF0603FR-07100KL | C183030 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R179 | 1.82k 0.1% 0603 | RT0603BRD071K82L | C861208 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R180 | 2.7k 1% 0402 | AF0402FR-072K7L | C6463123 | Resistor_SMD:R_0402_1005Metric |  |  |   | 1%
+R181 | 6.81k 0.1% 0603 | RT0603BRD076K81L | C861538 | Resistor_SMD:R_0603_1608Metric |  |  |   | 0.1%
+R182 | 10R 1% 0603 | TNPW060310R0BEEA | C844675 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R183 | 1M 1% 0603 | AF0603FR-071ML | C144090 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R184 | 1M 1% 0603 | AF0603FR-071ML | C144090 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R185 | 1M 1% 0603 | AF0603FR-071ML | C144090 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R186 | 1M 1% 0603 | AF0603FR-071ML | C144090 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+R187 | 1M 1% 0603 | AF0603FR-071ML | C144090 | Resistor_SMD:R_0603_1608Metric |  |  |   | 1%
+TP101 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | CHG_VIN probe  | 
+TP102 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | SW1 probe  | 
+TP103 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | SW2 probe  | 
+TP104 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | CHG_OUT probe  | 
+TP105 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | REGN probe  | 
+TP106 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | TS probe  | 
+TP107 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | DRV_SUP probe  | 
+TP108 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | CHG_ICHG_N  | 
+TP109 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | ILIM probe  | 
+TP110 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | GND, scope ground  | 
+TP111 | 2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper for 8.5 A continuous at 14.6 V (3.03 A at the default ceiling, 8.44 A worst case with CHG_ICHG_HI high) |  |  | TestPoint:TestPoint_2Pads_Pitch5.08mm_Drill1.3mm |  | pads + copper 8.5 A at 14.6 V (layout) | dummy-load pads, JP101 out  | 
+TP112 | 2 bare solder pads for wire leads, or a 2-pin 5.08 mm header position (unpopulated); pads and copper as TP111 (8.5 A continuous at 14.6 V) |  |  | TestPoint:TestPoint_2Pads_Pitch5.08mm_Drill1.3mm |  | pads + copper 8.5 A at 14.6 V (layout) | STOP: ext. charger pads  | 
+TP113 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | CHG_BUS  | 
+TP114 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | CE probe  | 
+TP115 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | EN/UVLO: clip to GND = open  | 
+TP116 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | CHG_LINK  | 
+TP117 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | ICHG_A_EN  | 
+TP118 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | ICHG pin 9  | 
+TP119 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | dock 1 pair mid  | 
+TP120 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | dock 2 pair mid  | 
+TP121 | TestPoint |  |  | TestPoint:TestPoint_Pad_D1.5mm |  |  | A pair mid  | 
+U101 | BQ25756RRVR | BQ25756RRVR | C19272232 | copper-lcsc:TQFN-36_L6.0-W5.0-P0.50-BL-EP-1 |  |  |   | 
+U102 | TLV7022DDFR | TLV7022DDFR | C2862588 | copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR |  |  |   | 
+U104 | TLV7022DDFR | TLV7022DDFR | C2862588 | copper-lcsc:SOT-23-8_L2.9-W1.6-P0.65-LS2.8-BR |  |  |   | 
+U105 | LM74800QDRRRQ1 | LM74800QDRRRQ1 | C3215600 | dome-a-local:TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm |  |  |   | 
+U106 | TCA9517ADGKR | TCA9517ADGKR | C201698 | Package_SO:VSSOP-8_3x3mm_P0.65mm |  |  |   | 
+
+## PINS PER PART (ref.pin pin_name [type] -> net)
+C101.1 P_1 [passive] -> PV_POS
+C101.2 N_2 [passive] -> GND
+C102.1 P_1 [passive] -> PV_POS
+C102.2 N_2 [passive] -> GND
+C103.1 P_1 [passive] -> PV_POS
+C103.2 N_2 [passive] -> GND
+C104.1 P_1 [passive] -> CHG_VIN
+C104.2 N_2 [passive] -> GND
+C105.1 P_1 [passive] -> CHG_VIN
+C105.2 N_2 [passive] -> GND
+C106.1 P_1 [passive] -> CHG_VIN
+C106.2 N_2 [passive] -> GND
+C107.1 P_1 [passive] -> CHG_VIN
+C107.2 N_2 [passive] -> GND
+C108.1  [passive] -> CHG_VIN
+C108.2  [passive] -> GND
+C109.1  [passive] -> CHG_VIN
+C109.2  [passive] -> GND
+C110.1  [passive] -> CHG_VIN
+C110.2  [passive] -> GND
+C111.1  [passive] -> CHG_VIN
+C111.2  [passive] -> GND
+C112.1  [passive] -> CHG_VIN
+C112.2  [passive] -> GND
+C113.1  [passive] -> /04_charger_input/CHG_VACP
+C113.2  [passive] -> GND
+C114.1  [passive] -> /04_charger_input/CHG_VACP
+C114.2  [passive] -> GND
+C115.1  [passive] -> /04_charger_input/CHG_ACP
+C115.2  [passive] -> /04_charger_input/CHG_ACN
+C116.1  [passive] -> /04_charger_input/CHG_ACP
+C116.2  [passive] -> GND
+C117.1  [passive] -> /04_charger_input/CHG_ACN
+C117.2  [passive] -> GND
+C118.1  [passive] -> /05_charger_bridge/CHG_BTST1_C
+C118.2  [passive] -> /05_charger_bridge/CHG_SW1
+C119.1  [passive] -> /05_charger_bridge/CHG_BTST2_C
+C119.2  [passive] -> /05_charger_bridge/CHG_SW2
+C120.1  [passive] -> CHG_REGN
+C120.2  [passive] -> GND
+C121.1  [passive] -> /05_charger_bridge/CHG_DRV_SUP
+C121.2  [passive] -> GND
+C122.1  [passive] -> CHG_OUT
+C122.2  [passive] -> GND
+C123.1  [passive] -> CHG_OUT
+C123.2  [passive] -> GND
+C124.1  [passive] -> CHG_OUT
+C124.2  [passive] -> GND
+C125.1  [passive] -> CHG_OUT
+C125.2  [passive] -> GND
+C126.1  [passive] -> CHG_OUT
+C126.2  [passive] -> GND
+C127.1 P_1 [passive] -> CHG_OUT
+C127.2 N_2 [passive] -> GND
+C128.1 P_1 [passive] -> CHG_BAT
+C128.2 N_2 [passive] -> GND
+C129.1  [passive] -> /06_charger_output/CHG_SRP
+C129.2  [passive] -> /06_charger_output/CHG_SRN
+C130.1  [passive] -> /06_charger_output/CHG_SRP
+C130.2  [passive] -> GND
+C131.1  [passive] -> /06_charger_output/CHG_SRN
+C131.2  [passive] -> GND
+C132.1  [passive] -> /05_charger_bridge/CHG_SNB1
+C132.2  [passive] -> GND
+C133.1  [passive] -> /05_charger_bridge/CHG_SNB2
+C133.2  [passive] -> GND
+C134.1  [passive] -> /07_charger_ichg/CHG_ICHG_RC
+C134.2  [passive] -> GND
+C135.1  [passive] -> /06_charger_output/CHG_ILIM_RC
+C135.2  [passive] -> GND
+C136.1  [passive] -> /04_charger_input/CHG_VIN_DAMP
+C136.2  [passive] -> GND
+C137.1 P_1 [passive] -> CHG_OUT
+C137.2 N_2 [passive] -> GND
+C138.1 P_1 [passive] -> CHG_BAT
+C138.2 N_2 [passive] -> GND
+C139.1  [passive] -> CHG_REGN
+C139.2  [passive] -> GND
+C142.1  [passive] -> /09_charger_ts_a2/CHG_TS2_INA
+C142.2  [passive] -> GND
+C143.1  [passive] -> /09_charger_ts_a2/CHG_TS2_INB
+C143.2  [passive] -> GND
+C144.1  [passive] -> CHG_TS_COLD
+C144.2  [passive] -> GND
+C145.1  [passive] -> CHG_TS_HOT
+C145.2  [passive] -> GND
+C147.1  [passive] -> /10_charge_ovp/CHG_OVP_CAP
+C147.2  [passive] -> /10_charge_ovp/CHG_OVP_MID
+C148.1  [passive] -> /10_charge_ovp/CHG_OVP_MID
+C148.2  [passive] -> GND
+C149.1  [passive] -> /10_charge_ovp/CHG_LINK
+C149.2  [passive] -> GND
+C150.1  [passive] -> /08_charger_ts_a1/CHG_TS1_INA
+C150.2  [passive] -> GND
+C151.1  [passive] -> /08_charger_ts_a1/CHG_TS1_INB
+C151.2  [passive] -> GND
+C152.1  [passive] -> CHG_REGN
+C152.2  [passive] -> GND
+C153.1  [passive] -> CHG_BUS
+C153.2  [passive] -> GND
+C154.1  [passive] -> CHG_REGN
+C154.2  [passive] -> GND
+C155.1  [passive] -> PI_3V3
+C155.2  [passive] -> GND
+C156.1  [passive] -> CHG_VIN
+C156.2  [passive] -> GND
+C157.1  [passive] -> CHG_VIN
+C157.2  [passive] -> GND
+C158.1  [passive] -> CHG_VIN
+C158.2  [passive] -> GND
+C159.1  [passive] -> CHG_VIN
+C159.2  [passive] -> GND
+C160.1 P_1 [passive] -> PV_POS
+C160.2 N_2 [passive] -> GND
+D101.1 K_1 [passive] -> /05_charger_bridge/CHG_BTST1_C
+D101.2 A_2 [passive] -> /05_charger_bridge/CHG_BST_A
+D102.1 K_1 [passive] -> /05_charger_bridge/CHG_BTST2_C
+D102.2 A_2 [passive] -> /05_charger_bridge/CHG_BST_A
+D103.1 A_1 [passive] -> GND
+D103.2 A_2 [passive] -> GND
+D103.3 K_3 [passive] -> /05_charger_bridge/CHG_SW1
+D104.1 A_1 [passive] -> /05_charger_bridge/CHG_SW2
+D104.2 A_2 [passive] -> /05_charger_bridge/CHG_SW2
+D104.3 K_3 [passive] -> CHG_OUT
+D105.1 K_1 [passive] -> /08_charger_ts_a1/CHG_TS1
+D105.2 A_2 [passive] -> GND
+D106.1 K_1 [passive] -> /08_charger_ts_a1/CHG_TS1
+D106.2 A_2 [passive] -> GND
+D107.1 A_1 [passive] -> GND
+D107.2 A_2 [passive] -> GND
+D107.3 K_3 [passive] -> CHG_BUS
+D108.1 K_1 [passive] -> /09_charger_ts_a2/CHG_TS2
+D108.2 A_2 [passive] -> GND
+D109.1 K_1 [passive] -> /09_charger_ts_a2/CHG_TS2
+D109.2 A_2 [passive] -> GND
+D110.1 K_1 [passive] -> /04_charger_input/CHG_VACP
+D110.2 A_2 [passive] -> GND
+D111.1 K_1 [passive] -> /04_charger_input/CHG_ACP
+D111.2 A_2 [passive] -> GND
+D112.1 K_1 [passive] -> /04_charger_input/CHG_ACN
+D112.2 A_2 [passive] -> GND
+J101.1 Pin_1_1 [passive] -> /08_charger_ts_a1/CHG_TS_LEAD
+J101.2 Pin_2_2 [passive] -> /08_charger_ts_a1/CHG_TS_RTN
+J102.1 Pin_1_1 [passive] -> /09_charger_ts_a2/CHG_TS2_LEAD
+J102.2 Pin_2_2 [passive] -> /09_charger_ts_a2/CHG_TS2_RTN
+JP101.1  [passive] -> CHG_BAT
+JP101.2  [passive] -> /10_charge_ovp/CHG_LINK
+JP102.1  [passive] -> /06_charger_output/CHG_CE_N
+JP102.2  [passive] -> /06_charger_output/CHG_CE_PIN
+JP103.1  [passive] -> CHG_BUS
+JP103.2  [passive] -> PK_A1
+JP104.1  [passive] -> CHG_BUS
+JP104.2  [passive] -> VBAT_SYS
+L101.1 1_1 [passive] -> /05_charger_bridge/CHG_SW1
+L101.2 2_2 [passive] -> /05_charger_bridge/CHG_SW2
+Q101.1 S_1 [passive] -> /05_charger_bridge/CHG_SW1
+Q101.2 S_2 [passive] -> /05_charger_bridge/CHG_SW1
+Q101.3 S_3 [passive] -> /05_charger_bridge/CHG_SW1
+Q101.4 G_4 [input] -> /05_charger_bridge/CHG_Q101_G
+Q101.5 D_5 [passive] -> CHG_VIN
+Q101.6 D_6 [passive] -> CHG_VIN
+Q101.7 D_7 [passive] -> CHG_VIN
+Q101.8 D_8 [passive] -> CHG_VIN
+Q102.1 S_1 [passive] -> GND
+Q102.2 S_2 [passive] -> GND
+Q102.3 S_3 [passive] -> GND
+Q102.4 G_4 [input] -> /05_charger_bridge/CHG_Q102_G
+Q102.5 D_5 [passive] -> /05_charger_bridge/CHG_SW1
+Q102.6 D_6 [passive] -> /05_charger_bridge/CHG_SW1
+Q102.7 D_7 [passive] -> /05_charger_bridge/CHG_SW1
+Q102.8 D_8 [passive] -> /05_charger_bridge/CHG_SW1
+Q103.1 S_1 [passive] -> GND
+Q103.2 S_2 [passive] -> GND
+Q103.3 S_3 [passive] -> GND
+Q103.4 G_4 [input] -> /05_charger_bridge/CHG_Q103_G
+Q103.5 D_5 [passive] -> /05_charger_bridge/CHG_SW2
+Q103.6 D_6 [passive] -> /05_charger_bridge/CHG_SW2
+Q103.7 D_7 [passive] -> /05_charger_bridge/CHG_SW2
+Q103.8 D_8 [passive] -> /05_charger_bridge/CHG_SW2
+Q104.1 S_1 [passive] -> /05_charger_bridge/CHG_SW2
+Q104.2 S_2 [passive] -> /05_charger_bridge/CHG_SW2
+Q104.3 S_3 [passive] -> /05_charger_bridge/CHG_SW2
+Q104.4 G_4 [input] -> /05_charger_bridge/CHG_Q104_G
+Q104.5 D_5 [passive] -> CHG_OUT
+Q104.6 D_6 [passive] -> CHG_OUT
+Q104.7 D_7 [passive] -> CHG_OUT
+Q104.8 D_8 [passive] -> CHG_OUT
+Q105.1 G_1 [input] -> CHG_VABS
+Q105.2 S_2 [passive] -> GND
+Q105.3 D_3 [passive] -> /06_charger_output/CHG_FB_SW
+Q108.1 S_1 [passive] -> /10_charge_ovp/CHG_LINK
+Q108.2 S_2 [passive] -> /10_charge_ovp/CHG_LINK
+Q108.3 S_3 [passive] -> /10_charge_ovp/CHG_LINK
+Q108.4 G_4 [input] -> /10_charge_ovp/CHG_OVP_DG
+Q108.5 D_5 [passive] -> /10_charge_ovp/CHG_OVP_MID
+Q108.6 D_6 [passive] -> /10_charge_ovp/CHG_OVP_MID
+Q108.7 D_7 [passive] -> /10_charge_ovp/CHG_OVP_MID
+Q108.8 D_8 [passive] -> /10_charge_ovp/CHG_OVP_MID
+Q109.1 S_1 [passive] -> CHG_BUS
+Q109.2 S_2 [passive] -> CHG_BUS
+Q109.3 S_3 [passive] -> CHG_BUS
+Q109.4 G_4 [input] -> /10_charge_ovp/CHG_OVP_HG
+Q109.5 D_5 [passive] -> /10_charge_ovp/CHG_OVP_MID
+Q109.6 D_6 [passive] -> /10_charge_ovp/CHG_OVP_MID
+Q109.7 D_7 [passive] -> /10_charge_ovp/CHG_OVP_MID
+Q109.8 D_8 [passive] -> /10_charge_ovp/CHG_OVP_MID
+Q110.1 G_1 [input] -> /07_charger_ichg/CHG_ICHG_G1
+Q110.2 S_2 [passive] -> /07_charger_ichg/CHG_ICHG_D1
+Q110.3 D_3 [passive] -> /07_charger_ichg/CHG_ICHG_N
+Q111.1 G_1 [input] -> /07_charger_ichg/CHG_ICHG_G2
+Q111.2 S_2 [passive] -> /07_charger_ichg/CHG_ICHG_D2
+Q111.3 D_3 [passive] -> /07_charger_ichg/CHG_ICHG_N
+Q112.1 G_1 [input] -> /07_charger_ichg/CHG_ICHG_G3
+Q112.2 S_2 [passive] -> /07_charger_ichg/CHG_ICHG_A2
+Q112.3 D_3 [passive] -> /07_charger_ichg/CHG_ICHG_A1
+Q113.1 G_1 [input] -> /07_charger_ichg/CHG_ICHG_G4
+Q113.2 S_2 [passive] -> /07_charger_ichg/CHG_ICHG_A3
+Q113.3 D_3 [passive] -> /07_charger_ichg/CHG_ICHG_A2
+Q114.1 G_1 [input] -> /07_charger_ichg/CHG_ICHG_G5
+Q114.2 S_2 [passive] -> /07_charger_ichg/CHG_ICHG_A4
+Q114.3 D_3 [passive] -> /07_charger_ichg/CHG_ICHG_A3
+Q115.1 G_1 [input] -> P1_CHG_EN
+Q115.2 S_2 [passive] -> GND
+Q115.3 D_3 [passive] -> /07_charger_ichg/CHG_ICHG_D1
+Q116.1 G_1 [input] -> P2_CHG_EN
+Q116.2 S_2 [passive] -> GND
+Q116.3 D_3 [passive] -> /07_charger_ichg/CHG_ICHG_D2
+Q117.1 G_1 [input] -> ICHG_A_EN
+Q117.2 S_2 [passive] -> GND
+Q117.3 D_3 [passive] -> /07_charger_ichg/CHG_ICHG_A4
+R101.1  [passive] -> PV_POS
+R101.2  [passive] -> CHG_VIN
+R102.1  [passive] -> CHG_OUT
+R102.2  [passive] -> CHG_BAT
+R103.1  [passive] -> PV_POS
+R103.2  [passive] -> /04_charger_input/CHG_ACP
+R104.1  [passive] -> CHG_VIN
+R104.2  [passive] -> /04_charger_input/CHG_ACN
+R105.1  [passive] -> CHG_OUT
+R105.2  [passive] -> /06_charger_output/CHG_SRP
+R106.1  [passive] -> CHG_BAT
+R106.2  [passive] -> /06_charger_output/CHG_SRN
+R107.1  [passive] -> /04_charger_input/CHG_VACP
+R107.2  [passive] -> /04_charger_input/CHG_ACUV
+R108.1  [passive] -> /04_charger_input/CHG_ACUV
+R108.2  [passive] -> /04_charger_input/CHG_ACOV
+R109.1  [passive] -> /04_charger_input/CHG_ACOV
+R109.2  [passive] -> GND
+R110.1  [passive] -> CHG_BAT
+R110.2  [passive] -> /06_charger_output/CHG_FB
+R111.1  [passive] -> /06_charger_output/CHG_FB
+R111.2  [passive] -> /06_charger_output/CHG_FBG
+R112.1  [passive] -> /06_charger_output/CHG_FB
+R112.2  [passive] -> /06_charger_output/CHG_FB_SW
+R113.1  [passive] -> CHG_VABS
+R113.2  [passive] -> GND
+R114.1  [passive] -> /07_charger_ichg/CHG_ICHG_N
+R114.2  [passive] -> GND
+R117.1  [passive] -> /06_charger_output/CHG_ILIM
+R117.2  [passive] -> GND
+R118.1  [passive] -> /06_charger_output/CHG_FSW
+R118.2  [passive] -> GND
+R119.1  [passive] -> CHG_REGN
+R119.2  [passive] -> /08_charger_ts_a1/CHG_TS1
+R120.1  [passive] -> /08_charger_ts_a1/CHG_TS1
+R120.2  [passive] -> GND
+R122.1  [passive] -> /06_charger_output/CHG_CE_N
+R122.2  [passive] -> GND
+R127.1  [passive] -> CHG_REGN
+R127.2  [passive] -> /05_charger_bridge/CHG_DRV_SUP
+R128.1  [passive] -> /05_charger_bridge/CHG_DRV_SUP
+R128.2  [passive] -> /05_charger_bridge/CHG_BST_A
+R129.1  [passive] -> /05_charger_bridge/CHG_BTST1
+R129.2  [passive] -> /05_charger_bridge/CHG_BTST1_C
+R130.1  [passive] -> /05_charger_bridge/CHG_BTST2
+R130.2  [passive] -> /05_charger_bridge/CHG_BTST2_C
+R131.1  [passive] -> /05_charger_bridge/CHG_HIDRV1
+R131.2  [passive] -> /05_charger_bridge/CHG_Q101_G
+R132.1  [passive] -> /05_charger_bridge/CHG_LODRV1
+R132.2  [passive] -> /05_charger_bridge/CHG_Q102_G
+R133.1  [passive] -> /05_charger_bridge/CHG_LODRV2
+R133.2  [passive] -> /05_charger_bridge/CHG_Q103_G
+R134.1  [passive] -> /05_charger_bridge/CHG_HIDRV2
+R134.2  [passive] -> /05_charger_bridge/CHG_Q104_G
+R135.1  [passive] -> /05_charger_bridge/CHG_SW1
+R135.2  [passive] -> /05_charger_bridge/CHG_SNB1
+R136.1  [passive] -> /05_charger_bridge/CHG_SW2
+R136.2  [passive] -> /05_charger_bridge/CHG_SNB2
+R137.1  [passive] -> /07_charger_ichg/CHG_ICHG_N
+R137.2  [passive] -> /07_charger_ichg/CHG_ICHG_RC
+R138.1  [passive] -> /06_charger_output/CHG_ILIM
+R138.2  [passive] -> /06_charger_output/CHG_ILIM_RC
+R139.1  [passive] -> PV_POS
+R139.2  [passive] -> /04_charger_input/CHG_VIN_DAMP
+R140.1  [passive] -> /08_charger_ts_a1/CHG_TS_LEAD
+R140.2  [passive] -> GND
+R141.1  [passive] -> /08_charger_ts_a1/CHG_TS_LEAD
+R141.2  [passive] -> /08_charger_ts_a1/CHG_TS1
+R142.1  [passive] -> VBAT_SYS
+R142.2  [passive] -> /06_charger_output/CHG_CE_PIN
+R143.1  [passive] -> CHG_BUS
+R143.2  [passive] -> GND
+R144.1  [passive] -> CHG_REGN
+R144.2  [passive] -> /09_charger_ts_a2/CHG_TS2
+R145.1  [passive] -> /09_charger_ts_a2/CHG_TS2
+R145.2  [passive] -> /09_charger_ts_a2/CHG_TS2_MID
+R146.1  [passive] -> CHG_REGN
+R146.2  [passive] -> CHG_TS_COLD
+R147.1  [passive] -> CHG_TS_COLD
+R147.2  [passive] -> CHG_TS_HOT
+R148.1  [passive] -> CHG_TS_HOT
+R148.2  [passive] -> GND
+R149.1  [passive] -> /09_charger_ts_a2/CHG_TS2_LEAD
+R149.2  [passive] -> /09_charger_ts_a2/CHG_TS2
+R150.1  [passive] -> /09_charger_ts_a2/CHG_TS2
+R150.2  [passive] -> /09_charger_ts_a2/CHG_TS2_INA
+R151.1  [passive] -> /09_charger_ts_a2/CHG_TS2_LEAD
+R151.2  [passive] -> GND
+R152.1  [passive] -> /08_charger_ts_a1/CHG_TS_RTN
+R152.2  [passive] -> GND
+R153.1  [passive] -> /09_charger_ts_a2/CHG_TS2_RTN
+R153.2  [passive] -> GND
+R154.1  [passive] -> /09_charger_ts_a2/CHG_TS2_MID
+R154.2  [passive] -> GND
+R155.1  [passive] -> /09_charger_ts_a2/CHG_TS2
+R155.2  [passive] -> /09_charger_ts_a2/CHG_TS2_INB
+R156.1  [passive] -> A2_CHG_EN
+R156.2  [passive] -> /09_charger_ts_a2/CHG_TS_COLDF
+R157.1  [passive] -> A2_CHG_EN
+R157.2  [passive] -> /09_charger_ts_a2/CHG_TS2_INB
+R158.1  [passive] -> CHG_TS_COLD
+R158.2  [passive] -> /09_charger_ts_a2/CHG_TS_COLDF
+R159.1  [passive] -> /06_charger_output/CHG_CE_PIN
+R159.2  [passive] -> GND
+R164.1  [passive] -> /10_charge_ovp/CHG_OVP_SW
+R164.2  [passive] -> /10_charge_ovp/CHG_OVP_OV
+R165.1  [passive] -> /10_charge_ovp/CHG_OVP_OV
+R165.2  [passive] -> GND
+R166.1  [passive] -> /08_charger_ts_a1/CHG_TS1
+R166.2  [passive] -> /08_charger_ts_a1/CHG_TS1_INA
+R167.1  [passive] -> /08_charger_ts_a1/CHG_TS1
+R167.2  [passive] -> /08_charger_ts_a1/CHG_TS1_INB
+R168.1  [passive] -> A1_CHG_EN
+R168.2  [passive] -> /08_charger_ts_a1/CHG_TS1_COLDF
+R169.1  [passive] -> A1_CHG_EN
+R169.2  [passive] -> /08_charger_ts_a1/CHG_TS1_INB
+R171.1  [passive] -> CHG_REGN
+R171.2  [passive] -> /06_charger_output/CHG_TS
+R172.1  [passive] -> /06_charger_output/CHG_TS
+R172.2  [passive] -> GND
+R173.1  [passive] -> /10_charge_ovp/CHG_OVP_MID
+R173.2  [passive] -> /10_charge_ovp/CHG_OVP_EN
+R174.1  [passive] -> CHG_REGN
+R174.2  [passive] -> /06_charger_output/CHG_SCL
+R175.1  [passive] -> CHG_REGN
+R175.2  [passive] -> /06_charger_output/CHG_SDA
+R176.1  [passive] -> CHG_TS_COLD
+R176.2  [passive] -> /08_charger_ts_a1/CHG_TS1_COLDF
+R177.1  [passive] -> CHG_REGN
+R177.2  [passive] -> A1_CHG_EN
+R178.1  [passive] -> CHG_REGN
+R178.2  [passive] -> A2_CHG_EN
+R179.1  [passive] -> /07_charger_ichg/CHG_ICHG_N
+R179.2  [passive] -> /07_charger_ichg/CHG_ICHG_A1
+R180.1  [passive] -> ICHG_A_EN
+R180.2  [passive] -> GND
+R181.1  [passive] -> CHG_ICHG
+R181.2  [passive] -> /07_charger_ichg/CHG_ICHG_N
+R182.1  [passive] -> PV_POS
+R182.2  [passive] -> /04_charger_input/CHG_VACP
+R183.1  [passive] -> P1_CHG_EN
+R183.2  [passive] -> /07_charger_ichg/CHG_ICHG_G1
+R184.1  [passive] -> P2_CHG_EN
+R184.2  [passive] -> /07_charger_ichg/CHG_ICHG_G2
+R185.1  [passive] -> A1_CHG_EN
+R185.2  [passive] -> /07_charger_ichg/CHG_ICHG_G3
+R186.1  [passive] -> A2_CHG_EN
+R186.2  [passive] -> /07_charger_ichg/CHG_ICHG_G4
+R187.1  [passive] -> ICHG_A_EN
+R187.2  [passive] -> /07_charger_ichg/CHG_ICHG_G5
+TP101.1 1_1 [passive] -> CHG_VIN
+TP102.1 1_1 [passive] -> /05_charger_bridge/CHG_SW1
+TP103.1 1_1 [passive] -> /05_charger_bridge/CHG_SW2
+TP104.1 1_1 [passive] -> CHG_OUT
+TP105.1 1_1 [passive] -> CHG_REGN
+TP106.1 1_1 [passive] -> /06_charger_output/CHG_TS
+TP107.1 1_1 [passive] -> /05_charger_bridge/CHG_DRV_SUP
+TP108.1 1_1 [passive] -> /07_charger_ichg/CHG_ICHG_N
+TP109.1 1_1 [passive] -> /06_charger_output/CHG_ILIM
+TP110.1 1_1 [passive] -> GND
+TP111.1 Pin_1_1 [passive] -> CHG_BAT
+TP111.2 Pin_2_2 [passive] -> GND
+TP112.1 Pin_1_1 [passive] -> CHG_BUS
+TP112.2 Pin_2_2 [passive] -> GND
+TP113.1 1_1 [passive] -> CHG_BUS
+TP114.1 1_1 [passive] -> /06_charger_output/CHG_CE_PIN
+TP115.1 1_1 [passive] -> /10_charge_ovp/CHG_OVP_EN
+TP116.1 1_1 [passive] -> /10_charge_ovp/CHG_LINK
+TP117.1 1_1 [passive] -> ICHG_A_EN
+TP118.1 1_1 [passive] -> CHG_ICHG
+TP119.1 1_1 [passive] -> /07_charger_ichg/CHG_ICHG_D1
+TP120.1 1_1 [passive] -> /07_charger_ichg/CHG_ICHG_D2
+TP121.1 1_1 [passive] -> /07_charger_ichg/CHG_ICHG_A4
+U101.1 SCL_1 [passive] -> /06_charger_output/CHG_SCL
+U101.2 SDA_2 [passive] -> /06_charger_output/CHG_SDA
+U101.3 INT#_3 [passive+no_connect] -> unconnected-(U101C-INT#-Pad3)
+U101.4 STAT1_4 [passive+no_connect] -> unconnected-(U101C-STAT1-Pad4)
+U101.5 STAT2_5 [passive+no_connect] -> unconnected-(U101C-STAT2-Pad5)
+U101.6 PG#_6 [passive+no_connect] -> unconnected-(U101C-PG#-Pad6)
+U101.7 CE#_7 [passive] -> /06_charger_output/CHG_CE_PIN
+U101.8 TS_8 [passive] -> /06_charger_output/CHG_TS
+U101.9 ICHG_9 [passive] -> CHG_ICHG
+U101.10 ILIM_HIZ_10 [passive] -> /06_charger_output/CHG_ILIM
+U101.11 FBG_11 [passive] -> /06_charger_output/CHG_FBG
+U101.12 FB_12 [passive] -> /06_charger_output/CHG_FB
+U101.13 SRN_13 [passive] -> /06_charger_output/CHG_SRN
+U101.14 SRP_14 [passive] -> /06_charger_output/CHG_SRP
+U101.15 NC_15 [passive+no_connect] -> unconnected-(U101C-NC-Pad15)
+U101.16 NC_16 [passive+no_connect] -> unconnected-(U101C-NC-Pad16)
+U101.17 PGND_17 [power_in] -> GND
+U101.18 SW2_18 [passive] -> /05_charger_bridge/CHG_SW2
+U101.19 HIDRV2_19 [passive] -> /05_charger_bridge/CHG_HIDRV2
+U101.20 BTST2_20 [passive] -> /05_charger_bridge/CHG_BTST2
+U101.21 LODRV2_21 [passive] -> /05_charger_bridge/CHG_LODRV2
+U101.22 PGND_22 [power_in] -> GND
+U101.23 DRV_SUP_23 [passive] -> /05_charger_bridge/CHG_DRV_SUP
+U101.24 REGN_24 [power_out] -> CHG_REGN
+U101.25 LODRV1_25 [passive] -> /05_charger_bridge/CHG_LODRV1
+U101.26 BTST1_26 [passive] -> /05_charger_bridge/CHG_BTST1
+U101.27 HIDRV1_27 [passive] -> /05_charger_bridge/CHG_HIDRV1
+U101.28 SW1_28 [passive] -> /05_charger_bridge/CHG_SW1
+U101.29 ACN_29 [input] -> /04_charger_input/CHG_ACN
+U101.30 ACP_30 [input] -> /04_charger_input/CHG_ACP
+U101.31 NC_31 [passive+no_connect] -> unconnected-(U101C-NC-Pad31)
+U101.32 VAC_32 [passive] -> /04_charger_input/CHG_VACP
+U101.33 VAC_33 [passive] -> /04_charger_input/CHG_VACP
+U101.34 ACUV_34 [input] -> /04_charger_input/CHG_ACUV
+U101.35 ACOV_35 [input] -> /04_charger_input/CHG_ACOV
+U101.36 FSW_SYNC_36 [passive] -> /06_charger_output/CHG_FSW
+U101.37 PGND_37 [power_in] -> GND
+U102.1 OUTA_1 [open_collector] -> A2_CHG_EN
+U102.2 INA-_2 [input] -> /09_charger_ts_a2/CHG_TS2_INA
+U102.3 INA+_3 [input] -> /09_charger_ts_a2/CHG_TS_COLDF
+U102.4 VEE_4 [power_in] -> GND
+U102.5 INB+_5 [input] -> /09_charger_ts_a2/CHG_TS2_INB
+U102.6 INB-_6 [input] -> CHG_TS_HOT
+U102.7 OUTB_7 [open_collector] -> A2_CHG_EN
+U102.8 VCC_8 [power_in] -> CHG_REGN
+U104.1 OUTA_1 [open_collector] -> A1_CHG_EN
+U104.2 INA-_2 [input] -> /08_charger_ts_a1/CHG_TS1_INA
+U104.3 INA+_3 [input] -> /08_charger_ts_a1/CHG_TS1_COLDF
+U104.4 VEE_4 [power_in] -> GND
+U104.5 INB+_5 [input] -> /08_charger_ts_a1/CHG_TS1_INB
+U104.6 INB-_6 [input] -> CHG_TS_HOT
+U104.7 OUTB_7 [open_collector] -> A1_CHG_EN
+U104.8 VCC_8 [power_in] -> CHG_REGN
+U105.1 DGATE_1 [output] -> /10_charge_ovp/CHG_OVP_DG
+U105.2 A_2 [passive] -> /10_charge_ovp/CHG_LINK
+U105.3 VSNS_3 [input] -> /10_charge_ovp/CHG_OVP_MID
+U105.4 SW_4 [passive] -> /10_charge_ovp/CHG_OVP_SW
+U105.5 OV_5 [input] -> /10_charge_ovp/CHG_OVP_OV
+U105.6 EN/UVLO_6 [input] -> /10_charge_ovp/CHG_OVP_EN
+U105.7 GND_7 [power_in] -> GND
+U105.8 HGATE_8 [output] -> /10_charge_ovp/CHG_OVP_HG
+U105.9 OUT_9 [input] -> CHG_BUS
+U105.10 VS_10 [power_in] -> /10_charge_ovp/CHG_OVP_MID
+U105.11 CAP_11 [passive] -> /10_charge_ovp/CHG_OVP_CAP
+U105.12 C_12 [input] -> /10_charge_ovp/CHG_OVP_MID
+U105.13 RTN_13 [passive+no_connect] -> unconnected-(U105-RTN-Pad13)
+U106.1 VCCA_1 [power_in] -> CHG_REGN
+U106.2 SCLA_2 [bidirectional] -> /06_charger_output/CHG_SCL
+U106.3 SDAA_3 [bidirectional] -> /06_charger_output/CHG_SDA
+U106.4 GND_4 [power_in] -> GND
+U106.5 EN_5 [passive] -> PI_3V3
+U106.6 SDAB_6 [bidirectional] -> I2C_A_SDA
+U106.7 SCLB_7 [bidirectional] -> I2C_A_SCL
+U106.8 VCCB_8 [power_in] -> PI_3V3
+
+## NETS (every node on the net, including nodes on other sheets)
+/04_charger_input/CHG_ACN: C115.2(), C117.1(), D112.1(K_1), R104.2(), U101.29(ACN_29)
+/04_charger_input/CHG_ACOV: R108.2(), R109.1(), U101.35(ACOV_35)
+/04_charger_input/CHG_ACP: C115.1(), C116.1(), D111.1(K_1), R103.2(), U101.30(ACP_30)
+/04_charger_input/CHG_ACUV: R107.2(), R108.1(), U101.34(ACUV_34)
+/04_charger_input/CHG_VACP: C113.1(), C114.1(), D110.1(K_1), R107.1(), R182.2(), U101.32(VAC_32), U101.33(VAC_33)
+/04_charger_input/CHG_VIN_DAMP: C136.1(), R139.2()
+/05_charger_bridge/CHG_BST_A: D101.2(A_2), D102.2(A_2), R128.2()
+/05_charger_bridge/CHG_BTST1: R129.1(), U101.26(BTST1_26)
+/05_charger_bridge/CHG_BTST1_C: C118.1(), D101.1(K_1), R129.2()
+/05_charger_bridge/CHG_BTST2: R130.1(), U101.20(BTST2_20)
+/05_charger_bridge/CHG_BTST2_C: C119.1(), D102.1(K_1), R130.2()
+/05_charger_bridge/CHG_DRV_SUP: C121.1(), R127.2(), R128.1(), TP107.1(1_1), U101.23(DRV_SUP_23)
+/05_charger_bridge/CHG_HIDRV1: R131.1(), U101.27(HIDRV1_27)
+/05_charger_bridge/CHG_HIDRV2: R134.1(), U101.19(HIDRV2_19)
+/05_charger_bridge/CHG_LODRV1: R132.1(), U101.25(LODRV1_25)
+/05_charger_bridge/CHG_LODRV2: R133.1(), U101.21(LODRV2_21)
+/05_charger_bridge/CHG_Q101_G: Q101.4(G_4), R131.2()
+/05_charger_bridge/CHG_Q102_G: Q102.4(G_4), R132.2()
+/05_charger_bridge/CHG_Q103_G: Q103.4(G_4), R133.2()
+/05_charger_bridge/CHG_Q104_G: Q104.4(G_4), R134.2()
+/05_charger_bridge/CHG_SNB1: C132.1(), R135.2()
+/05_charger_bridge/CHG_SNB2: C133.1(), R136.2()
+/05_charger_bridge/CHG_SW1: C118.2(), D103.3(K_3), L101.1(1_1), Q101.1(S_1), Q101.2(S_2), Q101.3(S_3), Q102.5(D_5), Q102.6(D_6), Q102.7(D_7), Q102.8(D_8), R135.1(), TP102.1(1_1), U101.28(SW1_28)
+/05_charger_bridge/CHG_SW2: C119.2(), D104.1(A_1), D104.2(A_2), L101.2(2_2), Q103.5(D_5), Q103.6(D_6), Q103.7(D_7), Q103.8(D_8), Q104.1(S_1), Q104.2(S_2), Q104.3(S_3), R136.1(), TP103.1(1_1), U101.18(SW2_18)
+/06_charger_output/CHG_CE_N: JP102.1(), R122.1()
+/06_charger_output/CHG_CE_PIN: JP102.2(), R142.2(), R159.1(), TP114.1(1_1), U101.7(CE#_7)
+/06_charger_output/CHG_FB: R110.2(), R111.1(), R112.1(), U101.12(FB_12)
+/06_charger_output/CHG_FBG: R111.2(), U101.11(FBG_11)
+/06_charger_output/CHG_FB_SW: Q105.3(D_3), R112.2()
+/06_charger_output/CHG_FSW: R118.1(), U101.36(FSW_SYNC_36)
+/06_charger_output/CHG_ILIM: R117.1(), R138.1(), TP109.1(1_1), U101.10(ILIM_HIZ_10)
+/06_charger_output/CHG_ILIM_RC: C135.1(), R138.2()
+/06_charger_output/CHG_SCL: R174.2(), U101.1(SCL_1), U106.2(SCLA_2)
+/06_charger_output/CHG_SDA: R175.2(), U101.2(SDA_2), U106.3(SDAA_3)
+/06_charger_output/CHG_SRN: C129.2(), C131.1(), R106.2(), U101.13(SRN_13)
+/06_charger_output/CHG_SRP: C129.1(), C130.1(), R105.2(), U101.14(SRP_14)
+/06_charger_output/CHG_TS: R171.2(), R172.1(), TP106.1(1_1), U101.8(TS_8)
+/07_charger_ichg/CHG_ICHG_A1: Q112.3(D_3), R179.2()
+/07_charger_ichg/CHG_ICHG_A2: Q112.2(S_2), Q113.3(D_3)
+/07_charger_ichg/CHG_ICHG_A3: Q113.2(S_2), Q114.3(D_3)
+/07_charger_ichg/CHG_ICHG_A4: Q114.2(S_2), Q117.3(D_3), TP121.1(1_1)
+/07_charger_ichg/CHG_ICHG_D1: Q110.2(S_2), Q115.3(D_3), TP119.1(1_1)
+/07_charger_ichg/CHG_ICHG_D2: Q111.2(S_2), Q116.3(D_3), TP120.1(1_1)
+/07_charger_ichg/CHG_ICHG_G1: Q110.1(G_1), R183.2()
+/07_charger_ichg/CHG_ICHG_G2: Q111.1(G_1), R184.2()
+/07_charger_ichg/CHG_ICHG_G3: Q112.1(G_1), R185.2()
+/07_charger_ichg/CHG_ICHG_G4: Q113.1(G_1), R186.2()
+/07_charger_ichg/CHG_ICHG_G5: Q114.1(G_1), R187.2()
+/07_charger_ichg/CHG_ICHG_N: Q110.3(D_3), Q111.3(D_3), R114.1(), R137.1(), R179.1(), R181.2(), TP108.1(1_1)
+/07_charger_ichg/CHG_ICHG_RC: C134.1(), R137.2()
+/08_charger_ts_a1/CHG_TS1: D105.1(K_1), D106.1(K_1), R119.2(), R120.1(), R141.2(), R166.1(), R167.1()
+/08_charger_ts_a1/CHG_TS1_COLDF: R168.2(), R176.2(), U104.3(INA+_3)
+/08_charger_ts_a1/CHG_TS1_INA: C150.1(), R166.2(), U104.2(INA-_2)
+/08_charger_ts_a1/CHG_TS1_INB: C151.1(), R167.2(), R169.2(), U104.5(INB+_5)
+/08_charger_ts_a1/CHG_TS_LEAD: J101.1(Pin_1_1), R140.1(), R141.1()
+/08_charger_ts_a1/CHG_TS_RTN: J101.2(Pin_2_2), R152.1()
+/09_charger_ts_a2/CHG_TS2: D108.1(K_1), D109.1(K_1), R144.2(), R145.1(), R149.2(), R150.1(), R155.1()
+/09_charger_ts_a2/CHG_TS2_INA: C142.1(), R150.2(), U102.2(INA-_2)
+/09_charger_ts_a2/CHG_TS2_INB: C143.1(), R155.2(), R157.2(), U102.5(INB+_5)
+/09_charger_ts_a2/CHG_TS2_LEAD: J102.1(Pin_1_1), R149.1(), R151.1()
+/09_charger_ts_a2/CHG_TS2_MID: R145.2(), R154.1()
+/09_charger_ts_a2/CHG_TS2_RTN: J102.2(Pin_2_2), R153.1()
+/09_charger_ts_a2/CHG_TS_COLDF: R156.2(), R158.2(), U102.3(INA+_3)
+/10_charge_ovp/CHG_LINK: C149.1(), JP101.2(), Q108.1(S_1), Q108.2(S_2), Q108.3(S_3), TP116.1(1_1), U105.2(A_2)
+/10_charge_ovp/CHG_OVP_CAP: C147.1(), U105.11(CAP_11)
+/10_charge_ovp/CHG_OVP_DG: Q108.4(G_4), U105.1(DGATE_1)
+/10_charge_ovp/CHG_OVP_EN: R173.2(), TP115.1(1_1), U105.6(EN/UVLO_6)
+/10_charge_ovp/CHG_OVP_HG: Q109.4(G_4), U105.8(HGATE_8)
+/10_charge_ovp/CHG_OVP_MID: C147.2(), C148.1(), Q108.5(D_5), Q108.6(D_6), Q108.7(D_7), Q108.8(D_8), Q109.5(D_5), Q109.6(D_6), Q109.7(D_7), Q109.8(D_8), R173.1(), U105.10(VS_10), U105.12(C_12), U105.3(VSNS_3)
+/10_charge_ovp/CHG_OVP_OV: R164.2(), R165.1(), U105.5(OV_5)
+/10_charge_ovp/CHG_OVP_SW: R164.1(), U105.4(SW_4)
+A1_CHG_EN: R168.1(), R169.1(), R177.2(), R185.1(), TP310.1(1_1), U104.1(OUTA_1), U104.7(OUTB_7), U304.6(EN/UVLO_6)
+A2_CHG_EN: R156.1(), R157.1(), R178.2(), R186.1(), TP330.1(1_1), U102.1(OUTA_1), U102.7(OUTB_7), U324.6(EN/UVLO_6)
+CHG_BAT: C128.1(P_1), C138.1(P_1), JP101.1(), R102.2(), R106.1(), R110.1(), TP111.1(Pin_1_1)
+CHG_BUS: C153.1(), D107.3(K_3), JP103.1(), JP104.1(), NT301.1(1_1), NT321.1(1_1), NT401.1(1_1), NT431.1(1_1), Q109.1(S_1), Q109.2(S_2), Q109.3(S_3), R143.1(), R317.1(), R337.1(), R423.1(), R453.1(), TP112.1(Pin_1_1), TP113.1(1_1), U105.9(OUT_9)
+CHG_ICHG: R181.1(), TP118.1(1_1), U101.9(ICHG_9)
+CHG_OUT: C122.1(), C123.1(), C124.1(), C125.1(), C126.1(), C127.1(P_1), C137.1(P_1), D104.3(K_3), Q104.5(D_5), Q104.6(D_6), Q104.7(D_7), Q104.8(D_8), R102.1(), R105.1(), TP104.1(1_1)
+CHG_REGN: C120.1(), C139.1(), C152.1(), C154.1(), R119.1(), R127.1(), R144.1(), R146.1(), R171.1(), R174.1(), R175.1(), R177.1(), R178.1(), TP105.1(1_1), U101.24(REGN_24), U102.8(VCC_8), U104.8(VCC_8), U106.1(VCCA_1)
+CHG_TS_COLD: C144.1(), R146.2(), R147.1(), R158.1(), R176.1()
+CHG_TS_HOT: C145.1(), R147.2(), R148.1(), U102.6(INB-_6), U104.6(INB-_6)
+CHG_VABS: J1001.12(Pin_12_12), Q105.1(G_1), R113.1()
+CHG_VIN: C104.1(P_1), C105.1(P_1), C106.1(P_1), C107.1(P_1), C108.1(), C109.1(), C110.1(), C111.1(), C112.1(), C156.1(), C157.1(), C158.1(), C159.1(), Q101.5(D_5), Q101.6(D_6), Q101.7(D_7), Q101.8(D_8), R101.2(), R104.1(), TP101.1(1_1)
+GND: C1002.2(), C1003.2(), C1004.2(), C1005.2(), C1006.2(), C1007.2(), C1008.2(), C1009.2(), C101.2(N_2), C1010.2(), C1012.2(), C1015.2(), C1016.2(), C1017.2(), C1018.2(), C102.2(N_2), C103.2(N_2), C104.2(N_2), C105.2(N_2), C106.2(N_2), C107.2(N_2), C108.2(), C109.2(), C110.2(), C111.2(), C112.2(), C113.2(), C114.2(), C116.2(), C117.2(), C120.2(), C1202.2(), C1203.2(), C1204.2(), C1209.2(), C121.2(), C1211.2(), C1212.2(), C122.2(), C123.2(), C124.2(), C125.2(), C126.2(), C127.2(N_2), C128.2(N_2), C130.2(), C131.2(), C132.2(), C133.2(), C134.2(), C135.2(), C136.2(), C137.2(N_2), C138.2(N_2), C139.2(), C1401.2(), C1402.2(), C1403.2(N_2), C1404.2(), C142.2(), C143.2(), C144.2(), C145.2(), C148.2(), C149.2(), C150.2(), C151.2(), C152.2(), C153.2(), C154.2(), C155.2(), C156.2(), C157.2(), C158.2(), C159.2(), C160.2(N_2), C309.2(), C310.2(), C311.2(), C312.2(), C329.2(), C330.2(), C331.2(), C332.2(), C409.2(), C413.2(), C414.2(), C415.2(), C416.2(), C439.2(), C443.2(), C444.2(), C445.2(), C446.2(), C469.2(), C502.2(), C507.2(), D103.1(A_1), D103.2(A_2), D105.2(A_2), D106.2(A_2), D107.1(A_1), D107.2(A_2), D108.2(A_2), D109.2(A_2), D110.2(A_2), D111.2(A_2), D112.2(A_2), D1201.2(A_2), D1204.2(A_2), D1401.2(GND_2), D1701.2(A2_2), D1702.2(A2_2), D1703.2(A2_2), D1704.2(A2_2), D202.2(A_2), D205.2(A2_2), D206.2(A_2), D207.1(A_1), D207.2(A_2), D301.2(A_2), D306.2(A_2), D326.2(A_2), D401.2(A_2), D402.1(A_1), D403.2(A2_2), D404.2(A2_2), D431.2(A_2), D432.1(A_1), D433.2(A2_2), D434.2(A2_2), J1001.18(Pin_18_18), J1001.19(Pin_19_19), J1001.4(Pin_4_4), J1001.5(Pin_5_5), J1001.8(Pin_8_8), J1001.9(Pin_9_9), J1201.1(Pin_1_1), J1401.4(Pin_4_4), J1402.4(Pin_4_4), J301.1(Pin_1_1), J321.1(Pin_1_1), J401.1(Pin_1_1), J431.1(Pin_1_1), Q102.1(S_1), Q102.2(S_2), Q102.3(S_3), Q103.1(S_1), Q103.2(S_2), Q103.3(S_3), Q105.2(S_2), Q115.2(S_2), Q116.2(S_2), Q117.2(S_2), Q1701.2(S_2), Q201.1(S_1), Q201.2(S_2), Q201.3(S_3), R1001.2(), R1003.2(), R1007.2(), R109.2(), R113.2(), R114.2(), R117.2(), R118.2(), R120.2(), R1206.2(), R1207.2(), R1211.2(), R1212.2(), R1213.2(), R122.2(), R140.2(), R1401.2(), R1402.2(), R1404.2(), R143.2(), R148.2(), R151.2(), R152.2(), R153.2(), R154.2(), R159.2(), R165.2(), R1703.2(), R172.2(), R180.2(), R202.2(), R419.2(), R420.2(), R429.2(), R449.2(), R450.2(), R459.2(), TP1001.2(Pin_2_2), TP110.1(1_1), TP111.2(Pin_2_2), TP112.2(Pin_2_2), TP1202.2(Pin_2_2), TP203.2(Pin_2_2), TP305.1(1_1), U1001.3(AGND_3), U1001.9(PGND_9), U1002.2(GND_2), U101.17(PGND_17), U101.22(PGND_22), U101.37(PGND_37), U102.4(VEE_4), U104.4(VEE_4), U105.7(GND_7), U106.4(GND_4), U1401.2(GND_2), U302.2(GND_2), U303.2(GND_2), U304.5(OV_5), U304.7(GND_7), U322.2(GND_2), U323.2(GND_2), U324.5(OV_5), U324.7(GND_7), U405.2(GND_2), U406.2(GND_2), U407.5(OV_5), U407.7(GND_7), U435.2(GND_2), U436.2(GND_2), U437.5(OV_5), U437.7(GND_7), U465.1(ADDR_1), U465.3(GND_3), U501.1(A1_1), U501.2(A0_2), U501.7(GND_7), U502.1(SLOW_1), U502.15(GPIO_15), U502.17(EP_17), U502.3(GND_3), U502.6(ADDRSEL_6)
+I2C_A_SCL: J1001.3(Pin_3_3), U106.7(SCLB_7), U465.10(SCL_10), U501.5(SCL_5), U502.4(SCL_4)
+I2C_A_SDA: J1001.2(Pin_2_2), U106.6(SDAB_6), U465.9(SDA_9), U501.4(SDA_4), U502.5(SDA_5)
+ICHG_A_EN: J1001.17(Pin_17_17), Q117.1(G_1), R180.1(), R187.1(), TP117.1(1_1)
+P1_CHG_EN: J1001.1(Pin_1_1), Q115.1(G_1), R183.1(), R429.1(), R430.1()
+P2_CHG_EN: J1001.6(Pin_6_6), Q116.1(G_1), R184.1(), R459.1(), R460.1()
+PI_3V3: C155.1(), C469.1(), C502.1(), C507.1(), D1202.1(K_1), J1001.11(Pin_11_11), R1701.1(), R416.1(), R446.1(), TP1003.1(1_1), U106.5(EN_5), U106.8(VCCB_8), U465.7(AIN3_7), U465.8(VDD_8), U501.6(VS_6), U502.16(~{PWRDN}_16), U502.2(V_{DD}_2)
+PK_A1: C306.2(), C307.2(), C309.1(), D306.1(K_1), F301.2(), JP103.2(), JP302.1(), Q305.1(S_1), Q305.2(S_2), Q305.3(S_3), Q306.1(S_1), Q306.2(S_2), Q306.3(S_3), Q308.1(S_1), Q308.2(S_2), Q308.3(S_3), R314.1(), R315.1(), TP307.1(1_1), U302.6(ANODE_6), U303.6(ANODE_6), U304.9(OUT_9)
+PV_POS: C101.1(P_1), C102.1(P_1), C103.1(P_1), C160.1(P_1), D201.1(A1_1), D204.1(A1_1), D206.1(K_1), D207.3(K_3), F201.2(), R101.1(), R103.1(), R139.1(), R182.1(), R201.1(), R203.2(), TP201.1(1_1), TP203.1(Pin_1_1)
+VBAT_SYS: C1007.1(), C1008.1(), C1009.1(), C1010.1(), C1015.1(), C1016.1(), C1201.1(), C1202.1(), JP1001.1(A_1), JP104.2(), R1023.1(), R142.1(), R501.2(), R503.1(), TP501.1(1_1), U1001.8(VIN_8), U1201.15(VS_15)
+unconnected-(U101C-INT#-Pad3): U101.3(INT#_3)
+unconnected-(U101C-NC-Pad15): U101.15(NC_15)
+unconnected-(U101C-NC-Pad16): U101.16(NC_16)
+unconnected-(U101C-NC-Pad31): U101.31(NC_31)
+unconnected-(U101C-PG#-Pad6): U101.6(PG#_6)
+unconnected-(U101C-STAT1-Pad4): U101.4(STAT1_4)
+unconnected-(U101C-STAT2-Pad5): U101.5(STAT2_5)
+unconnected-(U105-RTN-Pad13): U105.13(RTN_13)

@@ -1,0 +1,519 @@
+{
+ "module": "b11_pi_sig",
+ "block": "B11",
+ "title": "B10 / B11 Pi harness signal cluster: I2C isolating switch, HAT ID EEPROM, pull-ups, shutdown stage, force-on jumper",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": null,
+ "intent_files": [
+  "B10_pi.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "U1003",
+   "part": "PCA9306DCTR",
+   "kind": "DCT8",
+   "dnp": false,
+   "w": 2.8,
+   "l": 3.1,
+   "h": 1.3,
+   "courtyard_w": 5.36,
+   "courtyard_l": 3.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pca9306.md section 1: DCT body 2.9-3.1 long, lead span 3.95-4.25, 1.3 max (p.28); courtyard 5.36 x 3.70 = KiCad footprint SM8_L3.2-W2.9-P0.65-LS4.3-BL (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.68,
+   "y": 1.85,
+   "rot": 0,
+   "side": "top",
+   "why": "Pi-link I2C isolating switch (pca9306: pins 1-4 W = Pi side, 5-8 E = MCU side)",
+   "role": "I2C isolating switch: side 1 = Pi, side 2 = bus A on the board. Off whenever PI_3V3 is 0 V",
+   "pads": [
+    {
+     "n": "1",
+     "net": "GND",
+     "x": 0.855,
+     "y": 2.825,
+     "w": 1.2,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_3V3",
+     "x": 0.855,
+     "y": 2.175,
+     "w": 1.2,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "3",
+     "net": "PI_SCL",
+     "x": 0.855,
+     "y": 1.525,
+     "w": 1.2,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "4",
+     "net": "PI_SDA",
+     "x": 0.855,
+     "y": 0.875,
+     "w": 1.2,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "5",
+     "net": "I2C_A_SDA",
+     "x": 4.505,
+     "y": 0.875,
+     "w": 1.2,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "6",
+     "net": "I2C_A_SCL",
+     "x": 4.505,
+     "y": 1.525,
+     "w": 1.2,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "7",
+     "net": "PI_ISO_VREF2",
+     "x": 4.505,
+     "y": 2.175,
+     "w": 1.2,
+     "h": 0.4,
+     "th": false
+    },
+    {
+     "n": "8",
+     "net": "PI_ISO_EN",
+     "x": 4.505,
+     "y": 2.825,
+     "w": 1.2,
+     "h": 0.4,
+     "th": false
+    }
+   ],
+   "pad_source": "copper-lcsc:SM8_L3.2-W2.9-P0.65-LS4.3-BL (kicad/dome-a-core/libs/copper-lcsc.pretty/SM8_L3.2-W2.9-P0.65-LS4.3-BL.kicad_mod), turned 270",
+   "pad_flag": ""
+  },
+  {
+   "ref": "C1014",
+   "part": "100 pF 50 V C0G 0402",
+   "kind": "C0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.6,
+   "courtyard_w": 1.82,
+   "courtyard_l": 0.92,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.82 x 0.92 = KiCad footprint C_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 5.82,
+   "y": 2.79,
+   "rot": 90,
+   "side": "top",
+   "why": "VREF2 filter capacitor at pin 7 (pca9306.md p.18, p.22: as close to the pin as possible)",
+   "role": "VREF2 filter capacitor to GND, at the pin",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_ISO_VREF2",
+     "x": 5.82,
+     "y": 2.31,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 5.82,
+     "y": 3.27,
+     "w": 0.62,
+     "h": 0.56,
+     "th": false
+    }
+   ],
+   "pad_source": "Capacitor_SMD:C_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "JP1001",
+   "part": "",
+   "kind": "HDR2",
+   "dnp": false,
+   "w": 5.08,
+   "l": 2.54,
+   "h": 8.6,
+   "courtyard_w": 6.09,
+   "courtyard_l": 3.54,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "pz254v-11-02p.md section 1: 2.54 mm pitch, insulator 2.50 + mating pin 6.1 = 8.6 above the board (p.1); courtyard from state/footprints.json (PinHeader_1x02_P2.54mm_Vertical); courtyard 6.09 x 3.54 = KiCad footprint PinHeader_1x02_P2.54mm_Vertical (state/footprints.json)",
+   "size_flag": "",
+   "x": 20.955,
+   "y": 1.77,
+   "rot": 0,
+   "side": "top",
+   "why": "force-on jumper for the Pi rail (REL-009), reachable from above",
+   "role": "Pi rail force-on jumper, 2-pin 2.54 mm header, NORMALLY OPEN (REL-009): fitted, the Pi rai",
+   "pads": [
+    {
+     "n": "1",
+     "net": "VLOAD",
+     "x": 19.68,
+     "y": 1.77,
+     "w": 1.7,
+     "h": 1.7,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "PI_FORCE",
+     "x": 22.22,
+     "y": 1.77,
+     "w": 1.7,
+     "h": 1.7,
+     "th": true
+    }
+   ],
+   "pad_source": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_PinHeader_2.54mm.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod), turned 90",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1009",
+   "part": "200k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.28,
+   "y": 3.0,
+   "rot": 0,
+   "side": "top",
+   "why": "harness signal conditioning: pull-ups, series resistors, the open-drain shutdown stage, test pads",
+   "role": "VREF2 resistor to PI_3V3",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_3V3",
+     "x": 6.77,
+     "y": 3.0,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_ISO_VREF2",
+     "x": 7.79,
+     "y": 3.0,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1010",
+   "part": "10k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.28,
+   "y": 3.94,
+   "rot": 0,
+   "side": "top",
+   "why": "harness signal conditioning: pull-ups, series resistors, the open-drain shutdown stage, test pads",
+   "role": "EN resistor to PI_3V3 (EN follows the Pi's own 3.3 V)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_3V3",
+     "x": 6.77,
+     "y": 3.94,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_ISO_EN",
+     "x": 7.79,
+     "y": 3.94,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1011",
+   "part": "10k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.28,
+   "y": 2.06,
+   "rot": 0,
+   "side": "top",
+   "why": "harness signal conditioning: pull-ups, series resistors, the open-drain shutdown stage, test pads",
+   "role": "bus A SDA pull-up to PI_3V3 (board side of the isolator; the only bus-A pull-up)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "I2C_A_SDA",
+     "x": 6.77,
+     "y": 2.06,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_3V3",
+     "x": 7.79,
+     "y": 2.06,
+     "w": 0.54,
+     "h": 0.64,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "R1012",
+   "part": "10k 1% 0402",
+   "kind": "R0402",
+   "dnp": false,
+   "w": 1.0,
+   "l": 0.5,
+   "h": 0.4,
+   "courtyard_w": 1.86,
+   "courtyard_l": 0.94,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "EIA 0402 size code; no datasheet file in the repo gives it; courtyard 1.86 x 0.94 = KiCad footprint R_0402_1005Metric (state/footprints.json)",
+   "size_flag": "",
+   "x": 8.68,
+   "y": 3.0,
+   "rot": 90,
+   "side": "top",
+   "why": "harness signal conditioning: pull-ups, series resistors, the open-drain shutdown stage, test pads",
+   "role": "bus A SCL pull-up to PI_3V3 (board side of the isolator; the only bus-A pull-up)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "I2C_A_SCL",
+     "x": 8.68,
+     "y": 2.49,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "PI_3V3",
+     "x": 8.68,
+     "y": 3.51,
+     "w": 0.64,
+     "h": 0.54,
+     "th": false
+    }
+   ],
+   "pad_source": "Resistor_SMD:R_0402_1005Metric (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1003",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 7.28,
+   "y": 5.66,
+   "rot": 0,
+   "side": "top",
+   "why": "harness signal conditioning: pull-ups, series resistors, the open-drain shutdown stage, test pads",
+   "role": "test point PI_3V3 (the Pi's own 3.3 V)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_3V3",
+     "x": 7.28,
+     "y": 5.66,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1002",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 10.4,
+   "y": 3.0,
+   "rot": 0,
+   "side": "top",
+   "why": "harness signal conditioning: pull-ups, series resistors, the open-drain shutdown stage, test pads",
+   "role": "test point +5V_PI (Pi side of the ideal diode)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "+5V_PI",
+     "x": 10.4,
+     "y": 3.0,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "TP1006",
+   "part": "",
+   "kind": "TP",
+   "dnp": false,
+   "w": 1.5,
+   "l": 1.5,
+   "h": 0.0,
+   "courtyard_w": 2.5,
+   "courtyard_l": 2.5,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "test pad 1.5 mm: mega prompt 16.3 asks >= 1.0 mm; 1.5 chosen; courtyard 2.50 x 2.50 = KiCad footprint TestPoint_Loop_D2.50mm_Drill1.0mm (ground posts TP110, TP305, TP1805 if a clip point is wanted) (state/footprints.json)",
+   "size_flag": "",
+   "x": 2.68,
+   "y": 4.95,
+   "rot": 0,
+   "side": "top",
+   "why": "test pad (V6d: a labelled test point on every rail and EN line, ground truth 16.3)",
+   "role": "test pad PI_ISO_EN (I2C isolator EN, U1003 pin 8: high only while the Pi's 3.3 V is up)",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PI_ISO_EN",
+     "x": 2.68,
+     "y": 4.95,
+     "w": 1.5,
+     "h": 1.5,
+     "th": false
+    }
+   ],
+   "pad_source": "TestPoint:TestPoint_Pad_D1.5mm (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [
+  {
+   "cap": "C1014",
+   "ic": "U1003",
+   "pin": "7 VREF2",
+   "side": "E",
+   "max_mm": 2.0
+  }
+ ],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "Pi harness signals (I2C, ID, heartbeat, shutdown, PI_3V3) to J1001",
+   "x": 0.0,
+   "y": 1.85,
+   "side_of_box": "W",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  },
+  {
+   "net": "I2C_A (board side of the isolator) / PI_FORCE / PI_3V3",
+   "x": 24.0,
+   "y": 1.85,
+   "side_of_box": "E",
+   "current_A": null,
+   "min_copper_mm": null,
+   "note": ""
+  }
+ ],
+ "keepouts": [],
+ "bounding_box": {
+  "w": 24.0,
+  "h": 6.91,
+  "area_mm2": 165.8
+ },
+ "courtyard_area_sum_mm2": 68.8,
+ "max_height": {
+  "mm": 8.6,
+  "part": "JP1001",
+  "over_9mm": []
+ },
+ "needs_from_neighbours": [
+  "Beside conn_pi (the harness signals are slow: I2C, ID, heartbeat); JP1001 is a 8.6 mm header and needs access from above."
+ ],
+ "problems": [],
+ "notes": [
+  "Split from b10_pi_a in the fourth round so that the buck can stand, shallow, directly behind the harness header. No power port: signals only (the largest current is the EEPROM supply)."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

@@ -1,0 +1,195 @@
+{
+ "module": "b03_in",
+ "block": "B03",
+ "title": "B3 battery-A front end (one per pack, V6): fuse over the battery header, crowbar TVS on the fused pack node",
+ "units": "mm",
+ "origin": "lower-left corner of the bounding box; x right, y up; mm",
+ "variant_group": null,
+ "variant": null,
+ "instances": [
+  {
+   "name": "battery A1 front end",
+   "ref_offset": 0
+  },
+  {
+   "name": "battery A2 front end",
+   "ref_offset": 20
+  }
+ ],
+ "intent_files": [
+  "B03_hub.yaml"
+ ],
+ "parts": [
+  {
+   "ref": "F301",
+   "part": "Littelfuse 0891010.NXS in Keystone 3557-2 holder",
+   "kind": "FUSEHOLDER",
+   "dnp": false,
+   "w": 19.8,
+   "l": 6.8,
+   "h": 15.0,
+   "courtyard_w": 20.3,
+   "courtyard_l": 7.3,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "fuses_lowprofile.md option A (K42): Keystone 3557-2 19.8 x 6.8 mm; seated fuse height NOT on a drawing: 8.4 to 15.0 bounds, upper bound used; courtyard 20.30 x 7.30 = KiCad footprint Fuseholder_Keystone_3557-2_LowProfileMini (state/footprints.json)",
+   "size_flag": "",
+   "x": 10.15,
+   "y": 10.55,
+   "rot": 0,
+   "side": "top",
+   "why": "fuse holder across the module: battery pad W over the header's + pin, pack-node pad E; 15.0 mm bound with the fuse",
+   "role": "main battery fuse, field replaceable, 10 A proposed (SPEC says 15 A, D-012): low-profile M",
+   "pads": [
+    {
+     "n": "1",
+     "net": "BATA1_P",
+     "x": 3.4,
+     "y": 12.25,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "PK_A1",
+     "x": 16.9,
+     "y": 12.25,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "1",
+     "net": "BATA1_P",
+     "x": 3.4,
+     "y": 8.85,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    },
+    {
+     "n": "2",
+     "net": "PK_A1",
+     "x": 16.9,
+     "y": 8.85,
+     "w": 2.6,
+     "h": 2.6,
+     "th": true
+    }
+   ],
+   "pad_source": "dome-a-local:Fuseholder_Keystone_3557-2_LowProfileMini (kicad/dome-a-core/libs/dome-a-local.pretty/Fuseholder_Keystone_3557-2_LowProfileMini.kicad_mod), turned 0",
+   "pad_flag": ""
+  },
+  {
+   "ref": "D306",
+   "part": "SMDJ16A",
+   "kind": "SMC",
+   "dnp": false,
+   "w": 7.11,
+   "l": 6.22,
+   "h": 2.8,
+   "courtyard_w": 9.8,
+   "courtyard_l": 6.7,
+   "courtyard_rule": "KiCad footprint courtyard (state/footprints.json) where the footprint exists; else max(body, land) + 0.25 mm per side",
+   "size_source": "tvs_bat_smdj16a.md / 5.0smdj54ca.md section 1: L 6.60-7.11, D 5.59-6.22, T 7.75-8.13 over leads, H 2.80 max (p.2); land pattern NOT FOUND in either sheet; courtyard 9.80 x 6.70 = KiCad footprint D_SMC (state/footprints.json)",
+   "size_flag": "",
+   "x": 9.55,
+   "y": 3.35,
+   "rot": 180,
+   "side": "top",
+   "why": "crowbar TVS beside the pack-node lane, cathode (PK_A1) E against it, anode (GND) W (battery_side.md; reversed_pack_v6.md)",
+   "role": "pack A1 crowbar / clamp, UNIDIRECTIONAL TVS, cathode on PK_A1 (fused pack +), anode GND, a",
+   "pads": [
+    {
+     "n": "1",
+     "net": "PK_A1",
+     "x": 12.95,
+     "y": 3.35,
+     "w": 2.5,
+     "h": 3.3,
+     "th": false
+    },
+    {
+     "n": "2",
+     "net": "GND",
+     "x": 6.15,
+     "y": 3.35,
+     "w": 2.5,
+     "h": 3.3,
+     "th": false
+    }
+   ],
+   "pad_source": "Diode_SMD:D_SMC (/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Diode_SMD.pretty/D_SMC.kicad_mod), turned 0",
+   "pad_flag": ""
+  }
+ ],
+ "decoupling": [],
+ "hot_loops": [],
+ "ports": [
+  {
+   "net": "BATA_P / battery + from this pack's header, from below onto the fuse's battery pad",
+   "x": 3.4,
+   "y": 14.2,
+   "side_of_box": "N",
+   "current_A": 7.3,
+   "min_copper_mm": 3.1,
+   "note": "battery lead to the fuse 7.3 A (BATA1_P i): 2.9 mm checker width, 3.1 by the netlist current"
+  },
+  {
+   "net": "PK_A1 (fused PACK NODE) to its isolation cell b03_iso",
+   "x": 12.95,
+   "y": 0.0,
+   "side_of_box": "S",
+   "current_A": 10,
+   "min_copper_mm": 4.7,
+   "note": "pack node 10 A (_shared.yaml PK_A1): 4.7 mm [third round: port set on the box edge at the nearest PK_A1 pad, 1.7 mm inside; it was stated at (16.9, 0.0)]"
+  }
+ ],
+ "keepouts": [
+  {
+   "what": "LANE name=pkout net=PK_A1 amps=10 layer=top dir=y node=F301 :: pack node from the fuse's PK pad to the module's S edge: 4.7 mm of top copper (PK_A1 10 A, pack_checks7 I2); the crowbar's cathode touches it",
+   "x0": 14.55,
+   "y0": 0.0,
+   "x1": 19.25,
+   "y1": 6.9
+  },
+  {
+   "what": "fuse and holder up to 15.0 mm (seated height to be measured); finger / puller access from above",
+   "x0": 0.0,
+   "y0": 6.9,
+   "x1": 20.3,
+   "y1": 14.2
+  }
+ ],
+ "bounding_box": {
+  "w": 20.3,
+  "h": 14.2,
+  "area_mm2": 288.3
+ },
+ "courtyard_area_sum_mm2": 213.9,
+ "max_height": {
+  "mm": 15.0,
+  "part": "F301",
+  "over_9mm": [
+   {
+    "ref": "F301",
+    "h": 15.0
+   }
+  ]
+ },
+ "needs_from_neighbours": [
+  "N side: battery + from this pack's header straight below the fuse's W pad, 7.3 A. S side: the pack node to its isolation cell, 10 A."
+ ],
+ "problems": [],
+ "notes": [
+  "V6 (D-029 item 3): a reversed pack forward-biases the crowbar and opens the fuse or trips the pack protection (reversed_pack_v6.md). No layout figure applies; the crowbar sits on the fused node, short to the fuse pad and to ground."
+ ],
+ "extra_checks": {
+  "gate_paths": [],
+  "boot_paths": [],
+  "kelvin": [],
+  "lid_blocks": [],
+  "far_from": []
+ },
+ "handedness": "as drawn; may be ROTATED in 90 degree steps, never mirrored (CRITIC 2026-11-30 C1)"
+}

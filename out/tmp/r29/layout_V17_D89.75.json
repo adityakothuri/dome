@@ -1,0 +1,909 @@
+{
+ "option": "V17_D89.75",
+ "arrangement": "P",
+ "board": {
+  "w": 174.0,
+  "h": 89.75
+ },
+ "one_sided": true,
+ "title": "outline V8 (5 posts), band 174 x 90 mm, one-sided, netlist D-046..D-060: four pack columns with the charge shunts in the cells, OV barrier strip, bank bar on top, 2 oz / 1 oz, GND plane on inner 1; round 29",
+ "modules": [
+  {
+   "id": "inP1",
+   "module": "b04_in",
+   "xb": 75.15,
+   "yb": 25.5,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "dock R front end over its header: fuse battery pad on the + pin, pack-node lane up into the P1 cell",
+   "instance": "1"
+  },
+  {
+   "id": "in1",
+   "module": "b03_in",
+   "xb": 108.34,
+   "yb": 25.5,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A1 front end over its header; the gap right of it holds post S13",
+   "instance": "1"
+  },
+  {
+   "id": "in2",
+   "module": "b03_in",
+   "xb": 128.94,
+   "yb": 26.25,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A2 front end over its header (round 22: 0.75 mm higher, so that PORT2 (bottom) passes between the dock L header's ground pin and this fuse holder's courtyard on the 0.25 mm router raster)",
+   "instance": "2"
+  },
+  {
+   "id": "inP2",
+   "module": "b04_in",
+   "xb": 152.14,
+   "yb": 25.5,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "dock L front end under its cell; its header stands 11.7 mm to the right (the stretch ends at Xb 147): PORT2 jogs on the bottom",
+   "instance": "2"
+  },
+  {
+   "id": "conn_dockR",
+   "module": "conn_dock",
+   "xb": 71.55,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "dock R header under its front end (stretch Xb 68.5..147)",
+   "instance": "R"
+  },
+  {
+   "id": "conn_battery",
+   "module": "conn_battery",
+   "xb": 108.74,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A1 header under its front end",
+   "instance": "1"
+  },
+  {
+   "id": "conn_battery2",
+   "module": "conn_battery",
+   "xb": 129.34,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "battery A2 header under its front end",
+   "instance": "2"
+  },
+  {
+   "id": "conn_dockL",
+   "module": "conn_dock",
+   "xb": 140.6,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "dock L header at the left end of the stretch",
+   "instance": "L"
+  },
+  {
+   "id": "conn_starlink",
+   "module": "conn_starlink_dir",
+   "xb": 78.95,
+   "yb": 3.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Starlink header group (shallow, round 21) between the dock R and battery A1 headers, under post S13's gap"
+  },
+  {
+   "id": "isoP1",
+   "module": "b04_iso_v8",
+   "xb": 81.05,
+   "yb": 40.45,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "P1 isolation cell above its front end: its entry lane centred over the front end's 6.5 mm pack-node lane (round 23, computed), Dd drains up",
+   "instance": "1"
+  },
+  {
+   "id": "isoA1",
+   "module": "b03_iso_v8",
+   "xb": 109.19,
+   "yb": 40.45,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "A1 isolation cell (round 29: no longer mirrored, Dc + shunt at its dock R end) above its front end: entry lane centred over the front end's lane (computed)",
+   "instance": "1"
+  },
+  {
+   "id": "isoA2",
+   "module": "b03_iso_v8",
+   "xb": 129.79,
+   "yb": 40.75,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "A2 isolation cell above its front end: entry lane centred over the front end's lane (round 23, computed)",
+   "instance": "2"
+  },
+  {
+   "id": "isoP2",
+   "module": "b04_iso_l_v8",
+   "xb": 152.99,
+   "yb": 40.25,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "P2 isolation cell at the left end above its front end, 3.2 mm from the A2 cell (the dock L charge diode faces that gap)",
+   "instance": "1"
+  },
+  {
+   "id": "bar",
+   "module": "b03_bar_v8",
+   "xb": 101.85,
+   "yb": 73.12,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "bank bar across the tops of the A cells (round 23: Xb 101.8.., clear of the boss notch at Xb 138.6..149 whose top is D - 8): the A1 and A2 drains stand on its lane; the dock cells reach its two ends; load exit up"
+  },
+  {
+   "id": "switch",
+   "module": "b12_switch_v8",
+   "xb": 98.61,
+   "yb": 3.66,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Starlink switch (round 27, re-packed 7.6 mm wide) in the pocket between the Starlink header group and J301, under the passage between the dock R and A1 front ends: VBAT_SYS straight down the dock R / A1 gap onto its VS lane, OUT pins (SL_VIN) toward JP1201 over the header group; the pocket's left 2.5 mm column stays free for the Pi load bus"
+  },
+  {
+   "id": "charger",
+   "module": "b01_charger_a_v8",
+   "xb": 0.8,
+   "yb": 30.5,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "charger along the top right under the hinge notch: PV in at its right end, JP101 at its lower left corner"
+  },
+  {
+   "id": "conn_pv",
+   "module": "conn_pv",
+   "xb": -12.21,
+   "yb": -24.75,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "PV header on the right leg's top edge (as round 17 / 18)"
+  },
+  {
+   "id": "pv",
+   "module": "b02_pv_v8",
+   "xb": 2.95,
+   "yb": -23.35,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "PV block LEFT of the PV header, turned 180 (as round 18); round 31: its fuse end where V16b had it, the block growing up into the band's free right end with D204 / D205 / D206 (D-053, D-062)"
+  },
+  {
+   "id": "rail",
+   "module": "b01_rail_v8",
+   "xb": 83.59,
+   "yb": 78.42,
+   "rot": 180,
+   "mirror": false,
+   "side": "top",
+   "why": "charger-rail parts (round 23) turned 180 above the switch, beside the bar's shunt end: JP104 (VBAT_SYS) toward the shunt's system pad, CHG_BUS up from the trunk through the dock R / A1 gap"
+  },
+  {
+   "id": "ts2",
+   "module": "b01_ts_v8",
+   "xb": 48.4,
+   "yb": 81.25,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "pack temperature window comparators A2 (U102) and A1 (U104, D-050) in one flat strip in the band between the charger's quiet (signal) edge and the top edge, beside post S4"
+  },
+  {
+   "id": "adc",
+   "module": "b04_adc_v8",
+   "xb": 112.0,
+   "yb": 84.42,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "wing-NTC / Starlink-sense ADC (with R1212, D-052) above the bank bar beside the monitors U501 / U502 on bus A (round 29: its V16b place over the dock R cell is the OV barrier's)"
+  },
+  {
+   "id": "ovp",
+   "module": "b01_ovp_v8",
+   "xb": 75.15,
+   "yb": 39.7,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "D-046 charger-output OV barrier: U105 + Q108 / Q109 in the 5.91 mm gap between the charger's exit corner and the dock R cell; CHG_LINK from JP101 pin 2 into its top field square (bottom layer), CHG_BUS out of its bottom field square onto the trunk"
+  },
+  {
+   "id": "ntcP1",
+   "module": "b04_ntc",
+   "xb": 58.4,
+   "yb": 20.18,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "dock R wing NTC input (round 27) under the charger's lower left corner, right of the dock R header (lead arrives with the dock lead)",
+   "instance": "1"
+  },
+  {
+   "id": "ntc1",
+   "module": "b03_ntc",
+   "xb": 120.59,
+   "yb": 8.25,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "pack A1 NTC header (round 27) over the A2 NTC header between the two battery headers (the Starlink switch took its place beside J1201)",
+   "instance": "1"
+  },
+  {
+   "id": "ntc2",
+   "module": "b03_ntc",
+   "xb": 120.59,
+   "yb": 1.0,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "pack A2 NTC header between the A1 and A2 battery headers",
+   "instance": "2"
+  },
+  {
+   "id": "ntcP2",
+   "module": "b04_ntc",
+   "xb": 147.1,
+   "yb": 1.25,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "dock L wing NTC input left of the dock L header, under the AudioMoth port",
+   "instance": "2"
+  },
+  {
+   "id": "audiomoth",
+   "module": "ui_audiomoth_v8",
+   "xb": 147.75,
+   "yb": -11.9,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "AudioMoth port at the band's lower left, under the dock L front end, above the Pi buck"
+  },
+  {
+   "id": "conn_pi",
+   "module": "conn_pi",
+   "xb": 151.5,
+   "yb": -51.5,
+   "rot": 90,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi harness header (20 circuits) on the left leg's inner edge, Yb -51.5..-16.3, plug toward -Xb (enclosure, 2 Dec)"
+  },
+  {
+   "id": "pi",
+   "module": "b10_pi_a_v8",
+   "xb": 166.0,
+   "yb": -41.54,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi regulator in the left leg beside the harness header (22.4 mm wide since round 21: link upright)"
+  },
+  {
+   "id": "pisig",
+   "module": "b11_pi_sig_v7",
+   "xb": 166.25,
+   "yb": -46.2,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "Pi harness signal cluster in the leg under the regulator, beside the header's signal pins"
+  },
+  {
+   "id": "button",
+   "module": "ui_button_v7",
+   "xb": 154.5,
+   "yb": 74.4,
+   "rot": 0,
+   "mirror": false,
+   "side": "top",
+   "why": "panel button group (round 27: one row, 6.6 mm deep) on the top of the dock L cell, under the hinge cut-out's D - 8, 0 mm from its lead point (184, 64)"
+  }
+ ],
+ "reserved": [],
+ "dropped": [
+  "b12_boost_a",
+  "conn_starlink",
+  "conn_starlink_mf2",
+  "b13_spares",
+  "conn_spare",
+  "ui_env",
+  "b03_bar",
+  "b11_pi_sig",
+  "b15_sht40",
+  "b04_iso",
+  "b03_iso",
+  "b03_iso_m",
+  "b01_charger_a",
+  "b01_ts2",
+  "ui_button",
+  "b12_switch",
+  "b10_pi_a",
+  "b03_bar_v7",
+  "b03_iso_v7",
+  "b03_iso_m_v7",
+  "b04_iso_v7",
+  "b01_charger_a_v7",
+  "b01_ts2_v7",
+  "b02_pv",
+  "b04_adc",
+  "b10_pi_a_v7",
+  "ui_audiomoth",
+  "b01_rail",
+  "b12_switch_v7"
+ ],
+ "unplaced": [],
+ "no_lead": [],
+ "screws": [
+  {
+   "id": "S3",
+   "xb": 135.0,
+   "yb": 86.25,
+   "nominal": [
+    135.0,
+    86.25
+   ],
+   "moved_mm": 0.0,
+   "note": "enclosure post (outline V8): top left: the last top-edge place before the boss notch at Xb 138.6, over the bank bar's E end (V15: the panel button and the dock L bank feed take the band over the dock L cell); was (170, D-11.5)"
+  },
+  {
+   "id": "S4",
+   "xb": 44.9,
+   "yb": 86.25,
+   "nominal": [
+    40.0,
+    86.25
+   ],
+   "moved_mm": 4.9,
+   "note": "enclosure post MOVED by round 30 from (40.00, 86.25): solar audit M6 / critic overnight_5 M2: at (40, D-3.5) the post clamped the board 1.7 mm from the charger QFN U101 (1063 microstrain worst case, plate model); 4.9 mm along the top edge (inside the outline file's 5 mm post tolerance, `screws`) the worst case drops to 722 microstrain; the TS comparator strip moves right of its keep-out"
+  },
+  {
+   "id": "S13",
+   "xb": 124.2,
+   "yb": 21.0,
+   "nominal": [
+    124.2,
+    21.0
+   ],
+   "moved_mm": 0.0,
+   "note": "enclosure post (outline V8): plug row between the battery headers J301 and J321, over their NTC headers (round 27: the passage between the dock R and A1 front ends now carries the load buses into the Starlink switch's pocket): takes the insertion force of J301 / J321"
+  },
+  {
+   "id": "S8",
+   "xb": 16.0,
+   "yb": -33.0,
+   "nominal": [
+    16.0,
+    -33.0
+   ],
+   "moved_mm": 0.0,
+   "note": "enclosure post (outline V8): right leg end (as V7), 22 mm from J201"
+  },
+  {
+   "id": "S9",
+   "xb": 150.5,
+   "yb": -56.5,
+   "nominal": [
+    150.5,
+    -56.5
+   ],
+   "moved_mm": 0.0,
+   "note": "enclosure post (outline V8): left leg end (as V7), 24 mm from J1001"
+  }
+ ],
+ "rests": [
+  {
+   "id": "R1",
+   "xb": 70.55,
+   "yb": 22.25,
+   "for": "conn_dockR"
+  },
+  {
+   "id": "R2",
+   "xb": 141.6,
+   "yb": 28.25,
+   "for": "conn_dockL"
+  },
+  {
+   "id": "R3",
+   "xb": -4.71,
+   "yb": -10.75,
+   "for": "conn_pv"
+  },
+  {
+   "id": "R4",
+   "xb": 156.0,
+   "yb": -16.34,
+   "for": "conn_pi",
+   "why": "round 28b, CRITIC 2026-12-04 M2: J1001 mate force up to 160 N (Molex PS-43045 item 7); beside the header's far end, 0.1 mm from its middle"
+  },
+  {
+   "id": "R5",
+   "xb": 20.9,
+   "yb": 72.3,
+   "for": "charger lid zone",
+   "why": "round 29, critic overnight_5 M2: carries the lid gap-pad force of the charger's FET steps and L101 pedestal (up to 85 N, ENCLOSURE_PAD_FORCES.md) into the shell; the feasible place nearest the target (22.4, 72.8) (the plate model's lowest-strain place, state/calcs/board_flex_v17.md; the force-weighted centre of the lid contacts is (38.4, 57.9)), 3 mm or more from every PV-voltage pad"
+  },
+  {
+   "id": "R6",
+   "xb": 171.34,
+   "yb": 77.7,
+   "for": "button",
+   "why": "round 30, checker V10b screw rule: a 20 N push at the top-entry panel-button header J1701 deflected the board 1.19 mm (plate model, limit 0.5 mm): a rest under it, no post. Aimed 4.5 mm toward the left edge, off the bottom path BAT_BANK_P2 takes from the Q433 tab (rests keep bottom copper away) (0.0 mm from J1701's centre)"
+  }
+ ],
+ "lid_blocks": [
+  {
+   "name": "charger: charger buck leg Q101 + Q102",
+   "xb0": 17.11,
+   "yb0": 54.59,
+   "xb1": 29.86,
+   "yb1": 60.69,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q101",
+    "Q102"
+   ],
+   "area_mm2": 77.8
+  },
+  {
+   "name": "charger: charger boost leg Q103 + Q104",
+   "xb0": 47.73,
+   "yb0": 54.59,
+   "xb1": 59.18,
+   "yb1": 60.69,
+   "clear_mm": 2.0,
+   "pad_mm": 1.0,
+   "max_part_mm": 1.2,
+   "fets": [
+    "Q103",
+    "Q104"
+   ],
+   "area_mm2": 69.8
+  }
+ ],
+ "lid_steps": [
+  {
+   "name": "charger: charger buck leg Q101 + Q102",
+   "fets": [
+    "Q101",
+    "Q102"
+   ],
+   "inner": {
+    "xb0": 17.11,
+    "yb0": 54.59,
+    "xb1": 29.87,
+    "yb1": 60.69,
+    "clear_mm": 2.0,
+    "pad_mm": 0.8,
+    "touches": "the tops of Q101 and Q102 (1.20 mm)",
+    "area_mm2": 77.8
+   },
+   "outer": {
+    "xb0": 10.11,
+    "yb0": 50.09,
+    "xb1": 30.11,
+    "yb1": 64.94,
+    "clear_mm": 3.5,
+    "pad_mm": 1.4,
+    "touches": "the ceramics beside the FETs (tallest 2.10 mm) and the copper between them",
+    "area_mm2": 297.0
+   },
+   "what": "ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"
+  },
+  {
+   "name": "charger: charger boost leg Q103 + Q104",
+   "fets": [
+    "Q103",
+    "Q104"
+   ],
+   "inner": {
+    "xb0": 47.73,
+    "yb0": 54.59,
+    "xb1": 59.19,
+    "yb1": 60.69,
+    "clear_mm": 2.0,
+    "pad_mm": 0.8,
+    "touches": "the tops of Q103 and Q104 (1.20 mm)",
+    "area_mm2": 69.9
+   },
+   "outer": {
+    "xb0": 46.23,
+    "yb0": 50.09,
+    "xb1": 66.19,
+    "yb1": 64.94,
+    "clear_mm": 3.5,
+    "pad_mm": 1.7,
+    "touches": "the ceramics beside the FETs (tallest 1.80 mm) and the copper between them",
+    "area_mm2": 296.3
+   },
+   "what": "ONE machined block: 2.0 mm above the board over the FETs, 3.5 mm over the rest (coordinator, fifth round; thermal.md 4.3 column B-step). A flat 3.5 mm block is NOT specified"
+  }
+ ],
+ "via_fields": [],
+ "pedestals": [
+  {
+   "xb0": 30.7,
+   "yb0": 51.74,
+   "xb1": 45.7,
+   "yb1": 65.54,
+   "clear": 7.5,
+   "what": "charger inductor L101: pedestal underside 7.5 mm above the board, 1.0 mm pad on the 6.5 mm inductor (thermal.md assumes 1.0); the FET pairs have their own stepped lid blocks",
+   "ref": "L101"
+  },
+  {
+   "ref": "L1001",
+   "xb0": 167.08,
+   "yb0": -34.19,
+   "xb1": 179.58,
+   "yb1": -22.89,
+   "clear": 5.0,
+   "what": "Pi buck inductor L1001 (optional pedestal, ENCLOSURE_PAD_FORCES.md: 0.75 -> 1.0 mm pad): body + 0.5 mm, underside 5.0 mm above the board (1.0 mm pad on the 4.0 mm inductor); board frame from the checker's transform (critic overnight_5 M3: the enclosure's reader mirrored it)"
+  }
+ ],
+ "bosses": [
+  [
+   25.0,
+   35.4
+  ],
+  [
+   138.6,
+   149.0
+  ]
+ ],
+ "star_ground": {
+  "xb": 111.69,
+  "yb": 17.57,
+  "why": "at the battery minus pin (back row): every return meets here (CRITIC H2)"
+ },
+ "leads": [
+  {
+   "module": "audiomoth",
+   "ref": "J1401",
+   "what": "AudioMoth M8 lead",
+   "start": [
+    174.0,
+    30.5
+   ]
+  },
+  {
+   "module": "audiomoth",
+   "ref": "J1402",
+   "what": "Pi-USB cable to the AudioMoth port",
+   "start": [
+    147.0,
+    -3.0
+   ]
+  },
+  {
+   "module": "ntcP2",
+   "ref": "J432",
+   "what": "wing L NTC pair (with the dock L lead)",
+   "start": [
+    143.8,
+    0.0
+   ]
+  },
+  {
+   "module": "ntcP1",
+   "ref": "J402",
+   "what": "wing R NTC pair (with the dock R lead)",
+   "start": [
+    74.75,
+    0.0
+   ]
+  },
+  {
+   "module": "ntc1",
+   "ref": "J101",
+   "what": "pack-A NTC pair (with the battery leads)",
+   "start": [
+    113.87,
+    0.0
+   ]
+  },
+  {
+   "module": "ntc2",
+   "ref": "J102",
+   "what": "pack-A2 NTC pair (with the second pack's leads; PROVISIONAL header)",
+   "start": [
+    134.47,
+    0.0
+   ]
+  },
+  {
+   "module": "button",
+   "ref": "J1701",
+   "what": "panel button lead",
+   "start": [
+    184.0,
+    64.0
+   ]
+  }
+ ],
+ "corridors": [],
+ "chains": [],
+ "junctions": {},
+ "unrouted": [],
+ "notes": [],
+ "outline_file": "state/placement/outline_V9.json",
+ "variant": "V9",
+ "one_pack": false,
+ "stackup": {
+  "outer_oz": 2,
+  "inner_oz": 1,
+  "source": "DECISIONS D-031 (agent's pick, needs Adi); state/calcs/layer_count.md V6g stack-up table; state/calcs/trace_widths.md section 1 'Outer 2 oz'"
+ },
+ "gnd_plane": {
+  "layer": "inner1",
+  "net": "GND",
+  "source": "state/calcs/layer_count.md V6g 'Plane rules' 1: inner 1 is GND only, one solid plane",
+  "cuts": []
+ },
+ "bosses_note": "the outline file's notches (the lid bosses stand where the board is cut away)",
+ "enclosure": {
+  "frame": "board frame Xb / Yb of state/placement/outline_V9.json at D 89.75 (Xb = enclosure x + 87, Yb = enclosure y + 54.5); every rectangle [xb0, yb0, xb1, yb1] mm",
+  "outline_file": "state/placement/outline_V9.json",
+  "D": 89.75,
+  "screws": [
+   {
+    "id": "S3",
+    "xb": 135.0,
+    "yb": 86.25
+   },
+   {
+    "id": "S4",
+    "xb": 44.9,
+    "yb": 86.25
+   },
+   {
+    "id": "S13",
+    "xb": 124.2,
+    "yb": 21.0
+   },
+   {
+    "id": "S8",
+    "xb": 16.0,
+    "yb": -33.0
+   },
+   {
+    "id": "S9",
+    "xb": 150.5,
+    "yb": -56.5
+   }
+  ],
+  "rests": [
+   {
+    "id": "R1",
+    "xb": 70.55,
+    "yb": 22.25,
+    "dia": 4.0,
+    "for": "conn_dockR"
+   },
+   {
+    "id": "R2",
+    "xb": 141.6,
+    "yb": 28.25,
+    "dia": 4.0,
+    "for": "conn_dockL"
+   },
+   {
+    "id": "R3",
+    "xb": -4.71,
+    "yb": -10.75,
+    "dia": 4.0,
+    "for": "conn_pv"
+   },
+   {
+    "id": "R4",
+    "xb": 156.0,
+    "yb": -16.34,
+    "dia": 4.0,
+    "for": "conn_pi"
+   },
+   {
+    "id": "R5",
+    "xb": 20.9,
+    "yb": 72.3,
+    "dia": 4.0,
+    "for": "charger lid zone"
+   },
+   {
+    "id": "R6",
+    "xb": 171.34,
+    "yb": 77.7,
+    "dia": 4.0,
+    "for": "button"
+   }
+  ],
+  "pedestals": [
+   {
+    "ref": "L101",
+    "rect": [
+     30.7,
+     51.74,
+     45.7,
+     65.54
+    ],
+    "underside_mm": 7.5
+   },
+   {
+    "ref": "L1001",
+    "rect": [
+     167.08,
+     -34.19,
+     179.58,
+     -22.89
+    ],
+    "underside_mm": 5.0
+   }
+  ],
+  "lid_steps": [
+   {
+    "name": "charger: charger buck leg Q101 + Q102",
+    "fets": [
+     "Q101",
+     "Q102"
+    ],
+    "inner": [
+     17.11,
+     54.59,
+     29.87,
+     60.69
+    ],
+    "inner_clear_mm": 2.0,
+    "outer": [
+     10.11,
+     50.09,
+     30.11,
+     64.94
+    ],
+    "outer_clear_mm": 3.5
+   },
+   {
+    "name": "charger: charger boost leg Q103 + Q104",
+    "fets": [
+     "Q103",
+     "Q104"
+    ],
+    "inner": [
+     47.73,
+     54.59,
+     59.19,
+     60.69
+    ],
+    "inner_clear_mm": 2.0,
+    "outer": [
+     46.23,
+     50.09,
+     66.19,
+     64.94
+    ],
+    "outer_clear_mm": 3.5
+   }
+  ],
+  "note": "checked by checker V10 `enclosure`: every pedestal lies over its named part's body, every lid step's 2.0 mm step over its named FETs"
+ },
+ "tunables": {
+  "FY": 25.5,
+  "CYC": 40.45,
+  "P1F": 75.15,
+  "A1F": 108.34,
+  "P2H": 140.6,
+  "SLX": 78.95,
+  "BX": 101.85,
+  "SWX": 98.61,
+  "SWY": null,
+  "SWR": 0,
+  "S13X": 105.09,
+  "S13Y": 29.5,
+  "P1H": 71.55,
+  "P2Y": 40.25,
+  "RLX": null,
+  "RLY": null,
+  "RLR": 180,
+  "S11X": 66.3,
+  "S11Y": 33.0,
+  "S5X": 122.75,
+  "S5Y": 91.75,
+  "S1X": 179.7,
+  "S1Y": 44.5,
+  "S12X": 186.6,
+  "S12Y": -8.0,
+  "PBX": 166.0,
+  "AMX": 147.75,
+  "AMY": -11.9,
+  "A1X": null,
+  "A2X": null,
+  "P1X": null,
+  "GAP2": 3.2,
+  "CYG": 0.3,
+  "BYG": 0.0,
+  "JAX": 131.1,
+  "JPX": 155.3,
+  "JY": 40.0,
+  "N1X": 120.59,
+  "N1Y": 8.25,
+  "BTY": null,
+  "BTX": 154.5,
+  "BTR": 0,
+  "TSX": 48.4,
+  "TSY": 0.25,
+  "ADX": 112.0,
+  "ADY": null,
+  "ADR": 0,
+  "PSX": 166.25,
+  "PSY": -46.2,
+  "IN2DY": 0.75,
+  "A2DY": 0.5,
+  "P1BX": 78.1,
+  "A1BX": 128.0,
+  "RBX": 103.0,
+  "P2BX": 155.0,
+  "A2TX": 131.125,
+  "A2TY": 63.5,
+  "A1SX": 129.25,
+  "A2SX": 133.0,
+  "W_CHB": 8.0,
+  "W_PV_POS": 7.75,
+  "W_P": 6.75,
+  "W_SL": 8.0,
+  "W_SLV": 9.0,
+  "W_PI": 5.0,
+  "VPX": 188.0,
+  "VPY": -10.5,
+  "VPAX": 107.3,
+  "VPAY": 2.25,
+  "VSLX": 102.4,
+  "VPIX": 107.3,
+  "VPIXW": 106.9,
+  "VPMY": 44.0,
+  "W_RET": 10.0,
+  "W_CHG": 12.0,
+  "VPB": 0,
+  "NP1X": 58.4,
+  "NP1Y": null,
+  "ORD": 1,
+  "LTOP": 1,
+  "R5X": 22.4,
+  "R5Y": 72.8,
+  "BTG": 0.45
+ }
+}
