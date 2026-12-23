@@ -1,12 +1,15 @@
 """d109_handoff_pack.py DUMP_DIR OUT_DIR -- block map, assembly drawing PNG and SPEC_SHEET.pdf for an outside DFM / routing
 reviewer. Numbers come from the board (22 Dec 2026 measurement), out/d107/power_paths.txt, state/calcs/trace_widths.md,
 out/ORDER_NOTES.md and the 20 Dec audits. Changes nothing in kicad/ or out/fab/."""
-import json, sys, os, subprocess, re
+import json, sys, os, subprocess, re, pathlib
 D, OUT = sys.argv[1], os.path.abspath(sys.argv[2]); IMG = OUT + '/images'
-CH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+CH = next((p for p in [os.environ.get('CHROME', ''), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+           r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe']
+           if p and os.path.exists(p)), 'chrome')  # macOS or Windows; set CHROME to override
+def url(p): return pathlib.Path(p).resolve().as_uri()
 def shot(src, png, w, h, scale=1):
     subprocess.run([CH, '--headless', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=%s' % scale,
-                    '--window-size=%d,%d' % (w, h), '--screenshot=' + png, 'file://' + src], check=True, capture_output=True)
+                    '--window-size=%d,%d' % (w, h), '--screenshot=' + png, url(src)], check=True, capture_output=True)
 # ---------- block map ----------
 BL = [('PV input', '#4fb8e3', lambda n: 200 <= n < 300), ('MPPT charger', '#5fd3b8', lambda n: 100 <= n < 200),
       ('Pack A1', '#7aa7f2', lambda n: 300 <= n < 320), ('Pack A2', '#a493f0', lambda n: 320 <= n < 340),
@@ -158,5 +161,5 @@ H_.append('<h2>10. Files</h2>' + table(['File', 'What it is'], [
  ['fab/', 'Gerbers and drill, BOM, CPL (JLC format)'], ['images/', '3D views, block map, and an assembly drawing with every reference']], 'k'))
 html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Dome A core board, spec sheet</title><style>%s</style></head><body>%s</body></html>' % (css, '\n'.join(H_))
 open(OUT + '/.spec.html', 'w').write(html)
-subprocess.run([CH, '--headless', '--disable-gpu', '--no-pdf-header-footer', '--print-to-pdf=' + OUT + '/SPEC_SHEET.pdf', 'file://' + OUT + '/.spec.html'], check=True, capture_output=True)
+subprocess.run([CH, '--headless', '--disable-gpu', '--no-pdf-header-footer', '--print-to-pdf=' + OUT + '/SPEC_SHEET.pdf', url(OUT + '/.spec.html')], check=True, capture_output=True)
 os.remove(OUT + '/.spec.html'); print('ok', W, H)

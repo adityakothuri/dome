@@ -1,6 +1,10 @@
 """d109_spec_sheet_plain.py WORK_DIR OUT.pdf -- plain spec sheet for the outside DFM / routing team (needs WORK_DIR/board.png).
 Same numbers as d109_handoff_pack.py; simpler layout and wording."""
-import sys, os, subprocess
+import sys, os, subprocess, pathlib
+CH = next((p for p in [os.environ.get('CHROME', ''), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+           r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe']
+           if p and os.path.exists(p)), 'chrome')  # macOS or Windows; set CHROME to override
+def url(p): return pathlib.Path(p).resolve().as_uri()
 W, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 def T(head, rows, w=None):
     c = '<colgroup>%s</colgroup>' % ''.join('<col style="width:%s%%">' % x for x in w) if w else ''
@@ -86,4 +90,4 @@ T(['Do not change without asking', 'OK to change, send us a list'], [[
  'No teardrops. 39 labels are 0.8 high (JLC minimum is 1.0).']),
 '<h2>9. What we need back</h2>', U(['DFM list: issue, location, must fix or optional.', 'If the layout changes: KiCad 10 project passing DRC with our rules file, plus new Gerbers, drill, BOM and CPL.', 'List of moved parts. Ask before swapping any part.'])]
 open(W + '/s.html', 'w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Dome A core board spec sheet</title><style>%s</style></head><body>%s</body></html>' % (css, ''.join(b)))
-subprocess.run(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '--headless', '--disable-gpu', '--no-pdf-header-footer', '--print-to-pdf=' + OUT, 'file://' + W + '/s.html'], check=True, capture_output=True)
+subprocess.run([CH, '--headless', '--disable-gpu', '--no-pdf-header-footer', '--print-to-pdf=' + OUT, url(W + '/s.html')], check=True, capture_output=True)
