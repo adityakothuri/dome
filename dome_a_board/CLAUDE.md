@@ -24,7 +24,7 @@ It is 851 lines: read it in two parts, it does not fit in one Read.
 - kicad-cli as the independent cross-check. Run `kicad-cli <command> --help` before any new flag.
 - Datasheet PDFs live in refs/datasheets/. Read them with `pdftotext -layout`.
 - On the 8 GB Mac: one heavy job at a time.
-- New computer: `python -m venv .venv`, install `requirements.txt` (made with Python 3.15), install KiCad and the Copper plugin. Clone the enclosure repo `dome` to `~/dome` and this one to `~/dome-a-pcb`: some notes and scripts use those places or Mac paths (`/Users/sandhyakothuri/...`).
+- New computer: `python -m venv .venv`, install `requirements.txt` (made with Python 3.15), install KiCad and the Copper plugin. This folder is `dome_a_board/` inside the enclosure repo `dome` (clone it to `~/dome`); it was the separate repo `dome-a-pcb` until 23 Dec 2026. Many notes and scripts use `~/dome-a-pcb` or Mac paths (`/Users/sandhyakothuri/...`): the `dome` setup scripts make `~/dome-a-pcb` a link to this folder.
 
 ## Commit
 At the end of every iteration, naming the requirement IDs touched.

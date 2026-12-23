@@ -19,7 +19,7 @@ from pathlib import Path
 
 X0, Y0 = -87.0, -54.5
 _BUNDLED = Path(__file__).resolve().parents[1] / "pcb_inputs"            # copy of the few files needed, for a computer without the board repo
-PCB_ROOT = Path(os.environ["DOME_PCB_ROOT"]) if os.environ.get("DOME_PCB_ROOT") else next((p for p in (Path.home() / "dome-a-pcb", _BUNDLED) if (p / "state" / "placement").exists()), _BUNDLED)
+PCB_ROOT = Path(os.environ["DOME_PCB_ROOT"]) if os.environ.get("DOME_PCB_ROOT") else next((p for p in (Path(__file__).resolve().parents[3] / "dome_a_board", Path.home() / "dome-a-pcb", _BUNDLED) if (p / "state" / "placement").exists()), _BUNDLED)
 PCB = PCB_ROOT / "state" / "placement"
 
 

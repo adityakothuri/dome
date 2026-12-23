@@ -12,4 +12,7 @@ if (-not (Test-Path dome_cad\.venv)) { uv venv --python 3.12 dome_cad\.venv; Che
 uv pip install -p dome_cad\.venv\Scripts\python.exe -r dome_cad\requirements.txt; Check "installing packages"
 $link = "dome_cad\v2\out\slice_kitF"
 if (-not (Test-Path $link)) { New-Item -ItemType Junction -Path $link -Target (Resolve-Path "dome_cad\v2\out\slice_kitF_p1s_asa") | Out-Null }
+# Board scripts use ~/dome-a-pcb: link it to dome_a_board when nothing is there (an old clone is left alone)
+$pcb = Join-Path $env:USERPROFILE "dome-a-pcb"
+if (-not (Test-Path $pcb)) { New-Item -ItemType Junction -Path $pcb -Target (Resolve-Path "dome_a_board") | Out-Null }
 dome_cad\.venv\Scripts\python.exe check_setup.py; Check "check_setup.py"
