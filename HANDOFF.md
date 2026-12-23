@@ -76,7 +76,7 @@ B pack wiring: leads leave at the slotted end, through the covered tunnel, to th
 
 ## Not in this repo
 
-- **The circuit board project, `dome-a-pcb`**: a separate repo. The files the enclosure needs are copied to `dome_cad/v2/pcb_inputs/`. `dome_a_board/` here is the **old** board.
+- **The circuit board project, `dome-a-pcb`**: a separate private repo. Get it with `git clone https://github.com/adityakothuri/dome-a-pcb.git` into your home folder (`~/dome-a-pcb`), then read its `CLAUDE.md`. The files the enclosure needs are copied to `dome_cad/v2/pcb_inputs/`. `dome_a_board/` here is the **old** board.
 - Dome Studio, the TEDx software (`tedx-software-showcase`): also separate.
 - Python environments and the text-to-cad clone: rebuilt or fetched on the new computer.
 
