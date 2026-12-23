@@ -46,10 +46,10 @@ Stress analysis (`kit_fea.py`, `seat_fea.py`) also needs the public text-to-cad 
 
 | Part | Status |
 |---|---|
-| Adapter, release key, B pack base | printed. Not stated whether one or both B pack bases |
-| "Base" | Adi said printed; probably the latch plate (`01`). **Confirm** |
+| Adapter, latch plate, release key (`01`, `02`, `13`) | printed (Adi, 23 Dec: "the full adapter setup") |
 | A base (`03`), 15 h 47 min | **not printed** |
-| B pack lids (`06`, `07`), stand (`08`) | printed, reported 23 Dec (the lids had been dropped earlier). Not stated whether from the 22 Dec plates |
+| Both B pack bases, both lids (`04`-`07`) | printed (Adi, 23 Dec) |
+| Stand (`08`) | printed once, **to be reprinted**: one end came out rough on top (end lifted, no brim). New plate 23 Dec: logo 196 mm wide (was 120), 8 mm brim, top faces ironed at Adi's request; 6 h 46 min, 126 g, unprinted |
 | Dock pods, solder jig, A lid, side covers | no report of printing |
 
 12 plates were re-sliced on 22 Dec after rough surfaces on the printed B pack (gentler fan changes, slower bridges, denser support roofs, solid A lid). `plate_audit_p1s.py`: 16 of 16 OK. **Nothing has been printed with the new settings, so the better surface is unproven.** Print `09_dock_pod` (28 min) first. Old plates: `v2/out/plates_before_22dec/`.
@@ -69,7 +69,7 @@ B pack wiring: leads leave at the slotted end, through the covered tunnel, to th
 - Buildable at home by one person: bought parts, screws into heat-set inserts, no loose nuts, no supports a tool cannot reach.
 - Keep depth behind the dish small; report any change to it.
 - The Mill-Max Maxnetic connector stays (RoPD rejected). Side packs hang on shoulder screws and magnets, locked by one screw.
-- Visible parts 0.16 mm layers, hidden parts 0.20. No slow "quality" slices, no ironing.
+- Visible parts 0.16 mm layers, hidden parts 0.20. No slow "quality" slices; ironing only on the stand's logo face (Adi, 23 Dec).
 - Never cut the adapter's latch arms (y -48.5 to -42).
 - Model bought parts with their real bumps and flanges, from the datasheet.
 - Work style: choose sensible defaults and keep going; short, plain answers; say what is untested; no repeated audit loops. Never place orders.

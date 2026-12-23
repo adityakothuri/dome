@@ -207,7 +207,7 @@ SO = dict(len=18.0, af=5.0, male=6.0, sleeve_r=4.3, sleeve_top=-9.0, bore_d=6.2,
 PI_HOLES = [(-51.5, -110.0 + 0.0), (6.5, -110.0), (-51.5, -61.0), (6.5, -61.0)]                            # Pi 5 pattern 58 x 49, in the across stack moved by PI_DY (already included)
 V41 = dict(adapter="step/dome_A_v41_adapter.step", base="step/dome_A_v41_base.step", outline=[(-43.5, -2.0), (43.5, -2.0), (120.0, -149.0), (-120.0, -149.0)],
            nose_x=(19.0, 41.0), nose_y=(-3.0, 12.5), arm=(19.5, 46.0, -48.5, -42.0), relief=1.8, screws=[(51.5, -38.0), (77.0, -87.0)])
-LOGO = dict(w=120.0, depth=(0.4 if LID_PRINT else 0.3), y=-88.0)   # printed lid: the logo is on the bed face, 0.4 = two whole 0.2 layers
+LOGO = dict(w=120.0, stand_w=196.0, depth=(0.4 if LID_PRINT else 0.3), y=-88.0)   # printed lid: the logo is on the bed face, 0.4 = two whole 0.2 layers
 # printed lid (19 Dec 2026, FEA S1 in ASA): it prints inside face down, so every stiffener is on the back face, under the folded stand or level with the hinge spacers.
 #   hinge band: the two hinge spacers are part of the lid (5 mm), joined by a bar between the hinges (the top edge's 114 mm span between the x +-56.8 screws);
 #   side ribs: along both side edges (the lower 100 mm has no screw: A's packs fill the side to 0.8 mm of the wall); tether lugs: on the band, past A's top edge.
@@ -1131,7 +1131,7 @@ def main():
                     hinge[k] = hinge[k].cut(q)
         try:
             from svg_logo import logo_cutter
-            cS, _ = logo_cutter(LOGO["w"], 0.6, (0.0, (y_bot + y_pt) / 2, -6.46 - (zp - PD)), (-1, 0, 0), (0, 0, -1))
+            cS, _ = logo_cutter(LOGO["stand_w"], 0.6, (0.0, (y_bot + y_pt) / 2, -6.46 - (zp - PD)), (-1, 0, 0), (0, 0, -1))
             pd = BA.to_dish(plate); v0 = plate.Volume()
             for q in (cS.val() if hasattr(cS, "val") else cS).Solids():
                 pd = pd.cut(q)
@@ -1139,7 +1139,7 @@ def main():
             for q in sol[1:]:
                 sol[0] = sol[0].fuse(q).clean()
             plate = to_d(sol[0])
-            check("Geologic DOME logo engraved in the kickstand plate", plate.isValid() and v0 - plate.Volume() > 0.9 * 1361.7 * 0.6, f"{LOGO['w']:.0f} mm wide, 0.6 deep in the {S['t']} mm plate, {v0 - plate.Volume():.0f} mm3 removed")
+            check("Geologic DOME logo engraved in the kickstand plate", plate.isValid() and v0 - plate.Volume() > 0.9 * 1361.7 * 0.6 * (LOGO["stand_w"] / 120.0) ** 2, f"{LOGO['stand_w']:.0f} mm wide, 0.6 deep in the {S['t']} mm plate, {v0 - plate.Volume():.0f} mm3 removed")
         except Exception as e:                                        # noqa: BLE001
             check("Geologic DOME logo engraved in the kickstand plate", False, repr(e)[:200])
         stand = one(plate.clean(), "kickstand")

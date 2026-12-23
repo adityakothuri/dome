@@ -71,7 +71,11 @@ def presets():
         (DST / f"{base}_vis.json").write_text(json.dumps(v, indent=1))
     so = dict(json.loads((DST / "asa_plain_vis.json").read_text()), name="asa_plain_vis_solid", sparse_infill_density="100%", sparse_infill_pattern="zig-zag")
     (DST / "asa_plain_vis_solid.json").write_text(json.dumps(so, indent=1))      # A's 3 mm lid: had 0.8 mm of sparse infill inside, so 107 m of internal bridge on one layer
-    iv = dict(json.loads((DST / "asa_reach_vis.json").read_text()), name="asa_reach_vis_iron", ironing_type="top", ironing_speed="30")   # the stand's logo face
+    # the stand (23 Dec 2026): Adi's first one had no brim, one end came out rough on top, worse toward the edge: the end curled up and the nozzle dragged through the
+    # last layers. So a wide brim that touches the part, a slower first layer, and every top face ironed (the letters' floors too: he wants them smoother).
+    iv = dict(json.loads((DST / "asa_reach_vis.json").read_text()), name="asa_reach_vis_iron", ironing_type="top", ironing_speed="50", ironing_spacing="0.15", ironing_flow="10%",
+              brim_type="outer_only", brim_width="8", brim_object_gap="0")
+    iv.update(like(iv, dict(initial_layer_speed=["30", "30"], initial_layer_infill_speed=["40", "40"])))
     (DST / "asa_reach_vis_iron.json").write_text(json.dumps(iv, indent=1))
     # A base (the name kit_print_audit.slice_placed loads): the part is 250.9 mm wide after scaling, so tree supports, which stand beside
     # the walls and flare on the first layer, reached 0.2 mm from the bed's edge. Plain supports stay under what they hold up.
@@ -83,9 +87,11 @@ def presets():
 # part: (plate number, process)
 PARTS = {"fit_coupon": ("00", "asa_reach_brim"),
          "latch_plate": ("01", "asa_plain"), "adapter": ("02", "asa_reach"), "A_base": ("03", "asa_shell (vis)"), "wing_L_base": ("04", "asa_reach_brim_vis"), "wing_R_base": ("05", "asa_reach_brim_vis"),
-         "wing_L_lid": ("06", "asa_plain_vis"), "wing_R_lid": ("07", "asa_plain_vis"), "stand": ("08", "asa_reach_vis"), "dock_pod": ("09", "asa_reach_brim"), "dock_pod_R": ("10", "asa_reach_brim"),
+         "wing_L_lid": ("06", "asa_plain_vis"), "wing_R_lid": ("07", "asa_plain_vis"), "stand": ("08", "asa_reach_vis_iron"), "dock_pod": ("09", "asa_reach_brim"), "dock_pod_R": ("10", "asa_reach_brim"),
          "cover_L": ("11", "asa_reach_brim_vis"), "cover_R": ("12", "asa_reach_brim_vis"), "release_key": ("13", "asa_plain_brim"), "dock_solder_jig": ("14", "asa_plain"),
          "A_lid": ("15", "asa_plain_vis_solid")}           # printed lid (19 Dec): replaces the aluminium lid and its bench copy
+
+PLACE_Y = {"stand": 37.0}                                      # front edge of the part on the bed, mm (centred in x)
 
 if __name__ == "__main__":
     print("filament:", presets())
@@ -109,7 +115,9 @@ if __name__ == "__main__":
         m.apply_translation([-c[0], -c[1], 0]); m.apply_scale([XY_SCALE, XY_SCALE, 1.0])
         sc_dir = TA.OUT / "_scaled"; sc_dir.mkdir(parents=True, exist_ok=True)
         stl_s = sc_dir / f"{n}.stl"; m.export(stl_s)
-        r = K.slice_placed(n, m) if n == "A_base" else TA.slice_part(n, stl_s, proc)
+        if n in PLACE_Y:                                       # with its brim it only fits clear of the bed's wipe corner (18 x 28) when moved back
+            m.apply_translation([128.0, PLACE_Y[n] - m.bounds[0][1], 0]); m.export(stl_s)
+        r = K.slice_placed(n, m) if n == "A_base" else TA.slice_part(n, stl_s, proc, arrange=n not in PLACE_Y)
         src = TA.OUT / n / f"{n}.gcode.3mf"
         if r.get("ok") and src.exists():
             shutil.copy(src, OUT / f"{num}_{n}.gcode.3mf")

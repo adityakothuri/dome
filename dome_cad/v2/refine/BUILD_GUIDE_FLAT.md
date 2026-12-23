@@ -61,7 +61,7 @@ Ready-sliced plates are in **`v2/print_kitF_P1S_ASA/`**. Open one in Bambu Studi
 | `05_wing_R_base` | right wing base | 8 h 21 min | 147 g | as the left |
 | `06_wing_L_lid` | left wing lid | 0 h 51 min | 18 g | none |
 | `07_wing_R_lid` | right wing lid | 0 h 51 min | 18 g | none |
-| `08_stand` | kickstand, logo up | 5 h 02 min | 124 g | a few specks at the hinge blocks; check the 45 degree relief beside each hinge block is clean (the hinge's web sits there) |
+| `08_stand` | kickstand, logo up (brim: cut it off) | 6 h 46 min | 126 g | a few specks at the hinge blocks; check the 45 degree relief beside each hinge block is clean (the hinge's web sits there) |
 | `09_dock_pod` | left dock pod | 0 h 27 min | 6 g | a thin web in the open chamber |
 | `10_dock_pod_R` | right dock pod | 0 h 27 min | 6 g | as the left |
 | `11_cover_L` | left side cover (A used without wings) | 4 h 53 min | 83 g | as the wing |

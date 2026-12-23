@@ -86,11 +86,11 @@ def mesh_stats(m):
                 volume_cm3=round(float(m.volume) / 1000, 1), watertight=bool(m.is_watertight))
 
 
-def slice_part(name, stl_path, preset):
+def slice_part(name, stl_path, preset, arrange=True):
     o = OUT / name
     o.mkdir(parents=True, exist_ok=True)
     cmd = [ORCA, "--load-settings", f"{PRESETS / 'printer.json'};{PRESETS / (preset + '.json')}",
-           "--load-filaments", str(PRESETS / "filament-1.json"), "--arrange", "1", "--slice", "0", "--min-save",   # no model in the 3mf: Bambu Studio then opens it as a sliced file (Preview, Print plate)
+           "--load-filaments", str(PRESETS / "filament-1.json"), "--arrange", "1" if arrange else "0", "--slice", "0", "--min-save",   # no model in the 3mf: Bambu Studio then opens it as a sliced file (Preview, Print plate)
            "--outputdir", str(o), "--export-3mf", f"{name}.gcode.3mf", str(stl_path)]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     (o / "orca.log").write_text(r.stdout + r.stderr)
