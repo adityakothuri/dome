@@ -17,6 +17,7 @@ Run: .venv/bin/python v2/scripts/kit.py [--no-dish] [--no-render] [--no-lock]
 Frame: script space is d space (z = d = mm behind the recess floor); parts are exported in the true dish frame.
 """
 import json
+ARIAL_BOLD = next((p for p in ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", "C:/Windows/Fonts/arialbd.ttf", "/usr/share/fonts/truetype/msttcorefonts/Arial_Bold.ttf") if __import__("os").path.exists(p)), "")  # same font on Mac, Windows, Linux; engraved labels change size without it
 import math
 import sys
 
@@ -669,7 +670,7 @@ def main():
         from OCP.gp import gp_Ax3, gp_Dir, gp_Pnt, gp_Trsf
 
         def wall_label(txt, size, sgn, y, d, depth=0.5):
-            w = cq.Workplane("XY").text(txt, size, depth + 0.01, fontPath="/System/Library/Fonts/Supplemental/Arial Bold.ttf", halign="center", valign="center").val()
+            w = cq.Workplane("XY").text(txt, size, depth + 0.01, fontPath=ARIAL_BOLD, halign="center", valign="center").val()
             xd = (0.0, 0.0, 1.0 if sgn > 0 else -1.0)             # reading direction seen from outside, with up = the dish's top edge (+y): upright on the tree
             tr = gp_Trsf()
             tr.SetDisplacement(gp_Ax3(), gp_Ax3(gp_Pnt(sgn * (A_HALF + 0.01), y, d), gp_Dir(-sgn, 0, 0), gp_Dir(*xd)))

@@ -13,6 +13,7 @@ What is on it (sizes read from kit_refine.json and kit.py, so it follows the kit
 from __future__ import annotations
 
 import json
+ARIAL_BOLD = next((p for p in ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", "C:/Windows/Fonts/arialbd.ttf", "/usr/share/fonts/truetype/msttcorefonts/Arial_Bold.ttf") if __import__("os").path.exists(p)), "")  # same font on Mac, Windows, Linux; engraved labels change size without it
 from pathlib import Path
 
 import cadquery as cq
@@ -72,7 +73,7 @@ def main():
             pad = box(x - hw, x + hw, -0.05, y_l + PN["lip_w"], H - 0.01, top).fuse(box(x - hw, x + hw, y_l, y_l + PN["lip_w"], top - 0.01, top + lip_h))
             s = s.fuse(pad)
     try:
-        t_ = cq.Workplane("XZ", origin=(93.5, -WALL + 0.5, 9.0)).text("A", 5.5, 0.51, fontPath="/System/Library/Fonts/Supplemental/Arial Bold.ttf", halign="center", valign="center").val()
+        t_ = cq.Workplane("XZ", origin=(93.5, -WALL + 0.5, 9.0)).text("A", 5.5, 0.51, fontPath=ARIAL_BOLD, halign="center", valign="center").val()
         s2 = s.cut(t_)
         if s2.isValid() and len(s2.Solids()) == 1:
             s = s2

@@ -13,7 +13,7 @@ Branch: **`enclosure-v2-box-magnetic`** (`main` is older; it has none of the v2 
 
 It installs `uv`, Python 3.12 and the pinned packages, then runs `check_setup.py`, which lists anything missing.
 Install by hand: OrcaSlicer 2.4.2 (slicing), Chrome or Edge (PDF guides). Optional: Blender (renders), Autodesk Fusion, KiCad 10.
-If a program is not found, set `ORCA`, `ORCA_PROFILES` or `CHROME` to its path. **The Windows setup has not been run on a Windows machine.**
+If a program is not found, set `ORCA`, `ORCA_PROFILES` or `CHROME` to its path. Windows setup verified on 23 Dec 2026 (Windows 11): `check_setup.py` all ok, the `kit.py` rebuild gives 114 of 114 checks with the same part volumes as the Mac, `plate_audit_p1s.py` 16 of 16 OK. Rebuilt STEP files differ from the Mac's only in their entity numbering.
 
 Docs write `.venv/bin/python`; on Windows that is `.venv\Scripts\python.exe`.
 
