@@ -4,7 +4,7 @@ For whoever (person or agent) continues on another computer. Read this first; it
 
 ## Set up
 
-Branch: **`enclosure-v2-box-magnetic`** (`main` is older; it has none of the v2 work).
+Branch: **`main`** (`enclosure-v2-box-magnetic` was merged into it on 25 Dec 2026).
 
 | System | Run once, in this folder |
 |---|---|
