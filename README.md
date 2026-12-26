@@ -1,10 +1,17 @@
 # Dome
 
-A solar-powered wildlife monitoring station that mounts on the back of a Starlink Mini dish. A Raspberry Pi 5 with
-an SSD records audio (AudioMoth) and environmental sensor data and sends it over Starlink. Power comes from a solar
-panel through a custom charge and power board into LiFePO4 battery packs.
+**An off-grid, satellite-connected wildlife monitoring station for the most remote ecosystems on Earth.**
 
-The repo holds the two halves of the hardware, both designed in code:
+Dome mounts on the back of a Starlink Mini dish and runs on sunlight alone. A Raspberry Pi 5 records wildlife audio
+(AudioMoth) and environmental sensor data and sends it home over Starlink, from places with no power grid and no
+cell signal. A custom solar charge and power board feeds LiFePO4 battery packs that clip onto the sides of the unit.
+
+- **Presented at TEDxBoston** at MIT's Kresge Auditorium (November 2026).
+- **Seven units are already deployed** in the field.
+- **The final version deploys to the Amazon and the Congo Basin in mid-January 2027.**
+
+Both halves of the hardware, the enclosure and the power board, are written as code, then rebuilt and checked
+automatically after every change:
 
 | Folder | What it is |
 |---|---|
@@ -15,12 +22,24 @@ The repo holds the two halves of the hardware, both designed in code:
 
 ## Where things stand (25 Dec 2026)
 
-- **Enclosure (v2 flat kit, "kitF"):** designed and checked (114 of 114 automated geometry checks pass). Printed in
-  white ASA: Starlink adapter, latch plate, release key, both side battery packs and lids. The main box base is
-  sliced and next to print. Open items are listed in [`HANDOFF.md`](HANDOFF.md).
-- **Power board:** schematic, placement and routing are done: KiCad ERC / DRC clean, schematic and board match,
-  every one of the 131 parts in stock at the assembler. Four independent design audits passed with no blockers.
-  The fabrication pack is ready to order; the board has not yet been built or powered up.
+| Milestone | Status |
+|---|---|
+| TEDxBoston talk and live demo, MIT Kresge Auditorium | Done, November 2026 |
+| Field units | 7 deployed |
+| Final design (v2 flat kit + Dome A core board) | Getting ready for the Amazon and Congo deployment, mid-January 2027 |
+
+**The final design:**
+
+- **Enclosure (v2 flat kit, "kitF"):** all 114 automated geometry checks pass. It is printed in UV-stable white ASA,
+  and the battery packs dock onto the main box magnetically. Already printed: the Starlink adapter, the
+  latch plate, the release key, and both battery packs with their lids. The main box base is sliced and next on the
+  printer.
+- **Power board (Dome A core):** a 363-part board with solar charging (MPPT), 15 V for the dish, switched power for
+  the Pi and battery protection. It is fully routed and passes KiCad's electrical and layout checks with zero errors.
+  All 131 part types are in stock at the assembler. Four independent design audits found no blockers, and the
+  fabrication pack is ready to order.
+
+Open engineering items are tracked in [`HANDOFF.md`](HANDOFF.md).
 
 ## Start here
 
