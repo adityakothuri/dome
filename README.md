@@ -1,46 +1,92 @@
 # Dome
 
-> **Continuing the work? Start at [`HANDOFF.md`](HANDOFF.md)** (22 Dec 2026). The rest of this page describes the November prototype.
+A solar-powered wildlife monitoring station that mounts on the back of a Starlink Mini dish. A Raspberry Pi 5 with
+an SSD records audio (AudioMoth) and environmental sensor data and sends it over Starlink. Power comes from a solar
+panel through a custom charge and power board into LiFePO4 battery packs.
 
-A solar-powered wildlife station that mounts on the back of a Starlink Mini dish. It has a Raspberry Pi 5 with
-an SSD and an AudioMoth, environmental sensors, three LiFePO4 battery packs and a custom power board. The
-prototype (Dome P1) is being built for a TEDx demo around 23 Nov 2026.
-
-This repo has two projects:
+The repo holds the two halves of the hardware, both designed in code:
 
 | Folder | What it is |
 |---|---|
-| [`dome_a_board/`](dome_a_board/) | The custom power board, KiCad 10:<br>- MPPT solar charging;<br>- 15 V for the Starlink Mini;<br>- a switched supply for the Pi (Witty Pi 5);<br>- battery protection.<br>The KiCad files are generated from YAML. Full git history is kept |
-| [`dome_cad/`](dome_cad/) | The enclosure CAD, CadQuery scripts and STEP/STL outputs:<br>- Dome A, the main unit on the dish, holding the board, the Pi and one battery;<br>- the two slide-on battery packs;<br>- the stand |
+| [`dome_cad/`](dome_cad/) | The enclosure. CadQuery (Python) scripts generate every part; STEP / STL outputs, print plates and automated fit checks |
+| [`dome_a_board/`](dome_a_board/) | The custom power board ("Dome A core", KiCad 10): MPPT solar charging, 15 V for the Starlink Mini, a switched 5 V supply for the Pi, battery protection. The design is written as YAML and checked against datasheets |
+
+![Kit, exploded](dome_cad/v2/out/render/labeled/1_kit_exploded_labeled.png)
+
+## Where things stand (25 Dec 2026)
+
+- **Enclosure (v2 flat kit, "kitF"):** designed and checked (114 of 114 automated geometry checks pass). Printed in
+  white ASA: Starlink adapter, latch plate, release key, both side battery packs and lids. The main box base is
+  sliced and next to print. Open items are listed in [`HANDOFF.md`](HANDOFF.md).
+- **Power board:** schematic, placement and routing are done: KiCad ERC / DRC clean, schematic and board match,
+  every one of the 131 parts in stock at the assembler. Four independent design audits passed with no blockers.
+  The fabrication pack is ready to order; the board has not yet been built or powered up.
 
 ## Start here
 
-| Read this | What it is |
+| To see | Open |
 |---|---|
-| [`dome_a_board/handoff/Dome_A_project_summary.pdf`](dome_a_board/handoff/Dome_A_project_summary.pdf) | **Plain-language summary of the board:** what it does, where it stands, timeline, cost, limits |
-| [`dome_a_board/handoff/ROUTING_GUIDE.pdf`](dome_a_board/handoff/ROUTING_GUIDE.pdf) | The routing guide for whoever lays out the copper |
-| [`dome_a_board/handoff/Dome_A_routing_handoff_2026-11-03.zip`](dome_a_board/handoff/Dome_A_routing_handoff_2026-11-03.zip) | The complete package for the routing house |
-| [`dome_a_board/handoff/Dome_A_audit_report.pdf`](dome_a_board/handoff/Dome_A_audit_report.pdf) | Pre-fabrication engineering audit of the board |
-| [`dome_a_board/handoff/Dome_A_fit_check.pdf`](dome_a_board/handoff/Dome_A_fit_check.pdf) | Measured fit of the board, plugs and cables in the P1 enclosure |
-| [`dome_cad/reports/Dome_P1_prototype.pdf`](dome_cad/reports/Dome_P1_prototype.pdf) | **Enclosure build guide (7 pages, P1 rev 9).** Status, how it works, kickstand and ports, print list, BOM with lead times, assembly, electrical rules, what is verified, first tests, demo-day card, schedule |
-| [`print/P1_rev9/`](print/P1_rev9/) | **Print set.** STLs already oriented on the bed, print list, print order, and the full assembly as one STEP (`dome_p1_full_assembly_on_stand.step`) |
-| [`dome_cad/reports/p1_audit/`](dome_cad/reports/p1_audit/) | Enclosure audit, interface sheet, build hand-off, backup power plan |
+| Pictures of the design | [`dome_cad/v2/out/render/labeled/`](dome_cad/v2/out/render/labeled/) (labeled kit, battery modules, board), [`renders/`](renders/) (earlier TEDx prototype, incl. a short film) |
+| The board, in one document | [`dome_a_board/out/handoff_2026-12-22/SPEC_SHEET.pdf`](dome_a_board/out/handoff_2026-12-22/SPEC_SHEET.pdf) and [`dome-a-core_schematic.pdf`](dome_a_board/out/handoff_2026-12-22/dome-a-core_schematic.pdf) |
+| How the enclosure is built | [`dome_cad/v2/refine/BUILD_GUIDE_FLAT.md`](dome_cad/v2/refine/BUILD_GUIDE_FLAT.md) |
+| Parts list and cost | [`dome_cad/v2/refine/BOM_FLAT.md`](dome_cad/v2/refine/BOM_FLAT.md) (whole kit, board included) |
+| Why it is designed this way | [`dome_cad/v2/state/DECISIONS.md`](dome_cad/v2/state/DECISIONS.md) (enclosure), [`dome_a_board/state/DECISIONS.md`](dome_a_board/state/DECISIONS.md) (board) |
+| Verification evidence | [`dome_cad/v2/state/kitF_checks.json`](dome_cad/v2/state/kitF_checks.json), [`dome_cad/v2/state/FIT_VERIFY_19DEC.md`](dome_cad/v2/state/FIT_VERIFY_19DEC.md), [`dome_a_board/state/CRITIC/`](dome_a_board/state/CRITIC/) (board audits) |
+| Bring-up, field service, Pi software plan | [`dome_a_board/out/BRINGUP.md`](dome_a_board/out/BRINGUP.md), [`FIELD_SERVICE.md`](dome_a_board/out/FIELD_SERVICE.md), [`PI_SOFTWARE.md`](dome_a_board/out/PI_SOFTWARE.md) |
+| Status and how to continue the work | [`HANDOFF.md`](HANDOFF.md) |
 
-## Status (3 Nov 2026)
+## Files you can open directly
 
-- **Board:** the schematic and placement are done and checked, and the board fits the enclosure. Copper routing is being outsourced.
-- **Enclosure:** P1 rev 9 is designed and audited: 228 automated checks pass, nothing tested physically yet. Rev 9 raised the rear ports so plugs and cables clear the table on the stand.
-  - Ready for prototype prints. Print the dish adapter first and test it on a real Mini.
-  - Print the kickstand panel and hinge bar only after measuring the real Southco E6-10-220-50 hinges.
-- **Before the demo:**
-  - buy LT8491 charger chips (JLCPCB has 1 left);
-  - program each charger once on the bench;
-  - build the backup power harness.
+| What | Where | Opens in |
+|---|---|---|
+| Enclosure parts (CAD) | [`dome_cad/v2/out/step/kitF/`](dome_cad/v2/out/step/kitF/) | Any CAD tool (Fusion, Onshape, FreeCAD) |
+| Ready-to-print plates | [`dome_cad/v2/print_kitF_P1S_ASA/`](dome_cad/v2/print_kitF_P1S_ASA/) | Bambu Studio / OrcaSlicer (Bambu P1S, ASA) |
+| Board KiCad project | [`dome_a_board/out/handoff_2026-12-22/dome-a-core_kicad.zip`](dome_a_board/out/handoff_2026-12-22/) | KiCad 10 |
+| Board fabrication pack (Gerbers, BOM, placement) | [`dome_a_board/out/handoff_2026-12-22/fab/`](dome_a_board/out/handoff_2026-12-22/fab/) | JLCPCB |
+| 3D model (TEDx prototype) | [`renders/dome.glb`](renders/dome.glb) | Any glTF viewer |
 
-  Details are in `dome_a_board/audit/BRINGUP.md`.
+## Repository layout
 
-## Working in this repo
+```
+dome/
+├── README.md            this page
+├── HANDOFF.md           current status, setup, open items
+├── setup.ps1, setup.sh  one-time setup (Python env and tools), then check_setup.py
+├── renders/             renders and film of the earlier TEDx prototype
+├── print/P1_rev9/       print set of the earlier P1 prototype
+├── dome_cad/            enclosure
+│   ├── v2/              ← current design (flat kit "kitF")
+│   │   ├── scripts/     kit.py builds every part; audits, slicing, stress analysis
+│   │   ├── layout/      design parameters
+│   │   ├── out/         STEP, STL, renders
+│   │   ├── print_kitF_P1S_ASA/  sliced plates
+│   │   ├── refine/      build guide, parts list
+│   │   └── state/       decisions, progress log, check results
+│   ├── bom/, reports/, step/, stl/, rev10–rev14/, tedx/, print_*  earlier designs (history)
+│   └── references/      reference models used for interface checks
+└── dome_a_board/        power board
+    ├── design/          the design brief the board is checked against
+    ├── kicad/           the KiCad project
+    ├── scripts/         generators and checks
+    ├── state/           requirements, decisions, risks, progress log, audits
+    ├── refs/datasheets/ every datasheet a value was taken from
+    └── out/             fabrication pack, hand-off pack, bring-up and service docs
+```
 
-- **Board:** change `dome_a_board/design/*.yaml` and run `make` in `dome_a_board/`. Never hand-edit the generated KiCad files. See `dome_a_board/CLAUDE.md` and `dome_a_board/README.md`.
-- **CAD:** run the scripts with `dome_cad/.venv/bin/python` (Python 3.12, CadQuery 2.8). The pipeline is in `dome_cad/CLAUDE.md`. The `.venv` folders are not in git; recreate them locally.
-- `dome_cad/references/Starlink_G4_Mini_Dish.stp` is Starlink's published dish model, kept for the interface checks. Keep this repo private.
+## How it was made
+
+Both halves are generated and checked by scripts rather than drawn by hand, so every change is rebuilt and
+re-verified: the enclosure from CadQuery with geometric fit checks against the board, the batteries and the dish; the
+board from a written specification with KiCad ERC / DRC, datasheet-sourced values and independent review rounds. The
+progress logs (`state/PROGRESS.md` in each project) record every session and its evidence.
+
+## Rebuilding
+
+See [`HANDOFF.md`](HANDOFF.md) for setup on Windows, macOS or Linux and the exact commands. In short, from `dome_cad/`:
+
+```
+.venv/bin/python v2/scripts/kit.py --V --flat --layout=v2/pcb_inputs/state/placement/layout_V19_D89.75.json
+```
+
+`dome_cad/references/Starlink_G4_Mini_Dish.stp` is Starlink's published model of the dish, used only for the
+interface checks.
