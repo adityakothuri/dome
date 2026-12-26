@@ -80,6 +80,12 @@ def presets():
     # A base (the name kit_print_audit.slice_placed loads): the part is 250.9 mm wide after scaling, so tree supports, which stand beside
     # the walls and flare on the first layer, reached 0.2 mm from the bed's edge. Plain supports stay under what they hold up.
     shell = dict(reach, **{**VIS, **ROOF}); shell.update(name="asa_shell", support_type=os.environ.get("A_SUPPORT", "normal(auto)"), support_style="snug", raft_first_layer_expansion="0")
+    # 24 Dec 2026, before its first print. The plate of 22 Dec bridged the 54 mm plug tunnel roof (4,291 mm2) in the air: petg_reach skips support
+    # under bridges. Now it is held up. All its supports are hidden, so the roof keeps the 0.2 line gap the printed wings had.
+    # First layer slowed as on the stand; the brim is A_BRIM below.
+    # 7 bottom layers, not 6: with 8 on top the 2.5 mm floor and tunnel roof had one sparse layer inside (as the A lid had); now they are solid.
+    shell.update(bridge_no_support="0", support_interface_spacing="0.2", bottom_shell_layers="7")
+    shell.update(like(shell, dict(initial_layer_speed=["30", "30"], initial_layer_infill_speed=["40", "40"])))
     (DST / "petg_shell.json").write_text(json.dumps(shell, indent=1))      # the name kit_print_audit.slice_placed loads for the A base
     return {k: f.get(k) for k in ("nozzle_temperature", "hot_plate_temp", "during_print_exhaust_fan_speed", "textured_plate_temp", "fan_max_speed", "fan_min_speed", "filament_shrink", "filament_max_volumetric_speed")}
 
@@ -91,6 +97,7 @@ PARTS = {"fit_coupon": ("00", "asa_reach_brim"),
          "cover_L": ("11", "asa_reach_brim_vis"), "cover_R": ("12", "asa_reach_brim_vis"), "release_key": ("13", "asa_plain_brim"), "dock_solder_jig": ("14", "asa_plain"),
          "A_lid": ("15", "asa_plain_vis_solid")}           # printed lid (19 Dec): replaces the aluminium lid and its bench copy
 
+A_BRIM = float(os.environ.get("A_BRIM", "8"))                 # A base: brim width, mm, cut to what the bed has free (kit_print_audit.bed_brim); 0 = none
 PLACE_Y = {"stand": 37.0}                                      # front edge of the part on the bed, mm (centred in x)
 
 if __name__ == "__main__":
@@ -117,7 +124,7 @@ if __name__ == "__main__":
         stl_s = sc_dir / f"{n}.stl"; m.export(stl_s)
         if n in PLACE_Y:                                       # with its brim it only fits clear of the bed's wipe corner (18 x 28) when moved back
             m.apply_translation([128.0, PLACE_Y[n] - m.bounds[0][1], 0]); m.export(stl_s)
-        r = K.slice_placed(n, m) if n == "A_base" else TA.slice_part(n, stl_s, proc, arrange=n not in PLACE_Y)
+        r = K.slice_placed(n, m, A_BRIM) if n == "A_base" else TA.slice_part(n, stl_s, proc, arrange=n not in PLACE_Y)
         src = TA.OUT / n / f"{n}.gcode.3mf"
         if r.get("ok") and src.exists():
             shutil.copy(src, OUT / f"{num}_{n}.gcode.3mf")

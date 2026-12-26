@@ -125,10 +125,37 @@ def thin_walls(m, limit=1.2, samples=30000, seed=1):
     return dict(walls_sampled=int(par.sum()), share_under_limit=round(float(thin.mean()) if len(t) else 0.0, 4), thinnest_mm=round(float(t.min()), 2) if len(t) else None, thinnest_at=worst)
 
 
-def slice_placed(name, m):
-    """The A base is 231.6 x 237.6 on a 256 mm bed whose front-left corner (18 x 28 mm) the P1P keeps for its nozzle wipe. Auto-arrange finds
-    no place for it. It fits one way: a faceted (top) corner at that bed corner, min corner at (12.2, 16.0), and no brim (the part stands on
-    its supports anyway: only 145 mm2 of it touches the bed)."""
+def bed_brim(m, width, bed=256.0, edge=1.0, corner=(18.0, 28.0), thick=0.2):
+    """The placed mesh with a brim of up to `width` mm joined to its first layer (24 Dec 2026). The slicer's own brim is one width all round, so
+    on the A base it would leave the bed at the back and enter the nozzle-wipe corner. This one is cut to what is free: inside the bed by
+    `edge`, clear of the wipe corner, not in the plug tunnel (support stands there), no slivers under 1.6 mm. Same height as layer 1."""
+    import manifold3d as mf
+    solid = mf.Manifold(mf.Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
+    assert solid.status() == mf.Error.NoError, solid.status()
+    foot = solid.slice(thick / 2)
+    J = mf.JoinType.Round
+    # the slicer tests the CONVEX outline against the wipe corner: the brim also stops at the 45 degree line of the facet at that corner
+    v = m.vertices[m.vertices[:, 2] < thick]
+    k = float((v[:, 0] + v[:, 1]).min()) - 0.5
+    assert k > sum(corner) + 1.0, k
+    # the plug tunnel is what the convex outline has and the foot has not; keep it and the strip in front of its mouth free, or the brim
+    # there stops the support that has to stand on the bed under the tunnel's roof
+    hull = foot.hull()
+    free = mf.CrossSection.square((bed - 2 * edge, bed - 2 * edge)).translate((edge, edge)) - mf.CrossSection([[(0, 0), (k, 0), (0, k)]])
+    tx0, ty0, tx1, ty1 = (hull - foot).offset(-5.0, J).offset(5.0, J).bounds()      # the four 4 mm screw holes drop out
+    mouth = mf.CrossSection.square((tx1 - tx0, ty1 + 50.0)).translate((tx0, -50.0))
+    ring = ((hull.offset(width, J) ^ free) - hull - mouth).offset(-0.8, J).offset(0.8, J)      # drop slivers
+    ring = ring + ((ring.offset(1.0, J) ^ hull) - mouth)               # run 1 mm into the part so the union is one body
+    out = (solid + mf.Manifold.extrude(ring.simplify(0.01), thick)).simplify(0.002).to_mesh()
+    b = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=True)
+    assert b.is_watertight, "brim union is not watertight"
+    return b, float((ring - hull).area())
+
+
+def slice_placed(name, m, brim=0.0):
+    """The A base on a 256 mm bed whose front-left corner (18 x 28 mm) the P1P / P1S keeps for its nozzle wipe. Auto-arrange finds no place for
+    it. It fits one way: a faceted (top) corner at that bed corner. brim: width in mm of our own brim (bed_brim); 0 = none, as before 24 Dec 2026.
+    The old reason for no brim (only 145 mm2 on the bed) ended with the flat kit: it now stands on 498 cm2 of flat floor, the shape that curls most in ASA."""
     import re
     import subprocess
     v = m.vertices
@@ -144,6 +171,11 @@ def slice_placed(name, m):
     m.apply_translation([PX - b[0][0], PY - b[0][1], -b[0][2]])
     p = STL / f"{name}_placed.stl"
     m.export(p)
+    area = 0.0
+    if brim:
+        mb, area = bed_brim(m, brim)
+        p = STL / f"{name}_placed_brim.stl"
+        mb.export(p)
     pre = json.loads((TA.PRESETS / "petg_shell.json").read_text())
     pre["brim_type"] = "no_brim"
     TA.OUT.mkdir(parents=True, exist_ok=True)
@@ -157,7 +189,7 @@ def slice_placed(name, m):
                         "--outputdir", str(o), "--export-3mf", f"{name}.gcode.3mf", str(p.resolve())], capture_output=True, text=True, timeout=3000)
     (o / "orca.log").write_text(r.stdout + r.stderr)
     g = o / "plate_1.gcode"
-    res = dict(ok=r.returncode == 0 and g.exists(), placed_at=[PX, PY], brim=False)
+    res = dict(ok=r.returncode == 0 and g.exists(), placed_at=[PX, PY], brim=brim or False, brim_mm2=round(area))
     if g.exists():
         res.update(TA.parse_gcode(g))
         inx = n = 0

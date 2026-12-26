@@ -7,7 +7,9 @@ problem met on earlier prints:
   - the printed height equals the part's height;
   - sub-layer steps in the underside (TEDx wing: 0.1 mm step printed as a bridge in the air);
   - floating flat slabs on a part with no supports (TEDx stand hinge heads 3 mm up -> string);
-  - shrink allowance really applied (outer size in the g-code = part x 1.005 in X and Y).
+  - shrink allowance really applied (outer size in the g-code = part x 1.005 in X and Y);
+  - long bridges (24 Dec 2026): no bridge line over 20 mm without support under it (the A base's 54 mm tunnel roof had passed as OK);
+  - the A base's own brim (kit_print_audit.bed_brim) is on layer 1, both sides.
 Trapped supports are a separate gate (assembly_audit/trapped_supports.py with SLICE_DIR / MESH_DIR).
 Run from dome_cad/: .venv/bin/python v2/scripts/plate_audit_p1s.py   -> v2/state/plate_audit_p1s.json"""
 import json, re, sys, zipfile
@@ -21,6 +23,8 @@ PLATES = Path("v2/print_kitF_P1S_ASA")
 SCALED = Path("v2/out/slice_kitF_p1s_asa/_scaled")
 XY = 1.005
 CELL = 0.4
+OWN_BRIM = {"A_base"}                       # brim is part of the sliced mesh, so its layer 1 is wider than the part: measure the part above it
+LONG_BRIDGE = 20.0
 WANT = dict(printer_model="Bambu Lab P1S", filament_type="ASA", nozzle_temperature="265", curr_bed_type="Textured PEI Plate", wall_loops="5")
 
 
@@ -71,6 +75,25 @@ def raster(segs, lo, shape, w=0.45):
     return ndimage.binary_dilation(g, iterations=max(1, int(w / 2 / CELL + 0.5)))
 
 
+def bridges_in_air(S, T):
+    """total mm of bridge lines longer than LONG_BRIDGE that have support under less than 80 % of their length"""
+    from scipy.spatial import cKDTree
+    d = np.hypot(S[:, 2] - S[:, 0], S[:, 3] - S[:, 1])
+    pts = lambda s, n: np.c_[np.linspace(s[0], s[2], n), np.linspace(s[1], s[3], n)]
+    sup = np.char.startswith(T.astype(str), "Support")
+    bad = 0.0; longest = 0.0
+    for z in np.unique(S[(T == "Bridge") & (d > LONG_BRIDGE), 4]):
+        br = S[(T == "Bridge") & (d > LONG_BRIDGE) & (S[:, 4] == z)]
+        su = S[sup & (S[:, 4] < z) & (S[:, 4] > z - 0.75)]
+        tree = cKDTree(np.vstack([pts(s, max(2, int(np.hypot(s[2] - s[0], s[3] - s[1])) + 1)) for s in su])) if len(su) else None
+        for s in br:
+            ln = float(np.hypot(s[2] - s[0], s[3] - s[1]))
+            held = 0.0 if tree is None else float((tree.query(pts(s, int(ln) + 1))[0] < 1.5).mean())
+            if held < 0.8:
+                bad += ln; longest = max(longest, ln)
+    return round(bad), round(longest, 1)
+
+
 def bottom_raster(mesh, shape):
     """cells of the mesh's bed faces (z within 0.05 of the bottom), mesh XY in its own frame starting at 0"""
     n, c = mesh.face_normals, mesh.triangles_center
@@ -116,6 +139,11 @@ def audit(f):
     segs = parse(txt)
     S = np.array([s[:5] for s in segs]); T = np.array([s[5] for s in segs])
     part = ~np.isin(T, ["Custom", "Prime tower", "Skirt", "Brim", "Wipe"]) & ~np.char.startswith(T.astype(str), "Support")
+    body_seg = part & (S[:, 4] > S[part, 4].min() + 0.01) if name in OWN_BRIM else part      # the part itself, without its own brim
+    mm, ln = bridges_in_air(S, T)
+    r["bridge_in_air_mm"] = mm
+    if mm:
+        P.append(f"{mm} mm of bridge lines over {LONG_BRIDGE:.0f} mm long (longest {ln}) with no support under them")
     xs, ys = np.r_[S[:, 0], S[:, 2]], np.r_[S[:, 1], S[:, 3]]
     body = np.r_[part, part]
     r["xy_range"] = [round(float(xs[body].min()), 1), round(float(xs[body].max()), 1), round(float(ys[body].min()), 1), round(float(ys[body].max()), 1)]
@@ -145,7 +173,7 @@ def audit(f):
     if r["support"] != "1" and st["float_patch_mm2"] > 0:
         P.append(f"flat slab of {st['float_patch_mm2']} mm2 hangs in the air and the plate has no supports")
     # outer size in the g-code vs the part x 1.005 (shrink allowance really applied); outer wall only, all layers
-    ow = part                                        # every part extrusion (overhang walls carry the edge on chamfered parts)
+    ow = body_seg                                        # every part extrusion (overhang walls carry the edge on chamfered parts)
     if ow.any():
         gx = np.r_[S[ow, 0], S[ow, 2]]; gy = np.r_[S[ow, 1], S[ow, 3]]
         gsize = sorted([float(np.ptp(gx)), float(np.ptp(gy))])
@@ -161,6 +189,11 @@ def audit(f):
     a = np.array([s[:4] for s in l1])
     gx0, gy0 = min(a[:, 0].min(), a[:, 2].min()), min(a[:, 1].min(), a[:, 3].min())
     gx1, gy1 = max(a[:, 0].max(), a[:, 2].max()), max(a[:, 1].max(), a[:, 3].max())
+    if name in OWN_BRIM:
+        up = np.r_[S[body_seg & (S[:, 4] < 3.0), 0], S[body_seg & (S[:, 4] < 3.0), 2]]      # the floor's own sides, below the wider screw pads
+        r["brim_left_right"] = [round(float(up.min() - gx0), 1), round(float(gx1 - up.max()), 1)]
+        if min(r["brim_left_right"]) < 5.0:
+            P.append(f"brim only {r['brim_left_right']} mm wide at the sides")
     mb = mesh.bounds
     shape = (int((mb[1][0] - mb[0][0]) / CELL) + 8, int((mb[1][1] - mb[0][1]) / CELL) + 8)
     bot = bottom_raster(mesh, shape)
@@ -168,7 +201,7 @@ def audit(f):
     for k in range(4):                              # the slicer may turn the part when it arranges it
         c_, s_ = np.cos(k * np.pi / 2), np.sin(k * np.pi / 2)
         R = np.array([[c_, -s_], [s_, c_]])
-        allp = np.r_[S[part, :2], S[part, 2:4]] @ R.T                 # whole part's extent in the g-code <-> the mesh's extent
+        allp = np.r_[S[body_seg, :2], S[body_seg, 2:4]] @ R.T                 # whole part's extent in the g-code <-> the mesh's extent
         lo = allp.min(0); hi = allp.max(0)
         if abs((hi - lo)[0] - (mb[1][0] - mb[0][0])) > 3 or abs((hi - lo)[1] - (mb[1][1] - mb[0][1])) > 3:
             continue
@@ -190,7 +223,7 @@ def audit(f):
         import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
         plt.figure(figsize=(8, 8)); plt.imshow(bot.T, origin="lower", cmap="Greys", alpha=0.5)
         k = best[1]; c_, s_ = np.cos(k * np.pi / 2), np.sin(k * np.pi / 2); R = np.array([[c_, -s_], [s_, c_]])
-        allp = np.r_[S[part, :2], S[part, 2:4]] @ R.T; lo = allp.min(0)
+        allp = np.r_[S[body_seg, :2], S[body_seg, 2:4]] @ R.T; lo = allp.min(0)
         for x0, y0, x1, y1 in a:
             p_, q_ = np.array([x0, y0]) @ R.T - lo, np.array([x1, y1]) @ R.T - lo
             plt.plot([p_[0] / CELL, q_[0] / CELL], [p_[1] / CELL, q_[1] / CELL], "r-", lw=0.3)

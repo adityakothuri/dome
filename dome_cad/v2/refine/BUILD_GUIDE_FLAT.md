@@ -56,7 +56,7 @@ Ready-sliced plates are in **`v2/print_kitF_P1S_ASA/`**. Open one in Bambu Studi
 | `00_fit_coupon` | fit coupon (print first) | 1 h 14 min | 22 g | a few tufts under the nut pads |
 | `01_latch_plate` | latch plate, teeth up | 1 h 43 min | 54 g | none |
 | `02_adapter` | adapter, flat A-side down | 8 h 49 min | 212 g | small tufts at the rail tips |
-| `03_A_base` | A base, flat floor down | 15 h 36 min | 288 g | under the plug tunnel (open channel) and under the outside pads; two pin-sized plugs in holes to poke out |
+| `03_A_base` | A base, flat floor down (brim on layer 1: trim it with a knife) | 16 h 31 min | 304 g | one block filling the plug tunnel (54 x 78 x 12, pull it out from the open bottom); pin-sized plugs in the four screw holes to poke out |
 | `04_wing_L_base` | left wing base | 8 h 24 min | 147 g | in the mount recesses on the side that faces A, under the strap bar |
 | `05_wing_R_base` | right wing base | 8 h 21 min | 147 g | as the left |
 | `06_wing_L_lid` | left wing lid | 0 h 51 min | 18 g | none |
@@ -83,6 +83,7 @@ Before any long print:
 - **Door and top cover closed.** Heat the bed to 100 C and wait 15 minutes so the chamber is warm.
 - **Clean textured plate**, a thin film of glue stick under the big parts.
 - **Air:** ASA fumes smell and irritate. Print in a room you can air out, not a bedroom.
+- **Start the A base on a full spool** (304 g; the parts before it use most of one).
 - If a corner of the A base lifts in the first 10 layers, stop and restart: a warped box will not take its lid.
 
 **Print order (each step proves the next):**

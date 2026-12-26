@@ -47,12 +47,12 @@ Stress analysis (`kit_fea.py`, `seat_fea.py`) also needs the public text-to-cad 
 | Part | Status |
 |---|---|
 | Adapter, latch plate, release key (`01`, `02`, `13`) | printed (Adi, 23 Dec: "the full adapter setup") |
-| A base (`03`), 15 h 47 min | **not printed** |
+| A base (`03`), 16 h 31 min, 304 g | **not printed**. New plate 24 Dec: own brim, tunnel roof held up by support (the old plate bridged its 54 mm in the air), solid floor (7 bottom layers), first layer 30 mm/s. Start it on a full spool |
 | Both B pack bases, both lids (`04`-`07`) | printed (Adi, 23 Dec) |
 | Stand (`08`) | printed once, **to be reprinted**: one end came out rough on top (end lifted, no brim). New plate 23 Dec: logo 196 mm wide (was 120), 8 mm brim, top faces ironed at Adi's request; 6 h 46 min, 126 g, unprinted |
 | Dock pods, solder jig, A lid, side covers | no report of printing |
 
-12 plates were re-sliced on 22 Dec after rough surfaces on the printed B pack (gentler fan changes, slower bridges, denser support roofs, solid A lid). `plate_audit_p1s.py`: 16 of 16 OK. **Nothing has been printed with the new settings, so the better surface is unproven.** Print `09_dock_pod` (28 min) first. Old plates: `v2/out/plates_before_22dec/`.
+12 plates were re-sliced on 22 Dec after rough surfaces on the printed B pack (gentler fan changes, slower bridges, denser support roofs, solid A lid). `plate_audit_p1s.py`: 16 of 16 OK then; on 24 Dec it gained a check for long bridges with no support under them, and `04`-`07` (already printed) and the side covers `11`, `12` (not printed) fail it. **Nothing has been printed with the new settings, so the better surface is unproven.** Print `09_dock_pod` (28 min) first. Old plates: `v2/out/plates_before_22dec/`.
 
 ## Open
 
