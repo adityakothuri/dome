@@ -1,0 +1,156 @@
+{
+ "kind": "SIMULATED prediction, written before deployment",
+ "written": "2026-12-27T15:49-06:00",
+ "covers_days": 28,
+ "reads_as": "each list is low, middle, high: 80 of 100 possible Domes fall between low and high",
+ "assumes": "four packs, two 100 W panels hung in a gap getting 10 to 60 % of open sky, one recording every 10 minutes, the three habits, a recorder with its own battery, and nobody walks away until the first message has arrived",
+ "rule": "Three habits, picked by Adi on 27 Dec 2026: (1) wake every 6 hours, half an hour at most; (2) dish off once everything is sent; (3) between 9 am and 4 pm, if there is sun and a side pack isn't full, the computer stays up so the side packs can charge. No battery floor. Earlier files assumed the daily-budget rule",
+ "never_dark_means": "not one dark half hour. A planned sleep is not dark",
+ "counts_as_dark": "silence counts as dark, see score.py",
+ "earlier": [
+  "PREDICTION_2026-12-27.json",
+  "PREDICTION_2026-12-27_v2.json"
+ ],
+ "note": "earlier predictions stay and are scored too",
+ "sites": {
+  "Salonga, DR Congo": {
+   "open_sky": [
+    4.2,
+    5.1,
+    5.7
+   ],
+   "source": "Boende, just north of the park: 4.68 to 5.43 kWh per kW a day by season (profilesolar.com, NASA POWER data)"
+  },
+  "Amazon": {
+   "open_sky": [
+    3.9,
+    4.7,
+    5.3
+   ],
+   "source": "December to February: Puyo 4.40, Manaus 4.72, Iquitos 4.98 kWh per kW a day (same site). The exact place is not in the repo"
+  }
+ },
+ "predictions": {
+  "Salonga, DR Congo | final kit, 284 Wh": {
+   "arrive_same_day_pct": [
+    93.6,
+    100.0,
+    100.0
+   ],
+   "typical_wait_h": [
+    3.25,
+    3.75,
+    5.25
+   ],
+   "days_dark": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "energy_wh_per_day": [
+    39.0,
+    54.0,
+    68.0
+   ],
+   "chance_never_dark_pct": 89,
+   "chance_something_breaks_pct": 38,
+   "recordings_arrived": [
+    3917.0,
+    3999.0,
+    3999.0
+   ],
+   "recordings_made": 4032
+  },
+  "Salonga, DR Congo | TEDx kit, 230 Wh": {
+   "arrive_same_day_pct": [
+    93.7,
+    100.0,
+    100.0
+   ],
+   "typical_wait_h": [
+    3.25,
+    3.75,
+    5.25
+   ],
+   "days_dark": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "energy_wh_per_day": [
+    35.0,
+    46.0,
+    59.0
+   ],
+   "chance_never_dark_pct": 90,
+   "chance_something_breaks_pct": 38,
+   "recordings_arrived": [
+    3927.0,
+    3999.0,
+    3999.0
+   ],
+   "recordings_made": 4032
+  },
+  "Amazon | final kit, 284 Wh": {
+   "arrive_same_day_pct": [
+    93.5,
+    100.0,
+    100.0
+   ],
+   "typical_wait_h": [
+    3.25,
+    3.75,
+    5.25
+   ],
+   "days_dark": [
+    0.0,
+    0.0,
+    1.2
+   ],
+   "energy_wh_per_day": [
+    39.0,
+    54.0,
+    69.0
+   ],
+   "chance_never_dark_pct": 89,
+   "chance_something_breaks_pct": 38,
+   "recordings_arrived": [
+    3921.0,
+    3999.0,
+    3999.0
+   ],
+   "recordings_made": 4032
+  },
+  "Amazon | TEDx kit, 230 Wh": {
+   "arrive_same_day_pct": [
+    93.7,
+    100.0,
+    100.0
+   ],
+   "typical_wait_h": [
+    3.25,
+    3.75,
+    5.25
+   ],
+   "days_dark": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "energy_wh_per_day": [
+    35.0,
+    46.0,
+    59.0
+   ],
+   "chance_never_dark_pct": 90,
+   "chance_something_breaks_pct": 38,
+   "recordings_arrived": [
+    3927.0,
+    3999.0,
+    3999.0
+   ],
+   "recordings_made": 4032
+  }
+ },
+ "wrong_if": "the measured middle value falls outside low to high for same-day arrival, typical wait or days dark"
+}
