@@ -1,0 +1,305 @@
+{
+ "_read_me": "Every number the simulator uses. [low, most likely, high]. tag: SOURCED = published or in the repo, MEASURED = Adi measured it, ASSUMED = a guess that a bench test should replace. When you measure something, put your number here, change the tag to MEASURED and name the raw file in source.",
+ "battery": {
+  "a_pack_wh": {
+   "v": 57.6,
+   "n": 2,
+   "tag": "SOURCED",
+   "source": "BatterySpace LF-H, repo BOM_FLAT.md; two inside the box"
+  },
+  "side_pack_wh": {
+   "v": 84.48,
+   "n": 2,
+   "tag": "SOURCED",
+   "source": "BatterySpace product 266, repo datasheets/batteryspace_266.md; one each side"
+  },
+  "real_over_label": {
+   "v": [
+    0.9,
+    0.97,
+    1.02
+   ],
+   "tag": "ASSUMED",
+   "source": "real capacity over the printed one; a full discharge of one pack replaces it"
+  },
+  "resistance_ohm": {
+   "v": [
+    0.03,
+    0.05,
+    0.09
+   ],
+   "tag": "ASSUMED",
+   "source": "whole bank and wiring; repo board_sim.py uses 0.05 to 0.06 a pack"
+  },
+  "knee": {
+   "v": [
+    0.28,
+    0.45,
+    1.0
+   ],
+   "tag": "FITTED",
+   "source": "how sharp the end of the discharge is; from the SPARROW drain (sparrow_life.py)"
+  },
+  "stop_v": {
+   "v": 11.0,
+   "tag": "SOURCED",
+   "source": "repo SPEC.md 1.5: under 11.0 V everything is off"
+  }
+ },
+ "computer": {
+  "idle_w": {
+   "v": [
+    2.7,
+    3.6,
+    4.8
+   ],
+   "tag": "SOURCED",
+   "source": "Pi 5 idle 2.7 to 3.0 W (Lavista 2026, arXiv 2606.00108) up to 4.24 W with drive and recorder (repo energy_v6.md)"
+  },
+  "busy_w": {
+   "v": [
+    6.0,
+    8.5,
+    12.0
+   ],
+   "tag": "SOURCED",
+   "source": "peak about 12 W (Lavista 2026); repo energy_v6.md high case 8 W"
+  },
+  "supply_eff": {
+   "v": [
+    0.85,
+    0.9,
+    0.94
+   ],
+   "tag": "SOURCED",
+   "source": "repo energy_v6.md, assumed there"
+  },
+  "boot_min": {
+   "v": [
+    0.5,
+    0.8,
+    1.5
+   ],
+   "tag": "ASSUMED",
+   "source": "time from power on until the software runs"
+  },
+  "asleep_w": {
+   "v": [
+    0.03,
+    0.06,
+    0.2
+   ],
+   "tag": "SOURCED",
+   "source": "0.037 W for the custom board (repo energy_v6.md); higher end for the Witty Pi 5 build"
+  }
+ },
+ "dish": {
+  "find_min": {
+   "v": [
+    2.0,
+    4.0,
+    10.0
+   ],
+   "tag": "SOURCED",
+   "source": "2 to 5 min typical (offgrid-field-guide); under 4 min open sky (earthsims); about 10 min on a trail (CNET)"
+  },
+  "find_w": {
+   "v": [
+    30.0,
+    42.0,
+    60.0
+   ],
+   "tag": "SOURCED",
+   "source": "40 to 50 W during start-up (dishytech); spikes to 60 W (offgrid-field-guide)"
+  },
+  "online_w": {
+   "v": [
+    16.0,
+    23.0,
+    32.0
+   ],
+   "tag": "SOURCED",
+   "source": "20 to 25 W (Lavista 2026); 21 W average (CNET); 25 to 40 W maker figure"
+  },
+  "upload_w": {
+   "v": [
+    25.0,
+    32.0,
+    40.0
+   ],
+   "tag": "SOURCED",
+   "source": "25 to 40 W (maker); 35 to 40 W heavy upload (offgrid-field-guide)"
+  },
+  "upload_mbps": {
+   "v": [
+    3.0,
+    7.0,
+    12.0
+   ],
+   "tag": "SOURCED",
+   "source": "5 to 15 Mbps typical, cut for real transfers; reviewers measured 7.5 to 17"
+  }
+ },
+ "link": {
+  "blocked_fraction": {
+   "v": [
+    0.02,
+    0.1,
+    0.4
+   ],
+   "tag": "ASSUMED",
+   "source": "share of time trees or weather block the link at the test site"
+  },
+  "blocked_spell_min": {
+   "v": [
+    1.0,
+    3.0,
+    10.0
+   ],
+   "tag": "ASSUMED",
+   "source": "how long one blockage lasts"
+  }
+ },
+ "other": {
+  "sensors_w": {
+   "v": [
+    0.1,
+    0.25,
+    0.6
+   ],
+   "tag": "ASSUMED",
+   "source": "recorder 0.1 W (repo energy_v6.md) plus sensors and small losses"
+  }
+ },
+ "observations": {
+  "every_min": {
+   "v": 10,
+   "tag": "ASSUMED",
+   "source": "one recording every 10 min, same list in every mode; change to what you will replay"
+  },
+  "mix": {
+   "image": {
+    "share": 0.6,
+    "mb": 2.0,
+    "ai_s": [
+     1.0,
+     3.0,
+     8.0
+    ]
+   },
+   "audio": {
+    "share": 0.3,
+    "mb": 3.0,
+    "ai_s": [
+     2.0,
+     5.0,
+     15.0
+    ]
+   },
+   "video": {
+    "share": 0.1,
+    "mb": 12.0,
+    "ai_s": [
+     15.0,
+     40.0,
+     120.0
+    ]
+   }
+  },
+  "tag": "ASSUMED",
+  "source": "sizes and AI time are placeholders until the real replay list is timed on the Pi"
+ },
+ "sun": {
+  "panel_w": {
+   "v": 200,
+   "tag": "SOURCED",
+   "source": "two 100 W panels, repo SPEC.md 1.1"
+  },
+  "derate": {
+   "v": [
+    0.6,
+    0.75,
+    0.85
+   ],
+   "tag": "ASSUMED",
+   "source": "heat, dirt, cable; repo uses 0.80 to 0.85"
+  },
+  "charger_eff": {
+   "v": [
+    0.92,
+    0.95,
+    0.96
+   ],
+   "tag": "SOURCED",
+   "source": "repo energy_v6.md"
+  },
+  "ceiling_awake_a": {
+   "v": 7.34,
+   "tag": "SOURCED",
+   "source": "repo energy_v6.md"
+  },
+  "ceiling_asleep_a": {
+   "v": 2.21,
+   "tag": "SOURCED",
+   "source": "repo energy_v6.md"
+  },
+  "open_sky_hours": {
+   "v": [
+    3.8,
+    4.7,
+    5.6
+   ],
+   "tag": "SOURCED",
+   "source": "sun hours a day near Boende, DRC (profilesolar.com, NASA POWER); 4.0 in the repo"
+  },
+  "day_to_day": {
+   "v": 0.3,
+   "tag": "ASSUMED",
+   "source": "spread of one day's sun around the average"
+  }
+ },
+ "modes": {
+  "continuous": {
+   "what": "computer and dish on all the time"
+  },
+  "scheduled": {
+   "what": "wakes on a fixed clock, dish on for the whole window",
+   "every_h": 2,
+   "window_min": 20
+  },
+  "energy-aware": {
+   "what": "wakes less often as the battery drops; dish goes off as soon as the queue is empty; gives up and saves power if the sky is blocked",
+   "rule": [
+    [
+     50,
+     2
+    ],
+    [
+     20,
+     4
+    ],
+    [
+     10,
+     12
+    ]
+   ],
+   "below_last_rule_h": 24,
+   "dish_allowed_above_soc": 10,
+   "max_session_min": 30,
+   "tag": "PLACEHOLDER",
+   "source": "20 % and 10 % steps come from repo SPEC.md 1.5; the hours are a starting point. Adi writes the real rule"
+  },
+  "energy-budget": {
+   "what": "candidate rule: if the battery gained over the last day, send often; if it lost, stretch what is left over a set number of days",
+   "ration_days": 7,
+   "sunny_every_h": 1.5,
+   "free_above_soc": 50,
+   "paid_margin": 0.03,
+   "first_guess_wh": 6.5,
+   "dish_allowed_above_soc": 5,
+   "max_session_min": 30,
+   "tag": "PLACEHOLDER",
+   "source": "a suggestion to test, not a decision. It needs only what the board's battery meter already gives. Adi picks and writes the real rule"
+  }
+ }
+}
